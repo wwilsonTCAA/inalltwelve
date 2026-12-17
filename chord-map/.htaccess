@@ -1,0 +1,4 @@
+DirectoryIndex index.php
+<Files "app.html">
+  Require all denied
+</Files>

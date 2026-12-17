@@ -1,0 +1,121 @@
+<?php
+require_once __DIR__ . '/config.php';
+
+ini_set('session.use_strict_mode', '1');
+session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
+session_name('iat_session');
+session_start();
+
+function db(): PDO {
+  static $pdo = null;
+  if (!$pdo) {
+    $pdo = new PDO('mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4', DB_USER, DB_PASS,
+      [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+  }
+  return $pdo;
+}
+
+function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+function redirect(string $path): never { header('Location: ' . $path); exit; }
+
+/* ---------- CSRF ---------- */
+function csrf_token(): string {
+  if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
+  return $_SESSION['csrf'];
+}
+function csrf_field(): string { return '<input type="hidden" name="csrf" value="' . h(csrf_token()) . '">'; }
+function csrf_check(): void {
+  if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !hash_equals(csrf_token(), $_POST['csrf'] ?? '')) {
+    http_response_code(400); exit('Your session expired. Go back, refresh the page and try again.');
+  }
+}
+
+/* ---------- users ---------- */
+function current_user(): ?array {
+  static $u = false;
+  if ($u !== false) return $u;
+  $u = null;
+  if (!empty($_SESSION['uid'])) {
+    $st = db()->prepare('SELECT * FROM users WHERE id = ?');
+    $st->execute([$_SESSION['uid']]);
+    $u = $st->fetch() ?: null;
+  }
+  return $u;
+}
+function log_in(int $uid): void { session_regenerate_id(true); $_SESSION['uid'] = $uid; }
+function require_login(): array {
+  $u = current_user();
+  if (!$u) redirect('/login.php?next=' . urlencode($_SERVER['REQUEST_URI']));
+  return $u;
+}
+function is_member(?array $u): bool {
+  return $u && in_array($u['sub_status'], ['active', 'trialing'], true);
+}
+function safe_next(?string $n): string {
+  return ($n && str_starts_with($n, '/') && !str_starts_with($n, '//')) ? $n : '/account.php';
+}
+
+/* ---------- throttling: at most 8 failed logins per IP per 15 minutes ---------- */
+function too_many_attempts(): bool {
+  $st = db()->prepare('SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND at > ?');
+  $st->execute([$_SERVER['REMOTE_ADDR'] ?? '', time() - 900]);
+  return $st->fetchColumn() >= 8;
+}
+function record_failed_attempt(): void {
+  db()->prepare('INSERT INTO login_attempts (ip, at) VALUES (?, ?)')->execute([$_SERVER['REMOTE_ADDR'] ?? '', time()]);
+  db()->prepare('DELETE FROM login_attempts WHERE at < ?')->execute([time() - 86400]);
+}
+
+/* ---------- Stripe (plain HTTPS, no libraries needed) ---------- */
+function stripe(string $method, string $path, array $params = []): array {
+  $ch = curl_init('https://api.stripe.com/v1/' . $path . ($method === 'GET' && $params ? '?' . http_build_query($params) : ''));
+  curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_USERPWD => STRIPE_SECRET_KEY . ':',
+    CURLOPT_CUSTOMREQUEST => $method,
+    CURLOPT_TIMEOUT => 30,
+  ]);
+  if ($method !== 'GET') curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($params));
+  $body = curl_exec($ch);
+  $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+  $data = json_decode((string)$body, true) ?: [];
+  if ($code >= 400 || !$data) {
+    error_log('Stripe error ' . $code . ': ' . $body);
+    throw new RuntimeException('Payment service error');
+  }
+  return $data;
+}
+function stripe_customer_for(array $u): string {
+  if ($u['stripe_customer_id']) return $u['stripe_customer_id'];
+  $c = stripe('POST', 'customers', ['email' => $u['email'], 'metadata' => ['user_id' => $u['id']]]);
+  db()->prepare('UPDATE users SET stripe_customer_id = ? WHERE id = ?')->execute([$c['id'], $u['id']]);
+  return $c['id'];
+}
+function apply_subscription(array $sub): void {
+  $end = $sub['current_period_end'] ?? ($sub['items']['data'][0]['current_period_end'] ?? null);
+  db()->prepare('UPDATE users SET sub_id = ?, sub_status = ?, sub_period_end = ? WHERE stripe_customer_id = ?')
+    ->execute([$sub['id'], $sub['status'], $end, $sub['customer']]);
+}
+
+/* ---------- page layout ---------- */
+function page_top(string $title): void {
+  $u = current_user();
+  echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    . '<title>' . h($title) . ' · ' . SITE_NAME . '</title>'
+    . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+    . '<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">'
+    . '<link rel="stylesheet" href="/assets/site.css"></head><body><div class="wrap">'
+    . '<nav><a class="brand" href="/"><i>12</i>In All Twelve</a><div class="navlinks">'
+    . '<a href="/chord-map/">Chord map</a>'
+    . ($u ? '<a href="/account.php">Account</a><form method="post" action="/logout.php" class="inline">' . csrf_field() . '<button class="link">Log out</button></form>'
+          : '<a href="/login.php">Log in</a><a class="btn sm" href="/signup.php">Join</a>')
+    . '</div></nav><main class="narrow">';
+}
+function page_bottom(): void {
+  echo '</main><footer><span>© ' . date('Y') . ' In All Twelve</span></footer></div></body></html>';
+}
+function notice(?string $msg, string $kind = 'err'): string {
+  return $msg ? '<p class="notice ' . $kind . '">' . h($msg) . '</p>' : '';
+}

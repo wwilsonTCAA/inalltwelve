@@ -1,0 +1,25 @@
+-- Run once in phpMyAdmin (Bluehost cPanel > Databases > phpMyAdmin) on the site's database.
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  stripe_customer_id VARCHAR(64) NULL UNIQUE,
+  sub_id VARCHAR(64) NULL,
+  sub_status VARCHAR(32) NOT NULL DEFAULT 'none',
+  sub_period_end INT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS password_resets (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at INT UNSIGNED NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  ip VARCHAR(45) NOT NULL,
+  at INT UNSIGNED NOT NULL,
+  INDEX (ip, at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

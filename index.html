@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>In All Twelve · See every chord on the neck, in every key</title>
+<meta name="description" content="In All Twelve is an interactive music theory site for guitar. See every chord inside each CAGED shape, build progressions, and practice them in all twelve keys. Bass guitar coming soon.">
+<meta property="og:title" content="In All Twelve">
+<meta property="og:description" content="See every chord on the neck, in every key. Interactive music theory for guitar, with bass coming soon.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233A2921'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' text-anchor='middle' fill='%23E3A94C'%3E12%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ECEDE8; --surface:#FAFAF6; --ink:#1B212B; --ink-soft:#4A515C; --muted:#646B72; --line:#CDD0C8;
+  --accent:#A5691A; --neck:#3A2921; --fret:#CBC3B3; --inlay:#EAE3D3;
+  --shC:#3664AE; --shA:#C0571F; --shG:#358745; --shE:#8545AD; --shD:#A3861A;
+  --f-display:'Young Serif',Georgia,serif; --f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif; --f-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#14161A; --surface:#1C1F25; --ink:#E9E7E0; --ink-soft:#B9BCC2; --muted:#959BA3; --line:#343943;
+  --accent:#E3A94C; --neck:#2B1E18; --fret:#A79F90; --inlay:#DDD5C4;
+  --shC:#76A0E4; --shA:#F08D57; --shG:#6FC27E; --shE:#BB89DC; --shD:#DCBF52;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body)}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 21px var(--f-display)}
+.brand i{width:30px;height:30px;border-radius:7px;background:var(--neck);color:var(--accent);display:grid;place-items:center;font:normal 14px var(--f-display)}
+.navlinks{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:center;font-weight:500;font-size:15px}
+.navlinks a{text-decoration:none;color:var(--ink-soft)}
+.navlinks a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:600 15px var(--f-body);border-radius:10px;padding:12px 20px;border:1px solid var(--ink);background:var(--ink);color:var(--surface)}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.btn.sm{padding:8px 14px;font-size:14px}
+.navlinks .btn{color:var(--surface)}
+.btn:hover{opacity:.88}
+.hero{padding:48px 0 28px;display:grid;gap:36px}
+.eyebrow{font:600 12px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+h1{font:400 clamp(38px,6.4vw,72px)/1.02 var(--f-display);margin:10px 0 0;letter-spacing:-.015em;max-width:15ch;text-wrap:balance}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--ink-soft);max-width:58ch;margin:18px 0 0}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.neckcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 18px 10px;overflow-x:auto}
+.neck{display:block;width:100%;min-width:720px;height:auto}
+.neckcap{font-size:13px;color:var(--muted);margin:6px 2px 4px}
+section{padding:56px 0}
+h2{font:400 clamp(28px,3.6vw,40px)/1.1 var(--f-display);margin:0;text-wrap:balance}
+.sub{color:var(--ink-soft);max-width:60ch;margin:12px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:32px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{font:400 21px var(--f-display);margin:12px 0 6px}
+.card p{margin:0;color:var(--ink-soft);font-size:15px}
+.sw{width:34px;height:34px;border-radius:999px;background:var(--k);color:#fff;display:grid;place-items:center;font:700 14px var(--f-body)}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin-top:28px}
+.step{border-top:2px solid var(--ink);padding-top:14px}
+.step b{font:600 13px var(--f-mono);color:var(--accent)}
+.step h3{font:400 20px var(--f-display);margin:6px 0 4px}
+.step p{margin:0;color:var(--ink-soft);font-size:15px}
+.band{background:var(--neck);color:#F3EFE6;border-radius:20px;padding:44px clamp(22px,5vw,56px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:center}
+.band h2{color:#F3EFE6}
+.band .sub{color:#D6CFC2}
+.inst{display:flex;flex-direction:column;gap:12px}
+.inst div{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid rgba(234,227,211,.28);border-radius:12px;padding:14px 18px;font-weight:600}
+.pill{font:600 11px var(--f-body);letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:#E3A94C;color:#1B212B}
+.pill.soon{background:none;color:#D6CFC2;border:1px solid rgba(234,227,211,.4)}
+.plan{max-width:560px;margin:32px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px;text-align:center}
+.plan .price{font:400 44px var(--f-display);margin:8px 0 2px}
+.plan ul{list-style:none;padding:0;margin:20px 0 24px;text-align:left;display:grid;gap:8px}
+.plan li{padding-left:26px;position:relative;color:var(--ink-soft)}
+.plan li::before{content:'';position:absolute;left:4px;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.center{text-align:center}.center .sub{margin-left:auto;margin-right:auto}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 40px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media (max-width:640px){.navlinks a:not(.btn){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="/"><i>12</i>In All Twelve</a>
+    <div class="navlinks">
+      <a href="#tools">Tools</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="/login.php">Log in</a>
+      <a class="btn sm" href="/signup.php">Join</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Music theory for guitar</div>
+      <h1>See every chord on the neck, in all twelve keys.</h1>
+      <p class="lede">In All Twelve maps the harmony of any key onto the fretboard. Pick a key and a CAGED shape, and every chord in that key appears right where your hand already is. Build progressions, hear them, and move them anywhere on the neck.</p>
+      <div class="ctas">
+        <a class="btn" href="/chord-map/">Try the CAGED chord map</a>
+        <a class="btn ghost" href="#pricing">See membership</a>
+      </div>
+    </div>
+    <figure class="neckcard" style="margin:0">
+      <svg class="neck" id="heroNeck" viewBox="0 0 900 190" role="img" aria-label="Guitar neck showing the five CAGED shapes in C major"></svg>
+      <figcaption class="neckcap">The five CAGED shapes in C major. Each one holds all seven chords of the key.</figcaption>
+    </figure>
+  </header>
+
+  <section id="tools">
+    <h2>Tools that think the way you play</h2>
+    <p class="sub">Theory sticks when you can see it under your fingers. Every tool on In All Twelve starts from the fretboard.</p>
+    <div class="grid">
+      <div class="card"><div class="sw" style="--k:var(--shC)">C</div><h3>CAGED chord map</h3><p>All seven chords of any major, minor or blues key, voiced inside each of the five CAGED boxes, with roots, chord tones and color tones marked.</p></div>
+      <div class="card"><div class="sw" style="--k:var(--shA)">A</div><h3>Progression builder</h3><p>Lay out changes on a real-book style chart. They save as numerals, so a progression plays in any key you choose.</p></div>
+      <div class="card"><div class="sw" style="--k:var(--shG)">G</div><h3>7ths, 9ths and 13ths</h3><p>Switch from triads to sevenths to jazz color in one tap, and see which extensions suit each chord in the key.</p></div>
+      <div class="card"><div class="sw" style="--k:var(--shE)">E</div><h3>Play-along songs</h3><p>Changes-only charts with a beat clock that moves the neck bar by bar, so you practice positions while the tune plays.</p></div>
+      <div class="card"><div class="sw" style="--k:var(--shD)">D</div><h3>Hear every grip</h3><p>Strum any chord or a whole progression with recorded jazz or nylon guitar, at your own tempo.</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><b>01</b><h3>Pick a key</h3><p>Major, minor or blues, in all twelve keys. Harmonic minor is one switch away.</p></div>
+      <div class="step"><b>02</b><h3>Pick a shape</h3><p>Choose one of the five CAGED boxes. Every chord in the key is voiced inside it.</p></div>
+      <div class="step"><b>03</b><h3>Play the changes</h3><p>Build a progression, then move it box to box until the whole neck feels like home.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="band">
+      <div>
+        <h2>Guitar first. Bass is next.</h2>
+        <p class="sub">The same map of the neck, built for four strings: root movement, arpeggios and walking lines in every key.</p>
+      </div>
+      <div class="inst">
+        <div>Guitar <span class="pill">Available now</span></div>
+        <div>Bass guitar <span class="pill soon">Coming soon</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="center">
+    <h2>One membership, every tool</h2>
+    <p class="sub">A membership gives you ongoing access to the whole site, and to every new tool as it arrives.</p>
+    <div class="plan">
+      <div class="eyebrow">Membership</div>
+      <div class="price">Opening soon</div>
+      <ul>
+        <li>The full CAGED chord map in every key</li>
+        <li>Saved progressions that follow you to every device</li>
+        <li>Play-along song charts</li>
+        <li>Bass guitar tools when they launch</li>
+      </ul>
+      <a class="btn" href="/signup.php">Create your account</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>© <span id="yr">2026</span> In All Twelve</span>
+    <span>inalltwelve.com</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  document.getElementById('yr').textContent=new Date().getFullYear();
+  // Decorative neck: 15 frets, five CAGED boxes for C major
+  var svg=document.getElementById('heroNeck'),NX=40,FW=56,NT=58,SS=20,FN=15,g='';
+  var boxes=[['C',0,3,'shC'],['A',2,5,'shA'],['G',4,8,'shG'],['E',7,10,'shE'],['D',9,13,'shD']];
+  var x0=function(f){return f<=0?NX-26:NX+(f-1)*FW},x1=function(f){return NX+f*FW};
+  boxes.forEach(function(b,i){var x=x0(b[1]),w=x1(b[2])-x,y=4+(i%2)*24;
+    g+='<rect x="'+(x+1)+'" y="'+y+'" width="'+(w-2)+'" height="20" rx="10" style="fill:var(--'+b[3]+')"/>'+
+       '<text x="'+(x+w/2)+'" y="'+(y+14.5)+'" text-anchor="middle" style="fill:#fff;font:600 11px var(--f-body)">'+b[0]+' shape</text>';});
+  g+='<rect x="'+NX+'" y="'+(NT-8)+'" width="'+(FN*FW)+'" height="'+(SS*5+16)+'" rx="2" style="fill:var(--neck)"/>';
+  [3,5,7,9,15].forEach(function(f){g+='<circle cx="'+(NX+(f-.5)*FW)+'" cy="'+(NT+SS*2.5)+'" r="5" style="fill:var(--inlay);opacity:.35"/>';});
+  [1.5,3.5].forEach(function(k){g+='<circle cx="'+(NX+11.5*FW)+'" cy="'+(NT+SS*k)+'" r="5" style="fill:var(--inlay);opacity:.35"/>';});
+  for(var f=1;f<=FN;f++)g+='<line x1="'+(NX+f*FW)+'" x2="'+(NX+f*FW)+'" y1="'+(NT-8)+'" y2="'+(NT+SS*5+8)+'" style="stroke:var(--fret);stroke-width:2"/>';
+  g+='<line x1="'+NX+'" x2="'+NX+'" y1="'+(NT-9)+'" y2="'+(NT+SS*5+9)+'" style="stroke:var(--inlay);stroke-width:5"/>';
+  for(var s=0;s<6;s++)g+='<line x1="'+(NX-30)+'" x2="'+(NX+FN*FW)+'" y1="'+(NT+s*SS)+'" y2="'+(NT+s*SS)+'" style="stroke:var(--fret);stroke-width:'+(0.8+s*0.3)+'"/>';
+  // C major triad tones (C E G) on each string, colored by the box they sit in
+  var tuning=[64,59,55,50,45,40],tone={0:'R',4:'3',7:'5'};
+  for(s=0;s<6;s++)for(f=0;f<=FN;f++){var pc=(tuning[s]+f)%12;if(!(pc in tone))continue;
+    var bx=null;boxes.forEach(function(b){if(!bx&&f>=b[1]&&f<=b[2])bx=b;});if(!bx)continue;
+    var cx=f===0?NX-13:NX+(f-.5)*FW,cy=NT+s*SS,r=tone[pc]==='R';
+    if(r)g+='<circle cx="'+cx+'" cy="'+cy+'" r="10.5" style="fill:none;stroke:var(--accent);stroke-width:2.2"/>';
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="8" style="fill:var(--'+bx[3]+')"/><text x="'+cx+'" y="'+(cy+3.5)+'" text-anchor="middle" style="fill:#fff;font:700 9px var(--f-mono)">'+tone[pc]+'</text>';}
+  for(f=0;f<=FN;f++)g+='<text x="'+(f===0?NX-13:NX+(f-.5)*FW)+'" y="'+(NT+SS*5+26)+'" text-anchor="middle" style="fill:var(--muted);font:500 10px var(--f-mono)">'+f+'</text>';
+  svg.innerHTML=g;
+})();
+</script>
+</body>
+</html>
