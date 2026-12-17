@@ -2,7 +2,11 @@ DirectoryIndex index.html index.php
 Options -Indexes
 # Send inall12.com and www to the main address over HTTPS
 RewriteEngine On
-RewriteCond %{HTTP_HOST} !^inalltwelve\.com$ [NC,OR]
+# (the temporary mybluehost.me address is left alone so the site can be tested before the domain is connected)
+RewriteCond %{HTTP_HOST} (^|\.)inall(twelve|12)\.com$ [NC]
+RewriteCond %{HTTP_HOST} !^inalltwelve\.com$ [NC]
+RewriteRule ^ https://inalltwelve.com%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTP_HOST} ^inalltwelve\.com$ [NC]
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://inalltwelve.com%{REQUEST_URI} [L,R=301]
 <FilesMatch "^\.|\.(sql|md)$">
