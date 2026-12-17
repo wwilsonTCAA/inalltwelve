@@ -62,5 +62,6 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 1. **Stripe.** Create the account, a Product with a monthly Price, a webhook to `https://inalltwelve.com/stripe-webhook.php` (events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`), and turn on the customer portal. Then put the three values in `config.local.php`. Start in test mode.
 2. **Monthly price.** Not decided yet.
 3. **Email.** Password-reset mail is sent with PHP `mail()` from `no-reply@inalltwelve.com`. Test that it arrives, and consider creating that mailbox in Bluehost so replies don't bounce.
-4. **Design pass** on the homepage and account pages.
-5. **Bass guitar tools** (later).
+4. **Design guide and redesign.** Will wants a new style guide; the current look is a placeholder. That work happens in its own thread.
+5. **Mobile app version.** An app alongside the website, sharing the same accounts and membership (Stripe).
+6. **Bass guitar tools** (later).
