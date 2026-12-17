@@ -1,0 +1,61 @@
+/* In All Twelve design tokens. The one source of truth for colors and type.
+   See docs/STYLE-GUIDE.md. Light theme = "Lead sheet", dark theme = "Night session".
+   The dark theme follows the device setting; <html data-theme="light|dark"> forces one. */
+:root{
+  /* Lead sheet (light) */
+  --bg:#F7F1E7;        /* Maple paper */
+  --surface:#FFFCF6;   /* Card */
+  --ink:#2A1E17;       /* Rosewood ink */
+  --ink-soft:#66564A;
+  --muted:#6F5F52;
+  --line:#E2D5C2;
+  --grid:#B9A994;
+  --accent:#A9501F;    /* Tobacco: main buttons, root notes */
+  --on-accent:#FFFFFF;
+  --second:#2E6B5A;    /* Deep seafoam: chord tones, success */
+  --ext:#2E6B5A;
+  --borrow:#B1335A;
+  --err:#B1335A;
+  --ok:#2E6B5A;
+  --dot-text:#FFFCF6;
+  --on-shape:#FFFFFF;
+  --neck:#3A2921; --fret:#CBC3B3; --inlay:#EAE3D3;
+  --shC:#3664AE; --shA:#C0571F; --shG:#358745; --shE:#8545AD; --shD:#A3861A;
+  --f-display:'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-body:'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --radius:12px; --radius-card:16px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    /* Night session (dark) */
+    --bg:#17120F;      /* Rosewood */
+    --surface:#221A15; /* Ebony */
+    --ink:#F4EADC;     /* Maple cream */
+    --ink-soft:#C2B4A4;
+    --muted:#A89A8B;
+    --line:#3D3129;
+    --grid:#5E4F43;
+    --accent:#E8A94A;  /* Honey */
+    --on-accent:#1E1408;
+    --second:#8DCBB0;  /* Seafoam */
+    --ext:#8DCBB0;
+    --borrow:#EC7D9C;
+    --err:#EC7D9C;
+    --ok:#8DCBB0;
+    --dot-text:#17120F;
+    --on-shape:#17120F;
+    --neck:#2B1E18; --fret:#A79F90; --inlay:#DDD5C4;
+    --shC:#76A0E4; --shA:#F08D57; --shG:#6FC27E; --shE:#BB89DC; --shD:#DCBF52;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17120F; --surface:#221A15; --ink:#F4EADC; --ink-soft:#C2B4A4; --muted:#A89A8B; --line:#3D3129; --grid:#5E4F43;
+  --accent:#E8A94A; --on-accent:#1E1408; --second:#8DCBB0; --ext:#8DCBB0; --borrow:#EC7D9C; --err:#EC7D9C; --ok:#8DCBB0;
+  --dot-text:#17120F; --on-shape:#17120F;
+  --neck:#2B1E18; --fret:#A79F90; --inlay:#DDD5C4;
+  --shC:#76A0E4; --shA:#F08D57; --shG:#6FC27E; --shE:#BB89DC; --shD:#DCBF52;
+  color-scheme:dark;
+}
