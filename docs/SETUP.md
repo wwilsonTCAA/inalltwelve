@@ -1,0 +1,66 @@
+# In All Twelve: how everything is set up
+
+The record of what runs where, as set up on Dec 17, 2026. No passwords or keys belong in this file. They live only in Bluehost, GitHub secrets, and `app/config.local.php` on the server.
+
+## At a glance
+
+| Piece | Where | Notes |
+|---|---|---|
+| Code | GitHub, `wwilsonTCAA/inalltwelve` (private), branch `main` | Every push to `main` deploys |
+| Hosting | Bluehost **Starter** shared hosting, account 53218498, data center Ashburn | cPanel home `/home1/qybsibmy`, site files in `public_html` |
+| Main address | https://inalltwelve.com | Served through Bluehost's security layer |
+| Second domain | inall12.com | cPanel alias of `public_html`; `.htaccess` sends it to https://inalltwelve.com |
+| Temporary address | https://qyb.sib.mybluehost.me | cPanel "Main Domain"; still serves the site, not redirected |
+| Database | MySQL `qybsibmy_inalltwelve`, user `qybsibmy_wilsonadmin` | Tables: `users`, `password_resets`, `login_attempts` |
+| Payments | Stripe, **not set up yet** | Until it is, the chord map is free and Subscribe is hidden |
+| Domains registered | inalltwelve.com, inall12.com at Bluehost | Both expire **Dec 17, 2028**, autorenew on |
+
+## Deploys
+
+- `.github/workflows/deploy.yml` uploads the repository to Bluehost over FTPS on every push to `main`. You can also run it by hand from the repository's **Actions** tab, under **Deploy to Bluehost**, then **Run workflow**.
+- The FTP account is `deployIA12@qyb.sib.mybluehost.me`, limited to `public_html`. It was created in Bluehost under Websites > Manage Site > Files & Access > FTP.
+- The GitHub secrets (Settings > Secrets and variables > Actions) are `FTP_SERVER` = `qyb.sib.mybluehost.me`, `FTP_USERNAME`, `FTP_PASSWORD`, and `FTP_DIR` = `/`.
+- Not uploaded: `.github/`, `README.md`, and `app/config.local.php`.
+- A deploy only changes files that are in the repository. It never touches `app/config.local.php`.
+
+## The settings file (server only)
+
+`public_html/app/config.local.php` was created by hand in cPanel File Manager. It holds:
+
+- `site_url`, which should be `https://inalltwelve.com`
+- the database name, user, and password
+- the Stripe secret key, webhook secret, and price id (all `not-set-yet` for now)
+- `mail_from`
+- `chord_map_free`
+
+The template is `app/config.local.example.php`. If this file is lost, the site shows "Site is not configured yet." To fix that, recreate it from the template and re-enter the database password.
+
+## Site map
+
+- `/`: homepage (`index.html`, static)
+- `/chord-map/`: the CAGED chord map. `index.php` serves `app.html`; direct requests for `app.html` are blocked
+- `/signup.php`, `/login.php`, `/logout.php`, `/forgot.php`, `/reset.php`, `/account.php`: accounts
+- `/subscribe.php`, `/billing.php`, `/stripe-webhook.php`: Stripe, inactive until it's configured
+- `/app/`: shared PHP, config, and schema; blocked from the web
+
+## Who can use the chord map
+
+- Stripe not configured: everyone.
+- Stripe configured: only members whose subscription is `active` or `trialing`. Anyone else is sent to sign up or to their account page.
+- `'chord_map_free' => true` in the settings file opens it to everyone at any time.
+
+## Bluehost notes learned the hard way
+
+- The new Bluehost dashboard hides most tools. cPanel is under **Hosting > My Plans > cPanel**.
+- To add a domain to the site, use **cPanel > Domains > Create A New Domain** and keep "Share document root" checked.
+- In phpMyAdmin, click the database in the left sidebar before running SQL. Otherwise you get "No database selected."
+- Bluehost puts a bot check ("Just a moment…" / `humans_` cookie) in front of PHP pages and the main domain, so automated checks from outside get 403 or 409. Real browsers are fine.
+- Database and FTP usernames get the account prefix `qybsibmy_`.
+
+## Still to do
+
+1. **Stripe.** Create the account, a Product with a monthly Price, a webhook to `https://inalltwelve.com/stripe-webhook.php` (events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`), and turn on the customer portal. Then put the three values in `config.local.php`. Start in test mode.
+2. **Monthly price.** Not decided yet.
+3. **Email.** Password-reset mail is sent with PHP `mail()` from `no-reply@inalltwelve.com`. Test that it arrives, and consider creating that mailbox in Bluehost so replies don't bounce.
+4. **Design pass** on the homepage and account pages.
+5. **Bass guitar tools** (later).

@@ -22,4 +22,6 @@ jobs:
             **/.git*/**
             .github/**
             README.md
+            CLAUDE.md
+            docs/**
             app/config.local.php

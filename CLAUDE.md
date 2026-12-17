@@ -1,0 +1,10 @@
+# In All Twelve
+
+Music theory site for guitar (bass later) at https://inalltwelve.com. Read `docs/SETUP.md` first: it records hosting, domains, deploys, database and what is still to do.
+
+- Plain static HTML + PHP 8 + MySQL on Bluehost shared hosting (Apache). No build step, no Composer; Stripe is called with curl in `app/bootstrap.php`.
+- Pushing to `main` deploys to Bluehost over FTPS (`.github/workflows/deploy.yml`). Treat a push as a production release.
+- Never commit secrets. They live only in `app/config.local.php` on the server and in GitHub Actions secrets.
+- The chord map is one large file, `chord-map/app.html` (originally a Claude artifact). Edit it surgically.
+- Lint PHP with `php -l` before pushing. A local test needs MariaDB and `php -S`; create `app/config.local.php` from the example for that and don't commit it.
+- Keep `docs/SETUP.md` up to date when hosting, domains or settings change.
