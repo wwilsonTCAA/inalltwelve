@@ -5,6 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css">
+<script>try{var t=localStorage.getItem("iat-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Layout: rosewood neck overview as the hero (five CAGED boxes as clickable bands), chord row above it; below, either the box's seven chords or the progression chart, both voiced in the selected box */
 *{box-sizing:border-box}
@@ -295,62 +296,167 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .fgn{fill:var(--muted);font:500 8.5px var(--f-mono);text-anchor:middle}
 .nk-lgh{fill:var(--neck);stroke:var(--inlay);stroke-width:1.5;stroke-dasharray:3 2.5}
 .nk-lgt{fill:var(--inlay);font:700 8px var(--f-mono);text-anchor:middle;dominant-baseline:central}
+
+/* App-first layout (Dec 2026). The page is built like an app screen: a slim app bar with the key, one "stage" card
+   holding the chord strip and the neck (the neck sizes itself to the screen), and one work area below. Settings and
+   help open over the page instead of taking room on it. */
+body{min-height:100dvh}
+.wrap{max-width:1600px;padding-block:14px 48px;gap:14px;padding-left:max(12px, env(safe-area-inset-left, 0px));padding-right:max(12px, env(safe-area-inset-right, 0px))}
+@media (min-width:900px){.wrap{padding-left:max(24px, env(safe-area-inset-left, 0px));padding-right:max(24px, env(safe-area-inset-right, 0px))}}
+.seg button{min-height:36px}
+.lbl{display:block}
+
+/* app bar */
+.appbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 90%, transparent);-webkit-backdrop-filter:saturate(1.2) blur(12px);backdrop-filter:saturate(1.2) blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top, 0px)}
+@media (max-width:719px),(max-height:639px){.appbar{position:static}}
+.appbar-in{max-width:1600px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));min-height:60px}
+@media (min-width:900px){.appbar-in{padding-left:max(24px, env(safe-area-inset-left, 0px));padding-right:max(24px, env(safe-area-inset-right, 0px))}}
+.crumb{display:flex;align-items:center;gap:4px;min-width:0}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;color:var(--muted);text-decoration:none;font:600 14px var(--f-body);white-space:nowrap;padding-right:6px}
+.back svg{width:18px;height:18px;flex:none}
+.back span::after{content:'/';margin-left:10px;color:var(--line)}
+.back:hover{color:var(--ink)}
+.appbar h1{font-size:19px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;text-wrap:nowrap}
+.keybar{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:2px}
+.keybar::-webkit-scrollbar{display:none}
+.keybar .seg{flex-wrap:nowrap;flex:none}
+.keybar .check{white-space:nowrap;padding:0}
+.appacts{display:flex;align-items:center;gap:8px;margin-left:auto}
+.iconbtn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;min-width:40px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:600 14px var(--f-body);cursor:pointer}
+.iconbtn svg{width:18px;height:18px;flex:none}
+.iconbtn.sm{height:36px;min-width:36px;padding:0}
+.iconbtn[aria-expanded="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+@media (hover:hover) and (pointer:fine){.iconbtn:hover{background:color-mix(in srgb, var(--ink) 6%, var(--surface))}}
+@media (max-width:1259px){.keybar{order:3;flex-basis:100%;justify-content:flex-start}}
+@media (max-width:600px){.iconbtn .t,.back span{display:none}.iconbtn{padding:0}.appbar h1{font-size:17px}.sndst{display:none}}
+
+/* stage: chord strip + neck in one card */
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.stagebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.stagebar .neckcap{flex:1 1 360px;text-align:right;line-height:1.4}
+@media (max-width:899px){.stagebar .neckcap{text-align:left}}
+.seg.fns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr);width:100%;flex-wrap:nowrap;overflow-x:auto;background:var(--bg);scrollbar-width:thin}
+.seg.fns .fncol{min-width:76px}
+.seg.fns .fnb{padding:8px 6px 6px;border-radius:0}
+.seg.fns .fn-rn{font-size:22px}
+.seg.fns .fn-nm{font-size:12px}
+.seg.fns .fnb[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg.fns .fnb[aria-pressed="true"] .fn-nm{opacity:.9}
+.seg.fns .vpick{gap:4px;padding:6px 6px 8px}
+.seg.fns .vpick button{min-width:28px;height:28px;min-height:0;font-size:12px;background:var(--surface)}
+.neckbox{background:none;border:0;border-radius:0;padding:0;position:relative}
+.neckscroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.neck{min-width:0}
+#neck{margin:0 auto;max-width:none}
+.grip{height:16px;margin:2px auto -4px;width:120px;cursor:ns-resize;touch-action:none;display:grid;place-items:center;border-radius:8px}
+.grip::before{content:'';width:44px;height:5px;border-radius:3px;background:var(--grid);transition:background .15s}
+.grip:hover::before,.grip:focus-visible::before,.grip.drag::before{background:var(--accent)}
+.grip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.neckbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border-top:1px solid var(--line);padding-top:10px}
+.neckbar .tabs{gap:6px}
+.tab{min-height:36px}
+.neckview{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
+.zoomctl button{min-width:40px;font-size:15px}
+.zoomctl #zoomFit{font-size:13px}
+.multi{margin-top:2px}
+@media (max-width:600px){.neckbar .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.neckbar .tab{flex:none}.neckview{margin-left:0;width:100%;justify-content:space-between}.seg.fns .fn-rn{font-size:19px}}
+
+/* work area under the stage */
+.work{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.workhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.workhead h2{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em;font-size:22px;line-height:1.15;margin:0 auto 0 0}
+.workhead h2 .fr{font:500 14px var(--f-mono);color:var(--muted);margin-left:6px}
+.worksub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px}
+.worksub p{margin:0;color:var(--muted);font-size:13.5px;max-width:90ch;flex:1 1 420px}
+.legend{gap:6px 16px}
+
+/* settings sheet and help dialog */
+.sheet{position:fixed;z-index:40;top:72px;right:max(16px, env(safe-area-inset-right, 0px));width:min(380px, calc(100vw - 24px));max-height:calc(100dvh - 88px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px;display:flex;flex-direction:column;gap:16px;box-shadow:0 16px 48px rgba(0,0,0,.28)}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheethead h2{font-family:var(--f-display);font-weight:800;font-size:19px;letter-spacing:-.01em;margin:0}
+.sheet .check{padding:6px 0}
+.sheet .vol{margin-top:8px}.sheet .vol input{flex:1;width:auto}
+.sheet .keyhint{gap:8px 14px}
+@media (max-width:600px){.sheet{left:0;right:0;bottom:0;top:auto!important;width:auto;max-height:80dvh;border-radius:var(--radius-card) var(--radius-card) 0 0;padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))}}
+.help{width:min(860px, calc(100vw - 24px));max-height:calc(100dvh - 48px);padding:20px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface);color:var(--ink)}
+.help::backdrop{background:rgba(10,7,5,.55)}
+.help .lede{margin:8px 0 16px;color:var(--ink-soft)}
+.help .notes{border-top:1px solid var(--line);padding-top:16px}
+.help form{margin:0}
+@media (pointer:coarse){.seg button,.tab,.btn{min-height:44px}.seg.fns .vpick button{min-width:36px;height:36px}}
 </style>
 
-<div class="wrap">
-  <header>
-    <a href="/" style="font:600 13px var(--f-body);color:var(--muted);text-decoration:none">← In All Twelve</a>
-    <h1>CAGED Chord Map</h1>
-    <p class="lede">Every diatonic chord inside each of the five CAGED boxes, in any major or minor key. Build progressions, add 7ths and color tones, and see every chord voiced in the box you're playing in.</p>
-  </header>
+<header class="appbar">
+  <div class="appbar-in">
+    <nav class="crumb" aria-label="Breadcrumb"><a class="back" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>In All Twelve</span></a><h1>CAGED chord map</h1></nav>
+    <div class="keybar" role="group" aria-label="Key and scale">
+      <div class="seg" id="modes" role="group" aria-label="Scale"></div>
+      <div class="seg keys" id="keys" role="group" aria-label="Key"></div>
+      <label class="check" for="harm" id="harmWrap"><input type="checkbox" id="harm"> Harmonic minor</label>
+    </div>
+    <div class="appacts">
+      <span class="sndst" id="sndStatus" aria-live="polite"></span>
+      <button type="button" class="iconbtn" id="setBtn" aria-expanded="false" aria-controls="setSheet" title="Display and sound settings"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h8M15 5.5h2M3 14.5h2M9 14.5h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="13" cy="5.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="14.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="t">Settings</span></button>
+      <button type="button" class="iconbtn" id="helpBtn" aria-haspopup="dialog" title="How the map works"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.9 7.8a2.2 2.2 0 1 1 3 2.1c-.6.3-.9.7-.9 1.4v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.1" fill="currentColor"/></svg><span class="t">Help</span></button>
+    </div>
+  </div>
+</header>
 
-  <section class="controls" aria-label="Settings">
-    <div class="ctl row">
-      <div class="keyline">
-        <div class="ctl"><span class="lbl" id="sl">Scale</span><div class="seg" id="modes" role="group" aria-labelledby="sl"></div></div>
-        <div class="ctl"><span class="lbl" id="kl">Key</span><div class="seg keys" id="keys" role="group" aria-labelledby="kl"></div></div>
-        <label class="check" for="harm" id="harmWrap" style="align-self:flex-end"><input type="checkbox" id="harm"> Harmonic minor (V and vii°)</label>
+<div class="sheet" id="setSheet" role="dialog" aria-label="Settings" hidden>
+  <div class="sheethead"><h2>Settings</h2><button type="button" class="iconbtn sm" id="setClose" aria-label="Close settings"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+  <div class="ctl"><span class="lbl" id="ll">Dot labels</span><div class="seg" id="labels" role="group" aria-labelledby="ll"></div></div>
+  <div class="ctl"><span class="lbl">On the neck</span>
+    <label class="check" for="ghost"><input type="checkbox" id="ghost"> Show scale tones</label>
+    <label class="check" for="alsoct"><input type="checkbox" id="alsoct"> Fill in the chord's other tones</label>
+  </div>
+  <div class="ctl"><span class="lbl" id="sndl">Sound</span><div class="seg" id="tones" role="group" aria-labelledby="sndl"></div>
+    <label class="vol" for="vol"><span class="lbl">Volume</span><input type="range" id="vol" min="0" max="1" step="0.05"></label></div>
+  <div class="ctl"><span class="lbl" id="thl">Theme</span><div class="seg" id="themes" role="group" aria-labelledby="thl"></div></div>
+  <div class="ctl keyhelp"><span class="lbl">Keyboard</span>
+    <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>[</kbd> <kbd>]</kbd> CAGED box</span><span><kbd>Space</kbd> strum</span></div></div>
+</div>
+
+<main class="wrap">
+  <section class="stage" aria-label="Chords and fretboard">
+    <div class="stagebar">
+      <div class="seg" id="presets" role="group" aria-label="Chord type"></div>
+      <span class="neckcap" id="neckCap"></span>
+    </div>
+    <div class="seg fns" id="fns" role="group" aria-label="Show on the neck"></div>
+    <div class="neckbox" aria-label="Fretboard">
+      <div class="neckscroll"><svg class="neck" id="neck" role="img" aria-label="Fretboard with the five CAGED positions"></svg></div>
+      <div class="grip" id="neckGrip" role="slider" tabindex="0" aria-label="Fretboard size" aria-valuemin="50" aria-valuemax="250" aria-valuenow="100" title="Drag to make the fretboard bigger or smaller. Double-click to fit the screen."></div>
+    </div>
+    <section class="multi" id="multi" hidden aria-label="Selected chords side by side"></section>
+    <div class="neckbar">
+      <div class="tabs" id="tabs" role="group" aria-label="CAGED box"></div>
+      <div class="neckview">
+        <div class="seg" id="neckmode" role="group" aria-label="Neck view"></div>
+        <div class="seg zoomctl" role="group" aria-label="Fretboard size">
+          <button type="button" id="zoomOut" aria-label="Smaller fretboard">−</button>
+          <button type="button" id="zoomFit" title="Fit the fretboard to the screen">Fit</button>
+          <button type="button" id="zoomIn" aria-label="Bigger fretboard">+</button>
+        </div>
       </div>
     </div>
-    <div class="ctl"><span class="lbl" id="pl">Chords</span><div class="seg" id="presets" role="group" aria-labelledby="pl"></div></div>
-    <div class="ctl"><span class="lbl" id="ll">Dot labels</span><div class="seg" id="labels" role="group" aria-labelledby="ll"></div></div>
-    <div class="ctl"><span class="lbl" id="sndl">Sound</span><div class="sndrow"><div class="seg" id="tones" role="group" aria-labelledby="sndl"></div><label class="vol" for="vol"><span class="lbl">Vol</span><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Volume"></label><span class="sndst" id="sndStatus" aria-live="polite"></span></div></div>
-    <label class="check" for="ghost"><input type="checkbox" id="ghost"> Show scale tones</label>
-    <label class="check" for="alsoct"><input type="checkbox" id="alsoct"> Fill in other chord tones on the neck</label>
-    <label class="check" for="wholescale" id="wholeWrap"><input type="checkbox" id="wholescale"> Show the scale across the whole neck (off: zoom in on the box)</label>
-    <label class="check" for="multiChk"><input type="checkbox" id="multiChk"> Show the selected chords side by side</label>
   </section>
 
-  <div class="ctl fnrow">
-    <div class="fnhead"><span class="lbl" id="fl">Show on the neck</span><span class="neckcap" id="neckCap"></span></div>
-    <div class="keyhint" aria-hidden="true"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord (1–3 in Lesson)</span><span><kbd>[</kbd> <kbd>]</kbd> CAGED box</span><span><kbd>Space</kbd> strum</span></div>
-    <div class="seg fns" id="fns" role="group" aria-labelledby="fl"></div>
-  </div>
-
-  <section class="neckbox" aria-label="Fretboard overview">
-    <div class="neckscroll"><svg class="neck" id="neck" role="img" aria-label="Fretboard with the five CAGED positions"></svg></div>
-  </section>
-  <section class="multi" id="multi" hidden aria-label="Selected chords side by side"></section>
-
-  <div class="tabs" id="tabs" role="group" aria-label="CAGED position"></div>
-
-  <section aria-live="polite">
-    <div class="poshead">
-      <div><h2 id="posTitle"></h2><p id="posSub"></p></div>
+  <section class="work" aria-live="polite">
+    <div class="workhead">
+      <h2 id="posTitle"></h2>
+      <div class="seg" id="views" role="group" aria-label="View"></div>
+      <button class="btn" id="playAll" type="button"></button>
+    </div>
+    <div class="worksub">
+      <p id="posSub"></p>
+      <div class="legend">
+        <span class="k-root"><i></i>Root</span>
+        <span class="k-ct"><i></i>Chord tone (3, 5, 7)</span>
+        <span class="k-ext"><i></i>Color tone (6, 9, 11, 13, sus)</span>
+        <span class="k-bor"><i></i>Outside the key</span>
+      </div>
     </div>
   </section>
-
-  <div class="viewbar">
-    <div class="seg" id="views" role="group" aria-label="View"></div>
-    <button class="btn" id="playAll" type="button"></button>
-  </div>
-
-  <div class="legend">
-    <span class="k-root"><i></i>Root</span>
-    <span class="k-ct"><i></i>Chord tone (3, 5, 7)</span>
-    <span class="k-ext"><i></i>Color tone (6, 9, 11, 13, sus)</span>
-    <span class="k-bor"><i></i>Outside the key</span>
-  </div>
 
   <div id="boxView"><div class="grid seven" id="grid"></div></div>
 
@@ -396,6 +502,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <div class="grid" id="sgrid"></div>
   </div>
 
+</main>
+
+<dialog class="help" id="helpDlg" aria-labelledby="helpTitle">
+  <div class="sheethead"><h2 id="helpTitle">How the chord map works</h2><form method="dialog"><button class="iconbtn sm" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></form></div>
+  <p class="lede">Every diatonic chord inside each of the five CAGED boxes, in any major or minor key. Build progressions, add 7ths and color tones, and see every chord voiced in the box you're playing in.</p>
   <section class="notes">
     <div><h3>The five boxes</h3><p>Each box is named for the open-chord grip the tonic chord takes inside it. In major the order cycles C, A, G, E, D up the neck. In minor the same five boxes hold the Am, Gm, Em, Dm and Cm shapes, the relative major's boxes seen from the minor tonic.</p></div>
     <div><h3>Reading the numerals</h3><p>Uppercase is major, lowercase is minor, ° is diminished, + is augmented. Major keys run <span class="mono">I ii iii IV V vi vii°</span>; Blues uses the three dominant chords <span class="mono">I7 IV7 V7</span> with the blues scale (1 ♭3 4 ♭5 5 ♭7) on the neck; natural minor runs <span class="mono">i ii° III iv v VI VII</span>. The harmonic minor switch raises the 7th, giving the major V and the leading-tone vii°.</p></div>
@@ -405,7 +516,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <div><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two CAGED boxes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
     <div><h3>Progressions</h3><p>Progressions are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved progressions follow you to every device.</p></div>
   </section>
-</div>
+</dialog>
 
 <script>
 (function(){
@@ -907,6 +1018,7 @@ try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
   else{const o=JSON.parse(localStorage.getItem('caged-chord-map-v1')||'null');if(o&&o.key){state.key=o.key;state.labels=o.labels||state.labels;state.ghost=!!o.ghost;}}
 }catch(e){}
 if(!MODE_NAME[state.mode])state.mode='major';
+try{if(!localStorage.getItem(SKEY)&&innerWidth<600)state.wholeScale=false;}catch(e){}
 if(!state.mbox||typeof state.mbox!=='object')state.mbox={};if(!['jazz','nylon','synth'].includes(state.tone))state.tone='jazz';if(!(state.vol>=0&&state.vol<=1))state.vol=0.8;if(!state.lvo||typeof state.lvo!=='object')state.lvo={};
 if(state.view==='lesson')state.view='box';
 if(!Array.isArray(state.lpick)||state.lpick.length!==3)state.lpick=[0,0,0];
@@ -1050,7 +1162,7 @@ function drawNeck(c,K,svgId,mini){
   {const a=pickGap(12,[3,4,2],[]),b=pickGap(12,[1,0,2],[a]);inl+=`<circle class="nk-inlay" cx="${cx(12)}" cy="${gapY(a)}" r="${rr(3.5)}"/><circle class="nk-inlay" cx="${cx(12)}" cy="${gapY(b)}" r="${rr(3.5)}"/>`;}
   g=g.replace('<!--INLAYS-->',inl);
   const svg=document.getElementById(svgId||'neck');
-  svg.setAttribute('viewBox',`${VX.toFixed(1)} 0 ${VW.toFixed(1)} ${H}`);svg.classList.toggle('zoom',Z);svg.style.maxWidth=Z&&!MINI?Math.round(470*VW/H)+'px':'';svg.innerHTML=g;
+  svg.setAttribute('viewBox',`${VX.toFixed(1)} 0 ${VW.toFixed(1)} ${H}`);svg.classList.toggle('zoom',Z);svg.innerHTML=g;if(!MINI)fitNeck();
   if(k)svg.setAttribute('aria-label',`Fretboard showing ${k.name} in the ${cur.label} shape`);
 }
 /* Side-by-side view: one zoomed neck per chord in the 'Show on the neck' row. Each panel has its own shape (defaults to
@@ -1065,7 +1177,7 @@ function multiItems(c){
 }
 function renderMulti(c){
   const box=document.getElementById('multi'),on=!!state.multi;
-  box.hidden=!on;document.querySelector('.neckbox').hidden=on;
+  box.hidden=!on;document.querySelector('.neckbox').hidden=on;{const zc=document.querySelector('.zoomctl');if(zc)zc.hidden=on;}
   if(!on){box.innerHTML='';lastMulti=[];return;}
   const items=multiItems(c),f=state.focus;lastMulti=items;
   box.innerHTML=items.map((it,n)=>{const k=it.k;if(!k)return '';const foc=f.t===it.t&&f.i===it.i,nv=k.vs.list.length;
@@ -1140,8 +1252,8 @@ function render(){
   seg(document.getElementById('labels'),[{id:'interval',name:'Intervals'},{id:'note',name:'Notes'},{id:'degree',name:'Key degrees'}],state.labels,'labels');
   document.getElementById('ghost').checked=state.scaleOn;
   document.getElementById('alsoct').checked=state.alsoCT;
-  document.getElementById('wholescale').checked=state.wholeScale;
-  document.getElementById('wholescale').disabled=!state.scaleOn;document.getElementById('wholeWrap').style.opacity=state.scaleOn?'':'.45';
+  seg(document.getElementById('neckmode'),[{id:'whole',name:'Whole neck'},{id:'box',name:'Box'},{id:'multi',name:'Side by side'}],state.multi?'multi':state.scaleOn&&state.wholeScale?'whole':'box','nmode');
+  seg(document.getElementById('themes'),[{id:'auto',name:'Device'},{id:'light',name:'Lead sheet'},{id:'dark',name:'Night session'}],themeNow(),'theme');
   document.getElementById('tabs').innerHTML=c.pos.map(p=>`<button type="button" class="tab" data-pos="${p.id}" aria-pressed="${p.id===c.cur.id}" style="--k:var(--sh${p.id})"><span class="sw">${p.label}</span>${p.label} shape <span class="fr">${p.lo}–${p.hi}</span></button>`).join('');
 
   model.box=c.funcs.map((fn,i)=>cardModel(c,{deg:fn.deg,acc:fn.acc,q:fn.q,sec:null},colorOf(fn.q,fnChoice(c,fn)),'f'+i));
@@ -1159,7 +1271,6 @@ function render(){
     const picks=n>1?k.vs.list.map((_,j)=>`<button type="button" data-valt="f:${i}:${j}" aria-pressed="${j===k.alt}" aria-label="${NUMW[i]} chord option ${NUMW[j]||j+1}" title="${esc(k.name)}, voicing ${j+1} of ${n}">${j+1}</button>`).join(''):`<span class="one">${n?'1 voicing':'none'}</span>`;
     return `<div class="fncol"><button type="button" class="fnb" data-focus="f:${i}" aria-pressed="${state.focus.t==='f'&&i===state.focus.i}" aria-label="${NUMW[i]} chord" title="Show ${esc(rnText(k.ch,k.color,c.mode))} (${esc(k.name)}) on the neck"><span class="fn-rn">${rnHtml(k.ch,k.color,c.mode)}</span><span class="fn-nm">${esc(k.name)}</span></button><div class="vpick" role="group" aria-label="Voicings for ${esc(k.name)}">${picks}</div></div>`;}).join('');
   drawNecks(c);
-  document.getElementById('multiChk').checked=!!state.multi;
 
   const invN=model.box.filter(k=>k.vs.fallback===1).length,outN=model.box.filter(k=>k.vs.fallback>=2).length;
   document.getElementById('posTitle').innerHTML=`${c.cur.label} shape <span class="fr">frets ${c.cur.lo}–${c.cur.hi}</span>`;
@@ -1470,7 +1581,9 @@ function addChord(ch){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-pos],[data-focus],[data-pfocus]');if(!b||b.disabled)return;const d=b.dataset;
-  if(d.mbox){const [key,id]=d.mbox.split(':');state.mbox[key]=id;render();const it=lastMulti.find(x=>x.key===key);if(it&&it.k&&it.k.v)strum(it.k.v.fr);}
+  if(d.nmode){state.multi=d.nmode==='multi';if(d.nmode==='whole'){state.wholeScale=true;state.scaleOn=true;}else if(d.nmode==='box')state.wholeScale=false;render();}
+  else if(d.theme){setTheme(d.theme);render();}
+  else if(d.mbox){const [key,id]=d.mbox.split(':');state.mbox[key]=id;render();const it=lastMulti.find(x=>x.key===key);if(it&&it.k&&it.k.v)strum(it.k.v.fr);}
   else if(d.mvo){const [n,j]=d.mvo.split(':').map(Number);const it=lastMulti[n];if(!it)return;if(it.t==='l')state.lvo['l'+it.i]=j;else state.alt['m'+it.i]=j;state.focus={t:it.t,i:it.i};lessonAnchor='box';render();const nt=lastMulti[n];if(nt&&nt.k&&nt.k.v)strum(nt.k.v.fr);}
   else if(d.mplay!==undefined){const it=lastMulti[+d.mplay];if(!it)return;state.focus={t:it.t,i:it.i};lessonAnchor='box';render();if(it.k&&it.k.v)strum(it.k.v.fr);}
   else if(d.lvo){const [i,j]=d.lvo.split(':').map(Number);state.lvo['l'+i]=j;state.focus={t:'l',i};lessonAnchor='box';render();const k=model.lesson[i];if(k&&k.v)strum(k.v.fr);}
@@ -1578,6 +1691,61 @@ document.getElementById('vol').addEventListener('input',e=>{state.vol=Math.max(0
 /* start fetching the chosen guitar on the first tap anywhere, so it's ready by the first strum */
 addEventListener('pointerdown',()=>{if(SAMPLES[state.tone])loadTone(state.tone);},{once:true,capture:true});
 document.getElementById('songSearch').addEventListener('input',e=>{state.songQ=e.target.value;renderSong(C_);});
+
+/* Fretboard sizing. The neck fits the screen on its own: as wide as the stage allows, and never so tall that the chord
+   strip and the box buttons fall off the bottom of the window. The player can make it bigger or smaller with the
+   + and - buttons or by dragging the handle under it; the size is kept as a multiple of the fitted size. */
+const NKEY='caged-neck-size-v1';
+let neckScale=1;try{const v=+localStorage.getItem(NKEY);if(v>=0.5&&v<=2.5)neckScale=v;}catch(e){}
+let neckFitW=0;
+function fitNeck(){
+  const svg=document.getElementById('neck'),box=document.querySelector('.neckbox');if(!svg||!box||box.hidden)return;
+  const vb=svg.viewBox.baseVal;if(!vb||!vb.width||!vb.height)return;
+  const ar=vb.width/vb.height,scroll=svg.parentNode,cw=scroll.clientWidth;if(!cw)return;
+  const stage=document.querySelector('.stage'),bar=document.querySelector('.appbar');
+  const barH=bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0;
+  const chrome=stage.offsetHeight-svg.getBoundingClientRect().height;
+  const availH=Math.max(170,innerHeight-barH-chrome-28);
+  const whole=!svg.classList.contains('zoom');
+  let w=Math.min(cw,Math.min(availH,whole?availH:460)*ar);
+  if(whole&&w<640)w=640;  // the whole neck stays readable on a phone; it scrolls sideways
+  neckFitW=w;
+  const fw=Math.round(w*neckScale);
+  svg.style.width=fw+'px';
+  const grip=document.getElementById('neckGrip');if(grip)grip.setAttribute('aria-valuenow',Math.round(neckScale*100));
+  const fit=document.getElementById('zoomFit');if(fit)fit.setAttribute('aria-pressed',String(Math.abs(neckScale-1)<0.01));
+  const zi=document.getElementById('zoomIn'),zo=document.getElementById('zoomOut');if(zi)zi.disabled=neckScale>=2.49;if(zo)zo.disabled=neckScale<=0.51;
+}
+function setNeckScale(s){neckScale=Math.max(0.5,Math.min(2.5,s));try{localStorage.setItem(NKEY,String(neckScale));}catch(e){}fitNeck();}
+document.getElementById('zoomIn').addEventListener('click',()=>setNeckScale(neckScale*1.15));
+document.getElementById('zoomOut').addEventListener('click',()=>setNeckScale(neckScale/1.15));
+document.getElementById('zoomFit').addEventListener('click',()=>setNeckScale(1));
+{const grip=document.getElementById('neckGrip');let y0=0,h0=0,s0=1,id=null;
+  grip.addEventListener('pointerdown',e=>{id=e.pointerId;grip.setPointerCapture(id);grip.classList.add('drag');y0=e.clientY;h0=document.getElementById('neck').getBoundingClientRect().height;s0=neckScale;e.preventDefault();});
+  grip.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const h=Math.max(60,h0+(e.clientY-y0));setNeckScale(s0*h/h0);});
+  const end=e=>{if(id!==e.pointerId)return;id=null;grip.classList.remove('drag');};
+  grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
+  grip.addEventListener('dblclick',()=>setNeckScale(1));
+  grip.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setNeckScale(neckScale*1.1);}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();setNeckScale(neckScale/1.1);}else if(e.key==='Home'){e.preventDefault();setNeckScale(1);}});}
+{let raf=0;const re=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitNeck);};addEventListener('resize',re);
+  if(window.ResizeObserver)new ResizeObserver(re).observe(document.querySelector('.stage'));}
+
+/* Settings sheet and help dialog */
+{const btn=document.getElementById('setBtn'),sh=document.getElementById('setSheet');
+  const place=()=>{const r=document.querySelector('.appbar').getBoundingClientRect();sh.style.top=Math.max(8,r.bottom+8)+'px';};
+  const open=on=>{sh.hidden=!on;btn.setAttribute('aria-expanded',String(on));if(on){place();const f=sh.querySelector('button[aria-pressed="true"],button,input');if(f)f.focus({preventScroll:true});}};
+  btn.addEventListener('click',e=>{e.stopPropagation();open(sh.hidden);});
+  document.getElementById('setClose').addEventListener('click',()=>{open(false);btn.focus();});
+  document.addEventListener('pointerdown',e=>{if(!sh.hidden&&!sh.contains(e.target)&&!btn.contains(e.target))open(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden){open(false);btn.focus();}},true);
+  addEventListener('scroll',()=>{if(!sh.hidden)place();},{passive:true});}
+{const dlg=document.getElementById('helpDlg');document.getElementById('helpBtn').addEventListener('click',()=>{if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});}
+
+/* Theme: follows the device unless the player picks one; saved on this device */
+function themeNow(){try{return localStorage.getItem('iat-theme')||'auto';}catch(e){return 'auto';}}
+function setTheme(t){try{if(t==='auto')localStorage.removeItem('iat-theme');else localStorage.setItem('iat-theme',t);}catch(e){}
+  if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;}
 
 window.__caged={sound:()=>Object.fromEntries(Object.entries(SAMPLES).map(([k,v])=>[k,v.bufs?v.bufs.size:v.failed?'failed':'none'])),positions,voicings,boxVoicings,COLORS,funcsFor,spell,pcOf,MAJ,rnText,chordPick,state:()=>state,model:()=>model,follow,formSeq,SONGS};
 render();
