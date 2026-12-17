@@ -18,7 +18,12 @@ page_top('Your account'); ?>
     <h2>Become a member</h2>
     <p>Membership gives you ongoing access to every tool on In All Twelve, and new ones as they arrive.</p>
     <?php if ($u['sub_status'] === 'past_due'): ?><p class="notice err">Your last payment didn’t go through. Update your card to keep access.</p><?php endif; ?>
+    <?php if (STRIPE_READY): ?>
     <form method="post" action="/subscribe.php" class="inline"><?= csrf_field() ?><button class="btn">Subscribe</button></form>
+    <?php else: ?>
+    <p class="muted">Memberships open soon. Until then the chord map is free to use.</p>
+    <a class="btn" href="/chord-map/">Open the chord map</a>
+    <?php endif; ?>
     <?php if ($u['stripe_customer_id']): ?><form method="post" action="/billing.php" class="inline"><?= csrf_field() ?><button class="btn ghost">Billing history</button></form><?php endif; ?>
   </div>
 <?php endif;
