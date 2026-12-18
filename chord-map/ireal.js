@@ -244,7 +244,8 @@ const STYLE_MAP=[
   [/bossa|samba|latin|salsa|cha|bolero|mambo|rhumba|merengue|calypso|baiao|partido|cumbia|son\b|afro|bossa nova/i,'bossa'],
   [/ballad|slow/i,'ballad'],
   [/waltz|jazz 3|3\/4/i,'waltz'],
-  [/funk|hip ?hop|r&b|soul|disco|smooth|motown|ska|reggae|rap|groove/i,'funk'],
+  [/reggae|ska|rocksteady|dub\b|dancehall/i,'reggae'],
+  [/funk|hip ?hop|r&b|soul|disco|smooth|motown|rap|groove/i,'funk'],
   [/even 8|straight|rock|pop|country|bluegrass|folk|ecm|8 beat|cajun|ballad pop|new orleans 2/i,'even8'],
   [/two|2 feel|swing two|two-beat/i,'swing2'],
   [/swing|bop|jazz|gypsy|shuffle|blues|up tempo|medium|dixie|manouche|second line/i,'swing']
@@ -255,7 +256,7 @@ function grooveFor(style,comp,time){
   for(const [re,g] of STYLE_MAP)if(re.test(s))return g;
   return 'swing';
 }
-const DEFAULT_BPM={swing:160,swing2:140,ballad:66,bossa:140,even8:110,funk:100,waltz:150};
+const DEFAULT_BPM={swing:160,swing2:140,ballad:66,bossa:140,even8:110,funk:100,waltz:150,reggae:76};
 
 /* Build a chord map song. Needs the app's pcOf, MAJ, LETTERS and KEYS (globals in the page). */
 function toSong(raw,link,env){
