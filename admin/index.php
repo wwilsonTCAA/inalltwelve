@@ -9,6 +9,7 @@ foreach (db()->query("SELECT email FROM users WHERE status = 'pending'") as $r) 
 $missed = (int)db()->query('SELECT COUNT(*) FROM voice_misses WHERE handled = 0')->fetchColumn();
 $tools = [
   ['/admin/accounts.php', 'Accounts', 'Approve or decline new teacher and student logins, and switch a login between teacher and student.', $waiting ? $waiting . ' waiting' : ''],
+  ['/admin/teachers.php', 'Teachers and students', 'Choose which students each teacher sees, with their practice, on the teacher\'s Students page.', ''],
   ['/admin/voice.php', 'Missed commands', 'Voice and typed commands the fretboard map didn\'t understand, most common first.', $missed ? $missed . ' to check' : ''],
   ['/admin/chart-reads.php', 'Chart photo reads', 'Chart photos read this month: how many worked, why some failed, and what they cost.', ''],
 ];

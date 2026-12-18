@@ -37,6 +37,7 @@ Mapped to what the fretboard map (`chord-map/app.html`) does today. Examples are
 | "Key of E flat" / "E flat major" / "C minor" / "A blues" | Sets key and scale | Key and Scale selects |
 | "Up a half step" / "down a whole step" / "transpose to G" | Moves the key | Key select |
 | "Triads" / "sevenths" / "jazz color" | Sets the chord tier | Tier buttons |
+| "Open my lesson book" / "my lessons" | Opens the Lesson book tab (students with a teacher) | Lesson book (`chord-map/book.js`) |
 | "Show the two chord" / "the five" / "flat seven" | Picks a chord by numeral in the current key | Key chords and borrowed chords tabs |
 
 ### Neck and view
@@ -68,6 +69,33 @@ Mapped to what the fretboard map (`chord-map/app.html`) does today. Examples are
 | "Loop the blues" / "full chart" | Chooses the song's form | Song forms |
 | "Go to bar seventeen" / "back to the top" / "take it from the bridge" | Jumps in the chart | Bar chart (new: needs a "go to bar" command) |
 | "Back to B flat blues" | Returns to the song's own key | "Back to key" button |
+
+### Tuner and metronome (built Dec 18)
+
+| Say | Does |
+| --- | --- |
+| "Tune up" / "tuner" | Opens Tools > Tuner and starts listening |
+| "Drop D tuning" / "DADGAD" / "open G" / "bass tuning" / "standard tuning" | Picks the tuning and starts the tuner |
+| "Stop the tuner" | Turns the tuner off and closes the sheet |
+| "Click at ninety" / "metronome" | Sets the tempo (shared with the band) and starts the metronome |
+| "Three beats" / "six beats per bar" | Beats per bar (2 to 7) |
+| "Stop the click" / "stop" | Stops the metronome |
+
+### Hear me play and drills (built Dec 18)
+
+| Say | Does |
+| --- | --- |
+| "Listen to me" / "hear me play" | Turns on Hear me play (the mic hears your notes and lights them on the neck) |
+| "Stop listening" | Turns Hear me play off when it's on; otherwise turns off the "Hey 12" wake phrase, as before |
+| "Start a note drill" / "quiz me on intervals" / "chord drill" / "major or minor drill" / "target notes drill" / "shapes drill" | Opens Practice and starts that drill |
+| "Practice" / "drills" | Opens the Practice tab |
+| "Stop the drill" | Ends the drill |
+
+### App
+
+| Say | Does | Today's feature |
+| --- | --- | --- |
+| "Install the app" / "add to home screen" | Opens Settings at Install the app, or shows the steps for this browser | Settings > App |
 
 ### Coming with the other plans
 

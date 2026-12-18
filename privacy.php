@@ -27,6 +27,10 @@ page_top('Privacy'); ?>
 <p>If you sign up, we keep your email, the name you give, whether you’re a teacher or a student, whether your account is approved, and a scrambled copy of your password (we can’t read it). We email you about your account only: approval and password resets. To log in safely we briefly note the internet address of failed log-in attempts, to slow down password guessing.</p>
 <p>When paid memberships start, payments go through Stripe. We never see or keep your card number; we keep only Stripe’s customer and membership reference.</p>
 
+<h2 id="practice">Practice history for you and your teacher</h2>
+<p>When a student is logged in, the fretboard map keeps a simple practice history on our server, so the student and their teacher can see what was worked on between lessons. About every 30 seconds of actual use it notes how long, which part of the app, the song or chart open (its title, key and tempo, and whether the band was playing), the instrument, and the key and position on the map. Time with the app open but unused isn’t counted. It never includes anything you type or say, and none of it goes to Google Analytics.</p>
+<p>Only you, the teachers you’re linked with on In All Twelve, and site admins can see it. Nothing is kept for visitors who aren’t logged in or for teacher accounts. We delete entries after 13 months, and you can see yours under <a href="/practice.php">My practice</a> or ask us to delete it.</p>
+
 <h2>Voice and typed commands</h2>
 <p>When you talk to the app, speech is turned into text by your browser: Chrome uses Google’s speech service and Safari uses Apple’s. The app itself works with the text on your device.</p>
 <p>When the app doesn’t understand a command, it sends us just the words (no recording), with what it was showing at the time, so we can teach it new phrases. If you’re logged in, it’s linked to your account. You can stop this under <b>Tell the app</b> in the fretboard map: untick “Help teach it”.</p>
@@ -35,7 +39,7 @@ page_top('Privacy'); ?>
 <p>When you import a chart from a photo, the photo is sent to Anthropic’s Claude service to read the chords, and the chords come back to you to check. We don’t keep the photo, and Anthropic doesn’t use it to train its models. We keep a one-line note that a photo was read, for your daily limit and our costs.</p>
 
 <h2>Stored on your device</h2>
-<p>Your settings, the songs you import and the charts you make are kept in your browser on this device, not on our server. Clearing your browser’s site data removes them.</p>
+<p>Your settings, the songs you import and the charts you make are kept in your browser on this device, not on our server (apart from the titles in your practice history, above). Clearing your browser’s site data removes them. To offer the app at the right time, the site also counts your visits and remembers whether you installed it or said “Not now”, on this device only. Its small offline helper (a service worker) keeps only the “You’re offline” page, never your pages or account.</p>
 
 <h2>Cookies</h2>
 <ul>

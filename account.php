@@ -40,8 +40,30 @@ page_top('Your account'); ?>
     <p>Your account is waiting to be approved. You’ll be able to open the fretboard map once it is.</p>
 <?php endif; ?>
     <?php if ($u['sub_status'] === 'past_due'): ?><p class="notice err">Your last payment didn’t go through. Update your card to keep access.</p><?php endif; ?>
-    <?php if (STRIPE_READY): ?><form method="post" action="/subscribe.php" class="inline"><?= csrf_field() ?><button class="btn">Subscribe</button></form><?php endif; ?>
+    <?php if (STRIPE_READY): $trial = trial_days_for($u); ?>
+      <?php if ($trial): ?><p>Because you study with a teacher, your first <?= $trial ?> days are free. Cancel any time before then and you won’t be charged.</p><?php endif; ?>
+      <?php if (has_both_plans()): ?>
+        <form method="post" action="/subscribe.php" class="inline"><?= csrf_field() ?><input type="hidden" name="plan" value="yearly"><button class="btn">Join yearly (best value)</button></form>
+        <form method="post" action="/subscribe.php" class="inline"><?= csrf_field() ?><input type="hidden" name="plan" value="monthly"><button class="btn ghost">Join monthly</button></form>
+        <p class="muted">You’ll see the price on the secure payment page before you pay.</p>
+      <?php else: ?>
+        <form method="post" action="/subscribe.php" class="inline"><?= csrf_field() ?><button class="btn">Subscribe</button></form>
+      <?php endif; ?>
+    <?php endif; ?>
     <?php if ($u['stripe_customer_id']): ?><form method="post" action="/billing.php" class="inline"><?= csrf_field() ?><button class="btn ghost">Billing history</button></form><?php endif; ?>
+  </div>
+<?php endif; ?>
+<?php if (is_approved($u) && !is_admin($u)): ?>
+  <div class="panel" style="margin-top:16px">
+  <?php if (($u['role'] ?? '') === 'teacher'): ?>
+    <h2>Your students</h2>
+    <p>See what each of your students practiced since their last lesson: time spent, songs played, and the keys and positions they worked on.</p>
+    <a class="btn ghost" href="/students.php">Open your students</a>
+  <?php else: ?>
+    <h2>My practice</h2>
+    <p>While you’re logged in, the fretboard map keeps a simple practice history: how long, which songs (key and tempo), and which keys and positions. You and your teacher can see it.</p>
+    <a class="btn ghost" href="/practice.php">See my practice</a>
+  <?php endif; ?>
   </div>
 <?php endif; ?>
 <?php if (is_admin($u)):
