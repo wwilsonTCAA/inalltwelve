@@ -10,11 +10,11 @@ Later the teacher also hands out whole books of tunes (a Real Book or iReal Pro 
 
 ## Words used here
 
-- **Instructor**: a teacher account. Has a student list and writes lessons.
-- **Student**: any member linked to an instructor. A student can have more than one instructor.
+- **Teacher** (or instructor): a teacher login. Has a student list and writes lessons.
+- **Student**: a student login, linked to one or more teachers. A student can have more than one instructor.
 - **Lesson book**: everything one instructor has given one student. Each instructor gets their own book in the student's app.
 - **Lesson**: one page in the book, shown as a tab ("Lesson 1", "Lesson 2", or any title the teacher gives it).
-- **Block**: one section on a page: chords, voicings, a tune, notes and so on.
+- **Module**: one section on a lesson page that the teacher fills in: chords, voicings, a tune, notes and so on.
 - **Tune library**: the charts a student can open and play: built-in songs, their own iReal imports, and books their instructor shares.
 
 ## What exists today
@@ -24,12 +24,19 @@ Later the teacher also hands out whole books of tunes (a Real Book or iReal Pro 
 - The Songs view has changes-only charts with a beat clock, and the iReal plan adds imported songs and a backing band.
 - Everything the chord map remembers lives in `localStorage` on the device. Nothing syncs to the server yet.
 
-## Roles and accounts
+## Logins and approval
 
-- Add `role` to `users`: `member` (default), `instructor`, `admin`. Will is `admin`.
-- Becoming an instructor: at first Will turns it on by hand in an admin page (or Claude does it in the database). Later, an "I teach" sign-up with its own plan (see Subscription).
-- **Linking a student.** The instructor adds a student by email. If the email has an account, the student gets an invitation to accept in the app. If not, they get an email with a sign-up link that links them on sign-up. An instructor can also share a short invite code or link ("Join Will's studio") for a lesson or a class.
-- Either side can end the link. When it ends, the student keeps a read-only copy of their book (it's their paper), and the instructor keeps their own copies of what they wrote.
+Decided by Will (Dec 18):
+
+- **Everyone who uses the app needs a login**, and every login is either a **teacher** login or a **student** login. Sign-up asks which one ("I'm a teacher" / "I'm a student"). Will's own account is **admin**.
+- **The administrator approves every new login** until the payment system is on. A new account starts as *pending*: it can sign in, but sees only a "Your account is waiting for approval" page. Will gets an email for each sign-up and approves or declines it on an admin page, where he can also change a login between teacher and student.
+- This covers the chord map too: once accounts are built, the chord map and every other tool need an approved login. (Today, with Stripe off, the chord map is open to everyone; that ends when approval goes live.)
+- **After payments are on**, a student's access comes from their membership instead of approval. Teacher logins stay approved by hand, since they are free.
+
+Other account rules:
+
+- **Linking a student.** A teacher adds a student by email. If the email has an account, the student gets an invitation to accept in the app. If not, they get an email with a sign-up link that links them on sign-up (and still goes through approval). A teacher can also share a short invite code or link ("Join Will's studio").
+- Either side can end the link. When it ends, the student keeps a read-only copy of their book (it's their paper), and the teacher keeps their own copies of what they wrote.
 - **Young students.** If any students may be under 13, US law (COPPA) needs a parent's consent before we collect their data. The simplest safe path is that a parent creates and owns the account, and the student uses it. Until that is built, accounts stay 13+, as the sign-up page should say.
 
 ## The instructor's side
@@ -49,9 +56,12 @@ Tapping a student opens their profile:
 
 ### Writing a lesson
 
-The editor is the lesson page itself, in edit mode, so the teacher sees exactly what the student will see. The teacher adds blocks from a short menu:
+A lesson page is built from **modules** the teacher fills in. The editor is the lesson page itself, in edit mode, so the teacher sees exactly what the student will see.
 
-| Block | What the teacher enters | What the student gets |
+**Will is designing the teacher and student modules with an instructor**, so the list below is a starting point to react to, not the final set. The build should make adding a new module type cheap: each module is a small, self-contained piece with its own edit form and its own student view, stored as JSON.
+
+| Module | What the teacher enters | What the student gets |
+
 |---|---|---|
 | **Notes** | Free text, with simple bold, lists and links | Text on the page |
 | **Chords** | Chord symbols, typed (`Bb7`, `Ebmaj9`, `F13`) or picked from the chord map | A row of chord cards; tapping one shows it on the neck in a CAGED box |
@@ -74,7 +84,7 @@ Other editor features:
 - A **Lesson book** entry in the app's main menu, near Settings (as the roadmap already said). With one instructor it opens their book directly; with several it first lists books by teacher.
 - The book shows lessons as **tabs** across the top (on a phone, a swipe-able row of tabs plus a list), newest lesson open by default.
 - **The page looks like paper.** It uses the Lead sheet colors (maple paper `--bg`/`--surface`, rosewood ink) even when the rest of the app is in Night session, but dimmed a little at night so it isn't a white flash. A thin page edge and shadow, a header with the lesson title, date and teacher's name, and chord symbols set in the real-book chart font (Oswald, as in the chord map's chart). No fake handwriting, no stock textures: it should read like a clean, printed lesson sheet.
-- Every block is live: chords show on the neck, voicings and changes play, tunes open in the player, practice items tick off.
+- Every module is live: chords show on the neck, voicings and changes play, tunes open in the player, practice items tick off.
 - New and updated lessons get a dot on the tab and on the Lesson book menu entry. Later, a phone notification ("New lesson from Will").
 - **Print or save as PDF** for students who want real paper.
 - The book also works offline in the app (it is cached on the device), since lessons happen in rooms with bad Wi-Fi.
@@ -109,7 +119,8 @@ Recommendation: build step one first. It meets "as soon as they save it, it's th
 ## Data model (MySQL)
 
 ```
-users            + role ENUM('member','instructor','admin'), display_name, instrument
+users            + role ENUM('student','teacher','admin'), status ENUM('pending','approved','declined'),
+                 display_name, instrument, approved_at, approved_by
 studio_links     id, instructor_id, student_id, status ('invited','active','ended'),
                  invite_email, invite_token_hash, created_at, ended_at
 student_groups   id, instructor_id, name            group_members (group_id, student_id)
@@ -118,13 +129,13 @@ lessons          id, instructor_id, student_id, title, position, status ('draft'
                  body JSON, created_at, updated_at, published_at, seen_at
 lesson_templates id, instructor_id, title, body JSON
 book_versions    student_id, instructor_id, version    -- bumped on every publish or edit
-practice_log     id, lesson_id, block_id, student_id, done_at, minutes, tempo   (later)
+practice_log     id, lesson_id, module_id, student_id, done_at, minutes, tempo   (later)
 songs            (from the iReal plan) + owner_id, visibility
 song_books       id, owner_id, title     song_book_items (book_id, song_id, position)
 song_book_shares (book_id, student_id or group_id)
 ```
 
-A lesson's `body` is JSON: a list of blocks, each with a `type`, an `id` and its data. Chords and changes are stored the way the chord map already stores them (scale degree, accidental, quality, color, length in beats) plus the written symbol, so they transpose. Voicings are stored as fret arrays like today's `LESSON`. Every read and write checks that the instructor and student are actively linked, and private notes are never sent to the student's app.
+A lesson's `body` is JSON: a list of modules, each with a `type`, an `id` and its data. Chords and changes are stored the way the chord map already stores them (scale degree, accidental, quality, color, length in beats) plus the written symbol, so they transpose. Voicings are stored as fret arrays like today's `LESSON`. Every read and write checks that the instructor and student are actively linked, and private notes are never sent to the student's app.
 
 ## Subscription
 
@@ -146,17 +157,17 @@ What that means in practice:
 
 ## Build phases
 
-1. **Lesson page format and the student view, filled by Claude.** Turn `LESSON` into the block format, add the Lesson book screen with paper-style tabs, and load lessons from a JSON file in the repository that Claude edits on Will's request. This is roadmap item 6 as written, and it proves the page design before any accounts work.
-2. **Roles, linking and server-stored books.** `role`, `studio_links`, `lessons` and `book_versions` tables, the invite flow, PHP endpoints to read a book, and the 15-second check. Lessons from step 1 move into the database.
-3. **Instructor screens.** Student list, student profile with private notes, the lesson editor with the first blocks (notes, chords, voicings, changes, practice item), drafts, Save to publish, templates, send to a group.
-4. **Tunes in lessons.** Needs iReal plan phases 1 and 4 (import and the `songs` table). Tune blocks, assigning a tune with key and tempo, and playing it with follow-along, then with the band when that lands.
+1. **Teacher and student logins with approval.** Add `role` and `status` to `users`, the "I'm a teacher / I'm a student" choice on sign-up, the waiting-for-approval page, an email to Will on each sign-up, and an admin page to approve, decline and change roles. The chord map and other tools then require an approved login. This can be built now, before any lesson work.
+2. **Linking and server-stored books.** `studio_links`, `lessons` and `book_versions` tables, the invite flow, PHP endpoints to read a book, and the 15-second check. The hard-coded `LESSON` grips become the first voicings module.
+3. **Teacher screens.** Built from the module designs Will and the instructor settle on. Student list, student profile with private notes, the lesson editor with the first modules (notes, chords, voicings, changes, practice item), drafts, Save to publish, templates, send to a group.
+4. **Tunes in lessons.** Needs iReal plan phases 1 and 4 (import and the `songs` table). Tune modules, assigning a tune with key and tempo, and playing it with follow-along, then with the band when that lands.
 5. **Tune books.** Shared song books from instructors, the library screen with built-in, mine and from my teacher.
 6. **Membership gate on lesson books**, once Stripe is on: the "Join to open your lessons" screen and a trial.
 7. **Instant push and notifications**, practice log, and the app wrap.
 
 ## Open questions for Will
 
-1. Is this first for your own students (you as the one instructor), or for any teacher who signs up? A single studio is much less work: no teacher sign-up or vetting to build at first.
+1. Is this first for your own students (you as the one teacher), or for any teacher who signs up? Approval by hand works for both, but it decides how soon we need teacher invite links and studio pages.
 2. Will any students be under 13?
-3. Do you already have lessons on paper or PDF we could use as the first pages, to get the layout right?
-4. Should the paper look stay light even at night, or follow the app's dark theme?
+3. Should the paper look stay light even at night, or follow the app's dark theme?
+4. Should we build phase 1 (teacher and student logins with your approval) now, while you and the instructor design the modules?
