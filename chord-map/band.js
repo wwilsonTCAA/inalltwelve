@@ -15,7 +15,7 @@ const bank={drums:null,bass:null,piano:null};let loading=null,failed=false;
 let bus=null,inst={};
 const GROOVES=[
   {id:'swing',name:'Swing'},{id:'swing2',name:'Two-feel'},{id:'ballad',name:'Ballad'},{id:'waltz',name:'Jazz waltz'},
-  {id:'bossa',name:'Bossa'},{id:'even8',name:'Even 8ths'},{id:'funk',name:'Funk'}];
+  {id:'bossa',name:'Bossa'},{id:'even8',name:'Even 8ths'},{id:'funk',name:'Funk'},{id:'reggae',name:'Reggae'}];
 const SWUNG={swing:1,swing2:1,ballad:1,waltz:1};
 
 function b64buf(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;}
@@ -211,6 +211,18 @@ const G={
     pattBass(c,ev,[[0,'r',0.9],[1,'r',0.45],[1.5,'r',0.45],[2,'5',0.9],[3,'8',0.45],[3.5,'a',0.45]]);
     const chg=chordChanges(c);comp(c,ev,chg.length?[[0,chg[0]-0.1],...chg.map(i=>[i,B-i-0.1])]:[[0,1.4],[1.5,2.3]],0.45);
   },
+  /* one drop: kick and rim together on 3, hi-hat 8ths with a lift on the offbeats, bass leaves space on 1,
+     guitar and piano skank on 2 and 4 with a piano bubble on the offbeats */
+  reggae(c,ev){
+    const B=c.beats;
+    for(let i=0;i<B*2;i++)ev.push({t:i/2,k:'d',p:'hat',v:i%2?0.4:0.22});
+    if(B>=3){ev.push({t:2,k:'d',p:'kick',v:0.75},{t:2,k:'d',p:'side',v:0.7});}else ev.push({t:0,k:'d',p:'kick',v:0.6});
+    if(c.secEnd&&B===4)ev.push({t:3.5,k:'d',p:'side',v:0.45},{t:3.75,k:'d',p:'side',v:0.5});
+    if(c.secStart&&c.n>0)ev.push({t:0,k:'d',p:'crash',v:0.35});
+    pattBass(c,ev,[[0.5,'r',0.9],[1.5,'r',0.4],[2,'5',0.45],[2.5,'8',0.4],[3,'r',0.9]]);
+    comp(c,ev,[[1,0.18],[3,0.18]],0.5);
+    comp(c,ev,[[0.5,0.12],[1.5,0.12],[2.5,0.12],[3.5,0.12]],0.28);
+  },
   funk(c,ev){
     const B=c.beats;
     for(let i=0;i<B*4;i++)ev.push({t:i/4,k:'d',p:'hat',v:i%2?0.12:i%4?0.3:0.45});
@@ -230,6 +242,7 @@ const GTR={
   ballad:c=>{const ch=chordChanges(c);return [[0,(ch[0]||c.beats)-0.1,0,1],...ch.map((i,j)=>[i,(ch[j+1]||c.beats)-i-0.1,0,1])];},
   bossa:c=>c.n%2===0?[[0,0.4],[1,0.4],[1.5,0.4,1],[2.5,0.4,1],[3,0.4]]:[[0.5,0.4,1],[1.5,0.4,1],[2,0.4],[3,0.4],[3.5,0.4,1]],
   even8:()=>[[0,0.9],[1,0.45],[1.5,0.45,1],[2.5,0.45,1],[3,0.45],[3.5,0.4,1]],
+  reggae:c=>[...Array(c.beats).keys()].filter(i=>i%2).map(i=>[i,0.14]),
   funk:()=>[[0,0.12],[1,0.12],[1.75,0.1,1],[2.5,0.1,1],[3,0.12],[3.75,0.1,1]]
 };
 function gtr(c,ev,groove){
