@@ -4,7 +4,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/tokens.css?v=20261218b">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="/assets/tokens.css?v=20261218d">
 <script>try{var t=localStorage.getItem("iat-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Layout: rosewood neck overview as the hero (five CAGED boxes as clickable bands), chord row above it; below, either the box's seven chords or the progression chart, both voiced in the selected box */
@@ -49,7 +50,7 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,4.4vw,44px)
 .seg.fns .fn-nm{font:500 11px var(--f-mono);opacity:.75}
 .card.focus{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .card header{cursor:pointer}
-.nk-root{fill:none;stroke:var(--accent);stroke-width:2.5}
+.nk-root{fill:none;stroke:var(--root);stroke-width:2.5}
 .nk-bor{fill:none;stroke:var(--borrow);stroke-width:2.5}
 .check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);cursor:pointer;padding:7px 0}
 .check input{accent-color:var(--accent);width:16px;height:16px}
@@ -120,14 +121,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .nk-alsot{fill:var(--k);opacity:1;font-weight:700}
 .nk-dot{fill:var(--k)}
 .tg-box{fill:var(--k);fill-opacity:.13;stroke:var(--k);stroke-width:3}
-.tg-root,.tg-tgt{stroke:var(--inlay);stroke-width:1;stroke-opacity:.55} .tg-root{fill:var(--accent)} .tg-tgt{fill:var(--second)}
-.tg-t{fill:var(--dot-text);font:700 8.5px var(--f-mono);text-anchor:middle;dominant-baseline:central} .tg-t.root{fill:var(--on-accent)}
+.tg-root,.tg-tgt{stroke:var(--inlay);stroke-width:1;stroke-opacity:.55} .tg-root{fill:var(--root)} .tg-tgt{fill:var(--second)}
+.tg-t{fill:var(--dot-text);font:700 8.5px var(--f-mono);text-anchor:middle;dominant-baseline:central} .tg-t.root{fill:var(--on-root)}
 .tg-col{fill:color-mix(in srgb, var(--color-note) 22%, var(--neck));stroke:var(--color-note);stroke-width:2}
 .tg-colt{fill:var(--color-note);font:700 8px var(--f-mono);text-anchor:middle;dominant-baseline:central}
 .tg-key{display:inline-flex;flex-wrap:wrap;gap:4px 14px;margin-left:10px}
 .tg-key>span{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-mono)}
 .tg-sw{width:11px;height:11px;border-radius:50%;display:inline-block}
-.tg-sw.root{background:linear-gradient(90deg,var(--accent) 50%,var(--second) 50%)}
+.tg-sw.root{background:linear-gradient(90deg,var(--root) 50%,var(--second) 50%)}
 .tg-sw.col{box-sizing:border-box;border:2px solid var(--color-note);background:color-mix(in srgb, var(--color-note) 22%, var(--neck))}
 .tg-sw.sc{box-sizing:border-box;border:1px solid var(--muted)}
 .nk-dt{fill:var(--on-shape);font:700 8.5px var(--f-mono);text-anchor:middle;dominant-baseline:central}
@@ -140,7 +141,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .pk-dot{fill:var(--k)} .pk-dott{fill:var(--on-shape)}
 .pk-also{fill:color-mix(in srgb, var(--k) 18%, #FBF7EF);stroke:var(--k);stroke-width:1.6;stroke-dasharray:2.5 2} .pk-alsot{fill:var(--k)}
 .pk-gh{fill:none;stroke:#8A8172;stroke-width:1} .pk-ght{fill:#6F675B}
-.pk-root{fill:var(--accent);stroke:#0003} .pk-roott{fill:var(--on-accent)}
+.pk-root{fill:var(--root);stroke:#0003} .pk-roott{fill:var(--on-root)}
 .pk-tgt{fill:var(--second);stroke:#0003} .pk-tgtt{fill:var(--dot-text)}
 .pk-col{fill:color-mix(in srgb, var(--color-note) 30%, #FBF7EF);stroke:var(--color-note);stroke-width:2.2} .pk-colt{fill:#24506F}
 .pk-t{font:700 9px var(--f-mono);text-anchor:middle;dominant-baseline:central}
@@ -186,7 +187,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .ot{fill:var(--k);font:700 7px var(--f-mono);text-anchor:middle;dominant-baseline:central}
 .dt{fill:var(--dot-text);font:700 7.5px var(--f-mono);text-anchor:middle;dominant-baseline:central}
 .gh{fill:var(--grid);opacity:.55}
-.k-root{--k:var(--accent)} .k-ct{--k:var(--ink)} .k-ext{--k:var(--ext)} .k-bor{--k:var(--borrow)}
+.k-root{--k:var(--root)} .k-ct{--k:var(--ink)} .k-ext{--k:var(--ext)} .k-bor{--k:var(--borrow)}
 .tabline{font:500 12px var(--f-mono);color:var(--muted);text-align:center;letter-spacing:.06em}
 .chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .chip{font:600 10.5px var(--f-mono);padding:1px 6px;border-radius:999px;border:1px solid var(--k);color:var(--k)}
@@ -468,8 +469,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .lgrouphead p{margin:2px 0 0;font-size:13px;color:var(--muted);max-width:64ch}
 .grid.three{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 @media (min-width:700px){.grid.three{grid-template-columns:repeat(3,minmax(0,230px))}}
-.lgh{fill:var(--surface);stroke:var(--accent);stroke-width:1.4;stroke-dasharray:2.5 2}
-.lgt{fill:var(--accent);font:700 7px var(--f-mono);text-anchor:middle;dominant-baseline:central}
+.lgh{fill:var(--surface);stroke:var(--root);stroke-width:1.4;stroke-dasharray:2.5 2}
+.lgt{fill:var(--root);font:700 7px var(--f-mono);text-anchor:middle;dominant-baseline:central}
 .fgn{fill:var(--muted);font:500 8.5px var(--f-mono);text-anchor:middle}
 .nk-lgh{fill:var(--neck);stroke:var(--inlay);stroke-width:1.5;stroke-dasharray:3 2.5}
 .nk-lgt{fill:var(--inlay);font:700 8px var(--f-mono);text-anchor:middle;dominant-baseline:central}
