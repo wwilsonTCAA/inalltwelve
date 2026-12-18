@@ -83,6 +83,7 @@ These change as follows:
 
   We keep both the written chart (for the grid) and the unrolled playback order (for the clock), so the highlight can show "second time through, ending 2".
 
+- **Who can import:** members only (Will, Dec 18). Built-in songs stay visible to everyone the chord map is open to.
 - **Where songs live:** first in `localStorage` on the device. Then a `songs` table in MySQL keyed to the member (`app/schema.sql`), saved through a small PHP endpoint, so a member's library follows them across devices and into the app. Playlists import as a list.
 - **Songs view:** a "My songs" list above the built-in ones, search across both, rename, delete, change key and tempo, and pick a groove.
 
@@ -93,7 +94,7 @@ This step alone is useful: imported songs work with today's follow-along mode wh
 We generate the backing in the browser from the chords. Nothing is pre-recorded per song.
 
 - **Scheduler:** a lookahead loop (wakes about every 25 ms, schedules notes up to about 120 ms ahead on the audio clock). Swing feel is a per-groove offset on off-beats that follows tempo.
-- **Grooves:** each groove is data, not code: a drum pattern per bar (with fills every 4 or 8 bars and at section ends), a bass rule, and a comping rule. First three: **Medium swing** (two-feel for heads, walking four), **Bossa**, **Even 8ths / rock-pop**. Then ballad, waltz, shuffle, funk, samba/Latin, Afro 12/8, gypsy jazz, country and bluegrass.
+- **Grooves:** each groove is data, not code: a drum pattern per bar (with fills every 4 or 8 bars and at section ends), a bass rule, and a comping rule. First three: **Medium swing** (two-feel for heads, walking four), **Bossa**, **Even 8ths / rock-pop**. Then ballad, waltz, shuffle, funk, samba/Latin, Afro 12/8, gypsy jazz, country and bluegrass. Goal (Will, Dec 18): cover as many of iReal Pro's styles as we can, each mapped by its iReal style name.
 - **Bass:** a walking-line generator: chord root on beat 1, chord tones and scale notes in between, chromatic or scale approach into the next root, kept inside the upright's range. Two-feel and Latin patterns for other grooves.
 - **Comping:** piano or guitar voicings (shells, rootless A/B voicings) with rhythm patterns per groove and voice leading between chords. The guitar comp reuses our own CAGED voicings, so the band can play exactly the grip shown on the neck.
 - **Mixer:** per-instrument volume and mute, so a member can mute the comping and play it themselves, or mute the bass to practice walking lines (useful for the bass tools later).
@@ -109,13 +110,23 @@ Each instrument needs a set of samples played by note number. Two formats work i
 
 Recommendation: per-note samples for the first band (drum kit, upright bass, piano), then move to SF3 via spessasynth if the instrument list grows.
 
-Will's MIDI instruments come in here. What we need to know:
+**Will's instruments (answered Dec 18):** drums are Superior Drummer 3 (Toontrack); other instruments are Kontakt libraries. Will can export single-hit WAV files from both.
 
-- Which instruments or libraries they are (for example Kontakt libraries, a DAW's built-in instruments, SF2 files, hardware synths).
-- Their license. Most commercial sample libraries allow using them in your own music but forbid shipping the raw samples inside another product. A web app downloads its samples to every visitor, which usually counts as redistribution. If a library forbids that, Will can still use it to design and audition grooves, and we ship a free set for members.
-- Free fallbacks we can ship: FluidR3 GM (CC BY 3.0, already used for the guitars) and GeneralUser GS (permissive license; check its terms before shipping).
+The licenses don't let us ship those WAVs to members:
 
-A second option for anyone with gear: **Web MIDI output**. On desktop Chrome and Edge the band can send MIDI to the member's own synths or DAW instead of playing our samples. Not available on iPhone or iPad Safari.
+- [Toontrack's master EULA](https://www.toontrack.com/app/uploads/pdf/Toontrack_Music_AB_-_Master_EULA.pdf) (section 6) allows use only "in the context of musical arrangements, recordings of arrangements and live performances". It forbids extracting "any single preset, sound or MIDI file" and using any sound from a product "in any software, program or app", unless Toontrack gives express written permission.
+- [Native Instruments](https://support.native-instruments.com/hc/en-us/articles/210264205-Can-I-Use-Native-Instruments-Sounds-for-Commercial-Music-Production-) allows commercial music production but forbids building sound libraries from its sounds and any re-distribution of them. Third-party Kontakt libraries have their own EULAs, usually similar.
+
+A web or phone app downloads every sample to every member, which is exactly that kind of distribution. So the sound plan is:
+
+1. **Ship freely licensed sounds first** (FluidR3 GM, CC BY 3.0, already used for the guitars; GeneralUser GS, permissive, check terms before shipping; other openly licensed multisampled kits we vet one by one). The band works with these from day one.
+2. **Ask Toontrack and the Kontakt library makers for written permission** to use exported one-shots inside In All Twelve. Toontrack's EULA names this as possible. If they say yes, the exported WAVs drop straight into the same engine.
+3. **Record our own.** Sounds Will records himself from real instruments (his own drums, bass, piano) belong to him and can ship.
+4. **Use Will's libraries to design the grooves.** Writing and auditioning drum and comping patterns in his DAW with Superior Drummer and Kontakt is ordinary music-making. The patterns (as MIDI-like data we write) are ours; only the sounds have to come from a source we may ship.
+
+Will has also built his own DAW with MIDI and offered design notes (`.md` files) for the audio engine. Those go in `docs/audio-engine/` and shape step 2 below.
+
+A second option for anyone with gear: **Web MIDI output**. On desktop Chrome and Edge the band can send MIDI to the member's own synths or DAW instead of playing our samples, so a member who owns Superior Drummer or Kontakt hears the band through their own licensed copy. Not available on iPhone or iPad Safari.
 
 ### 4. The app
 
@@ -137,17 +148,24 @@ The same engine runs inside the planned installable web app and Capacitor wrappe
 
 1. **Import and display.** Parser, chord-symbol converter, multi-chord bars and time signatures, repeat and navigation unrolling, "My songs" on the device. Follow-along works with imported songs. Test against a few dozen real charts (Will's own playlists are ideal).
 2. **Audio clock.** Move follow-along and progression playback to the lookahead scheduler on the audio clock. Add count-in and metronome on the new clock.
-3. **First band.** Drums, walking bass and piano comping for Medium swing, Bossa and Even 8ths, with the mixer and practice controls. First sounds from free sets or Will's cleared libraries.
+3. **First band.** Drums, walking bass and piano comping for Medium swing, Bossa and Even 8ths, with the mixer and practice controls. First sounds from free sets; Will's libraries only once their makers give written permission.
 4. **Library sync.** `songs` table and PHP endpoint, so imported songs follow the member.
 5. **More grooves and instruments.** The rest of the style list, iReal style-name mapping, organ, vibes, Rhodes, guitar comping from our CAGED voicings, Web MIDI out.
 6. **App.** Offline caching and the iOS audio settings in the Capacitor build.
 
+## Decided (Dec 18)
+
+- Import is for members only.
+- Aim for as many iReal styles as possible.
+- Drums: Superior Drummer 3; other instruments: Kontakt libraries. Licensing limits above apply.
+
 ## Open questions for Will
 
-1. Which MIDI instruments or libraries do you have, and in what form (Kontakt, a DAW, SF2 files, hardware)? Can you share the license or the product names?
-2. Which iReal styles do you and your students use most? Those become the first grooves.
-3. Can you share a playlist of your own iReal songs to test the importer with?
-4. Should imported songs be members-only, or free to try with a song limit?
+1. Which Kontakt libraries (product names)? We need each one's EULA, and who to ask for permission.
+2. Should we write to Toontrack and the library makers for permission, and do you want to record any instruments yourself?
+3. Send the `.md` notes from your DAW's audio engine when ready.
+4. Which styles first? Default order: Medium swing, Bossa, Even 8ths, Ballad, Waltz, Funk.
+5. A playlist of your own iReal songs to test the importer with.
 
 ## References
 
