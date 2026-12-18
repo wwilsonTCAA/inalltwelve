@@ -728,6 +728,19 @@ body[data-fb="below"] main .stage{order:3}
 .drawerbtn[aria-expanded="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){.modedrawer:not([hidden]),.pdrawer:not([hidden]){animation:drawerin .22s ease-out}@keyframes drawerin{from{opacity:0;transform:translateY(-8px)}}}
 @media (max-width:600px){.modetools{margin-left:0;width:100%}.modetools .btn{flex:1;justify-content:center}}
+/* singing: mic badge, level meter, the note it hears, and the voice trail on the strips */
+.rb-rec{display:inline-flex;align-items:center;gap:6px;font:700 12px var(--f-body);color:#ff8a8f;letter-spacing:.02em}
+.rb-rec b{width:9px;height:9px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 0 rgba(229,72,77,.6)}
+.rb-meter{position:relative;width:84px;height:8px;border-radius:4px;background:#2a2a2a;overflow:hidden}
+.rb-meter i{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--lv,0));background:linear-gradient(90deg,#4FA36B,#D4AF37 70%,#E5484D);transition:transform .06s linear}
+.rb-meter:not(.hot) i{opacity:.55}
+.rb-hear{font:700 13px var(--f-mono);min-width:86px;color:#fff}
+.rb-hear:not(:empty)::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--dc);margin-right:6px;vertical-align:0}
+.rb-trace{position:absolute;width:5px;height:12.5%;margin-left:-2px;border-radius:3px;background:var(--dc);opacity:.85;pointer-events:none;box-shadow:0 0 6px var(--dc)}
+@media (prefers-reduced-motion:no-preference){.rb-rec b{animation:recdot 1.1s ease-out infinite}@keyframes recdot{70%{box-shadow:0 0 0 7px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}}
+.rb-snap{display:inline-flex;align-items:center;gap:6px;font:500 12.5px var(--f-body);color:#cfcac0;cursor:pointer;margin-left:2px}
+.rb-snap input{accent-color:#E8AE52;width:15px;height:15px;margin:0}
+body.tlmoving,body.tlmoving *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 /* section switch: Map (fretboard + chords in this shape), Custom charts, Songs. A bottom tab bar on phones */
 .modenav{display:flex;gap:4px;align-self:flex-start;padding:4px;border:1px solid var(--line);border-radius:calc(var(--radius-card) - 2px);background:var(--surface)}
 .modenav button{appearance:none;border:0;border-radius:8px;background:none;color:var(--ink-soft);font:600 15px var(--f-body);padding:9px 18px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
@@ -874,7 +887,7 @@ body[data-fb="below"] main .stage{order:3}
     <div id="tlHome" hidden><details class="panel topline" id="tldrawer">
       <summary><span class="tlsum">Topline editor</span><span class="tlhint">Open for the big grid. Close it to write on the strip above each bar.</span></summary>
       <div class="tlctl"><div class="ctl"><span class="lbl" id="tlsl">Sound</span><div class="seg" id="tlsound" role="group" aria-labelledby="tlsl"></div></div><div class="ctl"><span class="lbl" id="tlrl">Grid</span><div class="seg" id="tlres" role="group" aria-labelledby="tlrl"></div></div><button type="button" class="btn ghost" id="tlclear">Clear</button></div>
-      <p class="songnote" id="tlnote">Tap a square to add a note on that scale degree and beat, drag right to hold it longer, tap a note to remove it. Rows run from 1 at the bottom up to the octave. Cmd+Z (Ctrl+Z) undoes. Close the editor at the top of the chart to write on the strip above each bar, or press Hide to put the topline away. Or press Sing it and sing the line over the band: after a one-bar count-in it listens through one pass of the chart, snaps what you sing to the key's notes and the grid, and puts it here (Undo takes it back). Your voice never leaves this device.</p>
+      <p class="songnote" id="tlnote">Tap a square to add a note on that scale degree and beat, drag right to hold it longer, tap a note to remove it. Drag a note to move it in time or to another note, or drag its right edge to change its length. Snap to grid (on the chart's topline bar) keeps moves and sung notes on the beats or 8ths; turn it off to keep your own timing. Rows run from 1 at the bottom up to the octave. Cmd+Z (Ctrl+Z) undoes. Close the editor at the top of the chart to write on the strip above each bar, or press Hide to put the topline away. Or press Sing it and sing the line over the band: after a one-bar count-in it listens through one pass of the chart, snaps what you sing to the key's notes and the grid, and puts it here (Undo takes it back). Your voice never leaves this device.</p>
       <div id="tl"></div>
     </details></div>
     <div id="pgrid"></div>
@@ -1522,7 +1535,7 @@ function chartHtml(c){
   const title=(state.prog.name||'').trim()||(chords.length?'Untitled chart':'New chart');
   return `<div class="rb" id="rbChart"><div class="rb-title">${esc(title)}</div>
     <div class="rb-sub"><span>(${esc(pretty(c.key))} ${esc(MODE_NAME[c.mode])})</span><span>${esc(c.cur.label)} ${SHW}</span></div>
-    ${state.band.mute.lead?`<div class="rb-tlbar"><button type="button" class="rb-tlbtn" data-mute="lead" title="Show the topline (the melody line) over the chords, and play it">+ Topline</button></div>`:`<div class="rb-tlbar on"><span class="rb-tllbl">Topline</span><button type="button" class="rb-tlbtn" data-tledit="1" aria-expanded="${!!state.tldrawer}">${state.tldrawer?'Close the editor':'Open the editor'}</button><button type="button" class="rb-tlbtn sing${SING.on?' rec':''}" data-sing="1" aria-pressed="${SING.on}" title="Sing the topline over the band; it snaps to the key's notes and the grid. Your voice stays on this device.">${SING.on?'\u25A0 Stop singing':'\u{1F3A4} Sing it'}</button><button type="button" class="rb-tlbtn ghost" data-mute="lead" title="Hide the topline and stop playing it. + Topline brings it back.">Hide</button>${SING.msg?`<span class="rb-tlmsg" aria-live="polite">${esc(SING.msg)}</span>`:''}</div>`}
+    ${state.band.mute.lead?`<div class="rb-tlbar"><button type="button" class="rb-tlbtn" data-mute="lead" title="Show the topline (the melody line) over the chords, and play it">+ Topline</button></div>`:`<div class="rb-tlbar on"><span class="rb-tllbl">Topline</span><button type="button" class="rb-tlbtn" data-tledit="1" aria-expanded="${!!state.tldrawer}">${state.tldrawer?'Close the editor':'Open the editor'}</button><button type="button" class="rb-tlbtn sing${SING.on?' rec':''}" data-sing="1" aria-pressed="${SING.on}" title="Sing the topline over the band; it snaps to the key's notes and the grid. Your voice stays on this device.">${SING.on?'\u25A0 Stop singing':'\u{1F3A4} Sing it'}</button>${SING.on?'<span class="rb-rec" title="The microphone is on"><b></b>Mic on</span><span class="rb-meter" id="singMeter" role="meter" aria-label="Mic level" aria-valuemin="0" aria-valuemax="100"><i></i></span><span class="rb-hear" id="singHear" aria-live="off"></span>':''}<label class="rb-snap" title="On: sung and dragged notes land on the grid (beats or 8ths). Off: they keep the timing you sang or dragged."><input type="checkbox" data-tlsnap="1"${state.tlsnap!==false?' checked':''}> Snap to grid</label><button type="button" class="rb-tlbtn ghost" data-mute="lead" title="Hide the topline and stop playing it. + Topline brings it back.">Hide</button>${SING.msg?`<span class="rb-tlmsg" aria-live="polite">${esc(SING.msg)}</span>`:''}</div>`}
     <div id="tlSlot"></div>
     <div class="rb-rows">${rows}</div>
     ${outCount(c)?`<p class="rb-oknote"><span class="rb-ok" style="vertical-align:.1em;margin:0 6px 0 0"></span>Not one of the chords of ${esc(pretty(c.key)+' '+MODE_NAME[c.mode])}: borrowed, secondary, or from another key.</p>`:''}
@@ -1568,7 +1581,7 @@ const SKEY='caged-chord-map-v2'+(INST==='guitar'?'':'-'+INST), LKEY='caged-chord
 let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:false,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',lib:{style:'',key:'',form:'',level:'',sort:'title',dir:1},selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
   choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','tlres','tldrawer'])if(s[k]!==undefined)state[k]=s[k];}
+  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','tlres','tldrawer','tlsnap'])if(s[k]!==undefined)state[k]=s[k];}
   else{const o=JSON.parse(localStorage.getItem('caged-chord-map-v1')||'null');if(o&&o.key){state.key=o.key;state.labels=o.labels||state.labels;state.ghost=!!o.ghost;}}
 }catch(e){}
 state.band=Object.assign({on:true,groove:{},mix:{},mute:{}},state.band&&typeof state.band==='object'?state.band:{});state.band.mix=Object.assign({drums:0.8,bass:1,piano:0.8},state.band.mix);state.band.kit=Object.assign({kick:1,snare:1,hat:0.7,ride:0.55,crash:0.45},state.band.kit);if(!state.sbox||typeof state.sbox!=='object')state.sbox={};state.band.groove=state.band.groove||{};state.band.mute=state.band.mute||{};
@@ -1589,7 +1602,7 @@ state.choice.major=state.choice.major||{};state.choice.minor=state.choice.minor|
 if(!state.prog||!Array.isArray(state.prog.chords))state.prog={id:null,name:'',chords:[]};
 if(!Array.isArray(state.prog.melody))state.prog.melody=[];if(state.tlres!==1&&state.tlres!==2)state.tlres=2;state.tldrawer=!!state.tldrawer;if(!state.band.lead)state.band.lead='piano';
 state.band.mix=Object.assign({guitar:0.8,lead:1},state.band.mix);
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,tlres:state.tlres,tldrawer:state.tldrawer}));try{histTrack();}catch(e){}}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,tlres:state.tlres,tlsnap:state.tlsnap!==false,tldrawer:state.tldrawer}));try{histTrack();}catch(e){}}catch(e){}};
 /* the instrument's names on the page: title, heading, help, and the instrument switch in Settings */
 (function(){document.title=MAP_NAME+' · In All Twelve';const h=document.getElementById('mapTitle');if(h)h.textContent=MAP_NAME;
   const ht=document.getElementById('helpTitle');if(ht)ht.textContent='How the '+MAP_NAME.toLowerCase()+' works';
@@ -2145,8 +2158,12 @@ function tlCell(e,a){
 document.addEventListener('pointerdown',e=>{
   const area=e.target.closest&&e.target.closest('#tlArea,.rb-tl');if(!area||e.button>0)return;
   const p=tlCell(e,area);if(!p)return;const R=TL.ROWS[p.row],b=p.step/p.res,mel=state.prog.melody||(state.prog.melody=[]);
-  const hit=mel.findIndex(n=>n.d===R.d&&(n.o|0)===R.o&&b>=n.b-1e-6&&b<n.b+n.l-1e-6);
-  if(hit>=0){mel.splice(hit,1);save();renderProg(C_);return;}
+  const bx=(e.clientX-p.x0)/(p.cw*p.res),hit=mel.findIndex(n=>n.d===R.d&&(n.o|0)===R.o&&bx>=n.b-1e-6&&bx<n.b+n.l+1e-6);
+  if(hit>=0){/* press on a note: drag it (time and pitch) or its right edge (length); a tap without moving removes it */
+    const n=mel[hit],bpx=p.cw*p.res,rowH=p.pct?area.getBoundingClientRect().height/TL.ROWS.length:TL.RH,endX=p.x0+(n.b+n.l)*bpx;
+    const mode=e.clientX>endX-Math.min(10,n.l*bpx*0.3)?'len':'move';
+    TL.move={n,orig:{b:n.b,d:n.d,o:n.o|0,l:n.l},row:TL.ROWS.findIndex(R=>R.d===n.d&&R.o===(n.o|0)),x0:e.clientX,y0:e.clientY,bpx,rowH,mode,moved:false,res:p.res};
+    document.body.classList.add('tlmoving');e.preventDefault();return;}
   const n={b,d:R.d,o:R.o,l:1/p.res};
   const el=document.createElement(p.pct?'i':'div');
   if(p.pct){el.className='rb-tn new';el.style.cssText=`left:${(b-p.bar*4)*25}%;top:${p.row*12.5}%;width:${n.l*25}%;--dc:var(--dg${R.d+1})`;}
@@ -2155,10 +2172,28 @@ document.addEventListener('pointerdown',e=>{
   TL.drag={n,el,p,x0:e.clientX};
   if(ensureAC())BAND.preview(melodyMidi(C_,n));
 });
+let tlRaf=0;
+document.addEventListener('pointermove',e=>{const m=TL.move;if(!m)return;
+  const dx=e.clientX-m.x0,dy=e.clientY-m.y0;if(!m.moved&&Math.hypot(dx,dy)<5)return;m.moved=true;
+  const snap=state.tlsnap!==false,st=1/m.res,q=v=>snap?Math.round(v/st)*st:Math.round(v*100)/100,total=(progSeq().total||0);
+  const n=m.n,o=m.orig;
+  if(m.mode==='len'){n.l=Math.max(snap?st:0.12,q(o.l+dx/m.bpx));if(total)n.l=Math.min(n.l,Math.max(st,total-n.b));}
+  else{let b=q(o.b+dx/m.bpx);b=Math.max(0,total?Math.min(b,total-Math.min(o.l,total)):b);n.b=b;
+    const row=Math.max(0,Math.min(TL.ROWS.length-1,m.row+Math.round(dy/m.rowH))),R=TL.ROWS[row];
+    if(R.d!==n.d||R.o!==(n.o|0)){n.d=R.d;n.o=R.o;if(ensureAC())BAND.preview(melodyMidi(C_,n));}}
+  if(!tlRaf)tlRaf=requestAnimationFrame(()=>{tlRaf=0;renderProg(C_);});
+});
 document.addEventListener('pointermove',e=>{const d=TL.drag;if(!d)return;
   const r=d.p.a.getBoundingClientRect(),x0=d.p.pct?r.left-d.p.bar*4*d.p.res*d.p.cw:r.left;
   const step=Math.floor((e.clientX-x0)/d.p.cw);
   d.n.l=Math.max(1,step-d.p.step+1)/d.p.res;d.el.style.width=d.p.pct?d.n.l*25+'%':d.n.l*TL.BEAT+'px';});
+document.addEventListener('pointerup',()=>{const m=TL.move;if(!m)return;TL.move=null;document.body.classList.remove('tlmoving');
+  const mel=state.prog.melody,i=mel.indexOf(m.n);if(i<0)return;
+  if(!m.moved){mel.splice(i,1);save();renderProg(C_);return;}
+  // the moved note wins over any note it now overlaps on the same row
+  for(let j=mel.length-1;j>=0;j--){const x=mel[j];if(x!==m.n&&x.d===m.n.d&&(x.o|0)===(m.n.o|0)&&x.b<m.n.b+m.n.l-1e-6&&m.n.b<x.b+x.l-1e-6)mel.splice(j,1);}
+  mel.sort((a,b)=>a.b-b.b||a.d-b.d);save();renderProg(C_);});
+document.addEventListener('pointercancel',()=>{const m=TL.move;if(!m)return;TL.move=null;document.body.classList.remove('tlmoving');Object.assign(m.n,m.orig);renderProg(C_);});
 document.addEventListener('pointerup',()=>{const d=TL.drag;if(!d)return;TL.drag=null;
   const mel=state.prog.melody;
   // a new note replaces any note it overlaps on the same row
@@ -2195,7 +2230,7 @@ async function singToggle(){
   SING.stream=stream;SING.src=AC.createMediaStreamSource(stream);SING.an=AC.createAnalyser();SING.an.fftSize=2048;SING.src.connect(SING.an);
   SING.buf=new Float32Array(SING.an.fftSize);SING.frames=[];
   const tr=stream.getAudioTracks()[0],set=tr&&tr.getSettings?tr.getSettings():{};SING.lat=typeof set.latency==='number'?set.latency:0.02;
-  SING.on=true;SING.old={ploop:state.ploop,countIn:state.countIn};state.ploop=false;if(state.countIn<1)state.countIn=1;
+  SING.mids=[];SING.shift=0;SING.on=true;SING.old={ploop:state.ploop,countIn:state.countIn};state.ploop=false;if(state.countIn<1)state.countIn=1;
   SING.msg='Count-in\u2026 sing when the chart starts. Headphones help.';
   followStart('prog');state.countIn=SING.old.countIn;
   const win=SING.an.fftSize/AC.sampleRate;
@@ -2207,9 +2242,39 @@ async function singToggle(){
     // the moment this slice was sung, on the same clock the chart plays by
     const t=(AC.currentTime-win/2-SING.lat-(AC.outputLatency||0))*1000;
     const pos=(t-follow.t0)/follow.beatMs-follow.countBeats;
-    SING.frames.push({pos,f,rms});
+    SING.frames.push({pos,f,rms});singLive(pos,f,rms);
     if(pos>=0){const bar=Math.floor(pos/4)+1,m=SING.msg;const nm=`Singing \u00b7 bar ${bar}`;if(m!==nm)singMsg(nm);}
   },20);
+}
+/* live cues while singing: a level meter, the note it hears, and a trail of the voice drawn on the chart's topline strips */
+function singSnap(m,shift,c){const base=melodyMidi(c,{d:0,o:0}),sc=scaleSemis(c);let rel=m-shift-base;while(rel<-0.5)rel+=12;while(rel>12.5)rel-=12;
+  let best=null;[...sc.map((s,i)=>({s,d:i,o:0})),{s:12,d:0,o:1}].forEach(o=>{const dd=Math.abs(rel-o.s);if(!best||dd<best.dd-1e-9)best={d:o.d,o:o.o,dd};});return best;}
+/* Snap to grid off: notes keep the timing they were sung with (pitch still lands on the key's notes) */
+function singFree(frames,c,total){
+  const v=frames.filter(x=>x.pos>=0&&x.pos<total).sort((a,b)=>a.pos-b.pos),midi=f=>69+12*Math.log2(f/440);
+  const vm=v.filter(x=>x.f>0).map(x=>midi(x.f)).sort((a,b)=>a-b);if(vm.length<3)return null;
+  const base=melodyMidi(c,{d:0,o:0}),shift=Math.round((vm[vm.length>>1]-(base+6))/12)*12,out=[];let cur=null,miss=0;
+  const close=()=>{if(cur&&cur.n>=3&&cur.e-cur.b>=0.12)out.push({b:+cur.b.toFixed(3),d:cur.d,o:cur.o,l:+Math.max(0.12,cur.e-cur.b).toFixed(3)});cur=null;};
+  for(const x of v){
+    if(!(x.f>0)){if(++miss>=3)close();continue;}miss=0;
+    const sn=singSnap(midi(x.f),shift,c);
+    if(cur&&cur.d===sn.d&&cur.o===sn.o){cur.e=x.pos+0.03;cur.n++;continue;}
+    // ignore a single stray slice between two of the same note
+    close();cur={b:x.pos,e:x.pos+0.03,d:sn.d,o:sn.o,n:1};
+  }
+  close();return out.length?out:null;
+}
+function singLive(pos,f,rms){
+  const mt=document.getElementById('singMeter');if(mt){const lv=Math.min(1,Math.sqrt(rms)*3.2);mt.style.setProperty('--lv',lv);mt.setAttribute('aria-valuenow',Math.round(lv*100));mt.classList.toggle('hot',f>0);}
+  const hr=document.getElementById('singHear');
+  if(!(f>0)){if(hr&&hr.textContent)hr.textContent='';return;}
+  const c=C_,m=69+12*Math.log2(f/440),base=melodyMidi(c,{d:0,o:0});
+  SING.mids=SING.mids||[];if(SING.mids.length<40){SING.mids.push(m);SING.shift=Math.round((SING.mids.slice().sort((a,b)=>a-b)[SING.mids.length>>1]-(base+6))/12)*12;}
+  const sn=singSnap(m,SING.shift||0,c);
+  if(hr){const t=`Hearing ${sn.d+1}${sn.o?'\u2032':''}`;if(hr.textContent!==t)hr.textContent=t;hr.style.setProperty('--dc',`var(--dg${sn.d+1})`);}
+  if(pos<0)return;const bar=Math.floor(pos/4),strip=document.querySelector(`.rb-tl[data-tlbar="${bar}"]`);if(!strip)return;
+  const row=sn.o?0:7-sn.d,dot=document.createElement('i');dot.className='rb-trace';
+  dot.style.cssText=`left:${((pos-bar*4)/4*100).toFixed(2)}%;top:${row*12.5}%;--dc:var(--dg${sn.d+1})`;strip.appendChild(dot);
 }
 function singStop(user){
   if(!SING.on)return;SING.on=false;clearInterval(SING.timer);SING.timer=null;
@@ -2223,6 +2288,7 @@ function singStop(user){
 }
 function singNotes(frames,c){
   const res=TL.res(),step=1/res,total=progSeq().total||0;if(!total)return null;
+  if(state.tlsnap===false)return singFree(frames,c,total);
   const voiced=frames.filter(x=>x.f>0&&x.pos>=0&&x.pos<total);if(voiced.length<3)return null;
   const midi=f=>69+12*Math.log2(f/440);
   const base=melodyMidi(c,{d:0,o:0}),sc=scaleSemis(c);
@@ -2954,6 +3020,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.lib){state.lib[t.dataset.lib]=t.value;renderLib(C_);return;}
+  if(t.dataset&&t.dataset.tlsnap){state.tlsnap=t.checked;save();return;}
   if(t.dataset&&t.dataset.groovesel){act({groove:t.value});return;}
   if(t.dataset&&t.dataset.homekey){const sg=curSong();if(sg){sg.key=t.value;setSPref(sg,'key',t.value===sg.origKey?null:t.value);state.key=sg.key;state.mode=sg.mode;resetAlt();save();render();}return;}
   if(t.id==='ghost'){state.scaleOn=t.checked;render();return;}
