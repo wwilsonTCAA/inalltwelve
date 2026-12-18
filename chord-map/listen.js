@@ -23,7 +23,8 @@ function makeFeatures(sr){
   const ring=new Float32Array(N),lin=new Float32Array(N);let w=0,filled=0,sinceHop=0,prev=null;const mag=new Float32Array(N/2);
   const binHz=sr/N,lo=Math.ceil(55/binHz),hi=Math.min(N/2-1,Math.floor(2000/binHz)),fluxHi=Math.min(N/2-1,Math.floor(6000/binHz)),bassHi=Math.floor(200/binHz);
   const pcOf=new Int8Array(N/2).fill(-1);for(let i=lo;i<=hi;i++){const m=12*Math.log2(i*binHz/440)+69;const r=Math.round(m);if(Math.abs(m-r)<0.4)pcOf[i]=((r%12)+12)%12;}
-  return {hop,sr,push(block,tEnd,out){ // tEnd: video time just after the block's last sample
+  return {hop,sr,push(block,tEnd,out,rate){ // tEnd: video time of the block's newest sample; rate: video playing speed
+    rate=rate||1;
     for(let i=0;i<block.length;i++){ring[w]=block[i];w=(w+1)%N;if(filled<N)filled++;sinceHop++;
       if(sinceHop>=hop&&filled>=N){sinceHop=0;
         lin.set(ring.subarray(w),0);lin.set(ring.subarray(0,w),N-w);
@@ -32,7 +33,7 @@ function makeFeatures(sr){
         let flux=0;if(prev)for(let j=1;j<=fluxHi;j++){const d=lg[j]-prev[j];if(d>0)flux+=d;}prev=lg;
         const ch=new Float32Array(12),bs=new Float32Array(12);for(let j=lo;j<=hi;j++)if(pcOf[j]>=0){const m=Math.sqrt(mag[j]);ch[pcOf[j]]+=m;if(j<=bassHi)bs[pcOf[j]]+=m;}
         // an onset shows up in the flux about this far behind the newest sample (measured on test recordings)
-        out.push({t:tEnd-(block.length-i)/sr-N*0.18/sr,flux,rms,chroma:ch,bass:bs});}}
+        out.push({t:tEnd-((block.length-1-i)/sr+N*0.18/sr)*rate,flux,rms,chroma:ch,bass:bs});}}
   }};
 }
 /* the onset curve with its slow trend removed, scaled to unit spread */
