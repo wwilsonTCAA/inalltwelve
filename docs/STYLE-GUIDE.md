@@ -80,6 +80,17 @@ Diagrams are the heart of the product, so they look the same everywhere.
 
 Lifestyle photos of real people playing in warm, real rooms, the kind of feel Berklee uses. Not stock product shots of guitars. Until there are real photos, leave the space out rather than use stock.
 
+## App-first screens
+
+Tool pages (the chord map first) are laid out as app screens, so the same layout can ship inside the mobile app later.
+
+- **App bar** at the top, about 60px: back link, screen title, the screen's main picker (on the chord map, scale and key), then Settings and Help. It stays pinned on tablets and computers and scrolls away on phones.
+- **One stage card** holds the thing being studied and the controls that change it, joined in one panel: on the chord map, the chord strip, the neck and the box buttons. No loose labels or floating captions outside a card.
+- **Diagrams size themselves** to the screen: as wide as the card allows, never taller than the window. The player can make them bigger or smaller (+, -, Fit, or by dragging the handle) and the choice is remembered.
+- **Settings and help open over the page** (a panel on computers, a bottom sheet on phones, a dialog for help) instead of taking room on it. Long explanations live in Help.
+- **Rows of choices fill their row.** A strip of chords spreads across the full width; on a phone it scrolls sideways rather than wrapping.
+- Content width up to 1600px, 12px page margins on phones and 24px from 900px up.
+
 ## The mobile app
 
 The app uses these same tokens, fonts and diagram rules. On the phone:
@@ -90,7 +101,7 @@ The app uses these same tokens, fonts and diagram rules. On the phone:
 
 ## Still open
 
-- A theme switch for members.
+- A theme switch on the rest of the site (the chord map has one in Settings, saved on the device as `iat-theme`).
 - Retuning the five CAGED shape colors to the warm palette.
 - A logo. The "12" tile is a placeholder.
 - Real lifestyle photos.
