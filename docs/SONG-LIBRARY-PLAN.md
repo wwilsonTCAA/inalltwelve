@@ -10,6 +10,7 @@ The target, counted from the Songs tab:
 
 | Task | Taps |
 |------|------|
+| See everything in the library, filtered by style or key | 1 per filter |
 | Find a tune and start playing it | Type 2 to 4 letters, tap the tune (it opens ready to play) |
 | Keep it in my account | 1 (the + on the row, or it is kept automatically once played) |
 | Share a tune with anyone | 2 (Share, then the app in the phone's share sheet) |
@@ -69,15 +70,48 @@ Members who wrote a chart themselves (in the chart editor, or their own iReal ch
 
 Already in the instructor plan: a teacher shares a named list of tunes ("Jazz standards, year 1") with one student or all of them. They show under **From my teacher**. No change here, except that books can hold songbook tunes by reference.
 
-## Search
+## Browse and search
+
+Will (Dec 18): search matters, but members also want to **see what's in there**: how many tunes, which ones, and narrow them down by style, key and the other ways players look for tunes. So the songbook opens as a browsable library, with search on top of it, not a bare search box.
+
+### The library screen
+
+- **Header with counts:** "Songbook · 212 tunes", plus "My songs · 34" and "From my teacher · 12" as tabs or a segmented switch. Every filter shows its count before you tap it ("Bossa 18", "Minor key 41"), so a member always knows how much is there.
+- **The full list, always visible.** With no search and no filters you see every tune, A to Z, with a letter rail on the side for jumping. Each row: title, composer, style, key, time signature and tempo, a **Play** triangle and **+**.
+- **Sort by:** title, composer, style, key, tempo, year, most played (by members), recently added.
+- **Shelves above the list** (for browsing, not searching): Most played, New this month, Start here (easy forms for beginners), Blues in all twelve keys, Rhythm changes, Bossas, Ballads, Jazz waltzes. Each shelf opens as a filtered list.
+
+### Filters
+
+Chips under the search box; each opens a short picker with counts, several can be combined, and the active ones show as removable chips ("Bossa ×", "Key F ×"):
+
+| Filter | Values |
+|--------|--------|
+| Style | Swing, Ballad, Bossa, Latin, Waltz, Blues, Funk, Rock/pop, Even 8ths, Country/folk, Gospel/worship, Gypsy jazz (mapped to our band grooves) |
+| Key | Any of the twelve, major or minor; "Any key I can transpose to" is always true, so this filters by the written key |
+| Form | 12-bar blues, minor blues, AABA 32, ABAC 32, rhythm changes, 16-bar, through-composed |
+| Time | 4/4, 3/4, 6/8, 5/4, 12/8 |
+| Tempo | Slow, medium, up, with a bpm range slider |
+| Level | Beginner, intermediate, advanced (by number of chords and key changes) |
+| Harmony | Contains a ii-V-I, minor ii-V, tritone subs, modal, key changes, specific chord (`Eb7`, `F#ø`) |
+| Era / composer | 1920s to now by decade, and a composer list |
+| Source | Songbook, Mine, From my teacher, Public domain (can show melody later) |
+
+- **Filters and search combine:** typing "parker" with Style = Blues gives Charlie Parker blues heads.
+- **The URL keeps the filters** (`/songs?style=bossa&key=F`), so a filtered list can itself be shared or bookmarked, and a teacher can send "all medium-swing tunes in Bb".
+- **Voice uses the same filters:** "show me bossas in F", "slow ballads", "blues tunes for beginners".
+
+### Search
 
 One box, results as you type (under 50 ms on the device):
 
-- Matches title, composer, style, key, "tags" (blues, bossa, rhythm changes, ballad, waltz) and progressions: typing `Eb7` or `ii V I` or `minor blues` finds tunes that use them. Fuzzy and forgiving ("autum leafs", "all the things").
-- Each result row: title, composer, style and key, a small **Play** triangle, a **+** to keep it, and a tag showing where it lives (Mine, Teacher, Songbook).
+- Matches title, composer, style, key, tags (blues, bossa, rhythm changes, ballad, waltz) and progressions: typing `Eb7`, `ii V I` or `minor blues` finds tunes that use them. Fuzzy and forgiving ("autum leafs", "all the things").
 - Tapping a row opens the tune in the chart view **ready to play** with the band; Play starts it. A tune played for more than 30 seconds, or opened twice, is kept in My songs automatically (with a small "Kept in My songs, Undo" caption), so most people never need the +.
-- Filters as chips under the box, off by default: Style, Key, Tempo, Mine only.
-- The songbook index (titles, keys, tags; a few KB) ships with the app and caches offline, so search works with no network; chart files load on open.
+- The songbook index (title, composer, style, key, form, tempo, level, tags and a chord summary for each tune; tens of KB for a few hundred tunes) ships with the app and caches offline, so browsing, filtering and search all run on the device with no network; chart files load on open.
+
+### Data each tune needs for this
+
+Every songbook chart carries: `style`, `key`, `mode`, `time`, `bpm`, `form`, `level`, `year`, `composer`, `tags[]`, and a derived `harmony` summary (which progressions and chords appear) computed when the index is built. Imports get the same fields from the iReal link where they exist and from analysis of the chords where not.
 
 ## One-tap add and account sync
 
@@ -121,7 +155,7 @@ Sending to another person is outward-facing, so voice shares always show who it'
 
 ## Build phases
 
-1. **Songbook v1 and one search box.** 50 checked tunes as JSON in the repo, the songbook index, one search across My songs and the songbook, tap-to-play, auto-keep, + to keep. Forum search row. No server work.
+1. **Songbook v1 and the library screen.** 50 checked tunes as JSON in the repo, the songbook index, the browsable list with counts, sort, shelves and filters, one search across My songs and the songbook, tap-to-play, auto-keep, + to keep. Forum search row. No server work.
 2. **Account sync.** `songs` / `user_songs` tables and `api/songs.php`, upload of existing device songs, sync loop. (Already planned as iReal phase 4.)
 3. **Share links.** `song_shares`, `/s/<code>` page (preview for visitors, open-and-keep for members), Share button with the system share sheet, copy link, QR, Open in iReal Pro.
 4. **Voice.** "Add …", "Find …", "Share this (with …)" commands.
@@ -133,6 +167,6 @@ Sending to another person is outward-facing, so voice shares always show who it'
 
 1. **Don't mirror the forum; build our own songbook plus one-step import from the forum.** (Recommended.) Alternative: ask Technimo (iReal Pro's maker) for permission to host or link their forum library, which is unlikely to be granted and would tie us to them.
 2. **Who checks songbook charts?** Will, a teacher he trusts, or both.
-3. **Should visitors see the shared-link preview (changes grid only), or must they log in first?** Recommended: preview, since it's how new members find us.
-4. **First 50 tunes:** which ones. A starter list can come from the most-requested standards plus the progressions Will teaches most.
+3. ~~Should visitors see the shared-link preview?~~ **Decided (Will, Dec 18): yes, visitors see a preview of a shared tune.**
+4. **First 50 tunes:** which ones. On Will's to-do list (Dec 18); he's thinking it over. A starter list can come from the most-requested standards plus the progressions Will teaches most.
 5. **Members' public charts:** build later, or never.
