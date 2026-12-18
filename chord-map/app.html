@@ -1,11 +1,11 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#F5F5F7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="In All 12"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head><body>
 <title>Fretboard map · In All Twelve</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=20261218g">
-<script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script>
+<script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script><script src="/assets/install.js?v=1"></script>
 <style>
 /* Layout: rosewood neck overview as the hero (five CAGED boxes as clickable bands), chord row above it; below, either the box's seven chords or the progression chart, both voiced in the selected box */
 *{box-sizing:border-box}
@@ -615,7 +615,14 @@ body{min-height:100dvh}
 .sheet .check{padding:6px 0}
 .sheet .vol{margin-top:8px}.sheet .vol input{flex:1;width:auto}
 .sheet .keyhint{gap:8px 14px}
-@media (max-width:600px){.sheet{left:0;right:0;bottom:0;top:auto!important;width:auto;max-height:80dvh;border-radius:var(--radius-card) var(--radius-card) 0 0;padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))}}
+@media (max-width:600px){.sheet{z-index:42;left:0;right:0;bottom:0;top:auto!important;width:auto;max-height:80dvh;border-radius:var(--radius-card) var(--radius-card) 0 0;padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))}}
+/* installable app: Settings > App, and the one-time strip from the third visit (assets/install.js) */
+.sheet .instrow{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.sheet .instrow .status{min-height:0;font-size:13px;color:var(--ink-soft);line-height:1.45}
+.installbar{order:-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:10px 12px 10px 16px;font-size:14px;color:var(--ink-soft)}
+.installbar .t{flex:1 1 260px}
+.installbar .acts{display:flex;gap:8px}
+@media (max-width:600px){.installbar .acts{width:100%}.installbar .acts .btn{flex:1}}
 .help{width:min(860px, calc(100vw - 24px));max-height:calc(100dvh - 48px);padding:20px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface);color:var(--ink)}
 .help::backdrop{background:rgba(10,7,5,.55)}
 .help .lede{margin:8px 0 16px;color:var(--ink-soft)}
@@ -802,6 +809,8 @@ body.tlmoving,body.tlmoving *{cursor:grabbing!important;user-select:none;-webkit
     <label class="vol" for="vol"><span class="lbl">Volume</span><input type="range" id="vol" min="0" max="1" step="0.05"></label></div>
   <div class="ctl"><span class="lbl">Instrument</span><div class="seg" id="insts" role="group" aria-label="Instrument"><a href="/chord-map/?i=guitar">Guitar</a><a href="/chord-map/?i=bass">Bass</a><a href="/chord-map/?i=piano">Piano</a></div></div>
   <div class="ctl"><span class="lbl" id="thl">Theme</span><div class="seg" id="themes" role="group" aria-labelledby="thl"></div></div>
+  <div class="ctl install"><span class="lbl">App</span>
+    <div class="instrow"><button type="button" class="btn" id="installBtn" hidden>Install the app</button><span class="status" id="installNote"></span></div></div>
   <div class="ctl keyhelp"><span class="lbl">Keyboard</span>
     <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>C</kbd> <kbd>A</kbd> <kbd>G</kbd> <kbd>E</kbd> <kbd>D</kbd> jump to that shape</span><span><kbd>[</kbd> <kbd>]</kbd> previous / next shape</span><span><kbd>Space</kbd> strum</span><span><kbd>/</kbd> tell the app</span><span><kbd>M</kbd> say a command</span></div></div>
 </div>
@@ -823,6 +832,7 @@ body.tlmoving,body.tlmoving *{cursor:grabbing!important;user-select:none;-webkit
 <div class="cmdcap" id="cmdCap" role="status" aria-live="polite" hidden><span id="cmdCapText"></span><button type="button" class="btn ghost" id="cmdUndo">Undo</button></div>
 
 <main class="wrap">
+  <div class="installbar" id="installBar" role="region" aria-label="Install the app" hidden><span class="t" data-install-text></span><span class="acts"><button type="button" class="btn" data-install-yes>Install</button><button type="button" class="btn ghost" data-install-no>Not now</button></span></div>
   <div class="modebar"><nav class="modenav" id="views" role="group" aria-label="Section"></nav><div class="modetools" id="modeTools"></div></div>
   <section class="modedrawer" id="chartsDrawer" aria-labelledby="savedh" hidden>
     <div class="panelhead"><h3 id="savedh">Your charts</h3><span class="status" id="syncNote"></span><button type="button" class="iconbtn sm" data-cdrawer="1" aria-label="Close your charts"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
@@ -977,6 +987,7 @@ body.tlmoving,body.tlmoving *{cursor:grabbing!important;user-select:none;-webkit
     <div><h3>Add a chart from a photo</h3><p>Press Add from photo in the Song library (or say “scan a chart”) and take a photo of a chord chart, handwritten or printed. The chords are read for you and shown beside your photo; fix any bar, then save it to My songs, where only you can see it. Melody and lyrics are left out and the photo isn’t kept. Needs an approved login.</p></div>
     <div><h3>Play a chart with a band</h3><p>Play chart runs your custom chart with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The topline goes right on the chart, in the strip above each bar's chords (turn Topline off in the band to hide it). Open the Topline editor drawer above the chart for a big grid of the same notes, and pick the topline's sound there: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression. Cmd+Z (Ctrl+Z) undoes changes to the chart and the topline, Shift+Cmd+Z redoes, and the space bar starts and stops a song or the chart.</p></div>
     <div><h3>Custom charts</h3><p>Custom charts are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved charts follow you to every device.</p></div>
+    <div><h3>Install the app</h3><p>In All Twelve installs like an app: it gets its own icon and opens full screen, without the browser around it. Open Settings and press Install the app (or say “install the app”). On iPhone and iPad, tap Share, then Add to Home Screen; in Safari on a Mac, choose File, then Add to Dock. Long-press the icon to jump straight to the guitar, bass or piano map. It is the same site, so it updates by itself. On iPhone and iPad the installed app keeps its own storage, so sign in again there, and songs and charts saved only on this device stay in Safari.</p></div>
     <div><h3>Privacy</h3><p>Your songs, charts and settings stay on this device. Usage statistics (Google Analytics) never include what you type or say. What we keep, and how to switch it off: <a href="/privacy.php">Privacy</a>.</p></div>
   </section>
 </dialog>
@@ -3638,6 +3649,7 @@ const CMD_RULES=[
   {id:'star',test:t=>(has(t,'star','favorite','favourite')&&has(t,'this','song','tune','it'))&&!has(t,'starred','favorites','favourites','show'),run:()=>{const sg=curSong();if(!sg)return 'Pick a song first';const on=!isStar(sg);setSPref(sg,'star',on?1:null);render();return on?`Starred ${sg.title}`:`Unstarred ${sg.title}`;}},
   {id:'starred',test:t=>has(t,'starred','favorites','favourites','my favorite','my favourite'),run:()=>{goView('song');state.lib.star=true;libOpen(true);renderLib(C_);return 'Showing your starred songs';}},
   {id:'library',test:t=>has(t,'song library','library','song list','all songs','all tunes'),run:()=>{goView('song');libOpen(true);return 'Opened the song library';}},
+  {id:'install',test:t=>has(t,'install','home screen','add to dock')&&!has(t,'uninstall'),run:()=>{openSheet('setSheet',true);const b=document.getElementById('installBtn');if(b&&!b.hidden){b.focus({preventScroll:true});return 'Press Install the app to add it to your home screen';}return 'Here\u2019s how to install the app';}},
   {id:'settings',test:t=>has(t,'settings','preferences')&&!has(t,'close','hide'),run:()=>{openSheet('setSheet',true);return 'Opened Settings';}},
   {id:'close',test:t=>has(t,'close','dismiss','hide settings','done')&&t.length<=3,run:()=>{openSheet('setSheet',false);const d=document.getElementById('helpDlg');if(d.open)d.close();return 'Closed';}},
   {id:'stop',test:t=>has(t,'stop','pause','halt')&&t.length<=4,run:()=>stopAll()?'Stopped':'Nothing was playing'},
@@ -3790,7 +3802,7 @@ const CMD_SAY=[['Chords',['B flat nine','C sharp minor seven','G thirteen','the 
   ['Neck and view',['whole neck','targets','side by side','jazz color','show note names','bigger']],
   ['Custom charts',['two five one in B flat','twelve bar blues in A','add D minor seven','remove that','play the chart']],
   ['Songs',['load up Reunion Blues','play','slower','tempo one twenty','go to bar 17','stop']],
-  ['Anytime',['undo','dark mode','settings','what can I say','stop listening']]];
+  ['Anytime',['undo','dark mode','settings','install the app','what can I say','stop listening']]];
 let capTimer=null;
 function cmdCaption(raw,msg,ok){const cap=document.getElementById('cmdCap');
   document.getElementById('cmdCapText').innerHTML=`<span class="heard">\u201c${esc(raw)}\u201d</span> ${esc(msg)}`;

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Offline · In All Twelve</title>
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
+<!-- Shown by /sw.js when a page can't load. Self-contained: no fonts, stylesheets or scripts from the network. -->
+<script>(function(){var m=document.cookie.match(/(?:^|;\s*)iat_theme=(light|dark)/);if(m&&m[1]==='dark')document.documentElement.dataset.theme='dark';})();</script>
+<style>
+:root{--bg:#F5F5F7;--surface:#FFFFFF;--ink:#1D1D1F;--muted:#5E636A;--line:#D9D9DD;--accent:#2E3092;--on-accent:#FFFFFF;color-scheme:light}
+:root[data-theme="dark"]{--bg:#1D1D1F;--surface:#26262A;--ink:#FFFFFF;--muted:#9A9AA6;--line:#3A3A3F;--accent:#FFFFFF;--on-accent:#2E3092;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,'Segoe UI',sans-serif;padding:24px max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left))}
+main{max-width:440px;text-align:center;display:grid;gap:14px;justify-items:center}
+.tile{width:56px;height:56px;border-radius:12px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:800 32px/1 Manrope,system-ui,sans-serif;letter-spacing:-.04em}
+h1{font-size:24px;letter-spacing:-.02em;margin:6px 0 0}
+p{margin:0;color:var(--muted)}
+button{appearance:none;font:700 15px inherit;font-family:inherit;border-radius:10px;padding:12px 22px;min-height:44px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+  <div class="tile" aria-hidden="true">12</div>
+  <h1>You're offline</h1>
+  <p>In All Twelve needs a connection for now. Check your Wi-Fi or data, then try again. Using it offline is coming.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+</main>
+<script>addEventListener('online',function(){location.reload();});</script>
+</body>
+</html>

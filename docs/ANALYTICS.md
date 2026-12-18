@@ -39,6 +39,8 @@ Every event also carries `site_area` (home, fretboard_map, account, …), `instr
 | `import_songs` | iReal Pro links are imported | `found`, `added`, `updated`, `errors`, `saved` |
 | `chart_photo` | a chart photo is read or saved | `step` (read, read_failed, saved), `closer_look` |
 | `undo`, `redo` | the chart's undo and redo | `section` |
+| `app_install` | the install offer (`assets/install.js`) | `step` (offered, accepted, dismissed, installed, banner_closed), `where` (settings, banner) |
+| `app_launch` | once a session, when the site runs as the installed app | |
 
 ### Friction events (possible GUI traps)
 
