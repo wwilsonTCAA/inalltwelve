@@ -1668,7 +1668,7 @@ document.addEventListener('pointerdown',e=>{
   const area=e.target.closest&&e.target.closest('#tlArea,.rb-tl');if(!area||e.button>0)return;
   const p=tlCell(e,area);if(!p)return;const R=TL.ROWS[p.row],b=p.step/p.res,mel=state.prog.melody||(state.prog.melody=[]);
   const hit=mel.findIndex(n=>n.d===R.d&&(n.o|0)===R.o&&b>=n.b-1e-6&&b<n.b+n.l-1e-6);
-  if(hit>=0){mel.splice(hit,1);save();renderTopline(C_);return;}
+  if(hit>=0){mel.splice(hit,1);save();renderProg(C_);return;}
   const n={b,d:R.d,o:R.o,l:1/p.res};
   const el=document.createElement(p.pct?'i':'div');
   if(p.pct){el.className='rb-tn new';el.style.cssText=`left:${(b-p.bar*4)*25}%;top:${p.row*12.5}%;width:${n.l*25}%;--dc:var(--dg${R.d+1})`;}
