@@ -56,6 +56,39 @@ function safe_next(?string $n): string {
   return ($n && str_starts_with($n, '/') && !str_starts_with($n, '//')) ? $n : '/account.php';
 }
 
+/* ---------- admins: emails listed in config.local.php under 'admin_emails' ---------- */
+function is_admin(?array $u): bool {
+  return $u && in_array(strtolower($u['email']), array_map('strtolower', ADMIN_EMAILS), true);
+}
+function require_admin(): array {
+  $u = require_login();
+  if (!is_admin($u)) { http_response_code(403); page_top('Not allowed'); echo '<h1>Not allowed</h1><p class="muted">This page is for site admins.</p>'; page_bottom(); exit; }
+  return $u;
+}
+
+/* ---------- missed voice and typed commands (api/voice-miss.php, admin/voice.php) ---------- */
+function voice_misses_table(): void {
+  static $done = false;
+  if ($done) return;
+  // created on first use, so there is nothing to run by hand; the same statement is in app/schema.sql
+  db()->exec("CREATE TABLE IF NOT EXISTS voice_misses (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    text VARCHAR(300) NOT NULL,
+    norm VARCHAR(300) NOT NULL,
+    alts TEXT NULL,
+    how VARCHAR(8) NOT NULL DEFAULT 'typed',
+    kind VARCHAR(8) NOT NULL DEFAULT 'missed',
+    did VARCHAR(120) NULL,
+    ctx VARCHAR(60) NULL,
+    user_id INT UNSIGNED NULL,
+    handled TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (norm(100)),
+    INDEX (created_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+  $done = true;
+}
+
 /* ---------- throttling: at most 8 failed logins per IP per 15 minutes ---------- */
 function too_many_attempts(): bool {
   $st = db()->prepare('SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND at > ?');

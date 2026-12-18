@@ -11,4 +11,6 @@ return [
   'stripe_price_id' => 'price_...',
   'mail_from' => 'no-reply@inalltwelve.com',
   'chord_map_free' => false,
+  // log-in emails that can open the admin pages, e.g. /admin/voice.php
+  'admin_emails' => ['you@example.com'],
 ];
