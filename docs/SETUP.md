@@ -71,7 +71,7 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 
 ### Will's to-do
 
-- **Pick the first 50 songbook tunes** (song library plan, `docs/SONG-LIBRARY-PLAN.md`). Claude can draft a starter list to react to.
+- **Check the first 50 songbook tunes.** They're live in the Songs tab as drafts (Dec 18). Play each one through and tell Claude what to fix; checked tunes get `checked` set in `chord-map/songbook.js`.
 
 ### Roadmap
 
@@ -85,4 +85,4 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 8. **Bass guitar tools** (later).
 9. **Piano module** (later). The same key-by-key harmony on a piano keyboard: chords, voicings, inversions and scales in all twelve keys, with sound. Listed as coming soon on the homepage (Dec 18).
 10. **Voice control.** Users talk to the app instead of tapping and scrolling: "show me a B flat nine chord", "load up Autumn Leaves with the chart", "slower", "next voicing". Every action becomes a named command that taps and voice share; a small grammar on the device handles everyday commands instantly, and Claude (on our server, text only) reads anything freer. Browser speech first, native on-device speech in the app. Phases 1 and 2 are live (Dec 18): the Ask button takes typed commands, and the Voice button (or "Hey 12", hands-free) takes spoken ones, with captions and Undo. No AI step; members' commands can't go through `claude -p` (see the plan). Full plan: `docs/VOICE-PLAN.md`.
-11. **Song library and sharing.** One search box over My songs, tunes from a teacher, and our own In All Twelve songbook of changes-only charts we write and check; tap a tune and it opens ready to play, kept in the member's account (synced across devices). Share any tune or list in two taps (link, phone share sheet, or straight to a student), with a preview page for visitors and Open in iReal Pro; voice commands "add Autumn Leaves" and "share this with Sam". We don't copy the iReal Pro forum's charts (posters own them); members bring forum songs in with one paste or the app's share target. Plan only: `docs/SONG-LIBRARY-PLAN.md`.
+11. **Song library and sharing.** One search box over My songs, tunes from a teacher, and our own In All Twelve songbook of changes-only charts we write and check; tap a tune and it opens ready to play, kept in the member's account (synced across devices). Share any tune or list in two taps (link, phone share sheet, or straight to a student), with a preview page for visitors and Open in iReal Pro; voice commands "add Autumn Leaves" and "share this with Sam". We don't copy the iReal Pro forum's charts (posters own them); members bring forum songs in with one paste or the app's share target. Plan: `docs/SONG-LIBRARY-PLAN.md`. First step live (Dec 18): 50 draft tunes in `chord-map/songbook.js`, browsable in the Songs tab with counts, filters (style, key, form, level) and sort.

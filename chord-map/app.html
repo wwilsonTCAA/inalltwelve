@@ -191,6 +191,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #importText{width:100%;box-sizing:border-box;font:400 13px var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;resize:vertical}
 .importrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .songlist .grp{flex-basis:100%;margin-top:4px}
+.libbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex-basis:100%;margin-top:6px}
+.libbar .lbl.grp{flex-basis:auto;margin:0 6px 0 0}
+.libbar select{font:500 13px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer;max-width:100%}
+.libbar select.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.libbar .clear{appearance:none;font:500 12px var(--f-body);color:var(--ink-soft);border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:none;cursor:pointer}
+.libscroll{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;max-height:300px;overflow:auto;padding:2px;align-content:flex-start}
+.libcount{font:500 12px var(--f-body);color:var(--muted)}
 .bars.b3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bars.b3 .bar:nth-child(4n){box-shadow:none}.bars.b3 .bar:nth-child(3n){box-shadow:inset -2px 0 0 var(--ink)}
 .band{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;flex-basis:100%;border-top:1px solid var(--line);padding-top:8px}
@@ -702,6 +709,7 @@ body{min-height:100dvh}
 </dialog>
 
 <script src="ireal.js?v=2"></script>
+<script src="songbook.js?v=1"></script>
 <script src="band.js?v=5"></script>
 <script>
 (function(){
@@ -1252,7 +1260,7 @@ function playChart(){
 
 /* ---------- state ---------- */
 const SKEY='caged-chord-map-v2', LKEY='caged-chord-map-progs';
-let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:false,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
+let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:false,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',lib:{style:'',key:'',form:'',level:'',sort:'title'},selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
   choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
   if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','tlres','tldrawer'])if(s[k]!==undefined)state[k]=s[k];}
@@ -1831,7 +1839,32 @@ function loadProg(id){
 const UKEY='iat-my-songs-v1';
 let USER_SONGS=[];try{const u=JSON.parse(localStorage.getItem(UKEY)||'[]');if(Array.isArray(u))USER_SONGS=u.filter(x=>x&&x.id&&Array.isArray(x.chords)&&Array.isArray(x.sections));}catch(e){}
 function saveUserSongs(){try{localStorage.setItem(UKEY,JSON.stringify(USER_SONGS));return true;}catch(e){return false;}}
-const allSongs=()=>USER_SONGS.concat(SONGS);
+/* In All Twelve songbook (songbook.js): changes-only charts we write, read with the iReal reader */
+const BOOK=(window.SONGBOOK||[]).map(r=>{
+  try{
+    const flip=c=>{const p=String(c).split(' ');return p.length===2?p[1]+' '+p[0]:c;};
+    const link='irealb://'+encodeURIComponent([r.title,flip(r.composer),'',r.style,r.key,'','1r34LbKcu7'+IREAL.unscramble(r.chart),'',r.bpm||0,0].join('='));
+    const sg=IREAL.toSong({title:r.title,composer:'',style:r.style,key:r.key,chart:r.chart,comp:'',bpm:r.bpm||0},link,{pcOf,MAJ,LETTERS,KEYS});
+    return Object.assign(sg,{id:'bk-'+r.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),user:false,book:true,composer:r.composer,
+      note:'In All Twelve songbook: changes only, written by us.'+(r.checked?'':' Draft, not checked yet.'),
+      lib:{form:r.form||'',level:r.level||0,year:r.year||0,tags:r.tags||[]}});
+  }catch(e){console.warn('songbook: could not read',r.title,e);return null;}
+}).filter(Boolean);
+const allSongs=()=>USER_SONGS.concat(BOOK,SONGS);
+/* songbook browsing: filters by style (groove), key, form and level, with counts */
+const LIB_LEVELS={1:'Beginner',2:'Intermediate',3:'Advanced'};
+const libFacet={
+  style:sg=>{const g=BAND.grooveOf(sg);const x=BAND.GROOVES.find(y=>y.id===g);return x?x.name:'';},
+  key:sg=>pretty(sg.key)+(sg.mode==='minor'?'m':''),
+  form:sg=>(sg.lib&&sg.lib.form)||'',
+  level:sg=>sg.lib&&sg.lib.level?LIB_LEVELS[sg.lib.level]:''};
+function libMatch(sg,except){for(const f in libFacet){if(f===except)continue;const v=state.lib[f];if(v&&libFacet[f](sg)!==v)return false;}return true;}
+function libSort(list){
+  const by=state.lib.sort||'title';const t=sg=>sg.title.replace(/^the\s+/i,'').toLowerCase();
+  const k={title:t,style:sg=>libFacet.style(sg)+'|'+t(sg),key:sg=>String(pcOf(sg.key)).padStart(2,'0')+(sg.mode==='minor'?'1':'0')+t(sg),
+    level:sg=>((sg.lib&&sg.lib.level)||9)+t(sg),year:sg=>String((sg.lib&&sg.lib.year)||9999)+t(sg)}[by]||t;
+  return list.slice().sort((a,b)=>k(a)<k(b)?-1:k(a)>k(b)?1:0);
+}
 const curSong=()=>allSongs().find(x=>x.id===state.song)||null;
 /* a bar is a chord index (one chord, four beats) or {c:[[chord, beats, rest?],...], beats} */
 const barSlots=bar=>typeof bar==='number'?[[bar,4]]:bar.c;
@@ -1865,11 +1898,27 @@ function formSeq(song,formId){
 }
 function renderSong(c){
   const q=state.songQ;
-  const mine=USER_SONGS.filter(sg=>songMatches(c,sg,q)),built=SONGS.filter(sg=>songMatches(c,sg,q));
-  const pick=sg=>`<button type="button" class="pick" data-song="${sg.id}" aria-pressed="${sg.id===state.song}"><span class="pr" style="font-size:15px">${esc(sg.title)}</span><span class="pn">${esc(sg.composer)} \u00b7 ${pretty(sg.key)}${sg.mode==='minor'?'m':''} \u00b7 ${esc(sg.style)}</span></button>`;
-  document.getElementById('songList').innerHTML=mine.length||built.length?
-    (USER_SONGS.length?`<span class="lbl grp">My songs (${USER_SONGS.length})</span>`+(mine.length?mine.map(pick).join(''):`<p class="none" style="text-align:left;padding:4px 0;margin:0">None match.</p>`)+`<span class="lbl grp">Songs from In All Twelve</span>`:'')+built.map(pick).join('')
-    :`<p class="none" style="text-align:left;padding:4px 0">No songs match \u201c${esc(q)}\u201d.</p>`;
+  const lib=BOOK.concat(SONGS);
+  const mine=libSort(USER_SONGS.filter(sg=>songMatches(c,sg,q)&&libMatch(sg))),built=libSort(lib.filter(sg=>songMatches(c,sg,q)&&libMatch(sg)));
+  const pick=sg=>`<button type="button" class="pick" data-song="${sg.id}" aria-pressed="${sg.id===state.song}"><span class="pr" style="font-size:15px">${esc(sg.title)}</span><span class="pn">${esc(sg.composer)} \u00b7 ${pretty(sg.key)}${sg.mode==='minor'?'m':''} \u00b7 ${esc(libFacet.style(sg)||sg.style)}</span></button>`;
+  // one picker per filter; each choice shows how many tunes it would leave
+  const pool=USER_SONGS.concat(lib).filter(sg=>songMatches(c,sg,q));
+  const facetSel=(f,anyLabel,order)=>{
+    const counts=new Map();pool.filter(sg=>libMatch(sg,f)).forEach(sg=>{const v=libFacet[f](sg);if(v)counts.set(v,(counts.get(v)||0)+1);});
+    const cur=state.lib[f];if(cur&&!counts.has(cur))counts.set(cur,0);
+    const vals=[...counts.keys()].sort(order||((a,b)=>a<b?-1:1));
+    return `<select data-lib="${f}" class="${cur?'on':''}" aria-label="${anyLabel}"><option value="">${anyLabel}</option>${vals.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v)} (${counts.get(v)})</option>`).join('')}</select>`;};
+  const keyOrder=(a,b)=>{const p=x=>pcOf(x.replace(/m$/,'').replace(/\u266d/g,'b').replace(/\u266f/g,'#'))*2+(/m$/.test(x)?1:0);return p(a)-p(b);};
+  const lvOrder=(a,b)=>['Beginner','Intermediate','Advanced'].indexOf(a)-['Beginner','Intermediate','Advanced'].indexOf(b);
+  const anyOn=Object.keys(libFacet).some(f=>state.lib[f]);
+  const bar=`<div class="libbar"><span class="lbl grp">In All Twelve songbook</span><span class="libcount">${built.length===lib.length?lib.length+' tunes':built.length+' of '+lib.length+' tunes'}</span>
+    ${facetSel('style','All styles')}${facetSel('key','Any key',keyOrder)}${facetSel('form','Any form')}${facetSel('level','Any level',lvOrder)}
+    <select data-lib="sort" aria-label="Sort by">${[['title','Sort: title'],['style','Sort: style'],['key','Sort: key'],['level','Sort: level'],['year','Sort: year']].map(([v,l])=>`<option value="${v}"${(state.lib.sort||'title')===v?' selected':''}>${l}</option>`).join('')}</select>
+    ${anyOn?'<button type="button" class="clear" data-libclear="1">Clear filters</button>':''}</div>`;
+  const none=`<p class="none" style="text-align:left;padding:4px 0;margin:0">None match.</p>`;
+  document.getElementById('songList').innerHTML=
+    (USER_SONGS.length?`<span class="lbl grp">My songs (${USER_SONGS.length})</span>`+(mine.length?mine.map(pick).join(''):none):'')
+    +bar+`<div class="libscroll">${built.length?built.map(pick).join(''):`<p class="none" style="text-align:left;padding:4px 0;margin:0">No tunes match${q?' \u201c'+esc(q)+'\u201d':''}${anyOn?' with these filters':''}.</p>`}</div>`;
   const song=curSong();const panel=document.getElementById('songPanel');
   if(!song){panel.innerHTML='<p class="none">Pick a song.</p>';document.getElementById('sgrid').innerHTML='';document.getElementById('songChart').innerHTML='';return;}
   const names=songChordNames(c,song);
@@ -2148,7 +2197,8 @@ function act(d,b){
   else if(d.focus){const [t,i]=d.focus.split(':');setFocus(t,+i);const k=cardAt(t,+i);if(k&&k.v)strum(k.v.fr);}
   else if(d.play){const [t,i]=d.play.split(':');const k=cardAt(t,+i);if(k&&k.v){setFocus(t,+i);strum(k.v.fr);}}
   else if(d.alt){const [t,i]=d.alt.split(':');const k=cardAt(t,+i);if(k&&k.vs.list.length>1){state.alt[k.altKey]=(k.alt+1)%k.vs.list.length;state.focus={t,i:+i};render();const nk=cardAt(t,+i);if(nk.v&&!follow.on)strum(nk.v.fr);}}
-  else if(d.song){if(d.song!==state.song){if(follow.on)followStop();state.song=d.song;state.selBar=null;const ns=curSong();if(ns&&ns.user){state.form='full';state.bpm=ns.bpm||state.bpm;}else if(ns&&!ns.forms.some(f=>f.id===state.form))state.form=ns.forms[0].id;}const sg=curSong();if(sg){state.key=sg.key;state.mode=sg.mode;resetAlt();state.focus={t:'s',i:0};}render();}
+  else if(d.libclear){state.lib={style:'',key:'',form:'',level:'',sort:state.lib.sort||'title'};renderSong(C_);}
+  else if(d.song){if(d.song!==state.song){if(follow.on)followStop();state.song=d.song;state.selBar=null;const ns=curSong();if(ns&&(ns.user||ns.book)){state.form='full';state.bpm=ns.bpm||state.bpm;}else if(ns&&!ns.forms.some(f=>f.id===state.form))state.form=ns.forms[0].id;}const sg=curSong();if(sg){state.key=sg.key;state.mode=sg.mode;resetAlt();state.focus={t:'s',i:0};}render();}
   else if(d.songkey){const sg=curSong();if(sg){state.key=sg.key;state.mode=sg.mode;resetAlt();render();}}
   else if(d.bar){const sg=curSong();if(!sg)return;const [sid,b]=d.bar.split(':');const sec=sg.sections.find(x=>x.id===sid);const ch=barSlots(sec.bars[+b])[0][0];
     if(follow.on){if(!followJump(d.bar)){state.form=sg.forms.find(f=>f.sections.includes(sid)).id;followStart('song');followJump(d.bar);}return;}
@@ -2234,6 +2284,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset&&t.dataset.lib){state.lib[t.dataset.lib]=t.value;renderSong(C_);return;}
   if(t.id==='ghost'){state.scaleOn=t.checked;render();return;}
   if(t.id==='alsoct'){state.alsoCT=t.checked;drawNecks(C_);save();return;}
   if(t.id==='multiChk'){state.multi=t.checked;render();return;}
@@ -2469,7 +2520,7 @@ function stopAll(){let did=false;if(follow.on){followStop();did=true;}if(seqTime
 function songTitleHit(t){
   const STOP=new Set(['the','a','of','in','on','and','song','tune','blues','up','with','chart']);
   let best=null;
-  for(const sg of SONGS){const words=cmdTokens(sg.title).filter(w=>!STOP.has(w));if(!words.length)continue;
+  for(const sg of allSongs()){const words=cmdTokens(sg.title).filter(w=>!STOP.has(w));if(!words.length)continue;
     const n=words.filter(w=>t.includes(w)).length;const sc=n/words.length;if(n&&sc>=0.5&&(!best||sc>best.sc))best={sg,sc};}
   return best&&best.sg;
 }
