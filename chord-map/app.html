@@ -267,7 +267,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 @media (max-width:600px){.sheet.libsheet{top:auto!important;height:88dvh;bottom:0}.songtbl .c-form,.songtbl .c-level{display:none}.songtbl td,.songtbl th button{padding-left:7px;padding-right:7px}}
 .bars.b3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bars.b3 .bar:nth-child(4n){box-shadow:none}.bars.b3 .bar:nth-child(3n){box-shadow:inset -2px 0 0 var(--ink)}
-.band{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;flex-basis:100%;border-top:1px solid var(--line);padding-top:8px}
+.band{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;flex-basis:100%}
 .mix{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .mix .ch{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-soft)}
 .mix input[type=range]{width:90px;accent-color:var(--accent)}
@@ -276,6 +276,18 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .songtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .songtop input{flex:1 1 260px;min-width:0;font:400 15px var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
 .songlist{display:flex;flex-wrap:wrap;gap:8px}
+.shead{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between}
+.stitle{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;min-width:0}
+.stitle h3{font-size:22px;margin:0}
+.sacts{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.sacts .status:empty{display:none}
+.lnk{appearance:none;border:none;background:none;padding:0;font:500 13px var(--f-body);color:var(--ink-soft);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
+.lnk:hover{color:var(--ink);text-decoration-color:currentColor}
+.offkey{color:var(--borrow)}
+.gsel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-soft)}
+.gsel select{font:500 13px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 6px}
+#songPanel{gap:10px}
+#songPanel .songnote{max-width:none}
 .songhead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between}
 .songhead h3{font-size:24px}
 .songmeta{font-size:13px;color:var(--muted)}
@@ -283,7 +295,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .irl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .irl a{font:600 13px var(--f-body);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 11px;text-decoration:none;background:var(--bg)}
 .irl button{appearance:none;font:500 12px var(--f-body);color:var(--ink-soft);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:none;cursor:pointer}
-.follow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.follow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
 .follow .ctl{flex-direction:row;align-items:center;gap:8px}
 .follow .check{padding:0}
 .songchart{gap:4px}
@@ -296,7 +308,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .beats i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink-soft);display:inline-block}
 .beats i.on{background:var(--accent);border-color:var(--accent)}
 .beats i.one.on{transform:scale(1.25)}
-.fstatus{font:500 12.5px var(--f-mono);color:var(--ink-soft);min-width:0;flex:1 1 200px}
+.fstatus{font:500 12.5px var(--f-body);color:var(--muted);min-width:0;flex:1 1 200px}
 .fstatus b{color:var(--ink);font-weight:600}
 /* song chart: a lead sheet, not a grid. Bar lines only, chord names with their grip under them */
 .section{display:flex;flex-direction:column;gap:4px;margin-top:6px}
@@ -2232,7 +2244,7 @@ function libOpen(on){
 function renderSong(c){
   if(!document.getElementById('libSheet').hidden)renderLib(c);
   document.getElementById('libN').textContent=USER_SONGS.length+BOOK.length+SONGS.length;
-  {const cur=curSong();document.getElementById('nowSong').innerHTML=cur?`<b>${esc(cur.title)}</b> \u00b7 ${esc(cur.composer||'')}`:'Pick a tune from the library';}
+  {const cur=curSong();document.getElementById('nowSong').innerHTML=cur?'':'Pick a tune from the library';}
   const song=curSong();const panel=document.getElementById('songPanel');
   if(!song){panel.innerHTML='<p class="none">Pick a song.</p>';document.getElementById('sgrid').innerHTML='';document.getElementById('songChart').innerHTML='';return;}
   const names=songChordNames(c,song);
@@ -2250,22 +2262,24 @@ function renderSong(c){
     const inForm=form.sections.includes(sec.id);
     return `<div class="section" style="${inForm?'':'opacity:.45'}"><div class="sechead">${sec.mark?`<span class="rmark">${esc(sec.mark)}</span>`:''}<span class="songmeta">${esc(sec.label)}${inForm?'':' \u00b7 not in the '+esc(form.name.toLowerCase())}</span></div><div class="bars${three?' b3':''}">${cells}</div></div>`;}).join('');
   const groove=BAND.grooveOf(song);const bs=state.band;
+  const keySel=`<label class="homekey">Key <select data-homekey="1" aria-label="Key for this song">${(KEYS[song.mode]||[song.key]).map(k=>`<option value="${k}"${k===song.key?' selected':''}>${pretty(k)}${song.mode==='minor'?'m':''}${k===song.origKey?' (original)':''}</option>`).join('')}</select></label>`;
   panel.innerHTML=`
-    <div class="songhead"><h3>${esc(song.title)}</h3><span class="songmeta">${esc(song.composer)} \u00b7 ${esc(song.style)}</span><label class="homekey">Song key <select data-homekey="1" aria-label="Key for this song">${(KEYS[song.mode]||[song.key]).map(k=>`<option value="${k}"${k===song.key?' selected':''}>${pretty(k)}${song.mode==='minor'?'m':''}${k===song.origKey?' (original)':''}</option>`).join('')}</select>${SPREF[song.id]?'<button type="button" class="clear" data-songreset="1">Back to original key and tempo</button>':''}</label></div>
-    <p class="songnote">${esc(song.note)}</p>
-    ${inKey?'':`<p class="songnote" style="color:var(--borrow)">You\u2019re viewing it in ${keyLabel(c)}. <button type="button" class="btn ghost" data-songkey="1" style="padding:3px 9px;font-size:12px">Back to ${pretty(song.key)} ${song.mode}</button></p>`}
-    <div class="irl"><span class="lbl">iReal Pro</span>${song.ireal.map((l,i)=>`<a href="${esc(l.url)}">${esc(l.label)}</a><button type="button" data-copylink="${i}">Copy link</button>`).join('')}${song.user?`<button type="button" data-delsong="${esc(song.id)}">Remove from my songs</button>`:''}<span class="status" id="copyNote"></span></div>
+    <div class="shead">
+      <div class="stitle"><h3>${esc(song.title)}</h3><span class="songmeta">${[song.composer,song.style].filter(Boolean).map(esc).join(' \u00b7 ')}</span></div>
+      <div class="sacts">${keySel}${SPREF[song.id]?'<button type="button" class="lnk" data-songreset="1">Reset key and tempo</button>':''}${song.ireal.map((l,i)=>`<a class="lnk" href="${esc(l.url)}">${esc(l.label)}</a><button type="button" class="lnk" data-copylink="${i}">Copy link</button>`).join('')}${song.user?`<button type="button" class="lnk" data-delsong="${esc(song.id)}">Remove</button>`:''}<span class="status" id="copyNote"></span></div>
+    </div>
+    <p class="songnote">${esc(song.note)}${inKey?'':` <span class="offkey">You\u2019re viewing it in ${keyLabel(c)}.</span> <button type="button" class="lnk" data-songkey="1">Back to ${pretty(song.key)} ${song.mode}</button>`}</p>
     <div class="follow">
       ${song.forms.length>1?`<div class="ctl"><span class="lbl">Play</span><div class="seg" id="forms">${song.forms.map(f=>`<button type="button" data-form="${f.id}" aria-pressed="${f.id===form.id}">${esc(f.name)}</button>`).join('')}</div></div>`:''}
-      <div class="ctl"><span class="lbl">Tempo (bpm)</span><div class="tempo"><button type="button" data-bpm="-4" aria-label="Slower">\u2212</button><input id="bpm" type="number" inputmode="numeric" min="40" max="260" value="${state.bpm}" aria-label="Tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button></div></div>
+      <button type="button" class="btn go${follow.on?' on':''}" id="followGo">${follow.on?'\u25a0 Stop':'\u25b6 Start'}</button>
+      <div class="ctl"><span class="lbl">BPM</span><div class="tempo"><button type="button" data-bpm="-4" aria-label="Slower">\u2212</button><input id="bpm" type="number" inputmode="numeric" min="40" max="260" value="${state.bpm}" aria-label="Tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button></div></div>
       <div class="ctl"><span class="lbl">Count-in</span><div class="seg">${[0,1,2].map(n=>`<button type="button" data-countin="${n}" aria-pressed="${n===state.countIn}">${n?n+' bar':'None'}</button>`).join('')}</div></div>
       <label class="check" for="clk"><input type="checkbox" id="clk"${state.click?' checked':''}> Click</label>
-      <button type="button" class="btn go${follow.on?' on':''}" id="followGo">${follow.on?'\u25a0 Stop':'\u25b6 Start'}</button>
       <div class="beats" id="beats" aria-hidden="true"><i class="one"></i><i></i><i></i>${three?'':'<i></i>'}</div>
-      <div class="fstatus" id="fstatus">${follow.on?'':bs.on?'Press Start to play along with the band. Tap a bar while it\u2019s running to jump there.':'Set the same tempo and count-in as iReal Pro, then press Start in both. Tap a bar while it\u2019s running to jump there in time.'}</div>
+      <div class="fstatus" id="fstatus">${follow.on?'':bs.on?'Tap a bar while it plays to jump there.':'Match iReal Pro\u2019s tempo and count-in, then press Start in both.'}</div>
       <div class="band">
-        <label class="check" for="bandOn"><input type="checkbox" id="bandOn"${bs.on?' checked':''}> Backing band</label>
-        <div class="ctl"><span class="lbl" title="${song.style?'The chart says '+esc(song.style):''}">Groove</span><div class="seg" id="grooves">${BAND.GROOVES.map(g=>`<button type="button" data-groove="${g.id}" aria-pressed="${g.id===groove}">${esc(g.name)}</button>`).join('')}</div></div>
+        <label class="check" for="bandOn"><input type="checkbox" id="bandOn"${bs.on?' checked':''}> Band</label>
+        <label class="gsel"${song.style?` title="The chart says ${esc(song.style)}"`:''}>Groove <select data-groovesel="1" aria-label="Groove">${BAND.GROOVES.map(g=>`<option value="${g.id}"${g.id===groove?' selected':''}>${esc(g.name)}</option>`).join('')}</select></label>
         ${mixHtml(['drums','bass','piano','guitar'])}
       </div>
     </div>
@@ -2594,7 +2608,7 @@ function act(d,b){
   else if(d.form){state.form=d.form;if(follow.on){followStart('song');}else render();}
   else if(d.sbox){const sg=curSong();if(!sg)return;const [i,id]=d.sbox.split(':');const m=state.sbox[sg.id]=state.sbox[sg.id]||{};if(id===C_.cur.id)delete m[i];else m[i]=id;state.alt['s'+i]=0;state.focus={t:'s',i:+i};save();render();const k=cardAt('s',+i);if(k&&k.v&&!follow.on)strum(k.v.fr);}
   else if(d.sboxreset){const sg=curSong();if(sg){delete state.sbox[sg.id];save();render();}}
-  else if(d.groove){const sg=curSong();if(sg){state.band.groove[sg.id]=d.groove;save();document.querySelectorAll('#grooves button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.groove===d.groove));}}
+  else if(d.groove){const sg=curSong();if(sg){state.band.groove[sg.id]=d.groove;save();const gs=document.querySelector('[data-groovesel]');if(gs)gs.value=d.groove;}}
   else if(d.mute){state.band.mute[d.mute]=!state.band.mute[d.mute];document.querySelectorAll(`[data-mute="${d.mute}"]`).forEach(x=>x.setAttribute('aria-pressed',!state.band.mute[d.mute]));BAND.applyMix();if(d.mute==='lead'&&state.view==='prog')render();else save();}
   else if(d.pbox){const [i,id]=d.pbox.split(':');const ch=state.prog.chords[+i];if(!ch)return;if(id===C_.cur.id)delete ch.box;else ch.box=id;ch.alt=0;ch.lv=false;delete state.alt['p'+i];state.focus={t:'p',i:+i};render();const k=model.prog[+i];if(k&&k.v&&!follow.on)strum(k.v.fr);}
   else if(d.pgroove){state.prog.groove=d.pgroove;render();}
@@ -2672,6 +2686,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.lib){state.lib[t.dataset.lib]=t.value;renderLib(C_);return;}
+  if(t.dataset&&t.dataset.groovesel){act({groove:t.value});return;}
   if(t.dataset&&t.dataset.homekey){const sg=curSong();if(sg){sg.key=t.value;setSPref(sg,'key',t.value===sg.origKey?null:t.value);state.key=sg.key;state.mode=sg.mode;resetAlt();save();render();}return;}
   if(t.id==='ghost'){state.scaleOn=t.checked;render();return;}
   if(t.id==='alsoct'){state.alsoCT=t.checked;drawNecks(C_);save();return;}
