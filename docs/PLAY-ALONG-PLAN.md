@@ -1,6 +1,6 @@
 # Play along with real recordings: plan
 
-Status: written Dec 18, 2026. Phase 1 (YouTube play-along) built on the Songs tab, not yet merged; tested with a stand-in player, not yet against real YouTube. Roadmap item 13 in `docs/SETUP.md`. Builds on the Songs tab charts (`docs/IREAL-PLAN.md`, `docs/SONG-LIBRARY-PLAN.md`) and the lesson book (`docs/INSTRUCTOR-PLAN.md`).
+Status: phase 1 live Dec 18, 2026. Will (Dec 18) asked to drop tap-to-sync ("next to impossible for someone to get right") and make getting a video in easier, so the app now listens and syncs by itself and offers a list of recordings.
 
 ## Goal
 
@@ -49,15 +49,24 @@ Nobody hands us chord timings for an arbitrary recording. There is no public API
 
 ## What's built (phase 1)
 
-Songs tab, song card: **Play along with a recording** opens a panel under the song (`#ytPanel` in `chord-map/app.html`, code in the "play along with a recording" block next to follow mode).
+Songs tab, song card: **Play along with a recording** opens a panel under the song (`#ytPanel` in `chord-map/app.html`; code in the "play along with a recording" block next to follow mode; listening in `chord-map/listen.js`).
 
-- Paste a YouTube link (watch, youtu.be, shorts, embed or live links) and press Load or Enter, or use **Find it on YouTube** (a search for the title and composer in a new tab). A Spotify or Apple Music link gets a one-line explanation and the YouTube search.
-- Press play on the video, then press **Tap on beat 1** (or T) on beat 1 of the chart's first bar and the next three bars. The first four taps count as bars in a row; any later tap snaps to the nearest bar and pins it there, so a band that drifts can be fixed mid-song. Tapping again near an earlier pin replaces it.
-- The chart, the chord cards and the neck follow the video through follow mode: `follow.yt` is set and `follow.clock` reads the video's position through the taps, so everything that already follows the band follows the video. Repeats of the form carry on past the last tap at the last tempo. The band and the click stay silent.
-- Space bar and Start / Stop play and pause the video. Tapping a bar while it plays jumps the video there.
-- Speed 0.5× / 0.75× / 1× (YouTube's own speed), Chords Earlier / Later (50 ms), Loop this section (the section that's playing), Start the sync over.
-- Saved per song on the device in `localStorage` key `iat-playalong-v1`: `{songId: {v: videoId, m: [[seconds, beat], ...], off, rate}}`. The song card's button reads "▶ Play along with the recording" once a song has a sync.
-- The player is YouTube's IFrame API on `youtube-nocookie.com`, at least 200 px tall, nothing over it, paused when the panel closes.
+**Choosing a recording, with no link copying in the usual case**
+- The panel opens on a list of YouTube recordings of the song (title + composer), with thumbnails: tap one. A search box underneath finds others. This uses `api/yt-search.php` (YouTube Data API `search.list`, embeddable videos only, answers cached on the server for a week, 25 searches per visitor a day). It needs `youtube_api_key` in `app/config.local.php`; free quota is 100 searches a day, and the cache means each song is searched once a week at most.
+- Without the key (or when the quota runs out), the panel shows **Paste the link** (reads the clipboard in one tap; falls back to a box) and **Find it on YouTube** (opens a search in a new tab; coming back to the page makes the Paste button pulse). A YouTube link pasted anywhere on the panel or dragged onto it is used at once. Spotify and Apple Music links get a one-line explanation.
+
+**Syncing by listening (no tapping)**
+- The first time a recording plays, the app asks for the microphone and listens to the speakers. `listen.js` turns each slice of sound into a loudness-change number plus 12 pitch-class levels (and the low end separately for the bass note), then throws the sound away. Nothing is recorded or sent.
+- Every 1.5 s, on the last 12 to 26 s it heard: find the tempo (onset autocorrelation, nudged toward the chart's BPM), track the beats (dynamic programming), take pitch classes between beats, and slide the chart's chords along them in all 12 keys, at the beat and at half the beat, scoring chord-tone match, sound changes where the chart changes chord, bass roots at chord changes and accents at bar starts. It locks once two analyses in a row agree with a clear winner (about 15 to 20 s of music), then pins each bar's downbeat to the video time.
+- While it plays it keeps listening and extends the pins, so tempo drift is followed. If the recording goes somewhere the chart doesn't (an extra chorus, a skipped section) and two analyses agree on that, it follows the recording from there.
+- If the recording is in another key than the chart, it says so ("This recording is in C, not B♭") with a **Move the chart to C** button. It never moves the key by itself.
+- The microphone turns off when the video pauses or ends; once a recording has been heard to the end it's marked done and later plays use the saved pins with no microphone. **Listen again from here** clears the pins; **Earlier / Later** shift the chords 50 ms.
+- Too quiet (headphones, volume down): it says it can't hear the song and to use the speakers.
+- Tested on synthetic recordings (12-bar blues with drums, walking bass and comping) at 92 to 176 BPM, in three keys, with intros and tempo drift: all landed on the right bar, within about 10 ms of the beat. Not yet tried on real recordings; dense or rubato recordings will be harder.
+
+**While it plays** (unchanged): the chart, chord cards and neck follow the video through follow mode (`follow.yt`, with `follow.clock` reading the video's position through the pins); space bar and Start / Stop play and pause the video; tapping a bar jumps there; speed 0.5× / 0.75× / 1×; Loop this section.
+
+Saved per song on the device in `localStorage` key `iat-playalong-v1`: `{songId: {v: videoId, m: [[seconds, beat], ...], off, rate, done}}`. Opening the page with `?debug` exposes `window.__yt` and logs each analysis, for tests.
 
 ## Phases
 

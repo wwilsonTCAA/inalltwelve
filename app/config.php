@@ -35,6 +35,8 @@ unset($__k);
 define('ANTHROPIC_API_URL', (string)($C['anthropic_api_url'] ?? 'https://api.anthropic.com/v1/messages'));
 define('CHART_PHOTO_DAILY', max(1, (int)($C['chart_photo_daily_limit'] ?? 30)));
 define('CHART_PHOTO_MONTHLY', max(1, (int)($C['chart_photo_monthly_cap'] ?? 3000)));
+// play along: in-app YouTube search (api/yt-search.php); empty = students paste a link instead
+define('YOUTUBE_API_KEY', trim((string)($C['youtube_api_key'] ?? '')));
 define('ADMIN_EMAILS', array_values((array)($C['admin_emails'] ?? [])));
 define('STRIPE_READY', str_starts_with(STRIPE_SECRET_KEY, 'sk_') && (str_starts_with(STRIPE_PRICE_MONTHLY, 'price_') || str_starts_with(STRIPE_PRICE_YEARLY, 'price_')));
 // true: anyone can use the chord map without logging in (an escape hatch).
