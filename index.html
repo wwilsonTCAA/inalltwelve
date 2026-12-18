@@ -34,7 +34,7 @@ button.link:hover{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 15px var(--f-body);border-radius:var(--radius);padding:12px 22px;min-height:44px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}
 .btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
 .btn.sm{padding:8px 14px;font-size:14px}
-.navlinks .btn{color:var(--on-accent)}
+.navlinks .btn{color:var(--on-accent)} .navlinks [hidden]{display:none}
 .btn:hover{opacity:.88}
 .hero{padding:36px 0 8px;display:grid;gap:28px}
 /* headline on the left, intro and buttons on the right, both starting at the same top line */
@@ -100,9 +100,11 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 40px;colo
       <a href="#tools">Tools</a>
       <a href="#how">How it works</a>
       <!-- Pricing link hidden during the open beta; restore with the pricing section below. -->
+      <a href="/admin/" data-admin-link hidden>Admin</a>
       <button type="button" class="link" data-theme-toggle>Light mode</button>
-      <a href="/login.php">Log in</a>
-      <a class="btn sm" href="/signup.php">Join</a>
+      <a href="/account.php" data-in-link hidden>Account</a>
+      <a href="/login.php" data-out-link>Log in</a>
+      <a class="btn sm" href="/signup.php" data-out-link>Join</a>
     </div>
   </nav>
 </div></header>
@@ -251,5 +253,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 40px;colo
     el.innerHTML=p;})();
 })();
 </script>
+<script>/* logged-in visitors see Account, admins also see Admin (the page itself is static and edge-cached, so ask the server) */
+fetch('/api/me.php',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(m=>{if(!m||!m.in)return;const sh=(q,v)=>document.querySelectorAll(q).forEach(a=>a.hidden=v);sh('[data-in-link]',false);sh('[data-out-link]',true);if(m.admin)sh('[data-admin-link]',false)}).catch(()=>{});</script>
 </body>
 </html>
