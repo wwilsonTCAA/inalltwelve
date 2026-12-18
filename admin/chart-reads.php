@@ -10,6 +10,12 @@ $month = db()->query("SELECT COUNT(*) n, SUM(ok) good, SUM(in_tokens) tin, SUM(o
 $rows = db()->query('SELECT r.created_at, r.model, r.ok, r.why, r.in_tokens, r.out_tokens, r.ms, u.email
   FROM chart_reads r LEFT JOIN users u ON u.id = r.user_id ORDER BY r.id DESC LIMIT 200')->fetchAll();
 
+// what the site reads as the key, without showing it: shape, length, and any characters that don't belong
+$k = ANTHROPIC_API_KEY;
+$keyInfo = $k === '' ? 'No key set.' : sprintf('Starts %s, ends %s, %d characters%s%s.',
+  h(substr($k, 0, 14)), h(substr($k, -4)), strlen($k),
+  str_starts_with($k, 'sk-ant-api') ? '' : '; it should start with sk-ant-api',
+  preg_match('/[^A-Za-z0-9_\-]/', $k, $m) ? '; it holds a character that shouldn\'t be there (' . h(json_encode($m[0])) . '), such as a space, quote or line break' : '');
 page_top('Chart photos'); ?>
 <style>
 main.narrow{max-width:1100px}
@@ -22,6 +28,7 @@ main.narrow{max-width:1100px}
 </style>
 <h1>Chart photos</h1>
 <p class="muted">Each photo a member had read, newest first, with the reason when it failed. Photos aren’t kept. Settings: <code>anthropic_api_key</code>, <code>chart_photo_daily_limit</code> (<?= CHART_PHOTO_DAILY ?>), <code>chart_photo_monthly_cap</code> (<?= CHART_PHOTO_MONTHLY ?>). The reader is <?= ANTHROPIC_API_KEY === '' ? '<b>off</b> (no API key)' : '<b>on</b>' ?>.</p>
+<p>API key as the site reads it: <?= $keyInfo ?> A Claude API key is usually 108 characters.</p>
 <p>This month: <b><?= (int)$month['n'] ?></b> reads, <?= (int)$month['good'] ?> worked, about <b>$<?= number_format((float)$month['cost'], 3) ?></b>.</p>
 <table class="cr">
   <thead><tr><th>When</th><th>Member</th><th>Reader</th><th>Result</th><th>Tokens in / out</th><th>Time</th></tr></thead>
