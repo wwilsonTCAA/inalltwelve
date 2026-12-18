@@ -1,6 +1,6 @@
 # Voice control: plan
 
-Status: plan only, nothing built yet. Written Dec 18, 2026. Roadmap item 10 in `docs/SETUP.md`.
+Status: phase 1 (the typed command box) built Dec 18, 2026. Written Dec 18, 2026. Roadmap item 10 in `docs/SETUP.md`.
 
 ## Goal
 
@@ -84,10 +84,10 @@ Mapped to what the fretboard map (`chord-map/app.html`) does today. Examples are
                                2. /api/voice.php ─► Claude ─► command JSON (validated)
 ```
 
-1. **Listening.** Push to talk by default (mic button, space bar, or a Bluetooth page-turner foot pedal, which sends a key press). A wake phrase comes later (see Phases).
+1. **Listening.** A mic button, and a wake phrase (see Decided). A keyboard key works too on a computer.
 2. **Speech to text.** See the options below. The result is plain text plus a few alternatives.
 3. **Local grammar.** A small parser in JavaScript that knows note names (including how speech engines spell them: "be flat", "B-flat", "b♭"), chord qualities, numbers, key and view words and the command verbs. It returns a command such as `{cmd:"showChord", root:"Bb", quality:"dom", color:"9"}`. It also matches song titles against the library with fuzzy search. This handles most commands in well under 50 ms.
-4. **Claude fallback.** If the grammar finds nothing, or the user asks a question, the text (never audio) goes to a new PHP endpoint, `api/voice.php`, which calls the Claude API with curl, the same way `app/bootstrap.php` calls Stripe. The request holds the command list as tools with strict schemas, the current state (key, chord, view, song) and the candidate song titles. Claude returns one or more commands, or a short answer. The server checks the result against the schema before the app runs it. The API key lives only in `app/config.local.php`.
+4. **Claude fallback (on hold, see Decided).** If the grammar finds nothing, or the user asks a question, the text (never audio) goes to a new PHP endpoint, `api/voice.php`, which calls the Claude API with curl, the same way `app/bootstrap.php` calls Stripe. The request holds the command list as tools with strict schemas, the current state (key, chord, view, song) and the candidate song titles. Claude returns one or more commands, or a short answer. The server checks the result against the schema before the app runs it. The API key lives only in `app/config.local.php`.
 5. **Dispatcher.** Runs the command, updates the screen, shows the caption, and keeps an undo stack.
 6. **Talking back (optional).** The browser's built-in speech output (`speechSynthesis`) can read short answers, off by default and never over the band.
 
@@ -126,17 +126,44 @@ Mapped to what the fretboard map (`chord-map/app.html`) does today. Examples are
 
 ## Build phases
 
-1. **Command dispatcher and a typed command box.** Turn the fretboard map's actions into named commands, and add a search-style box ("type a command") that uses the grammar. No mic yet, but this is most of the work, and it gives keyboard users a fast way around the app too.
+1. **Command dispatcher and a typed command box. Built Dec 18.** See "Phase 1 as built" below.
 2. **Push to talk in the browser.** Mic button, space bar and foot pedal; Web Speech API; captions and undo; "What can I say?" sheet. Chords, keys, views, progressions and playback from the starter list.
 3. **Claude fallback.** `api/voice.php`, the command tools, caps and logging. Free phrasing, song search by voice, and short theory answers.
 4. **Hands-free while playing.** Echo cancellation and band dip, wake phrase trial, talking back.
 5. **App.** Native on-device speech in the Capacitor wrap; voice in the lesson book and band.
 
+## Phase 1 as built
+
+In `chord-map/app.html`:
+
+- **One action path.** The page's tap handler became `act(data, button)`: taps, typed commands and later spoken ones all call it with the same `data-*` names the buttons carry. Commands that mirror keyboard shortcuts (next chord, voicing, shapes) send the same key presses.
+- **Ask button** in the app bar (and the <kbd>/</kbd> or Cmd/Ctrl+K keys) opens the "Tell the app" sheet: a text box, plus a "What can I say?" list of tappable examples.
+- **Rules, no AI.** `cmdTokens` cleans the text (punctuation stripped, number words and ordinals to digits, "minor"/"m"/"min" and similar folded together, ♭ and ♯ read). `cmdClauses` splits on "and"/"then", pulls out "in the A shape", and runs "in B flat" first as a key change. `CMD_RULES` is checked in order, most specific first; the last rule reads any chord name.
+- **Chords outside the key.** "Show me a B flat nine" focuses B♭9 where it sits in the current key's chord row. If it isn't there, the key changes to one where it is: a dominant chord becomes I in its blues key, a major chord I in its major key, a minor chord i in its minor key, a half-diminished or diminished chord vii in the harmonic minor a half step up. Augmented chords go into the progression.
+- **Feedback.** Each command shows a caption at the bottom ("“B flat nine” Showing B♭9, the I9 chord in B♭ blues (key changed)") with Undo, which restores the whole state from before the command. A command that is understood but can't act says why ("A blues has no II in its chord row"). Anything unrecognized says so and the box stays open.
+- **Log.** The last 300 commands (text, rules used, success) are kept on the device in `localStorage` under `iat-cmd-log-v1`, to grow the rules from real phrasing. Nothing leaves the device.
+- **Testing.** `window.__caged.cmdRun(text)` runs a command from the console and returns `{ok, msg}`.
+
+## What MPA+ (Will's DAW) teaches
+
+Will's notes on the voice commands in his own DAW, MPA+ (Dec 18): everything runs on the Mac (Silero VAD, Whisper large-v3-turbo on MLX, MiniLM sentence embeddings, and a local Qwen3-30B with a LoRA adapter for hard phrases), with push to talk on a held key and an always-listening toggle. What carries over:
+
+- **A ladder, cheapest step first:** rules for numbers and names, then embedding match against example phrasings, then an LLM only for what the logs show the first two miss. Sending every command to an LLM took 1.4 to 3.3 s per command there. Phase 1 is the rules step; an embedding step (MiniLM runs in the browser) is the next rung before any LLM.
+- **Always listening needs guards.** 84.5% of what MPA+ heard while always listening wasn't a command, and it acted on Will talking to other programs. So: act only on a high match score, a 1 s cooldown after each action, mute the mic while the app makes sound, and treat only deliberately started speech (button or key) as able to change saved things.
+- **Strip punctuation** before matching ("stop." vs "stop"). Done in `cmdTokens`.
+- **Load speech models in the background**, never at startup, and only after the user agrees to the download.
+- **A recognized command that does nothing must say so.** Done.
+- **Log every transcript from day one.** Done, on the device.
+
+## Decided (Dec 18)
+
+- **Listening:** a mic button and/or a wake phrase. No foot pedal (Will has none). Per the MPA+ lessons, the wake phrase listens only for itself and opens a short command window, with the guards above.
+- **Claude:** sending the transcribed sentence (no audio) is fine, but Will would rather not set up Claude API calls for now. Phases 1 and 2 need no AI at all; the next step up is on-device embedding match. Whether an AI step is needed later is decided from the command log.
+- **Talking back:** captions only for now; spoken replies later.
+- **Language:** English only.
+- **Phase 1:** built now (above).
+
 ## Open questions for Will
 
-1. **Your DAW voice commands.** How did you build them: which speech engine, push to talk or always listening, a fixed command list or free phrasing? Should we reuse that approach (or its command list format) here? Notes as a `.md` file in `docs/` would help, like the audio engine notes.
-2. **How should listening start by default:** mic button and foot pedal (recommended first), or a wake phrase such as "Hey Twelve"?
-3. **Is it OK to send the transcribed sentence (not audio) to Claude** for commands the app doesn't recognize, for members only?
-4. **Should the app talk back** with a voice, or only show captions?
-5. **English only at first?**
-6. **Is phase 1 (the command box) worth building now**, since it sets up voice and every later feature?
+1. What did "Claude P" mean: members using their own Claude Pro plans? A website can't run on a visitor's Claude subscription, so that path would mean the Claude API (our key, our bill, members only) or no AI step at all.
+2. The wake phrase: "Hey Twelve", or something else?
