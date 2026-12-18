@@ -227,7 +227,8 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 40px;colo
   // Piano: two octaves from C, with C, E and G played in each
   (function(){var el=document.getElementById('pianoKeys'),N=14,KW=600/N,KH=144,BKW=KW*0.6,BKH=90,p='';
     var whites=[0,2,4,5,7,9,11],marks=[];
-    for(var i=0;i<N;i++){var pc=whites[i%7];p+='<rect x="'+(i*KW+0.75)+'" y="1" width="'+(KW-1.5)+'" height="'+KH+'" rx="4" style="fill:#FBF6EC;stroke:#3A2921;stroke-width:1.2"/>';
+    // a played key is lightly shaded over its whole length in its note's color: tobacco for the root, seafoam for the 3rd and 5th
+    for(var i=0;i<N;i++){var pc=whites[i%7],fill=pc in tone?(tone[pc]==='R'?'#F3D2BC':'#CFE6DC'):'#FBF6EC';p+='<rect x="'+(i*KW+0.75)+'" y="1" width="'+(KW-1.5)+'" height="'+KH+'" rx="4" style="fill:'+fill+';stroke:#3A2921;stroke-width:1.2"/>';
       if(pc in tone)marks.push([i*KW+KW/2,KH-20,tone[pc]]);}
     for(i=0;i<N;i++){var w=whites[i%7];if(w===4||w===11)continue;p+='<rect x="'+((i+1)*KW-BKW/2)+'" y="1" width="'+BKW+'" height="'+BKH+'" rx="3" style="fill:#221A15"/>';}
     marks.forEach(function(m){p+=dot(m[0],m[1],m[2],12,true);});
