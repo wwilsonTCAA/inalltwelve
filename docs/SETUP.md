@@ -14,6 +14,7 @@ The record of what runs where, as set up on Dec 17, 2026. No passwords or keys b
 | Database | MySQL `qybsibmy_inalltwelve`, user `qybsibmy_wilsonadmin` | Tables: `users`, `password_resets`, `login_attempts`, `voice_misses`, `chart_reads`, `teacher_students`, `practice_beats`, `lessons`, `lesson_checks` (created on first use) |
 | Payments | Stripe, **not set up yet** | Until it is, the chord map is free and Subscribe is hidden |
 | Analytics | Google Analytics 4 property `G-GCTM14YGJW`, through its Google tag `GTM-55NTR43Q` (managed in GA, not Tag Manager) | `assets/analytics.js` on every page. Setup steps and events: `docs/ANALYTICS.md` |
+| Support email | support@inalltwelve.com | cPanel forwarder to Will's Gmail (Dec 18). Used by the contact form and privacy page |
 | Domains registered | inalltwelve.com, inall12.com at Bluehost | Both expire **Dec 17, 2028**, autorenew on |
 
 ## Deploys
@@ -43,6 +44,7 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/`: homepage (`index.html`, static)
 - `/chord-map/`: the fretboard map (it was called the CAGED chord map; the address stays /chord-map/). `index.php` serves `app.html`; direct requests for `app.html` are blocked
 - `/chord-map/?i=bass` and `/chord-map/?i=piano`: the bass and piano versions of the same app (`docs/BASS-PIANO-PLAN.md`). The homepage is where you pick the instrument; the last one used is remembered
+- `/contact.php`: contact form (name, email, topic, message; all required). Emails `SUPPORT_EMAIL` (support@inalltwelve.com, a cPanel forwarder to Will's Gmail) with Reply-To set to the sender. Spam guards: hidden honeypot field, 3-second minimum, 5 per IP per hour (`contact_sends` table, created on first use)
 - `/manifest.webmanifest`, `/sw.js`, `/offline.html`, `/assets/install.js`, `/assets/icons/`: the installable app (`docs/FEATURE-ROADMAP.md` item 3). The manifest opens `/chord-map/` full screen (long-press shortcuts for guitar, bass, piano). `sw.js` only shows `offline.html` when there's no connection and never caches pages, logins, `/api/` or `/admin/`. `.htaccess` sends `sw.js` and the manifest with `no-cache`. Install button: map Settings > App; a one-time strip from the third visit. Bump `VERSION` in `sw.js` when the offline page changes, and `?v=` on `install.js` when it changes
 - `/privacy.php`: privacy page (analytics opt-out, cookies, what we keep); linked in every footer and the map's help. Update it when data handling changes
 - `/signup.php`, `/login.php`, `/logout.php`, `/forgot.php`, `/reset.php`, `/account.php`: accounts
@@ -81,7 +83,6 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 
 ### Will's to-do
 
-- **Create the support@inalltwelve.com mailbox** (or a forwarder) in cPanel > Email Accounts / Forwarders. The privacy page lists it as the contact for data requests.
 - **Finish Google Analytics setup**: custom dimensions, 14-month retention, user-provided data collection off. Steps: `docs/ANALYTICS.md`. Opening any `/admin/` page keeps that browser out of the numbers.
 - **Check the first 50 songbook tunes.** They're live in the Songs tab as drafts (Dec 18). Play each one through and tell Claude what to fix; checked tunes get `checked` set in `chord-map/songbook.js`.
 

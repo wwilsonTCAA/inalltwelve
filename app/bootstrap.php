@@ -114,8 +114,10 @@ function can_use_tools(?array $u): bool {
   if (!STRIPE_READY || is_admin($u) || ($u['role'] ?? '') === 'teacher') return true;
   return is_member($u);
 }
-function send_mail(string $to, string $subject, string $body): void {
-  @mail($to, $subject, $body, 'From: ' . SITE_NAME . ' <' . MAIL_FROM . '>');
+function send_mail(string $to, string $subject, string $body, string $reply_to = ''): bool {
+  $headers = 'From: ' . SITE_NAME . ' <' . MAIL_FROM . '>' . ($reply_to ? "\r\nReply-To: " . $reply_to : '')
+    . "\r\nContent-Type: text/plain; charset=UTF-8";
+  return @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $body, $headers);
 }
 function log_in(int $uid): void { session_regenerate_id(true); $_SESSION['uid'] = $uid; }
 function require_login(): array {
@@ -253,6 +255,22 @@ function record_failed_attempt(): void {
   db()->prepare('DELETE FROM login_attempts WHERE at < ?')->execute([time() - 86400]);
 }
 
+/* ---------- contact form: at most 5 messages per IP per hour; rows older than a day are dropped ---------- */
+function contact_sends_table(): void {
+  db()->exec("CREATE TABLE IF NOT EXISTS contact_sends (ip VARCHAR(45) NOT NULL, at INT UNSIGNED NOT NULL, INDEX (ip, at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+function contact_too_many(): bool {
+  contact_sends_table();
+  $st = db()->prepare('SELECT COUNT(*) FROM contact_sends WHERE ip = ? AND at > ?');
+  $st->execute([$_SERVER['REMOTE_ADDR'] ?? '', time() - 3600]);
+  return $st->fetchColumn() >= 5;
+}
+function contact_record_send(): void {
+  contact_sends_table();
+  db()->prepare('INSERT INTO contact_sends (ip, at) VALUES (?, ?)')->execute([$_SERVER['REMOTE_ADDR'] ?? '', time()]);
+  db()->prepare('DELETE FROM contact_sends WHERE at < ?')->execute([time() - 86400]);
+}
+
 /* ---------- Stripe (plain HTTPS, no libraries needed) ---------- */
 function stripe(string $method, string $path, array $params = []): array {
   $ch = curl_init('https://api.stripe.com/v1/' . $path . ($method === 'GET' && $params ? '?' . http_build_query($params) : ''));
@@ -312,7 +330,7 @@ function page_top(string $title): void {
     . '<title>' . h($title) . ' · ' . SITE_NAME . '</title>'
     . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     . '<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">'
-    . '<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#F5F5F7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="In All 12"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="/assets/tokens.css?v=20261218g"><script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script><script src="/assets/install.js?v=1"></script><link rel="stylesheet" href="/assets/site.css?v=20261218h"></head><body>' . view_bar() . '<div class="wrap">'
+    . '<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#F5F5F7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="In All 12"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="/assets/tokens.css?v=20261218g"><script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script><script src="/assets/install.js?v=1"></script><link rel="stylesheet" href="/assets/site.css?v=20261218j"></head><body>' . view_bar() . '<div class="wrap">'
     . '<nav><a class="brand" href="/"><i>12</i>In All Twelve</a><div class="navlinks">'
     . '<a href="/chord-map/">Fretboard map</a>' . ($u && (is_admin($u) || ($u['role'] ?? '') === 'teacher') ? '<a href="/students.php">Students</a>' : '') . (is_admin($u) ? '<a href="/admin/">Admin</a>' : '') . '<button type="button" class="link" data-theme-toggle>Light mode</button>'
     . ($u ? '<a href="/account.php">Account</a><form method="post" action="/logout.php" class="inline">' . csrf_field() . '<button class="link">Log out</button></form>'
@@ -320,7 +338,7 @@ function page_top(string $title): void {
     . '</div></nav><main class="narrow">';
 }
 function page_bottom(): void {
-  echo '</main><footer><span>© ' . date('Y') . ' In All Twelve · <a href="/privacy.php">Privacy</a></span></footer></div></body></html>';
+  echo '</main><footer><span>© ' . date('Y') . ' In All Twelve · <a href="/contact.php">Contact</a> · <a href="/privacy.php">Privacy</a></span></footer></div></body></html>';
 }
 function notice(?string $msg, string $kind = 'err'): string {
   return $msg ? '<p class="notice ' . $kind . '">' . h($msg) . '</p>' : '';

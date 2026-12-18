@@ -25,6 +25,8 @@ define('FOUNDING_UNTIL', (string)($C['founding_until'] ?? ''));
 define('TRIAL_DAYS_WITH_TEACHER', max(0, (int)($C['trial_days_with_teacher'] ?? 30)));
 define('STRIPE_PRICE_ID', STRIPE_PRICE_MONTHLY);
 define('MAIL_FROM', $C['mail_from'] ?? 'no-reply@inalltwelve.com');
+// where the contact form and the privacy page send people (a cPanel forwarder to Will's inbox)
+define('SUPPORT_EMAIL', $C['support_email'] ?? 'support@inalltwelve.com');
 // accounts that can open the admin pages (e.g. /admin/voice.php)
 // photo-of-a-chart import (api/chart-photo.php): off until an Anthropic API key is set
 // a key written in brackets ['sk-ant-…'] still works: take the first piece of text
