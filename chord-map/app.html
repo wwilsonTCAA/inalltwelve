@@ -2322,6 +2322,9 @@ function render(){
   if(state.focus.t==='l'&&!model.lesson[state.focus.i])state.focus={t:'l',i:lIdx(0)};
   if(state.focus.t==='s'&&!model.song[state.focus.i])state.focus={t:'f',i:0};
   if(state.focus.t==='p'&&!model.prog[state.focus.i])state.focus={t:'f',i:0};
+  /* The Map and Practice views show the key's own chords: a chart or song chord picked elsewhere must not stay on the neck there,
+     or the neck shows a chord the row above doesn't (e.g. a chart's Em7 under C minor's III = E♭). Land on the same degree when the key has it. */
+  if((state.view==='box'||state.view==='practice')&&(state.focus.t==='p'||state.focus.t==='s')){const k=state.focus.t==='p'?model.prog[state.focus.i]:model.song[state.focus.i];const j=k&&k.ch&&!k.ch.sec?model.box.findIndex(b=>b.ch.deg===k.ch.deg&&(b.ch.acc||0)===(k.ch.acc||0)&&b.name===k.name):-1;state.focus={t:'f',i:Math.max(0,j)};}
   if(state.focus.t==='f'&&!(state.focus.i>=0&&state.focus.i<model.box.length))state.focus={t:'f',i:0};
 
   document.getElementById('fns').innerHTML=state.lesson?lessonFnsHtml(c):model.box.map((k,i)=>{
