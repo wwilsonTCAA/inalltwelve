@@ -344,8 +344,10 @@ body{min-height:100dvh}
 /* stage: chord strip + neck in one card */
 .stage{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .stagebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
-.stagebar .neckcap{flex:1 1 360px;text-align:right;line-height:1.4}
-@media (max-width:899px){.stagebar .neckcap{text-align:left}}
+/* All of the stage's controls sit in this one top row: chord type, shape, neck view and size. The caption goes under the neck. */
+.stagebar .tabs{gap:6px}
+.stagebar .tab .fr{display:none}
+.stage>.neckcap{margin:0;text-align:center;line-height:1.5;padding:0 8px}
 .seg.fns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr);width:100%;flex-wrap:nowrap;overflow-x:auto;background:var(--bg);scrollbar-width:thin}
 .seg.fns .fncol{min-width:76px}
 .seg.fns .fnb{padding:8px 6px 6px;border-radius:0}
@@ -363,14 +365,13 @@ body{min-height:100dvh}
 .grip::before{content:'';width:44px;height:5px;border-radius:3px;background:var(--grid);transition:background .15s}
 .grip:hover::before,.grip:focus-visible::before,.grip.drag::before{background:var(--accent)}
 .grip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.neckbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border-top:1px solid var(--line);padding-top:10px}
-.neckbar .tabs{gap:6px}
 .tab{min-height:36px}
 .neckview{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
 .zoomctl button{min-width:40px;font-size:15px}
 .zoomctl #zoomFit{font-size:13px}
 .multi{margin-top:2px}
-@media (max-width:600px){.neckbar .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.neckbar .tab{flex:none}.neckview{margin-left:0;width:100%;justify-content:space-between}.seg.fns .fn-rn{font-size:19px}}
+@media (max-width:1199px){.stagebar .neckview{margin-left:0}}
+@media (max-width:600px){.stagebar .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.stagebar .tab{flex:none}.neckview{margin-left:0;width:100%;justify-content:space-between}.seg.fns .fn-rn{font-size:19px}}
 
 /* work area under the stage */
 .work{display:flex;flex-direction:column;gap:6px;padding-top:4px}
@@ -455,15 +456,6 @@ body{min-height:100dvh}
   <section class="stage" aria-label="Chords and fretboard">
     <div class="stagebar">
       <div class="seg" id="presets" role="group" aria-label="Chord type"></div>
-      <span class="neckcap" id="neckCap"></span>
-    </div>
-    <div class="seg fns" id="fns" role="group" aria-label="Show on the neck"></div>
-    <div class="neckbox" aria-label="Fretboard">
-      <div class="neckscroll"><svg class="neck" id="neck" role="img" aria-label="Fretboard with the five chord shapes"></svg></div>
-      <div class="grip" id="neckGrip" role="slider" tabindex="0" aria-label="Fretboard size" aria-valuemin="50" aria-valuemax="250" aria-valuenow="100" title="Drag to make the fretboard bigger or smaller. Double-click to fit the screen."></div>
-    </div>
-    <section class="multi" id="multi" hidden aria-label="Selected chords side by side"></section>
-    <div class="neckbar">
       <div class="tabs" id="tabs" role="group" aria-label="Chord shape"></div>
       <div class="neckview">
         <div class="seg" id="neckmode" role="group" aria-label="Neck view"></div>
@@ -474,6 +466,13 @@ body{min-height:100dvh}
         </div>
       </div>
     </div>
+    <div class="seg fns" id="fns" role="group" aria-label="Show on the neck"></div>
+    <div class="neckbox" aria-label="Fretboard">
+      <div class="neckscroll"><svg class="neck" id="neck" role="img" aria-label="Fretboard with the five chord shapes"></svg></div>
+      <div class="grip" id="neckGrip" role="slider" tabindex="0" aria-label="Fretboard size" aria-valuemin="50" aria-valuemax="250" aria-valuenow="100" title="Drag to make the fretboard bigger or smaller. Double-click to fit the screen."></div>
+    </div>
+    <section class="multi" id="multi" hidden aria-label="Selected chords side by side"></section>
+    <p class="neckcap" id="neckCap"></p>
   </section>
 
   <section class="work" aria-live="polite">
@@ -1336,7 +1335,7 @@ function render(){
   document.getElementById('alsoct').checked=state.alsoCT;
   seg(document.getElementById('neckmode'),[{id:'whole',name:'Whole neck'},{id:'box',name:'Box'},{id:'multi',name:'Side by side'},{id:'targets',name:'Targets'}],state.multi?'multi':state.targets?'targets':state.scaleOn&&state.wholeScale?'whole':'box','nmode');
   seg(document.getElementById('themes'),[{id:'auto',name:'Device'},{id:'light',name:'Lead sheet'},{id:'dark',name:'Night session'}],themeNow(),'theme');
-  document.getElementById('tabs').innerHTML=c.pos.map(p=>`<button type="button" class="tab" data-pos="${p.id}" aria-pressed="${p.id===c.cur.id}" style="--k:var(--sh${p.id})"><span class="sw">${p.label}</span>${p.label} shape <span class="fr">${p.lo}–${p.hi}</span></button>`).join('');
+  document.getElementById('tabs').innerHTML=c.pos.map(p=>`<button type="button" class="tab" data-pos="${p.id}" title="${p.label} shape, frets ${p.lo}–${p.hi}" aria-pressed="${p.id===c.cur.id}" style="--k:var(--sh${p.id})"><span class="sw">${p.label}</span>${p.label} shape <span class="fr">${p.lo}–${p.hi}</span></button>`).join('');
 
   model.box=c.funcs.map((fn,i)=>cardModel(c,{deg:fn.deg,acc:fn.acc,q:fn.q,sec:null},colorOf(fn.q,fnChoice(c,fn)),'f'+i));
   model.prog=state.prog.chords.map((ch,i)=>cardModel(c,ch,colorOf(ch.q,ch.color),'p'+i));
