@@ -193,8 +193,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .songlist .grp{flex-basis:100%;margin-top:4px}
 .bars.b3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bars.b3 .bar:nth-child(4n){box-shadow:none}.bars.b3 .bar:nth-child(3n){box-shadow:inset -2px 0 0 var(--ink)}
-.band{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;flex-basis:100%;border-top:1px solid var(--line);padding-top:12px}
-.mix{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.band{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;flex-basis:100%;border-top:1px solid var(--line);padding-top:8px}
+.mix{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .mix .ch{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-soft)}
 .mix input[type=range]{width:90px;accent-color:var(--accent)}
 .mix button{appearance:none;font:500 12px var(--f-body);color:var(--ink-soft);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:none;cursor:pointer}
@@ -209,17 +209,20 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .irl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .irl a{font:600 13px var(--f-body);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 11px;text-decoration:none;background:var(--bg)}
 .irl button{appearance:none;font:500 12px var(--f-body);color:var(--ink-soft);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:none;cursor:pointer}
-.follow{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.follow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.follow .ctl{flex-direction:row;align-items:center;gap:8px}
+.follow .check{padding:0}
+.songchart{gap:4px}
 .tempo{display:flex;align-items:center;gap:4px}
 .tempo input{width:64px;font:600 16px var(--f-mono);text-align:center;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 4px}
 .tempo button{appearance:none;width:32px;height:34px;font:600 16px var(--f-body);border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
-.go{min-width:120px;font-size:15px;padding:10px 16px}
+.go{min-width:104px;font-size:14px;padding:8px 14px}
 .go.on{background:var(--borrow);border-color:var(--borrow)}
 .beats{display:flex;gap:6px;align-items:center}
 .beats i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink-soft);display:inline-block}
 .beats i.on{background:var(--accent);border-color:var(--accent)}
 .beats i.one.on{transform:scale(1.25)}
-.fstatus{font:500 13px var(--f-mono);color:var(--ink-soft);min-width:0;flex:1 1 220px}
+.fstatus{font:500 12.5px var(--f-mono);color:var(--ink-soft);min-width:0;flex:1 1 200px}
 .fstatus b{color:var(--ink);font-weight:600}
 /* song chart: a lead sheet, not a grid. Bar lines only, chord names with their grip under them */
 .section{display:flex;flex-direction:column;gap:4px;margin-top:6px}
@@ -243,18 +246,19 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .bar.sel{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .bar.now{background:color-mix(in srgb,var(--accent) 20%,transparent)}
 .bar.now .cnm{color:var(--accent)}
-.cdg .fl{stroke:var(--line);stroke-width:1} .cdg .nut{stroke:var(--ink);stroke-width:3} .cdg .sl{stroke:var(--ink-soft)}
+.cdg .fl{stroke:var(--ink-soft);stroke-width:1.1} .cdg .nut{stroke:var(--ink);stroke-width:3} .cdg .sl{stroke:var(--ink)}
 .cdg .ff{fill:var(--ink);font:700 10px var(--f-mono);text-anchor:end;dominant-baseline:central}
 .cdg .mx{font-size:8px} .cdg .dt{font-size:6.2px} .cdg .ot{font-size:5.6px}
 .sgshapes{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
 .card .mshapes{justify-content:center;flex-wrap:wrap;gap:2px}
 .card .mshapes button{min-width:24px;height:24px;padding:0 4px;font-size:11px}
-.kit{position:relative;flex-basis:100%}
+.kit{position:relative}
 .kit summary{display:inline-block}
 .kit summary{cursor:pointer;font:500 13px var(--f-body);color:var(--ink-soft);list-style:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
 .kit summary::-webkit-details-marker{display:none}
 .kit[open] summary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.kit .kitp{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}
+.kit .kitp{position:absolute;z-index:20;top:calc(100% + 6px);left:0;display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
+.kit .kitp .ch{justify-content:space-between}
 @media (max-width:600px){.bar{padding:15px 4px 4px 6px;min-height:60px}.bar .cnm{font-size:16px}.bar.multi .cnm{font-size:13px}.bar .chs{gap:3px}.bar .pct{font-size:22px}}
 @media (hover:hover) and (pointer:fine){.bar:hover{background:color-mix(in srgb, var(--ink) 6%, var(--surface))}.bar.now:hover{background:var(--accent)}}
 
@@ -606,6 +610,7 @@ body{min-height:100dvh}
     <section class="panel" id="songPanel" aria-live="polite"></section>
     <div class="ctl"><span class="lbl" id="scl">Chords in this song, voiced in the selected box</span></div>
     <div class="grid" id="sgrid"></div>
+    <section class="panel songchart" id="songChart" aria-label="Chart"></section>
   </div>
 
   </div>
@@ -1629,7 +1634,7 @@ function renderSong(c){
     (USER_SONGS.length?`<span class="lbl grp">My songs (${USER_SONGS.length})</span>`+(mine.length?mine.map(pick).join(''):`<p class="none" style="text-align:left;padding:4px 0;margin:0">None match.</p>`)+`<span class="lbl grp">Songs from In All Twelve</span>`:'')+built.map(pick).join('')
     :`<p class="none" style="text-align:left;padding:4px 0">No songs match \u201c${esc(q)}\u201d.</p>`;
   const song=curSong();const panel=document.getElementById('songPanel');
-  if(!song){panel.innerHTML='<p class="none">Pick a song.</p>';document.getElementById('sgrid').innerHTML='';return;}
+  if(!song){panel.innerHTML='<p class="none">Pick a song.</p>';document.getElementById('sgrid').innerHTML='';document.getElementById('songChart').innerHTML='';return;}
   const names=songChordNames(c,song);
   const inKey=c.key===song.key&&c.mode===song.mode;
   const form=song.forms.find(f=>f.id===state.form)||song.forms[0];
@@ -1660,17 +1665,18 @@ function renderSong(c){
       <div class="fstatus" id="fstatus">${follow.on?'':bs.on?'Press Start to play along with the band. Tap a bar while it\u2019s running to jump there.':'Set the same tempo and count-in as iReal Pro, then press Start in both. Tap a bar while it\u2019s running to jump there in time.'}</div>
       <div class="band">
         <label class="check" for="bandOn"><input type="checkbox" id="bandOn"${bs.on?' checked':''}> Backing band</label>
-        <div class="ctl"><span class="lbl">Groove${song.style?` \u00b7 chart says ${esc(song.style)}`:''}</span><div class="seg" id="grooves">${BAND.GROOVES.map(g=>`<button type="button" data-groove="${g.id}" aria-pressed="${g.id===groove}">${esc(g.name)}</button>`).join('')}</div></div>
+        <div class="ctl"><span class="lbl" title="${song.style?'The chart says '+esc(song.style):''}">Groove</span><div class="seg" id="grooves">${BAND.GROOVES.map(g=>`<button type="button" data-groove="${g.id}" aria-pressed="${g.id===groove}">${esc(g.name)}</button>`).join('')}</div></div>
         <div class="mix" role="group" aria-label="Band mix">${[['drums','Drums'],['bass','Bass'],['piano','Piano']].map(([k,n])=>`<span class="ch">${n}<input type="range" min="0" max="1.5" step="0.05" value="${bs.mix[k]}" data-mix="${k}" aria-label="${n} volume"><button type="button" data-mute="${k}" aria-pressed="${!!bs.mute[k]}">Mute</button></span>`).join('')}
           <details class="kit"${kitOpen?' open':''}><summary>Drum kit \u25be</summary><div class="kitp">${[['kick','Kick'],['snare','Snare'],['hat','Hi-hat'],['ride','Ride'],['crash','Crash']].map(([k,n])=>`<span class="ch">${n}<input type="range" min="0" max="1.5" step="0.05" value="${bs.kit[k]}" data-kit="${k}" aria-label="${n} volume"></span>`).join('')}</div></details></div>
       </div>
     </div>
-    ${secs}`;
+`;
+  document.getElementById('songChart').innerHTML=secs;
   const sr=rowsFor(c,model.song.filter(k=>!k.cc||k.cc===c));
   const shapeRow=(k,i)=>`<div class="mshapes" role="group" aria-label="Shape for ${esc(k.name)}">${c.pos.map(p=>`<button type="button" data-sbox="${i}:${p.id}" aria-pressed="${p.id===k.cc.cur.id}" style="--k:var(--sh${p.id})" title="${p.label} shape, frets ${p.lo}\u2013${p.hi}">${p.label}</button>`).join('')}</div>`;
   document.getElementById('sgrid').innerHTML=model.song.map((k,i)=>{const cc=k.cc||c;return cardHtml(cc,k,'card-s'+i,'s:'+i,'s:'+i,cc===c?sr:rowsFor(cc,[k])).replace('<div class="chips">',shapeRow(k,i)+'<div class="chips">');}).join('');
   const own=Object.keys(state.sbox[song.id]||{}).length;
-  document.getElementById('scl').innerHTML=`Chords in this song. Pick each chord's type, voicing and shape; the chart shows the grip you pick.${own?' <button type="button" class="btn ghost" data-sboxreset="1" style="padding:3px 9px;font-size:12px;margin-left:6px">Put every chord back in the '+esc(c.cur.label)+' shape</button>':''}`;
+  document.getElementById('scl').innerHTML=`Chords in this song. Pick each chord's type, voicing and shape; the chart below shows the grip you pick.${own?' <button type="button" class="btn ghost" data-sboxreset="1" style="padding:3px 9px;font-size:12px;margin-left:6px">Put every chord back in the '+esc(c.cur.label)+' shape</button>':''}`;
   if(follow.on)paintFollow(true);
 }
 
