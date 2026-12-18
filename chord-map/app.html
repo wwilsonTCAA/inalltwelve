@@ -559,7 +559,7 @@ function funcsFor(mode,harm){
   return [{rn:'i',deg:0,acc:0,q:'min'},{rn:'ii',deg:1,acc:0,q:'dim'},{rn:'III',deg:2,acc:-1,q:'maj'},{rn:'iv',deg:3,acc:0,q:'min'},
     harm?{rn:'V',deg:4,acc:0,q:'dom'}:{rn:'v',deg:4,acc:0,q:'min'},{rn:'VI',deg:5,acc:-1,q:'maj'},harm?{rn:'vii',deg:6,acc:0,q:'dim'}:{rn:'VII',deg:6,acc:-1,q:'dom'}];
 }
-const TIER_Q={triads:{maj:'maj',min:'min',dom:'dom',dim:'dim',aug:'aug'},sevenths:{maj:'maj7',min:'m7',dom:'7',dim:'m7b5',aug:'aug7'},jazz:{maj:'maj9',min:'m9',dom:'9',dim:'m7b5',aug:'aug7'}};
+const TIER_Q={triads:{maj:'maj',min:'min',dom:'dom',dim:'dim',aug:'aug'},sevenths:{maj:'maj7',min:'m7',dom:'7',dim:'m7b5',aug:'aug7'},jazz:{maj:'maj9',min:'m9',dom:'9',dim:'m7b5',aug:'aug7'},blues:{maj:'7',min:'m7',dom:'7',dim:'m7b5',aug:'aug7'}};
 const JAZZ={blues:{I:'9',IV:'9',V:'13'},major:{I:'maj9',ii:'m9',iii:'m7',IV:'maj7s11',V:'13',vi:'m9',vii:'m7b5'},minor:{i:'m9',ii:'m7b5',III:'maj9',iv:'m9',v:'m7',V:'7b9',VI:'maj7s11',VII:'9',vii:'dim7'}};
 const TIERS=[{id:'triads',name:'Triads'},{id:'sevenths',name:'7ths'},{id:'jazz',name:'Jazz color'}];
 function fnPick(tier,fn,mode){
@@ -567,6 +567,14 @@ function fnPick(tier,fn,mode){
   if(tier==='sevenths'&&fn.q==='dim'&&mode==='minor'&&fn.deg===6)return 'dim7';
   return TIER_Q[tier][fn.q];
 }
+/* progression-only Blues tier: major chords become dominant 7ths (I7, IV7, ♭VI7...), minors m7. bq keeps the chord's own quality so other tiers can restore it */
+const PTIERS=TIERS.concat([{id:'blues',name:'Blues'}]);
+function tierChord(tier,ch,mode){
+  const own=ch.bq||ch.q;
+  if(tier==='blues'){const q=own==='maj'?'dom':own;const probe={deg:ch.deg,acc:ch.acc,q:own,sec:ch.sec};return {q,bq:q!==own?own:null,color:chordPick('blues',probe,mode)};}
+  return {q:own,bq:null,color:chordPick(tier,{deg:ch.deg,acc:ch.acc,q:own,sec:ch.sec},mode)};
+}
+function applyTier(tier,ch,mode){const t=tierChord(tier,ch,mode);ch.q=t.q;ch.color=t.color;if(t.bq)ch.bq=t.bq;else delete ch.bq;return ch;}
 function chordPick(tier,ch,mode){
   if(!ch.sec){const fn=funcsFor(mode,true).concat(funcsFor(mode,false)).find(f=>f.deg===ch.deg&&f.acc===ch.acc&&f.q===ch.q);if(fn)return fnPick(tier,fn,mode);}
   return TIER_Q[tier][ch.q];
@@ -1297,8 +1305,8 @@ function renderProg(c){
   if(document.activeElement!==pn)pn.value=state.prog.name||'';
   const n=state.prog.chords.length;
   document.getElementById('psave').disabled=!n;document.getElementById('psaveas').disabled=!n||!state.prog.id;document.getElementById('pnew').disabled=!n&&!state.prog.name;
-  const at=n&&TIERS.find(t=>state.prog.chords.every(ch=>ch.color===chordPick(t.id,ch,c.mode)));
-  seg(document.getElementById('ptiers'),TIERS.concat(n&&!at?[{id:'custom',name:'Custom'}]:[]),n?(at?at.id:'custom'):state.ptier,'ptier');
+  const at=n&&PTIERS.find(t=>state.prog.chords.every(ch=>{const x=tierChord(t.id,ch,c.mode);return ch.q===x.q&&ch.color===x.color;}));
+  seg(document.getElementById('ptiers'),PTIERS.concat(n&&!at?[{id:'custom',name:'Custom'}]:[]),n?(at?at.id:'custom'):state.ptier,'ptier');
   document.getElementById('pgrid').innerHTML=chartHtml(c);
   document.getElementById('pedit').innerHTML=editHtml(c);
   const pb=document.getElementById('pbpm');if(pb&&document.activeElement!==pb)pb.value=state.bpm;
@@ -1306,7 +1314,7 @@ function renderProg(c){
   seg(document.getElementById('plen'),PLENS.map(x=>({id:String(x.n),name:x.name})),String(state.plen||4),'plen');
 
   seg(document.getElementById('addtabs'),[{id:'key',name:'In key'},{id:'borrowed',name:'Borrowed & secondary'},{id:'any',name:'Any chord'},{id:'lesson',name:'Lesson'}],state.addtab,'addtab');
-  const pick=(ch,label,attr)=>{const color=colorOf(ch.q,chordPick(state.ptier,ch,c.mode));const root=rootName(c,ch);const out=color.tones.some(t=>!c.members.has((pcOf(root)+t.s)%12));
+  const pick=(ch0,label,attr)=>{const ch=applyTier(state.ptier,Object.assign({},ch0),c.mode);const color=colorOf(ch.q,ch.color);const root=rootName(c,ch);const out=color.tones.some(t=>!c.members.has((pcOf(root)+t.s)%12));
     return `<button type="button" class="pick${out?' out':''}" ${attr}><span class="pr">${label?esc(label):rnHtml(ch,color,c.mode)}</span><span class="pn">${pretty(root)}${esc(color.name)}</span></button>`;};
   const pickAny=(ch,color)=>{const root=rootName(c,ch);const out=color.tones.some(t=>!c.members.has((pcOf(root)+t.s)%12));
     return `<button type="button" class="pick${out?' out':''}" data-addany="1" style="min-width:120px"><span class="pr">+ ${rnHtml(ch,color,c.mode)}</span><span class="pn">${pretty(root)}${esc(color.name)}</span></button>`;};
@@ -1373,7 +1381,7 @@ async function saveProg(asNew){
   if(asNew||!p.id)p.id=newId();
   const name=(p.name||'').trim()||state.prog.chords.map(ch=>rnText(ch,colorOf(ch.q,ch.color),c.mode)).join('–').slice(0,80);
   p.name=name;
-  const doc={name,mode:c.mode,harm:!!state.harm,chords:p.chords.map(ch=>({deg:ch.deg,acc:ch.acc,q:ch.q,sec:ch.sec||null,color:ch.color,beats:ch.beats||4,alt:ch.alt|0,lv:!!ch.lv})),updated:Date.now()};
+  const doc={name,mode:c.mode,harm:!!state.harm,chords:p.chords.map(ch=>({deg:ch.deg,acc:ch.acc,q:ch.q,sec:ch.sec||null,color:ch.color,bq:ch.bq||null,beats:ch.beats||4,alt:ch.alt|0,lv:!!ch.lv})),updated:Date.now()};
   setStatus('Saving…');
   try{
     if(DB){await DB.collection('data/users/'+UID).doc(p.id).set(doc);setStatus('Saved to your account');}
@@ -1395,7 +1403,7 @@ function loadProg(id){
   const mode=MODE_NAME[p.mode]?p.mode:'major';
   if(mode!==state.mode){state.key=KEYS[mode][pcOf(state.key)];state.mode=mode;}
   state.harm=!!p.harm;
-  state.prog={id:p.id,name:p.name||'',chords:(p.chords||[]).map(ch=>({deg:ch.deg|0,acc:ch.acc|0,q:COLORS[ch.q]?ch.q:'maj',sec:ch.sec||null,color:ch.color,beats:Math.max(1,Math.min(4,ch.beats|0||4)),alt:ch.alt|0,lv:!!ch.lv}))};
+  state.prog={id:p.id,name:p.name||'',chords:(p.chords||[]).map(ch=>({deg:ch.deg|0,acc:ch.acc|0,q:COLORS[ch.q]?ch.q:'maj',sec:ch.sec||null,color:ch.color,bq:COLORS[ch.bq]?ch.bq:undefined,beats:Math.max(1,Math.min(4,ch.beats|0||4)),alt:ch.alt|0,lv:!!ch.lv}))};
   state.alt={};state.focus={t:'p',i:0};state.view='prog';
   setStatus(`Loaded “${p.name||'Untitled progression'}”`);render();
 }
@@ -1576,8 +1584,8 @@ function playSeq(t,list,gap){
 /* ---------- events ---------- */
 const resetAlt=()=>{state.alt={};};
 function addChord(ch){
-  const c=C_;const color=chordPick(state.ptier,ch,c.mode);
-  insertChord({deg:ch.deg,acc:ch.acc,q:ch.q,sec:ch.sec||null,color});
+  const c=C_;
+  insertChord(applyTier(state.ptier,{deg:ch.deg,acc:ch.acc,q:ch.q,sec:ch.sec||null},c.mode));
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-pos],[data-focus],[data-pfocus]');if(!b||b.disabled)return;const d=b.dataset;
@@ -1619,12 +1627,12 @@ document.addEventListener('click',e=>{
     const ok=()=>{if(note)note.textContent='Link copied. Paste it into a note or a message to yourself, then tap it there to open iReal Pro.';};
     try{navigator.clipboard.writeText(url).then(ok,()=>{if(note)note.textContent=url;});}catch(e){if(note)note.textContent=url;}}
   else if(b.id==='followGo'){if(follow.on)followStop();else followStart();}
-  else if(d.ptier&&d.ptier!=='custom'){state.ptier=d.ptier;const c=C_;state.prog.chords.forEach(ch=>{ch.color=chordPick(d.ptier,ch,c.mode);});resetAlt();render();}
+  else if(d.ptier&&d.ptier!=='custom'){state.ptier=d.ptier;const c=C_;state.prog.chords.forEach(ch=>applyTier(d.ptier,ch,c.mode));resetAlt();render();}
   else if(d.addtab){state.addtab=d.addtab;render();}
   else if(d.addkey!==undefined){const fn=C_.funcs[+d.addkey];addChord({deg:fn.deg,acc:fn.acc,q:fn.q,sec:null});}
   else if(d.addcat){const [g,i]=d.addcat.split(':').map(Number);addChord(CATALOG[C_.mode][g].items[i]);}
   else if(d.addany){const [dg,a]=ANY_MAP[state.anyRoot];insertChord({deg:dg,acc:a,q:state.anyQ,sec:null,color:state.anyColor});}
-  else if(d.starter!==undefined){const c=C_;const p=STARTERS[c.mode][+d.starter];state.prog={id:null,name:p.name,chords:p.ch.map(x=>({deg:x.deg,acc:x.acc,q:x.q,sec:x.sec,color:x.fix||chordPick(state.ptier,x,c.mode),beats:x.beats||4,alt:0,lv:false}))};resetAlt();state.focus={t:'p',i:0};setStatus('');render();}
+  else if(d.starter!==undefined){const c=C_;const p=STARTERS[c.mode][+d.starter];state.prog={id:null,name:p.name,chords:p.ch.map(x=>{const o={deg:x.deg,acc:x.acc,q:x.q,sec:x.sec,beats:x.beats||4,alt:0,lv:false};if(x.fix)o.color=x.fix;else applyTier(state.ptier,o,c.mode);return o;})};resetAlt();state.focus={t:'p',i:0};setStatus('');render();}
   else if(d.move){const [i,dir]=d.move.split(':').map(Number);const a=state.prog.chords,j=i+dir;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];resetAlt();state.focus={t:'p',i:j};render();}
   else if(d.remove!==undefined){state.prog.chords.splice(+d.remove,1);resetAlt();state.focus=state.prog.chords.length?{t:'p',i:Math.max(0,+d.remove-1)}:{t:'f',i:0};render();}
   else if(d.pload){loadProg(d.pload);}
@@ -1683,7 +1691,7 @@ document.addEventListener('change',e=>{
   if(t.dataset&&t.dataset.col){const [k,i]=t.dataset.col.split(':');const c=C_;
     if(k==='f'){const fn=c.funcs[+i];state.choice[c.mode][fn.rn]=t.value;state.alt['f'+i]=0;}
     else if(k==='s'){const sg=curSong();state.songColors[songKey(sg)]=Object.assign({},state.songColors[songKey(sg)],{[i]:t.value});state.alt['s'+i]=0;}
-    else{const pc=state.prog.chords[+i];const [nq,nc]=t.value.includes('|')?t.value.split('|'):[pc.q,t.value];if(COLORS[nq]){pc.q=nq;pc.color=colorOf(nq,nc).id;}pc.alt=0;state.alt['p'+i]=0;}
+    else{const pc=state.prog.chords[+i];const [nq,nc]=t.value.includes('|')?t.value.split('|'):[pc.q,t.value];if(COLORS[nq]){if(nq!==pc.q)delete pc.bq;pc.q=nq;pc.color=colorOf(nq,nc).id;}pc.alt=0;state.alt['p'+i]=0;}
     state.focus={t:k,i:+i};render();const m=cardAt(k,+i);if(m&&m.v&&!follow.on)strum(m.v.fr);}
 });
 document.getElementById('pname').addEventListener('input',e=>{state.prog.name=e.target.value;save();});
