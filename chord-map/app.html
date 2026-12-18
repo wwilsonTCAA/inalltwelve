@@ -1546,7 +1546,11 @@ function cardHtml(c,k,id,focusAttr,colAttr,rows,extraFoot){
 
 /* ---------- render ---------- */
 function seg(el,items,cur,attr){el.innerHTML=items.map(it=>`<button type="button" data-${attr}="${it.id}" aria-pressed="${it.id===cur}">${it.name}</button>`).join('');}
+/* The progression keeps its own key and mode. Picking a song moves the whole app to that song's key (say B♭ blues);
+   coming back to the progression chart puts it back in the key it was built in, instead of relabeling its chords. */
+function restoreProgKey(){const p=state.prog;if(p.chords.length&&KEYS[p.mode]&&KEYS[p.mode].includes(p.key)&&(p.key!==state.key||p.mode!==state.mode)){state.key=p.key;state.mode=p.mode;state.alt={};return true;}return false;}
 function render(){
+  if(state.view!=='song'){state.prog.key=state.key;state.prog.mode=state.mode;}
   if(!state.lesson&&state.focus.t==='l')state.focus={t:'f',i:0};
   if(state.lesson&&state.focus.t==='f')state.focus={t:'l',i:lIdx(Math.min(state.focus.i,2))};
   let c=ctx();
@@ -1737,7 +1741,7 @@ function renderProg(c){
     return `<button type="button" class="pick${out?' out':''}" data-addany="1" style="min-width:120px"><span class="pr">+ ${rnHtml(ch,color,c.mode)}</span><span class="pn">${pretty(root)}${esc(color.name)}</span></button>`;};
   let body='';
   if(state.addtab==='key'){
-    body=`<div class="picks">${c.funcs.map((fn,i)=>pick({deg:fn.deg,acc:fn.acc,q:fn.q,sec:null},null,`data-addkey="${i}"`)).join('')}</div>`;
+    body=`<div class="picks">${c.funcs.map((fn,i)=>pick({deg:fn.deg,acc:fn.acc,q:fn.q,sec:null},null,`data-addkey="${i}"`)).join('')}</div>`+(c.mode==='blues'?`<p class="songnote" style="margin:8px 0 0">A blues key has three chords: I, IV and V. For ii, iii, vi and vii°, switch the key to ${esc(pretty(c.key))} Major at the top.</p>`:'');
   }else if(state.addtab==='lesson'){
     body=`<p class="songnote" style="margin:0 0 4px">Your lesson grips (${esc(LESSON.date)}), added with the L voicing: 7th shells, 9ths and 13ths.</p>`+LESSON.types.map((t,gi)=>`<div class="group"><span class="lbl">${esc(LESSON.groups[gi].name)}</span><div class="picks">${[0,3,4].map(dg=>{const ch={deg:dg,acc:0,q:'dom',sec:null},col=colorOf('dom',t);return `<button type="button" class="pick" data-addles="${dg}:${t}"><span class="pr">${rnHtml(ch,col,c.mode)}</span><span class="pn">${pretty(rootName(c,ch))}${esc(col.name)}</span></button>`;}).join('')}</div></div>`).join('');
   }else if(state.addtab==='borrowed'){
@@ -2143,7 +2147,7 @@ function act(d,b){
   else if(d.preset&&d.preset!=='custom'){state.lesson=false;if(state.focus.t==='l')state.focus={t:'f',i:0};const c=C_;c.funcs.forEach(fn=>{state.choice[c.mode][fn.rn]=fnPick(d.preset,fn,c.mode);});resetAlt();render();}
   else if(d.labels){state.labels=d.labels;render();}
   else if(d.pos){lessonAnchor='box';state.mbox={};state.pos=d.pos;resetAlt();render();}
-  else if(d.view){if((follow.on||follow.starting)&&follow.src!==d.view)followStop(true);state.view=d.view;if(d.view==='prog'&&state.prog.chords.length&&state.focus.t!=='p')state.focus={t:'p',i:0};if(d.view==='song'&&state.focus.t!=='s')state.focus={t:'s',i:0};if(d.view!=='song'&&state.focus.t==='s')state.focus={t:'f',i:0};render();}
+  else if(d.view){if((follow.on||follow.starting)&&follow.src!==d.view)followStop(true);if(d.view==='prog'&&state.view==='song')restoreProgKey();state.view=d.view;if(d.view==='prog'&&state.prog.chords.length&&state.focus.t!=='p')state.focus={t:'p',i:0};if(d.view==='song'&&state.focus.t!=='s')state.focus={t:'s',i:0};if(d.view!=='song'&&state.focus.t==='s')state.focus={t:'f',i:0};render();}
   else if(d.valt){const [t,i,j]=d.valt.split(':');const k=cardAt(t,+i);if(k){state.alt[k.altKey]=+j;state.focus={t,i:+i};render();const nk=cardAt(t,+i);if(nk&&nk.v&&!follow.on)strum(nk.v.fr);}}
   else if(d.focus){const [t,i]=d.focus.split(':');setFocus(t,+i);const k=cardAt(t,+i);if(k&&k.v)strum(k.v.fr);}
   else if(d.play){const [t,i]=d.play.split(':');const k=cardAt(t,+i);if(k&&k.v){setFocus(t,+i);strum(k.v.fr);}}
