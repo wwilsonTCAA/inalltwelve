@@ -16,10 +16,10 @@ Clean, calm and easy on the eyes, and obvious what to do next.
 
 | Theme | When | Feel |
 |---|---|---|
-| **Lead sheet** (light) | Default in light mode | Soft light gray page, white cards, near-black text, brand-blue buttons |
-| **Night session** (dark) | Follows the device's dark mode | Graphite page and cards, white text, white buttons with brand-blue text. Easy on the eyes |
+| **Lead sheet** (light) | The default for everyone | Soft light gray page, white cards, near-black text, brand-blue buttons |
+| **Night session** (dark) | When the visitor picks it | Graphite page and cards, white text, white buttons with brand-blue text. Easy on the eyes |
 
-`<html data-theme="light">` or `data-theme="dark"` forces a theme. A theme switch for members is still to build; it should save the choice and set that attribute.
+Light is the default and the device's dark-mode setting is ignored (Will, Dec 18). A Dark mode / Light mode switch sits in the header of every page and in the fretboard map's app bar (Settings > Theme does the same). `assets/theme.js` saves the choice in a first-party cookie, `iat_theme`, for a year, and sets `<html data-theme>`; PHP pages also read the cookie so they render in the right theme from the first paint.
 
 ## Colors
 
@@ -127,3 +127,4 @@ The app uses these same tokens, fonts and diagram rules. On the phone:
 - Dec 18, 2026: Night session background changed from rosewood brown to midnight blue, because the brown didn't read well on the chord map (Will). The fretboard stays rosewood.
 - Dec 18, 2026: the amber accent became white (dark theme) and midnight (light theme). Amber stays only for root notes, as `--root`. The 12 tab icon is now on every page.
 - Dec 18, 2026: palette, fonts and corner sizes now follow Will's reference design file: graphite neutrals, brand blue `#2E3092`, teal and amber accents, Inter Tight and Inter instead of Manrope.
+- Dec 18, 2026: light is the default, the device setting is ignored, and a dark/light switch saved in a cookie is on every page. Membership and pricing are hidden during the open beta.
