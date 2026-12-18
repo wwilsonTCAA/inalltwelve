@@ -51,9 +51,11 @@ Status for each: Planned, Building, or Live. Sizes are rough: S (a day or less),
 - How: time practised by day, tunes played, keys and shapes used, drills done and their scores. Logged only for signed-in students, in our own database (never Google Analytics). Students are told in sign-up and in Settings.
 - Voice: "how much did I practise this week".
 
-**3. Installable app, then store apps.** Free. Size M (installable), L (store apps). Roadmap item 5.
+**3. Installable app, then store apps.** Free. Size M (installable), L (store apps). Roadmap item 5. Status: installable app **Live** (Dec 18); store apps Planned.
 - Where: Settings > **Install the app**, plus one dismissible banner after a player's third visit. Never a pop-up on the first visit.
 - How: a web app manifest and service worker so it installs to the home screen and opens full screen. Then Capacitor wraps the same pages for the App Store and Google Play. Payments stay on the website through Stripe.
+- Voice: "install the app" (opens Settings at the Install button, or the steps for this browser).
+- As built: Chrome, Edge and Android get one Install button. iPhone and iPad (Share > Add to Home Screen) and Safari on a Mac (File > Add to Dock) get the steps instead, since those browsers have no button a page can press. The app opens on the fretboard map with the last instrument; long-press the icon for Guitar, Bass or Piano. The title bar follows the light or dark theme. With no connection it shows a "You're offline" page; real offline use is item 13. On iPhone the installed app has its own storage, so people sign in again there.
 
 **4. Tuner and metronome.** Free. Size S each. **Live (Dec 18).** Practice tab copy waits for that tab; the band row already had a Click checkbox, which plays the click alone when the band is off.
 - Where: the **Tools** icon in the app bar opens a small sheet with two tabs, Tuner and Metronome. The Practice tab has the same two at its top. The band row also gets a **Click** chip, so a chart can play with just the click.

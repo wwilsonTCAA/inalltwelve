@@ -80,6 +80,12 @@ Mapped to what the fretboard map (`chord-map/app.html`) does today. Examples are
 | "Three beats" / "six beats per bar" | Beats per bar (2 to 7) |
 | "Stop the click" / "stop" | Stops the metronome |
 
+### App
+
+| Say | Does | Today's feature |
+| --- | --- | --- |
+| "Install the app" / "add to home screen" | Opens Settings at Install the app, or shows the steps for this browser | Settings > App |
+
 ### Coming with the other plans
 
 - **iReal band** (`docs/IREAL-PLAN.md`): "play it as a bossa", "drums only", "mute the piano", "count me in", "four times through", "import my iReal playlist" (import still needs a tap, since it opens a file or link).

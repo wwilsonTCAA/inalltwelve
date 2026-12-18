@@ -18,4 +18,9 @@ RewriteRule ^ https://inalltwelve.com%{REQUEST_URI} [L,R=301]
   <FilesMatch "\.(html|css|js)$">
     Header set Cache-Control "public, max-age=300"
   </FilesMatch>
+  # the installable app: the service worker and manifest are checked on every visit (docs/SETUP.md)
+  <FilesMatch "^(sw\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
 </IfModule>
+AddType application/manifest+json .webmanifest

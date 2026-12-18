@@ -39,7 +39,7 @@ page_top('Privacy'); ?>
 <p>When you import a chart from a photo, the photo is sent to Anthropic’s Claude service to read the chords, and the chords come back to you to check. We don’t keep the photo, and Anthropic doesn’t use it to train its models. We keep a one-line note that a photo was read, for your daily limit and our costs.</p>
 
 <h2>Stored on your device</h2>
-<p>Your settings, the songs you import and the charts you make are kept in your browser on this device, not on our server (apart from the titles in your practice history, above). Clearing your browser’s site data removes them.</p>
+<p>Your settings, the songs you import and the charts you make are kept in your browser on this device, not on our server (apart from the titles in your practice history, above). Clearing your browser’s site data removes them. To offer the app at the right time, the site also counts your visits and remembers whether you installed it or said “Not now”, on this device only. Its small offline helper (a service worker) keeps only the “You’re offline” page, never your pages or account.</p>
 
 <h2>Cookies</h2>
 <ul>
