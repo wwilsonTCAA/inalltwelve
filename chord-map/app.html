@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tokens.css?v=20261218g">
-<script src="/assets/theme.js?v=3"></script>
+<script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=2"></script>
 <style>
 /* Layout: rosewood neck overview as the hero (five CAGED boxes as clickable bands), chord row above it; below, either the box's seven chords or the progression chart, both voiced in the selected box */
 *{box-sizing:border-box}
@@ -3758,6 +3758,33 @@ function cmdAfter(text,r,how,alts){
 }
 {const mc=document.getElementById('missChk');mc.checked=MISS_SHARE;
   mc.addEventListener('change',()=>{MISS_SHARE=mc.checked;try{localStorage.setItem('iat-miss-share',MISS_SHARE?'1':'0');}catch(e){}});}
+
+/* ---------- usage analytics (/assets/analytics.js, docs/ANALYTICS.md). Watches, never changes, what the app does.
+   Sends section changes, songs opened and played, voice commands by command name (never the words), undo, imports.
+   Taps, rage clicks and sheets shut straight away are counted by analytics.js itself. ---------- */
+if(window.ia12&&ia12.on){
+  const T=(n,p)=>{try{ia12.track(n,p);}catch(e){}};
+  const SEC={box:'Map',prog:'Custom charts',song:'Songs',lesson:'Lesson'},sec=v=>SEC[v]||String(v);
+  const songInfo=sg=>!sg?{}:sg.prog?{song_title:'(custom chart)',song_source:'custom_chart'}:
+    {song_title:sg.user?'(my song)':sg.title,song_source:sg.user?'my_songs':sg.book?'songbook':'starter',song_style:sg.style||'',song_key:sg.key||''};
+  let view=state.view,song=state.song,hop=null;
+  T('section_view',{section:sec(view),how:'start'});
+  const _render=render;render=function(){const r=_render.apply(this,arguments);try{
+    if(state.view!==view){const from=view;view=state.view;T('section_view',{section:sec(view),from:sec(from)});
+      /* u_turn: left a section and came straight back, often a sign the button didn't lead where people expected */
+      if(hop&&hop.to===from&&hop.from===view&&Date.now()-hop.at<5000){T('u_turn',{section:sec(view),visited:sec(from),seconds:Math.round((Date.now()-hop.at)/100)/10});hop=null;}else
+      hop={from,to:view,at:Date.now()};}
+    if(state.song!==song){song=state.song;if(state.view==='song')T('song_open',songInfo(curSong()));}
+  }catch(e){}return r;};
+  const _follow=followStart;followStart=function(src){if(!follow.on&&!follow.starting)T('song_play',Object.assign({play_from:src==='prog'?'Custom charts':'Songs',bpm:state.bpm},songInfo(followSong(src))));return _follow.apply(this,arguments);};
+  const _after=cmdAfter;cmdAfter=function(text,r,how){T('voice_command',{how:how==='voice'?'spoken':'typed',ok:r&&r.ok?'yes':'no',commands:((r&&r.did)||[]).join(',')||'(none)',section:sec(state.view)});return _after.apply(this,arguments);};
+  const _cundo=cmdUndo;cmdUndo=function(){const L=CMD.last;if(CMD.undo)T('voice_undo',{commands:L&&L.did&&L.did.join(',')||'(none)',seconds:L?Math.round((Date.now()-L.at)/1000):-1});return _cundo.apply(this,arguments);};
+  const _undo=undo;undo=function(redo){const r=_undo.apply(this,arguments);if(r!==false)T(redo?'redo':'undo',{section:sec(state.view)});return r;};
+  const _imp=importSongs;importSongs=function(){const r=_imp.apply(this,arguments);T('import_songs',{found:r.found?'yes':'no',added:r.added|0,updated:r.updated|0,errors:(r.errors||[]).length,saved:r.ok?'yes':'no'});return r;};
+  const _pr=photoRead;photoRead=async function(file,strong){const before=PHOTO.chart,busy=PHOTO.busy;const r=await _pr.apply(this,arguments);
+    if(!busy&&PHOTO.img)T('chart_photo',{step:PHOTO.chart&&PHOTO.chart!==before?'read':'read_failed',closer_look:strong?'yes':'no'});return r;};
+  const _ps=photoSave;photoSave=function(){const r=_ps.apply(this,arguments);if(!document.getElementById('photoDlg').open)T('chart_photo',{step:'saved'});return r;};
+}
 
 window.__caged={VOICE,cmdSay,cmdRun,cmdTokens,sound:()=>Object.fromEntries(Object.entries(SAMPLES).map(([k,v])=>[k,v.bufs?v.bufs.size:v.failed?'failed':'none'])),positions,voicings,boxVoicings,COLORS,funcsFor,spell,pcOf,MAJ,rnText,chordPick,state:()=>state,model:()=>model,follow,formSeq,SONGS};
 render();
