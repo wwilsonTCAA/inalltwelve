@@ -32,7 +32,8 @@ function csrf_check(): void {
 }
 
 /* ---------- users ---------- */
-function current_user(bool $fresh = false): ?array {
+// The person who is really logged in.
+function real_user(bool $fresh = false): ?array {
   static $u = false;
   if ($u !== false && !$fresh) return $u;
   $u = null;
@@ -43,6 +44,33 @@ function current_user(bool $fresh = false): ?array {
     $u = $st->fetch() ?: null;
   }
   return $u;
+}
+// The account whose pages are shown. Normally the logged-in person; while an admin uses "View as" (view-as.php),
+// the teacher or student they are looking as. Viewing as is read-only: see the POST guard at the end of this file.
+function current_user(bool $fresh = false): ?array {
+  return viewing_as($fresh) ?? real_user($fresh);
+}
+// The teacher or student an admin is viewing as, or null.
+function viewing_as(bool $fresh = false): ?array {
+  static $v = false;
+  if ($v !== false && !$fresh) return $v;
+  $v = null;
+  if (empty($_SESSION['view_uid'])) return null;
+  if (!is_admin(real_user($fresh))) { unset($_SESSION['view_uid']); return null; }
+  $st = db()->prepare('SELECT * FROM users WHERE id = ?');
+  $st->execute([(int)$_SESSION['view_uid']]);
+  $v = $st->fetch() ?: null;
+  if (!$v || is_admin($v)) { unset($_SESSION['view_uid']); $v = null; }
+  return $v;
+}
+// The strip shown at the top of every page while an admin is viewing as someone.
+function view_bar(): string {
+  $v = viewing_as();
+  if (!$v) return '';
+  return '<div style="position:sticky;top:0;z-index:9999;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;padding:7px 14px;background:var(--accent,#7a3b1d);color:var(--on-accent,#fff);font:600 14px/1.3 var(--f-body,system-ui,sans-serif)">'
+    . '<span>Viewing as ' . h($v['display_name'] ?: $v['email']) . ' (' . h(strtolower(role_label($v))) . '). Read-only: nothing you do here is saved.</span>'
+    . '<form method="post" action="/view-as.php" style="margin:0">' . csrf_field() . '<input type="hidden" name="stop" value="1">'
+    . '<button style="appearance:none;border:1px solid currentColor;background:none;color:inherit;border-radius:8px;padding:3px 12px;font:inherit;cursor:pointer">Back to admin</button></form></div>';
 }
 
 /* ---------- teacher and student logins, approved by an admin (docs/INSTRUCTOR-PLAN.md) ---------- */
@@ -110,6 +138,62 @@ function require_admin(): array {
   $u = require_login();
   if (!is_admin($u)) { http_response_code(403); page_top('Not allowed'); echo '<h1>Not allowed</h1><p class="muted">This page is for site admins.</p>'; page_bottom(); exit; }
   return $u;
+}
+
+/* ---------- teachers and their students (admin/teachers.php, students.php) ---------- */
+// For now an admin links students to teachers by hand. Later: a join code the teacher makes (Will's idea, Dec 18).
+function teacher_students_table(): void {
+  static $done = false;
+  if ($done) return;
+  $done = true;
+  // created on first use; the same statement is in app/schema.sql
+  db()->exec("CREATE TABLE IF NOT EXISTS teacher_students (
+    teacher_id INT UNSIGNED NOT NULL,
+    student_id INT UNSIGNED NOT NULL,
+    last_lesson DATE NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (teacher_id, student_id),
+    INDEX (student_id)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+// A teacher's students, by name, with the date of their last lesson.
+function students_of(int $teacher_id): array {
+  teacher_students_table();
+  $st = db()->prepare('SELECT u.id, u.email, u.display_name, u.status, ts.last_lesson FROM teacher_students ts JOIN users u ON u.id = ts.student_id
+    WHERE ts.teacher_id = ? ORDER BY COALESCE(u.display_name, u.email)');
+  $st->execute([$teacher_id]);
+  return $st->fetchAll();
+}
+// Whether this teacher may see this student's practice. Admins may see every student.
+function is_my_student(array $teacher, int $student_id): bool {
+  if (is_admin($teacher)) return true;
+  teacher_students_table();
+  $st = db()->prepare('SELECT 1 FROM teacher_students WHERE teacher_id = ? AND student_id = ?');
+  $st->execute([(int)$teacher['id'], $student_id]);
+  return (bool)$st->fetchColumn();
+}
+
+/* ---------- practice history (api/practice.php writes it, students.php and practice.php read it) ---------- */
+// One row per ~30 seconds of real use of the fretboard map by a logged-in student. Kept 13 months.
+function practice_table(): void {
+  static $done = false;
+  if ($done) return;
+  $done = true;
+  // created on first use; the same statement is in app/schema.sql
+  db()->exec("CREATE TABLE IF NOT EXISTS practice_beats (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    seconds SMALLINT UNSIGNED NOT NULL,
+    section VARCHAR(20) NOT NULL DEFAULT '',
+    instrument VARCHAR(10) NOT NULL DEFAULT '',
+    song VARCHAR(120) NOT NULL DEFAULT '',
+    song_key VARCHAR(8) NOT NULL DEFAULT '',
+    bpm SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    playing TINYINT(1) NOT NULL DEFAULT 0,
+    focus VARCHAR(60) NOT NULL DEFAULT '',
+    INDEX (user_id, at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
 /* ---------- missed voice and typed commands (api/voice-miss.php, admin/voice.php) ---------- */
@@ -209,9 +293,9 @@ function page_top(string $title): void {
     . '<title>' . h($title) . ' · ' . SITE_NAME . '</title>'
     . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     . '<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">'
-    . '<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"><link rel="stylesheet" href="/assets/tokens.css?v=20261218g"><script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script><link rel="stylesheet" href="/assets/site.css?v=20261218h"></head><body><div class="wrap">'
+    . '<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"><link rel="stylesheet" href="/assets/tokens.css?v=20261218g"><script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script><link rel="stylesheet" href="/assets/site.css?v=20261218h"></head><body>' . view_bar() . '<div class="wrap">'
     . '<nav><a class="brand" href="/"><i>12</i>In All Twelve</a><div class="navlinks">'
-    . '<a href="/chord-map/">Fretboard map</a>' . (is_admin($u) ? '<a href="/admin/">Admin</a>' : '') . '<button type="button" class="link" data-theme-toggle>Light mode</button>'
+    . '<a href="/chord-map/">Fretboard map</a>' . ($u && (is_admin($u) || ($u['role'] ?? '') === 'teacher') ? '<a href="/students.php">Students</a>' : '') . (is_admin($u) ? '<a href="/admin/">Admin</a>' : '') . '<button type="button" class="link" data-theme-toggle>Light mode</button>'
     . ($u ? '<a href="/account.php">Account</a><form method="post" action="/logout.php" class="inline">' . csrf_field() . '<button class="link">Log out</button></form>'
           : '<a href="/login.php">Log in</a><a class="btn sm" href="/signup.php">Join</a>')
     . '</div></nav><main class="narrow">';
@@ -221,4 +305,14 @@ function page_bottom(): void {
 }
 function notice(?string $msg, string $kind = 'err'): string {
   return $msg ? '<p class="notice ' . $kind . '">' . h($msg) . '</p>' : '';
+}
+
+/* ---------- viewing as is read-only ---------- */
+// While an admin views the site as a teacher or student, refuse every form and API post except stopping and logging out,
+// so nothing is changed or recorded in that person's name (billing, practice notes, voice misses, chart photos).
+if (!empty($_SESSION['view_uid']) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
+    && !in_array($_SERVER['SCRIPT_NAME'] ?? '', ['/view-as.php', '/logout.php'], true) && viewing_as()) {
+  http_response_code(403);
+  header('Cache-Control: no-store');
+  exit('You are viewing as someone else, so this wasn’t saved. Use “Back to admin” at the top of the page first.');
 }
