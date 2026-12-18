@@ -106,6 +106,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .nk-also{fill:color-mix(in srgb, var(--k) 16%, var(--neck));stroke:var(--k);stroke-width:1.6;stroke-dasharray:2.5 2;opacity:1}
 .nk-alsot{fill:var(--k);opacity:1;font-weight:700}
 .nk-dot{fill:var(--k)}
+.tg-box{fill:var(--k);fill-opacity:.13;stroke:var(--k);stroke-width:3}
 .tg-root,.tg-tgt{stroke:var(--inlay);stroke-width:1;stroke-opacity:.55} .tg-root{fill:var(--accent)} .tg-tgt{fill:var(--second)}
 .tg-t{fill:var(--dot-text);font:700 8.5px var(--f-mono);text-anchor:middle;dominant-baseline:central} .tg-t.root{fill:var(--on-accent)}
 .tg-col{fill:color-mix(in srgb, var(--color-note) 22%, var(--neck));stroke:var(--color-note);stroke-width:2}
@@ -1161,9 +1162,11 @@ function drawNeck(c,K,svgId,mini){
   g+=`<rect class="nk-hl" style="--k:var(--sh${cur.id})${TG?';opacity:.1':''}" x="${x0(cur.lo)}" y="${NT-14}" width="${x1(cur.hi)-x0(cur.lo)}" height="${neckH+28}" rx="6"/>`;
   if(!MINI)c.pos.forEach((p,i)=>{
     const sel=p.id===cur.id,y=(i%2)*LANE+2,x=x0(p.lo),w=x1(p.hi)-x,v0=Math.max(x,VX+34),v1=Math.min(x+w,VX+VW),vis=v1-v0,tx=Z?(v0+v1)/2:x+w/2,lab=!Z||vis>=190?`${p.label} shape · ${p.lo}–${p.hi}`:vis>=44?p.label:'';
-    g+=`<g class="band" data-pos="${p.id}" role="button" tabindex="0" aria-label="${p.label} shape, frets ${p.lo} to ${p.hi}" style="--k:var(--sh${p.id})"><rect x="${x+1}" y="${y}" width="${w-2}" height="${BH}" rx="${BH/2}" style="fill-opacity:${sel?1:.28}"/><text x="${tx}" y="${y+BH*0.69}" text-anchor="middle" style="fill:${sel?'var(--on-shape)':'var(--ink)'}">${lab}</text></g>`;
+    g+=`<g class="band" data-pos="${p.id}" role="button" tabindex="0" aria-label="${p.label} shape, frets ${p.lo} to ${p.hi}" style="--k:var(--sh${p.id})"><rect x="${x+1}" y="${y}" width="${w-2}" height="${BH}" rx="${BH/2}" style="fill-opacity:${sel?1:TG?.1:.28}"/><text x="${tx}" y="${y+BH*0.69}" text-anchor="middle" style="fill:${sel?'var(--on-shape)':'var(--ink)'}${!sel&&TG?';opacity:.45':''}">${lab}</text></g>`;
   });
   g+=`<rect class="nk-board" x="${NX}" y="${NT-9}" width="${FN*FW}" height="${neckH+18}" rx="2"/>`;
+  /* Targets view: the selected box gets a solid outline in its shape color over the board, so it reads across the whole neck */
+  if(TG)g+=`<rect class="tg-box" style="--k:var(--sh${cur.id})" x="${x0(cur.lo)+1}" y="${NT-13}" width="${x1(cur.hi)-x0(cur.lo)-2}" height="${neckH+26}" rx="6"/>`;
   if(!TG&&LS&&(LK.place.plo<cur.lo||LK.place.phi>cur.hi))g+=`<rect class="nk-oct" style="--k:var(--sh${fitsBox(LK.place,cur)?cur.id:LK.place.box})" x="${x0(LK.win.lo)}" y="${NT-14}" width="${x1(LK.win.hi)-x0(LK.win.lo)}" height="${neckH+28}" rx="6"/>`;
   if(!TG&&K&&K.oct){const o=K.vs.octave;g+=`<rect class="nk-hl" style="--k:var(--sh${cur.id});opacity:.14" x="${x0(o.lo)}" y="${NT-14}" width="${x1(o.hi)-x0(o.lo)}" height="${neckH+28}" rx="6"/><rect class="nk-oct" style="--k:var(--sh${cur.id})" x="${x0(o.lo)}" y="${NT-14}" width="${x1(o.hi)-x0(o.lo)}" height="${neckH+28}" rx="6"/>`;}
   g+='<!--INLAYS-->';
