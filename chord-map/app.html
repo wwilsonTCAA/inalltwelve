@@ -707,6 +707,27 @@ body[data-fb="below"] .workcard{order:2}
 .rb-tlbtn.sing.rec{background:#C9404A;border-color:#C9404A;color:#fff}
 .rb-tlmsg{font:500 12.5px var(--f-body);color:#cfcac0;margin-left:4px}
 @media (prefers-reduced-motion:no-preference){.rb-tlbtn.sing.rec{animation:recpulse 1.2s ease-in-out infinite}@keyframes recpulse{50%{box-shadow:0 0 0 6px rgba(201,64,74,.25)}}}
+/* the bar beside the section switch holds that section's tools (Custom charts: Your charts, New chart) */
+.modebar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.modetools{display:flex;gap:8px;align-items:center;margin-left:auto}
+.modetools:empty{display:none}
+.toolbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px}.toolbtn svg{width:16px;height:16px}
+.toolbtn .n{font:600 11px var(--f-mono);padding:2px 6px;border-radius:999px;background:color-mix(in srgb, currentColor 14%, transparent)}
+.toolbtn[aria-expanded="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.modedrawer{order:1;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.modedrawer .panelhead,.pdrawer .panelhead{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.modedrawer .panelhead h3,.pdrawer .panelhead h3{margin:0}
+.modedrawer,.pdrawer{position:relative}
+.modedrawer .panelhead,.pdrawer .panelhead{padding-right:44px}
+.modedrawer .panelhead .iconbtn,.pdrawer .panelhead .iconbtn{position:absolute;top:10px;right:10px}
+.modedrawer .saved{max-height:min(60vh,520px);overflow:auto}
+.modebar{order:0}
+main .stage,main .workcard{order:2}
+body[data-fb="below"] main .stage{order:3}
+.buildtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.drawerbtn[aria-expanded="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.modedrawer:not([hidden]),.pdrawer:not([hidden]){animation:drawerin .22s ease-out}@keyframes drawerin{from{opacity:0;transform:translateY(-8px)}}}
+@media (max-width:600px){.modetools{margin-left:0;width:100%}.modetools .btn{flex:1;justify-content:center}}
 /* section switch: Map (fretboard + chords in this shape), Custom charts, Songs. A bottom tab bar on phones */
 .modenav{display:flex;gap:4px;align-self:flex-start;padding:4px;border:1px solid var(--line);border-radius:calc(var(--radius-card) - 2px);background:var(--surface)}
 .modenav button{appearance:none;border:0;border-radius:8px;background:none;color:var(--ink-soft);font:600 15px var(--f-body);padding:9px 18px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
@@ -772,7 +793,11 @@ body[data-fb="below"] .workcard{order:2}
 <div class="cmdcap" id="cmdCap" role="status" aria-live="polite" hidden><span id="cmdCapText"></span><button type="button" class="btn ghost" id="cmdUndo">Undo</button></div>
 
 <main class="wrap">
-  <nav class="modenav" id="views" role="group" aria-label="Section"></nav>
+  <div class="modebar"><nav class="modenav" id="views" role="group" aria-label="Section"></nav><div class="modetools" id="modeTools"></div></div>
+  <section class="modedrawer" id="chartsDrawer" aria-labelledby="savedh" hidden>
+    <div class="panelhead"><h3 id="savedh">Your charts</h3><span class="status" id="syncNote"></span><button type="button" class="iconbtn sm" data-cdrawer="1" aria-label="Close your charts"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <div class="saved" id="saved"></div>
+  </section>
   <section class="stage" aria-label="Chords and fretboard">
     <button type="button" class="cardmove" id="stageMove" aria-label="Move the fretboard below the chart" title="Drag to move this card. Tap to swap the cards."></button>
     <div class="stagebar">
@@ -829,10 +854,21 @@ body[data-fb="below"] .workcard{order:2}
         <button class="btn ghost" type="button" id="pnew">Clear</button>
       </div>
     </div>
-    <div class="panelhead">
-      <div class="ctl"><span class="lbl" id="ptl">Build the chart</span><div class="seg" id="ptiers" role="group" aria-labelledby="ptl"></div></div>
+    <div class="panelhead buildrow">
+      <div class="ctl"><span class="lbl" id="ptl">Build the chart</span><div class="buildtools"><div class="seg" id="ptiers" role="group" aria-labelledby="ptl"></div>
+        <button type="button" class="btn ghost drawerbtn" data-pdrawer="add" aria-expanded="false" aria-controls="addDrawer">+ Add chords</button>
+        <button type="button" class="btn ghost drawerbtn" data-pdrawer="start" aria-expanded="false" aria-controls="startDrawer">Common progressions</button></div></div>
       <span class="status" id="pstatus"></span>
     </div>
+    <section class="panel pdrawer" id="addDrawer" aria-labelledby="addh" hidden>
+      <div class="panelhead"><h3 id="addh">Add a chord</h3><div class="seg" id="addtabs" role="group" aria-label="Chord source"></div><button type="button" class="iconbtn sm" data-pdrawer="add" aria-label="Close Add chords"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+      <div class="ctl"><span class="lbl" id="plenl">Each new chord lasts</span><div class="seg" id="plen" role="group" aria-labelledby="plenl"></div></div>
+      <div id="addbody"></div>
+    </section>
+    <section class="panel pdrawer" id="startDrawer" aria-labelledby="starth" hidden>
+      <div class="panelhead"><h3 id="starth">Start from a common progression</h3><button type="button" class="iconbtn sm" data-pdrawer="start" aria-label="Close common progressions"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+      <div class="picks" id="starters"></div>
+    </section>
     <div class="chartbar"><div class="tempo"><span class="lbl" style="margin-right:6px">Tempo</span><button type="button" data-bpm="-4" aria-label="Slower">−</button><input id="pbpm" type="number" inputmode="numeric" min="40" max="260" aria-label="Chart tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button><span class="lbl" style="margin-left:6px">bpm</span></div><label class="check" for="ploop"><input type="checkbox" id="ploop"> Loop</label><button type="button" class="btn ghost" id="addsec" title="The next chord you add starts a new section">+ Section</button></div>
     <div class="follow pband" id="pband"></div>
     <div id="tlHome" hidden><details class="panel topline" id="tldrawer">
@@ -845,21 +881,6 @@ body[data-fb="below"] .workcard{order:2}
     <div id="pedit"></div>
 
 
-    <section class="panel" aria-labelledby="addh">
-      <div class="panelhead"><h3 id="addh">Add a chord</h3><div class="seg" id="addtabs" role="group" aria-label="Chord source"></div></div>
-      <div class="ctl"><span class="lbl" id="plenl">Each new chord lasts</span><div class="seg" id="plen" role="group" aria-labelledby="plenl"></div></div>
-      <div id="addbody"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="starth">
-      <h3 id="starth">Start from a common progression</h3>
-      <div class="picks" id="starters"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="savedh">
-      <div class="panelhead"><h3 id="savedh">Your charts</h3><span class="status" id="syncNote"></span></div>
-      <div class="saved" id="saved"></div>
-    </section>
   </div>
 
   <div id="songView" class="prog" hidden>
@@ -1505,7 +1526,7 @@ function chartHtml(c){
     <div id="tlSlot"></div>
     <div class="rb-rows">${rows}</div>
     ${outCount(c)?`<p class="rb-oknote"><span class="rb-ok" style="vertical-align:.1em;margin:0 6px 0 0"></span>Not one of the chords of ${esc(pretty(c.key)+' '+MODE_NAME[c.mode])}: borrowed, secondary, or from another key.</p>`:''}
-    ${chords.length?'':'<p class="rb-hint">Pick a length, then tap chords below. Each tap fills the next space in the chart.</p>'}</div>
+    ${chords.length?'':'<p class="rb-hint">Open + Add chords above (or Common progressions) and tap chords. Each tap fills the next space in the chart.</p>'}</div>
     <datalist id="partNames">${PART_NAMES.map(x=>`<option value="${x}">`).join('')}</datalist>`;
 }
 function editHtml(c){
@@ -1927,6 +1948,9 @@ const fbBelow=()=>state.view!=='box'&&FBPOS[state.view]!=='above';
 function fbApply(){const b=fbBelow(),sb=scBelow();document.body.dataset.fb=b?'below':'above';document.body.dataset.sc=sb?'below':'above';{const h3=document.getElementById('chordsMove'),h4=document.getElementById('chartMove');if(h3)h3.setAttribute('aria-label',sb?'Move the chords above the chart':'Move the chords below the chart');if(h4)h4.setAttribute('aria-label',sb?'Move the chart below the chords':'Move the chart above the chords');}const h=document.getElementById('stageMove'),h2=document.getElementById('workMove'),w=state.view==='song'?'song':'chart';if(h)h.setAttribute('aria-label',b?`Move the fretboard above the ${w}`:`Move the fretboard below the ${w}`);if(h2)h2.setAttribute('aria-label',b?`Move the ${w} below the fretboard`:`Move the ${w} above the fretboard`);}
 const scBelow=()=>FBPOS.songChords==='below';
 function scSet(below){if(below)FBPOS.songChords='below';else delete FBPOS.songChords;try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
+/* drawers on Custom charts: Your charts (top of the page), Add chords and Common progressions (under Build the chart) */
+const UI={charts:false,pd:(state.prog.chords||[]).length?null:'add'};
+function savedCount(){try{return (DB?saved:localList()).length;}catch(e){return 0;}}
 function fbSet(below){if(state.view==='box')return;FBPOS[state.view]=below?'below':'above';try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
 /* swap two stacked blocks by dragging either one: cfg.pair() gives them in page order when not swapped, cfg.below() says if they are swapped */
 function makeSwap(cfg){
@@ -2032,6 +2056,11 @@ function render(){
 
   seg(document.getElementById('views'),[{id:'box',name:'Map'},{id:'prog',name:`Custom charts${state.prog.chords.length?` <span class="n">${state.prog.chords.length}</span>`:''}`},{id:'song',name:'Songs'}],state.view,'view');
   document.body.dataset.view=state.view;
+  {const mt=document.getElementById('modeTools'),n=savedCount();
+    mt.innerHTML=state.view==='prog'?`<button type="button" class="btn ghost toolbtn" data-cdrawer="1" aria-expanded="${UI.charts}" aria-controls="chartsDrawer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>Your charts${n?` <span class="n">${n}</span>`:''}</button><button type="button" class="btn toolbtn" data-newchart="1">+ New chart</button>`:'';
+    document.getElementById('chartsDrawer').hidden=!(state.view==='prog'&&UI.charts);
+    document.getElementById('addDrawer').hidden=UI.pd!=='add';document.getElementById('startDrawer').hidden=UI.pd!=='start';
+    document.querySelectorAll('.buildtools [data-pdrawer]').forEach(b=>b.setAttribute('aria-expanded',String(UI.pd===b.dataset.pdrawer)));}
   fbApply();
   if(state.view==='prog'){document.getElementById('posTitle').textContent='Custom charts';document.getElementById('posSub').textContent=`Build your own chart from the key's chords, then play it with the band. Every chord is voiced in the ${c.cur.label} ${SHW} you picked ${fbBelow()?'below':'above'}.`;}
   else if(state.view==='song'){document.getElementById('posTitle').textContent='Songs';document.getElementById('posSub').textContent=`Pick a tune from the song library and press Start. The band plays the changes and the neck ${fbBelow()?'below':'above'} follows every chord in the ${c.cur.label} ${SHW}.`;}
@@ -2294,7 +2323,7 @@ function localWrite(a){try{localStorage.setItem(LKEY,JSON.stringify(a));return t
 function setStatus(msg,err){const el=document.getElementById('pstatus');el.textContent=msg||'';el.classList.toggle('err',!!err);}
 function renderSaved(){
   const list=DB?saved:localList();
-  document.getElementById('syncNote').textContent=DB?'Synced to your Claude account':syncReady?'Saved on this device only. Sign in to Claude to sync across devices.':'Saved on this device';
+  document.getElementById('syncNote').textContent=DB?'Synced to your Claude account':'Saved on this device';
   const box=document.getElementById('saved');
   if(!list.length){box.innerHTML=`<p class="none" style="padding:10px 0;text-align:left">Nothing saved yet. Build a chart above and press Save.</p>`;return;}
   box.innerHTML=list.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>{
@@ -2844,6 +2873,9 @@ function act(d,b){
   else if(d.sboxreset){const sg=curSong();if(sg){delete state.sbox[sg.id];save();render();}}
   else if(d.groove){const sg=curSong();if(sg){state.band.groove[sg.id]=d.groove;save();const gs=document.querySelector('[data-groovesel]');if(gs)gs.value=d.groove;}}
   else if(d.sing){singToggle();}
+  else if(d.cdrawer){UI.charts=!UI.charts;render();if(UI.charts)document.getElementById('chartsDrawer').scrollIntoView({block:'nearest',behavior:'smooth'});}
+  else if(d.pdrawer){UI.pd=UI.pd===d.pdrawer?null:d.pdrawer;render();}
+  else if(d.newchart){UI.charts=false;act({},{id:'pnew'});UI.pd='add';render();const n=document.getElementById('pname');if(n){n.focus();n.scrollIntoView({block:'center',behavior:'smooth'});}}
   else if(d.tledit){state.tldrawer=!state.tldrawer;save();render();}
   else if(d.mute){state.band.mute[d.mute]=!state.band.mute[d.mute];document.querySelectorAll(`[data-mute="${d.mute}"]`).forEach(x=>x.setAttribute('aria-pressed',!state.band.mute[d.mute]));BAND.applyMix();if(d.mute==='lead'&&state.view==='prog')render();else save();}
   else if(d.pbox){const [i,id]=d.pbox.split(':');const ch=state.prog.chords[+i];if(!ch)return;if(id===C_.cur.id)delete ch.box;else ch.box=id;ch.alt=0;ch.lv=false;delete state.alt['p'+i];state.focus={t:'p',i:+i};render();const k=model.prog[+i];if(k&&k.v&&!follow.on)strum(k.v.fr);}
@@ -2865,12 +2897,12 @@ function act(d,b){
   else if(d.addkey!==undefined){const fn=C_.funcs[+d.addkey];addChord({deg:fn.deg,acc:fn.acc,q:fn.q,sec:null});}
   else if(d.addcat){const [g,i]=d.addcat.split(':').map(Number);addChord(CATALOG[C_.mode][g].items[i]);}
   else if(d.addany){const [dg,a]=ANY_MAP[state.anyRoot];insertChord({deg:dg,acc:a,q:state.anyQ,sec:null,color:state.anyColor});}
-  else if(d.starter!==undefined){const c=C_;const p=STARTERS[c.mode][+d.starter];state.prog={id:null,name:p.name,melody:[],groove:state.prog.groove,chords:p.ch.map(x=>{const o={deg:x.deg,acc:x.acc,q:x.q,sec:x.sec,beats:x.beats||4,alt:0,lv:false};if(x.fix)o.color=x.fix;else applyTier(state.ptier,o,c.mode);return o;})};resetAlt();state.focus={t:'p',i:0};setStatus('');render();}
+  else if(d.starter!==undefined){UI.pd=null;const c=C_;const p=STARTERS[c.mode][+d.starter];state.prog={id:null,name:p.name,melody:[],groove:state.prog.groove,chords:p.ch.map(x=>{const o={deg:x.deg,acc:x.acc,q:x.q,sec:x.sec,beats:x.beats||4,alt:0,lv:false};if(x.fix)o.color=x.fix;else applyTier(state.ptier,o,c.mode);return o;})};resetAlt();state.focus={t:'p',i:0};setStatus('');render();}
   else if(d.move){const [i,dir]=d.move.split(':').map(Number);const a=state.prog.chords,j=i+dir;if(j<0||j>=a.length)return;
     // section breaks stay where they are; only the chords swap
     const pi=a[i].part,pj=a[j].part;[a[i],a[j]]=[a[j],a[i]];delete a[i].part;delete a[j].part;if(pi!==undefined)a[i].part=pi;if(pj!==undefined)a[j].part=pj;resetAlt();state.focus={t:'p',i:j};render();}
   else if(d.remove!==undefined){const a=state.prog.chords,gone=a[+d.remove];if(gone&&isPart(gone)&&a[+d.remove+1]&&!isPart(a[+d.remove+1]))a[+d.remove+1].part=gone.part;a.splice(+d.remove,1);resetAlt();state.focus=state.prog.chords.length?{t:'p',i:Math.max(0,+d.remove-1)}:{t:'f',i:0};render();}
-  else if(d.pload){loadProg(d.pload);}
+  else if(d.pload){UI.charts=false;loadProg(d.pload);}
   else if(d.pdel){if(pendingDel===d.pdel){clearTimeout(pendingTimer);deleteProg(d.pdel);}else{pendingDel=d.pdel;renderSaved();clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>{pendingDel=null;renderSaved();},4000);}}
   else if(b.id==='psave')saveProg(false);
   else if(b.id==='pundo')undo(false);
