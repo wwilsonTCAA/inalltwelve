@@ -151,6 +151,16 @@ In `chord-map/app.html`:
 - **Where speech goes:** Chrome sends the audio to Google and Safari to Apple to turn it into text; In All Twelve receives nothing. Firefox has no speech recognition, so the app says so and the typed box still works.
 - **Testing:** a fake `SpeechRecognition` (injected before the page loads) feeds transcripts; covered listen-once, interim captions, alternatives, the M key, ignored chatter, "Hey 12" with and without a command, restart after the browser ends a session, "stop listening", and a browser without speech.
 
+## Missed commands (built Dec 18)
+
+So we can see what people try to say and teach the rules new phrases:
+
+- **What's sent:** after a typed or spoken command, the fretboard map posts to `api/voice-miss.php` when the command wasn't understood (`missed`), was understood only in part (`partial`), or was undone within 20 seconds (`undone`). It sends the words, the speech engine's other hearings, which rules matched, and where the player was (view and key). Never audio, never an IP address. Logged-in members are linked by user id.
+- **Opt-out:** "Help teach it: send commands it misses (words only)" in the Ask sheet, on by default, kept on the device. The Ask sheet's note says what is sent.
+- **Storage:** the `voice_misses` table (in `app/schema.sql`), created on first use. At most 60 reports per session per hour.
+- **Admin page:** `/admin/voice.php` groups misses by phrase, most common first, with the latest wording, other hearings, spoken or typed, and context; a list of the latest 100; 7 days / 30 days / all time; a Handled button per phrase; and a CSV download to hand to Claude. Only accounts listed under `admin_emails` in `app/config.local.php` can open it (linked from the account page).
+- **Teaching a phrase:** add a word to `CMD_WORD` (for example `cord` → `chord`), a pattern to a rule's `test` in `CMD_RULES`, or a new rule; check it with `__caged.cmdRun('...')`; then mark the phrase Handled.
+
 ## What MPA+ (Will's DAW) teaches
 
 Will's notes on the voice commands in his own DAW, MPA+ (Dec 18): everything runs on the Mac (Silero VAD, Whisper large-v3-turbo on MLX, MiniLM sentence embeddings, and a local Qwen3-30B with a LoRA adapter for hard phrases), with push to talk on a held key and an always-listening toggle. What carries over:

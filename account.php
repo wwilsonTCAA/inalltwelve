@@ -26,5 +26,8 @@ page_top('Your account'); ?>
     <?php endif; ?>
     <?php if ($u['stripe_customer_id']): ?><form method="post" action="/billing.php" class="inline"><?= csrf_field() ?><button class="btn ghost">Billing history</button></form><?php endif; ?>
   </div>
+<?php endif; ?>
+<?php if (is_admin($u)): ?>
+  <p style="margin-top:20px"><a href="/admin/voice.php">Commands the fretboard map missed</a></p>
 <?php endif;
 page_bottom();

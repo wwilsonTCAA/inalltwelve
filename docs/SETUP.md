@@ -11,7 +11,7 @@ The record of what runs where, as set up on Dec 17, 2026. No passwords or keys b
 | Main address | https://inalltwelve.com | Served through Bluehost's security layer |
 | Second domain | inall12.com | cPanel alias of `public_html`; `.htaccess` sends it to https://inalltwelve.com |
 | Temporary address | https://qyb.sib.mybluehost.me | cPanel "Main Domain"; still serves the site, not redirected |
-| Database | MySQL `qybsibmy_inalltwelve`, user `qybsibmy_wilsonadmin` | Tables: `users`, `password_resets`, `login_attempts` |
+| Database | MySQL `qybsibmy_inalltwelve`, user `qybsibmy_wilsonadmin` | Tables: `users`, `password_resets`, `login_attempts`, `voice_misses` (created on first use) |
 | Payments | Stripe, **not set up yet** | Until it is, the chord map is free and Subscribe is hidden |
 | Domains registered | inalltwelve.com, inall12.com at Bluehost | Both expire **Dec 17, 2028**, autorenew on |
 
@@ -32,6 +32,7 @@ The record of what runs where, as set up on Dec 17, 2026. No passwords or keys b
 - the Stripe secret key, webhook secret, and price id (all `not-set-yet` for now)
 - `mail_from`
 - `chord_map_free`
+- `admin_emails`: the log-in emails that can open admin pages such as `/admin/voice.php`
 
 The template is `app/config.local.example.php`. If this file is lost, the site shows "Site is not configured yet." To fix that, recreate it from the template and re-enter the database password.
 
@@ -42,6 +43,8 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/signup.php`, `/login.php`, `/logout.php`, `/forgot.php`, `/reset.php`, `/account.php`: accounts
 - `/subscribe.php`, `/billing.php`, `/stripe-webhook.php`: Stripe, inactive until it's configured
 - `/app/`: shared PHP, config, and schema; blocked from the web
+- `/api/voice-miss.php`: stores commands the fretboard map missed (words only)
+- `/admin/voice.php`: the missed commands, for admins listed in `admin_emails`
 
 ## Who can use the chord map
 

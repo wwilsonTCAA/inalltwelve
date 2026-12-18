@@ -23,3 +23,20 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   at INT UNSIGNED NOT NULL,
   INDEX (ip, at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Commands the fretboard map didn't understand. api/voice-miss.php also creates this table on first use.
+CREATE TABLE IF NOT EXISTS voice_misses (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  text VARCHAR(300) NOT NULL,
+  norm VARCHAR(300) NOT NULL,
+  alts TEXT NULL,
+  how VARCHAR(8) NOT NULL DEFAULT 'typed',
+  kind VARCHAR(8) NOT NULL DEFAULT 'missed',
+  did VARCHAR(120) NULL,
+  ctx VARCHAR(60) NULL,
+  user_id INT UNSIGNED NULL,
+  handled TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (norm(100)),
+  INDEX (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

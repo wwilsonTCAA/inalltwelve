@@ -14,6 +14,8 @@ define('STRIPE_SECRET_KEY', $C['stripe_secret_key']);
 define('STRIPE_WEBHOOK_SECRET', $C['stripe_webhook_secret']);
 define('STRIPE_PRICE_ID', $C['stripe_price_id']);
 define('MAIL_FROM', $C['mail_from'] ?? 'no-reply@inalltwelve.com');
+// accounts that can open the admin pages (e.g. /admin/voice.php)
+define('ADMIN_EMAILS', array_values((array)($C['admin_emails'] ?? [])));
 // true: anyone can use the chord map; false: members only
 define('STRIPE_READY', str_starts_with(STRIPE_SECRET_KEY, 'sk_') && str_starts_with(STRIPE_PRICE_ID, 'price_'));
 // Until Stripe is set up nobody could subscribe, so the chord map stays open to everyone.
