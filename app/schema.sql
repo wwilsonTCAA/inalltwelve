@@ -87,3 +87,29 @@ CREATE TABLE IF NOT EXISTS practice_beats (
   focus VARCHAR(60) NOT NULL DEFAULT '',
   INDEX (user_id, at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Lesson book (app/lessons.php): pages a teacher writes for one student, and the practice items the student ticked.
+-- Created on first use by lessons_table(); listed here for a fresh install.
+CREATE TABLE IF NOT EXISTS lessons (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  teacher_id INT UNSIGNED NOT NULL,
+  student_id INT UNSIGNED NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  body MEDIUMTEXT NOT NULL,
+  status VARCHAR(12) NOT NULL DEFAULT 'draft',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL,
+  published_at TIMESTAMP NULL,
+  seen_at TIMESTAMP NULL,
+  INDEX (student_id, status),
+  INDEX (teacher_id, student_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS lesson_checks (
+  lesson_id INT UNSIGNED NOT NULL,
+  module_id VARCHAR(16) NOT NULL,
+  student_id INT UNSIGNED NOT NULL,
+  done_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (lesson_id, module_id),
+  INDEX (student_id, done_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -11,7 +11,7 @@ The record of what runs where, as set up on Dec 17, 2026. No passwords or keys b
 | Main address | https://inalltwelve.com | Served through Bluehost's security layer |
 | Second domain | inall12.com | cPanel alias of `public_html`; `.htaccess` sends it to https://inalltwelve.com |
 | Temporary address | https://qyb.sib.mybluehost.me | cPanel "Main Domain"; still serves the site, not redirected |
-| Database | MySQL `qybsibmy_inalltwelve`, user `qybsibmy_wilsonadmin` | Tables: `users`, `password_resets`, `login_attempts`, `voice_misses`, `chart_reads`, `teacher_students`, `practice_beats` (created on first use) |
+| Database | MySQL `qybsibmy_inalltwelve`, user `qybsibmy_wilsonadmin` | Tables: `users`, `password_resets`, `login_attempts`, `voice_misses`, `chart_reads`, `teacher_students`, `practice_beats`, `lessons`, `lesson_checks` (created on first use) |
 | Payments | Stripe, **not set up yet** | Until it is, the chord map is free and Subscribe is hidden |
 | Analytics | Google Analytics 4 property `G-GCTM14YGJW`, through its Google tag `GTM-55NTR43Q` (managed in GA, not Tag Manager) | `assets/analytics.js` on every page. Setup steps and events: `docs/ANALYTICS.md` |
 | Domains registered | inalltwelve.com, inall12.com at Bluehost | Both expire **Dec 17, 2028**, autorenew on |
@@ -54,6 +54,7 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/admin/chart-reads.php`: chart photos read this month, cost so far, and why any failed, for admins
 - `/admin/accounts.php`: approve or decline new logins and switch them between teacher and student, for admins; **View as** shows the site as that person sees it, read-only
 - `/admin/teachers.php`: link students to teachers. Teachers then see those students' practice on `/students.php`; students see their own on `/practice.php` (`docs/INSTRUCTOR-PLAN.md`, "Practice history")
+- `/lesson.php?student=ID` and `/lesson.php?id=ID`: a teacher writes a page of a student's lesson book (linked from the student on `/students.php`). Students read it in the **Lesson book** tab of the fretboard map (`chord-map/book.js`, `api/lessons.php`), which shows only for a student linked to a teacher (`docs/INSTRUCTOR-PLAN.md`, "Lesson book")
 
 ## Logins and who can use the chord map
 

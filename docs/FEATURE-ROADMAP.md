@@ -32,7 +32,7 @@ Stage card top row:  chord type | shape | neck view (+ Progress*) | size | Hear 
 Songs tab:      Song library drawer (+ Community filter*) | Import (+ photo*) | Play along*
 Chart "..." menu:  Share | Print or PDF* | MIDI* | Send to a student
 Settings:       Install the app* | Offline status* | Sounds and grooves
-Teacher pages:  /teach/  students list > student > Lesson book editor + Since last lesson*
+Teacher pages:  /students.php  students list > student > Since last lesson + Lesson book (> /lesson.php editor)
 ```
 
 ## The features
@@ -41,12 +41,12 @@ Status for each: Planned, Building, or Live. Sizes are rough: S (a day or less),
 
 ### Now: ships with Stripe
 
-**1. Lesson book and assignments.** Members. Size L. Plan: `docs/INSTRUCTOR-PLAN.md`.
+**1. Lesson book and assignments.** Members. Size L. Plan: `docs/INSTRUCTOR-PLAN.md`. **Status: Live (first version, Dec 18).**
 - Where: a **Lesson book** tab, shown only to students who have a teacher. Teachers write it at `/teach/` > student > Lesson book.
 - How: the student opens the tab and sees paper-style tabbed pages; each block (chord, voicing, chart, tune, note, video) opens on the map with one tap, already set up. New pages show a dot on the tab.
 - Voice: "open my lesson book", "next page", "play this tune".
 
-**2. Practice reports for teachers.** Members. Size M. Plan: `docs/INSTRUCTOR-PLAN.md` (practice logging, Dec 18 decision).
+**2. Practice reports for teachers.** Members. Size M. Plan: `docs/INSTRUCTOR-PLAN.md` (practice logging, Dec 18 decision). **Status: Live** (practice history on the student page, plus ticked lesson-book practice items); the student's This week waits for the Practice tab.
 - Where: teacher's `/teach/` > student > **Since last lesson** panel, at the top. The student sees the same summary as **This week** at the top of the Practice tab, so nothing is hidden from them.
 - How: time practised by day, tunes played, keys and shapes used, drills done and their scores. Logged only for signed-in students, in our own database (never Google Analytics). Students are told in sign-up and in Settings.
 - Voice: "how much did I practise this week".
