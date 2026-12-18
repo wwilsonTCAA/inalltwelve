@@ -1202,7 +1202,7 @@ body[data-boxless] .stagebar .tabs{display:none}
 <script src="ireal.js?v=2"></script>
 <script src="songbook.js?v=1"></script>
 <script src="band.js?v=8"></script>
-<script src="listen.js?v=2"></script>
+<script src="listen.js?v=3"></script>
 <script>
 (function(){
 /* ---------- music theory ---------- */
@@ -3144,6 +3144,7 @@ function earTick(){
   {const r0=ytRec();if(r0&&r0.m.length>1){const err=pairs.map(([t,b])=>{let d=((ytRaw(t)-b)%X.T+X.T)%X.T;if(d>X.T/2)d-=X.T;return d;}).sort((x,y)=>x-y);
     EAR.err=err.length?err[err.length>>1]*60000/a.bpm:null;}}
   EAR.last={bpm:Math.round(a.bpm),margin:+a.margin.toFixed(3),tr:a.tr,step:a.st,score:+a.score.toFixed(3)};earDbg();
+  if(YT_DBG){const r1=ytRec();try{navigator.sendBeacon('/api/play-debug.php',new Blob([JSON.stringify({song:curSong()&&curSong().id,vid:YT_.vid,vt:+ytNow().toFixed(2),bpm:a.bpm,step:a.st,tr:a.tr,margin:a.margin,score:a.score,err:EAR.err,lat:Math.round(earLat()*1000),how:EAR_LAT?'measured':'estimated',locked:EAR.locked,pins:r1?r1.m.length:0,rate:ytRateNow()})],{type:'application/json'}));}catch(e){}}
   if(window.__yt)console.log('ear',JSON.stringify({k:a.k,tr:a.tr,m:+a.margin.toFixed(3),s:+a.score.toFixed(3),bpm:Math.round(a.bpm),first:+a.beats[0].toFixed(2),locked:EAR.locked}));
   const r=ytRec(),have=r&&r.m.length;
   if(!EAR.locked){
