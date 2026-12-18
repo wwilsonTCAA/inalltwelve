@@ -88,6 +88,15 @@ function scalePcs(info){
 
 /* ---------- the band's memory between bars ---------- */
 let bassPrev=40,voicePrev=null;
+/* On the bass map the line stays inside the box the player picked: E.bassBox(ci) gives the MIDI notes that box can
+   reach (a fret either side included, so chromatic approach notes still fit). null = the usual low register. */
+let bassOK=null;
+function nb(pc,prev,lo,hi){
+  if(!bassOK||!bassOK.length)return near(pc,prev,lo,hi);
+  let best=null;for(const m of bassOK)if(((m%12)+12)%12===pc&&(best===null||Math.abs(m-prev)<Math.abs(best-prev)))best=m;
+  if(best!==null)return best;
+  const m=near(pc,prev,bassOK[0],bassOK[bassOK.length-1]);return m;
+}
 
 /* Bar context: beats, chord per beat, next chord, flags */
 function barCtx(entry,nextEntry,song,n){
@@ -116,16 +125,16 @@ function walk(c,ev,opts){
       pc=rnd([(tgt+1)%12,(tgt+11)%12,(tgt+11)%12,(tgt+7)%12]);
     }else{
       const pool=Math.random()<0.65?inf.tones.filter(t=>t.d!==1&&t.d<=7).map(t=>t.pc):scalePcs(inf);
-      const tgtM=near(tgt,bassPrev,28,52);const dir=Math.sign(tgtM-bassPrev)||rnd([1,-1]);
-      const cands=pool.map(p=>near(p,bassPrev+dir*3,28,52)).filter(m=>m!==bassPrev);
+      const tgtM=nb(tgt,bassPrev,28,52);const dir=Math.sign(tgtM-bassPrev)||rnd([1,-1]);
+      const cands=pool.map(p=>nb(p,bassPrev+dir*3,28,52)).filter(m=>m!==bassPrev);
       cands.sort((a,b)=>Math.abs(a-(bassPrev+dir*3))-Math.abs(b-(bassPrev+dir*3)));
       const m=cands[0]!=null?cands[0]:bassPrev;bassPrev=m;
-      ev.push({t:i,k:'b',m,v:0.6+Math.random()*0.15,d:(nxtBeat-i)*0.92});return;
+      ev.push({t:i,k:'b',m,ci,v:0.6+Math.random()*0.15,d:(nxtBeat-i)*0.92});return;
     }
-    const m=near(pc,first?bassPrev-2:bassPrev,28,52);bassPrev=m;
-    ev.push({t:i,k:'b',m,v:first?0.8:0.65+Math.random()*0.1,d:(nxtBeat-i)*0.92});
+    const m=nb(pc,first?bassPrev-2:bassPrev,28,52);bassPrev=m;
+    ev.push({t:i,k:'b',m,ci,v:first?0.8:0.65+Math.random()*0.1,d:(nxtBeat-i)*0.92});
     // two-feel pickup: a skip note into the next chord now and then
-    if(opts&&opts.two&&si===steps.length-1&&Math.random()<0.3){const pm=near((tgt+rnd([1,11]))%12,bassPrev,28,52);ev.push({t:3.5,k:'b',m:pm,v:0.5,d:0.4});}
+    if(opts&&opts.two&&si===steps.length-1&&Math.random()<0.3){const pm=nb((tgt+rnd([1,11]))%12,bassPrev,28,52);ev.push({t:3.5,k:'b',m:pm,ci,v:0.5,d:0.4});}
   });
 }
 function pattBass(c,ev,hits){
@@ -134,8 +143,8 @@ function pattBass(c,ev,hits){
     const i=Math.floor(t);if(i>=c.beats)return;const ci=c.at[i];if(c.rest[i])return;const inf=c.info(ci);
     const tgt=c.info(i+1<c.beats?c.at[i+1]:c.nextCi).root;
     const pc=w==='r'||w==='8'?inf.root:w==='5'?(inf.fifth||inf.tones[0]).pc:w==='b7'?(inf.seventh||inf.fifth||inf.tones[0]).pc:(tgt+rnd([1,11]))%12;
-    let m=near(pc,bassPrev,28,50);if(w==='8')m=Math.min(m+12,55);if(w==='r'&&(t===0||c.at[i-1]!==ci))m=near(pc,36,28,47);
-    bassPrev=w==='8'?m-12:m;ev.push({t,k:'b',m,v:t===0?0.8:0.65,d});
+    let m=nb(pc,bassPrev,28,50);let up=false;if(w==='8'&&(!bassOK||bassOK.includes(m+12))){m=Math.min(m+12,bassOK?99:55);up=true;}if(w==='r'&&(t===0||c.at[i-1]!==ci))m=nb(pc,36,28,47);
+    bassPrev=up?m-12:m;ev.push({t,k:'b',m,ci,v:t===0?0.8:0.65,d});
   });
 }
 function voicing(inf){
@@ -267,6 +276,7 @@ function genBar(n){
   if(n<0){const b0=follow.seq[0].beats;for(let i=0;i<b0;i++)B.queue.push({at:start+i,k:'d',p:'side',v:i===0?0.75:0.55});return;}
   const e=follow.seq[n%L],nx=follow.seq[(n+1)%L];
   const c=barCtx(e,nx,song,n);
+  bassOK=E.bassBox?E.bassBox(c.at[0]):null;
   const ev=[];(G[groove]||G.swing)(c,ev);
   if(E.strum)gtr(c,ev,groove);
   // the topline: notes that start inside this bar, in beats from the top of the chart
@@ -285,7 +295,7 @@ function pump(){
     if(tMs<now-30)continue;
     const t=Math.max(E.AC().currentTime,tMs/1000+(E.AC().outputLatency||0));
     if(x.k==='d')drum(x.p,t,x.v);
-    else if(x.k==='b')pitched('bass',x.m,t,x.v,x.d*spb);
+    else if(x.k==='b'){pitched('bass',x.m,t,x.v,x.d*spb);if(E.onBass)E.onBass(x.m,t,x.d*spb,x.ci);}
     else if(x.k==='p')x.ns.forEach((m,i)=>pitched('piano',m,t+i*0.004,x.v,x.d*spb));
     else if(x.k==='g')E.strum(x.ci,t,x.v,x.d*spb,inst.guitar.g,x.up,x.slow);
     else if(x.k==='l')lead(x.m,t,x.v,x.d*spb*0.95);
