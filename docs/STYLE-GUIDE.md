@@ -19,7 +19,7 @@ Clean, calm and easy on the eyes, and obvious what to do next.
 | **Lead sheet** (light) | The default for everyone | Soft light gray page, white cards, near-black text, brand-blue buttons |
 | **Night session** (dark) | When the visitor picks it | Graphite page and cards, white text, white buttons with brand-blue text. Easy on the eyes |
 
-Light is the default and the device's dark-mode setting is ignored (Will, Dec 18). A Dark mode / Light mode switch sits in the header of every page and in the fretboard map's app bar (Settings > Theme does the same). `assets/theme.js` saves the choice in a first-party cookie, `iat_theme`, for a year, and sets `<html data-theme>`; PHP pages also read the cookie so they render in the right theme from the first paint.
+Light is the default and the device's dark-mode setting is ignored (Will, Dec 18). A Dark mode / Light mode switch sits in the header of every site page; in the fretboard map it lives only in Settings > Theme (Will took it out of the crowded app bar, Dec 18; voice "dark mode" still works). `assets/theme.js` saves the choice in a first-party cookie, `iat_theme`, for a year, and sets `<html data-theme>`; PHP pages also read the cookie so they render in the right theme from the first paint.
 
 ## Colors
 
