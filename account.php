@@ -10,7 +10,7 @@ page_top('Your account'); ?>
   <div class="panel">
     <h2>Membership: active</h2>
     <?php if ($u['sub_period_end']): ?><p class="muted">Renews or ends on <?= h(date('F j, Y', (int)$u['sub_period_end'])) ?>.</p><?php endif; ?>
-    <a class="btn" href="/chord-map/">Open the chord map</a>
+    <a class="btn" href="/chord-map/">Open the fretboard map</a>
     <form method="post" action="/billing.php" class="inline"><?= csrf_field() ?><button class="btn ghost">Manage billing or cancel</button></form>
   </div>
 <?php else: ?>
@@ -21,8 +21,8 @@ page_top('Your account'); ?>
     <?php if (STRIPE_READY): ?>
     <form method="post" action="/subscribe.php" class="inline"><?= csrf_field() ?><button class="btn">Subscribe</button></form>
     <?php else: ?>
-    <p class="muted">Memberships open soon. Until then the chord map is free to use.</p>
-    <a class="btn" href="/chord-map/">Open the chord map</a>
+    <p class="muted">Memberships open soon. Until then the fretboard map is free to use.</p>
+    <a class="btn" href="/chord-map/">Open the fretboard map</a>
     <?php endif; ?>
     <?php if ($u['stripe_customer_id']): ?><form method="post" action="/billing.php" class="inline"><?= csrf_field() ?><button class="btn ghost">Billing history</button></form><?php endif; ?>
   </div>
