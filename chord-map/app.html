@@ -738,6 +738,9 @@ body[data-fb="below"] .workcard{order:2}
 main .stage,main .workcard{order:2}
 body[data-fb="below"] main .stage{order:3}
 .buildtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.buildrow>.ctl{flex:1 1 auto}
+.chartbar.inbuild{gap:8px 14px;margin-left:8px;padding-left:16px;border-left:1px solid var(--line)}
+@media (max-width:760px){.chartbar.inbuild{margin-left:0;padding-left:0;border-left:0;flex-basis:100%}}
 .drawerbtn[aria-expanded="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){.modedrawer:not([hidden]),.pdrawer:not([hidden]){animation:drawerin .22s ease-out}@keyframes drawerin{from{opacity:0;transform:translateY(-8px)}}}
 @media (max-width:600px){.modetools{margin-left:0;width:100%}.modetools .btn{flex:1;justify-content:center}}
@@ -881,13 +884,14 @@ body.tlmoving,body.tlmoving *{cursor:grabbing!important;user-select:none;-webkit
         <button class="btn ghost" type="button" id="psaveas">Save as new</button>
         <button class="btn ghost" type="button" id="pundo" title="Undo (Cmd+Z)" aria-label="Undo">↶ Undo</button>
         <button class="btn ghost" type="button" id="predo" title="Redo (Shift+Cmd+Z)" aria-label="Redo">↷</button>
-        <button class="btn ghost" type="button" id="pnew">Clear</button>
+        <button class="btn ghost" type="button" id="pnew" data-newchart="1" title="Start a new, empty chart">+ New chart</button>
       </div>
     </div>
     <div class="panelhead buildrow">
       <div class="ctl"><span class="lbl" id="ptl">Build the chart</span><div class="buildtools"><div class="seg" id="ptiers" role="group" aria-labelledby="ptl"></div>
         <button type="button" class="btn ghost drawerbtn" data-pdrawer="add" aria-expanded="false" aria-controls="addDrawer">+ Add chords</button>
-        <button type="button" class="btn ghost drawerbtn" data-pdrawer="start" aria-expanded="false" aria-controls="startDrawer">Common progressions</button></div></div>
+        <button type="button" class="btn ghost drawerbtn" data-pdrawer="start" aria-expanded="false" aria-controls="startDrawer">Common progressions</button>
+        <div class="chartbar inbuild"><div class="tempo"><span class="lbl" style="margin-right:6px">Tempo</span><button type="button" data-bpm="-4" aria-label="Slower">−</button><input id="pbpm" type="number" inputmode="numeric" min="40" max="260" aria-label="Chart tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button><span class="lbl" style="margin-left:6px">bpm</span></div><label class="check" for="ploop"><input type="checkbox" id="ploop"> Loop</label><button type="button" class="btn ghost" id="addsec" title="The next chord you add starts a new section">+ Section</button></div></div></div>
       <span class="status" id="pstatus"></span>
     </div>
     <section class="panel pdrawer" id="addDrawer" aria-labelledby="addh" hidden>
@@ -899,8 +903,7 @@ body.tlmoving,body.tlmoving *{cursor:grabbing!important;user-select:none;-webkit
       <div class="panelhead"><h3 id="starth">Start from a common progression</h3><button type="button" class="iconbtn sm" data-pdrawer="start" aria-label="Close common progressions"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
       <div class="picks" id="starters"></div>
     </section>
-    <div class="chartbar"><div class="tempo"><span class="lbl" style="margin-right:6px">Tempo</span><button type="button" data-bpm="-4" aria-label="Slower">−</button><input id="pbpm" type="number" inputmode="numeric" min="40" max="260" aria-label="Chart tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button><span class="lbl" style="margin-left:6px">bpm</span></div><label class="check" for="ploop"><input type="checkbox" id="ploop"> Loop</label><button type="button" class="btn ghost" id="addsec" title="The next chord you add starts a new section">+ Section</button></div>
-    <div class="follow pband" id="pband"></div>
+        <div class="follow pband" id="pband"></div>
     <div id="tlHome" hidden><details class="panel topline" id="tldrawer">
       <summary><span class="tlsum">Topline editor</span><span class="tlhint">Open for the big grid. Close it to write on the strip above each bar.</span></summary>
       <div class="tlctl"><div class="ctl"><span class="lbl" id="tlsl">Sound</span><div class="seg" id="tlsound" role="group" aria-labelledby="tlsl"></div></div><div class="ctl"><span class="lbl" id="tlrl">Grid</span><div class="seg" id="tlres" role="group" aria-labelledby="tlrl"></div></div><button type="button" class="btn ghost" id="tlclear">Clear</button></div>
@@ -2117,7 +2120,7 @@ function render(){
     if(h&&h.textContent!==t)h.textContent=t;const dt=t+' \u00b7 In All Twelve';if(document.title!==dt)document.title=dt;}
   if(!fitAppbar.raf)fitAppbar.raf=requestAnimationFrame(()=>{fitAppbar.raf=0;fitAppbar();});
   {const mt=document.getElementById('modeTools'),n=savedCount();
-    mt.innerHTML=state.view==='prog'?`<button type="button" class="btn ghost toolbtn" data-cdrawer="1" aria-expanded="${UI.charts}" aria-controls="chartsDrawer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>Your charts${n?` <span class="n">${n}</span>`:''}</button><button type="button" class="btn toolbtn" data-newchart="1">+ New chart</button>`:'';
+    mt.innerHTML=state.view==='prog'?`<button type="button" class="btn ghost toolbtn" data-cdrawer="1" aria-expanded="${UI.charts}" aria-controls="chartsDrawer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>Your charts${n?` <span class="n">${n}</span>`:''}</button>`:'';
     document.getElementById('chartsDrawer').hidden=!(state.view==='prog'&&UI.charts);
     document.getElementById('addDrawer').hidden=UI.pd!=='add';document.getElementById('startDrawer').hidden=UI.pd!=='start';
     document.querySelectorAll('.buildtools [data-pdrawer]').forEach(b=>b.setAttribute('aria-expanded',String(UI.pd===b.dataset.pdrawer)));}
@@ -2374,7 +2377,7 @@ function renderProg(c){
   const pn=document.getElementById('pname');
   if(document.activeElement!==pn)pn.value=state.prog.name||'';
   const n=state.prog.chords.length;
-  document.getElementById('psave').disabled=!n;document.getElementById('psaveas').disabled=!n||!state.prog.id;document.getElementById('pnew').disabled=!n&&!state.prog.name;
+  document.getElementById('psave').disabled=!n;document.getElementById('psaveas').disabled=!n||!state.prog.id;
   const at=n&&PTIERS.find(t=>state.prog.chords.every(ch=>{const x=tierChord(t.id,ch,c.mode);return ch.q===x.q&&ch.color===x.color;}));
   seg(document.getElementById('ptiers'),PTIERS.concat(n&&!at?[{id:'custom',name:'Custom'}]:[]),n?(at?at.id:'custom'):state.ptier,'ptier');
   const ae=document.activeElement,secFocus=ae&&ae.classList&&ae.classList.contains('rb-secname')?ae.dataset.part:null;
