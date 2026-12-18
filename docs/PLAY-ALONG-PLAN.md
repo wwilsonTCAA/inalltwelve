@@ -1,6 +1,6 @@
 # Play along with real recordings: plan
 
-Status: plan only, written Dec 18, 2026. Nothing built. Roadmap item 13 in `docs/SETUP.md`. Builds on the Songs tab charts (`docs/IREAL-PLAN.md`, `docs/SONG-LIBRARY-PLAN.md`) and the lesson book (`docs/INSTRUCTOR-PLAN.md`).
+Status: written Dec 18, 2026. Phase 1 (YouTube play-along) built on the Songs tab, not yet merged; tested with a stand-in player, not yet against real YouTube. Roadmap item 13 in `docs/SETUP.md`. Builds on the Songs tab charts (`docs/IREAL-PLAN.md`, `docs/SONG-LIBRARY-PLAN.md`) and the lesson book (`docs/INSTRUCTOR-PLAN.md`).
 
 ## Goal
 
@@ -33,7 +33,7 @@ Nobody hands us chord timings for an arbitrary recording. There is no public API
 ### How sync works
 
 - **Tap to sync.** Press Sync, play the video, and tap the space bar (or the big Tap button) on the downbeat of bar 1, then on a few more downbeats. Four taps are enough for a steady studio track; the app fits the tempo and the start point and the chart starts following.
-- **Fix it as it plays.** If the band speeds up, a tap anywhere later pins that bar to that moment and the bars in between stretch to fit (each tapped bar is a marker; times between markers are spread evenly). Arrow keys nudge the whole chart earlier or later by a 16th.
+- **Fix it as it plays.** If the band speeds up, a tap anywhere later pins that bar to that moment and the bars in between stretch to fit (each tapped bar is a marker; times between markers are spread evenly). The Chords Earlier / Later buttons shift the whole chart by 50 ms at a time.
 - **Form differences.** Recordings rarely follow the chart exactly: intros, a solo section played three times, a tag. The sync screen shows the chart's form ("Intro, A A B A × 3, Tag") and the student can drag sections into the order the recording plays them, or add a vamp bar for an intro. Saved with the sync.
 - **Key and capo.** If the recording is in a different key from the chart, or the student uses a capo, the existing key letters on the song card move the chart to match.
 - **Saved sync.** Each sync is saved with the song as a small list: video ID, markers (bar → seconds), section order, key. A synced song opens straight into play-along next time. Teachers can sync once and assign it in the lesson book so students never sync at all.
@@ -46,6 +46,18 @@ Nobody hands us chord timings for an arbitrary recording. There is no public API
 - **Count-in:** optional click before the loop restarts.
 - **Band:** off by default (the recording is the band). Optional quiet click or bass doubling later.
 - **Voice:** "play along with Autumn Leaves", "slower", "loop the bridge", "nudge earlier".
+
+## What's built (phase 1)
+
+Songs tab, song card: **Play along with a recording** opens a panel under the song (`#ytPanel` in `chord-map/app.html`, code in the "play along with a recording" block next to follow mode).
+
+- Paste a YouTube link (watch, youtu.be, shorts, embed or live links) and press Load or Enter, or use **Find it on YouTube** (a search for the title and composer in a new tab). A Spotify or Apple Music link gets a one-line explanation and the YouTube search.
+- Press play on the video, then press **Tap on beat 1** (or T) on beat 1 of the chart's first bar and the next three bars. The first four taps count as bars in a row; any later tap snaps to the nearest bar and pins it there, so a band that drifts can be fixed mid-song. Tapping again near an earlier pin replaces it.
+- The chart, the chord cards and the neck follow the video through follow mode: `follow.yt` is set and `follow.clock` reads the video's position through the taps, so everything that already follows the band follows the video. Repeats of the form carry on past the last tap at the last tempo. The band and the click stay silent.
+- Space bar and Start / Stop play and pause the video. Tapping a bar while it plays jumps the video there.
+- Speed 0.5× / 0.75× / 1× (YouTube's own speed), Chords Earlier / Later (50 ms), Loop this section (the section that's playing), Start the sync over.
+- Saved per song on the device in `localStorage` key `iat-playalong-v1`: `{songId: {v: videoId, m: [[seconds, beat], ...], off, rate}}`. The song card's button reads "▶ Play along with the recording" once a song has a sync.
+- The player is YouTube's IFrame API on `youtube-nocookie.com`, at least 200 px tall, nothing over it, paused when the panel closes.
 
 ## Phases
 
