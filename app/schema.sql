@@ -45,3 +45,18 @@ CREATE TABLE IF NOT EXISTS voice_misses (
   INDEX (norm(100)),
   INDEX (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Chart photos read by api/chart-photo.php (usage only, no images). Also created on first use.
+CREATE TABLE IF NOT EXISTS chart_reads (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  model VARCHAR(40) NOT NULL,
+  ok TINYINT(1) NOT NULL DEFAULT 1,
+  why VARCHAR(40) NULL,
+  in_tokens INT UNSIGNED NOT NULL DEFAULT 0,
+  out_tokens INT UNSIGNED NOT NULL DEFAULT 0,
+  ms INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (user_id, created_at),
+  INDEX (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

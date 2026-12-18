@@ -15,6 +15,11 @@ define('STRIPE_WEBHOOK_SECRET', $C['stripe_webhook_secret']);
 define('STRIPE_PRICE_ID', $C['stripe_price_id']);
 define('MAIL_FROM', $C['mail_from'] ?? 'no-reply@inalltwelve.com');
 // accounts that can open the admin pages (e.g. /admin/voice.php)
+// photo-of-a-chart import (api/chart-photo.php): off until an Anthropic API key is set
+define('ANTHROPIC_API_KEY', trim((string)($C['anthropic_api_key'] ?? '')));
+define('ANTHROPIC_API_URL', (string)($C['anthropic_api_url'] ?? 'https://api.anthropic.com/v1/messages'));
+define('CHART_PHOTO_DAILY', max(1, (int)($C['chart_photo_daily_limit'] ?? 30)));
+define('CHART_PHOTO_MONTHLY', max(1, (int)($C['chart_photo_monthly_cap'] ?? 3000)));
 define('ADMIN_EMAILS', array_values((array)($C['admin_emails'] ?? [])));
 define('STRIPE_READY', str_starts_with(STRIPE_SECRET_KEY, 'sk_') && str_starts_with(STRIPE_PRICE_ID, 'price_'));
 // true: anyone can use the chord map without logging in (an escape hatch).

@@ -14,4 +14,9 @@ return [
   'chord_map_free' => false,
   // log-in emails that can open the admin pages and approve new logins (/admin/accounts.php)
   'admin_emails' => ['you@example.com'],
+  // photo-of-a-chart import: a pay-as-you-go API key from https://platform.claude.com (empty = off).
+  // Set a monthly spend limit on the key's workspace in the Claude Console too.
+  'anthropic_api_key' => '',
+  'chart_photo_daily_limit' => 30,   // photos per member per day (admins aren't limited)
+  'chart_photo_monthly_cap' => 3000, // photos for the whole site per month (about $3 with Claude Haiku)
 ];

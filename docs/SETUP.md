@@ -33,6 +33,7 @@ The record of what runs where, as set up on Dec 17, 2026. No passwords or keys b
 - `mail_from`
 - `chord_map_free`
 - `admin_emails`: the log-in emails that can open admin pages such as `/admin/voice.php`
+- `anthropic_api_key`: Claude API key for reading chart photos (`/api/chart-photo.php`). Empty means the photo reader is off. Optional: `chart_photo_daily_limit` (per member, default 30) and `chart_photo_monthly_cap` (whole site, default 3,000)
 
 The template is `app/config.local.example.php`. If this file is lost, the site shows "Site is not configured yet." To fix that, recreate it from the template and re-enter the database password.
 
@@ -45,6 +46,7 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/subscribe.php`, `/billing.php`, `/stripe-webhook.php`: Stripe, inactive until it's configured
 - `/app/`: shared PHP, config, and schema; blocked from the web
 - `/api/voice-miss.php`: stores commands the fretboard map missed (words only)
+- `/api/chart-photo.php`: reads a chart photo with Claude Haiku for approved logins and returns the chords to check (keeps no photo; logs usage in `chart_reads`)
 - `/admin/voice.php`: the missed commands, for admins listed in `admin_emails`
 - `/admin/accounts.php`: approve or decline new logins and switch them between teacher and student, for admins
 
@@ -87,4 +89,4 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 9. **Piano module** (later). The same key-by-key harmony on a piano keyboard: chords, voicings, inversions and scales in all twelve keys, with sound. Listed as coming soon on the homepage (Dec 18).
 10. **Voice control.** Users talk to the app instead of tapping and scrolling: "show me a B flat nine chord", "load up Autumn Leaves with the chart", "slower", "next voicing". Every action becomes a named command that taps and voice share; a small grammar on the device handles everyday commands instantly, and Claude (on our server, text only) reads anything freer. Browser speech first, native on-device speech in the app. Phases 1 and 2 are live (Dec 18): the Ask button takes typed commands, and the Voice button (or "Hey 12", hands-free) takes spoken ones, with captions and Undo. No AI step; members' commands can't go through `claude -p` (see the plan). Full plan: `docs/VOICE-PLAN.md`.
 11. **Song library and sharing.** One search box over My songs, tunes from a teacher, and our own In All Twelve songbook of changes-only charts we write and check; tap a tune and it opens ready to play, kept in the member's account (synced across devices). Share any tune or list in two taps (link, phone share sheet, or straight to a student), with a preview page for visitors and Open in iReal Pro; voice commands "add Autumn Leaves" and "share this with Sam". We don't copy the iReal Pro forum's charts (posters own them); members bring forum songs in with one paste or the app's share target. Plan: `docs/SONG-LIBRARY-PLAN.md`. First step live (Dec 18): 50 draft tunes in `chord-map/songbook.js`, browsable in the Songs tab with counts, filters (style, key, form, level) and sort.
-12. **Import a chart from a photo.** A member photographs a chord chart (handwritten or printed) and it becomes a playable changes-only chart in My songs after a quick review screen; melody and lyrics are dropped. Every chart is Private, Shared or Community; Community charts need the member's confirmation and license, can't come from photos of printed books, and wait for admin approval. Reading options and costs (Claude Haiku about $0.001 a photo, recommended; free on-device readers weaker) are waiting on Will. Plan only: `docs/CHART-PHOTO-PLAN.md`.
+12. **Import a chart from a photo.** A member photographs a chord chart (handwritten or printed) and it becomes a playable changes-only chart in My songs after a quick review screen; melody and lyrics are dropped. Every chart is Private, Shared or Community; Community charts need the member's confirmation and license, can't come from photos of printed books, and wait for admin approval. Will picked Claude Haiku (about $0.001 a photo). Photo reader and review screen built Dec 18; off until `anthropic_api_key` is set. Saved charts are private and device-only until account sync. Plan and status: `docs/CHART-PHOTO-PLAN.md`.
