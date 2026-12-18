@@ -741,6 +741,10 @@ body[data-fb="below"] main .stage{order:3}
 .rb-snap{display:inline-flex;align-items:center;gap:6px;font:500 12.5px var(--f-body);color:#cfcac0;cursor:pointer;margin-left:2px}
 .rb-snap input{accent-color:#E8AE52;width:15px;height:15px;margin:0}
 body.tlmoving,body.tlmoving *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+/* app bar: one line on wide screens; .tight hides the button words when the key row needs the room */
+@media (min-width:1260px){.appbar-in{flex-wrap:nowrap}.appacts{flex:none}.crumb{flex:none}}
+.appbar.snug .seg.keys button{min-width:34px;padding-left:4px;padding-right:4px}.appbar.snug .keybar{gap:8px}.appbar.snug .appbar-in{column-gap:14px}
+.appbar.tight .iconbtn .t{display:none}.appbar.tight .appacts .iconbtn{padding:0;width:40px}
 /* section switch: Map (fretboard + chords in this shape), Custom charts, Songs. A bottom tab bar on phones */
 .modenav{display:flex;gap:4px;align-self:flex-start;padding:4px;border:1px solid var(--line);border-radius:calc(var(--radius-card) - 2px);background:var(--surface)}
 .modenav button{appearance:none;border:0;border-radius:8px;background:none;color:var(--ink-soft);font:600 15px var(--f-body);padding:9px 18px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
@@ -1964,6 +1968,14 @@ function scSet(below){if(below)FBPOS.songChords='below';else delete FBPOS.songCh
 /* drawers on Custom charts: Your charts (top of the page), Add chords and Common progressions (under Build the chart) */
 const UI={charts:false,pd:(state.prog.chords||[]).length?null:'add'};
 function savedCount(){try{return (DB?saved:localList()).length;}catch(e){return 0;}}
+/* keep the app bar on one line: when the key row runs out of room (minor keys add Harmonic minor), the key buttons tighten, then the buttons drop their words and keep their icons */
+function fitAppbar(){const bar=document.querySelector('.appbar'),kb=document.querySelector('.keybar');if(!bar||!kb)return;
+  bar.classList.remove('tight','snug');if(innerWidth<1260)return;
+  const over=()=>kb.scrollWidth>kb.clientWidth+1;
+  // first squeeze the key row a little, then drop the button words
+  if(over())bar.classList.add('snug');if(over())bar.classList.add('tight');}
+addEventListener('resize',()=>{clearTimeout(fitAppbar.t);fitAppbar.t=setTimeout(fitAppbar,80);});
+try{document.fonts.ready.then(()=>fitAppbar());}catch(e){}
 function fbSet(below){if(state.view==='box')return;FBPOS[state.view]=below?'below':'above';try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
 /* swap two stacked blocks by dragging either one: cfg.pair() gives them in page order when not swapped, cfg.below() says if they are swapped */
 function makeSwap(cfg){
@@ -2069,6 +2081,9 @@ function render(){
 
   seg(document.getElementById('views'),[{id:'box',name:'Map'},{id:'prog',name:`Custom charts${state.prog.chords.length?` <span class="n">${state.prog.chords.length}</span>`:''}`},{id:'song',name:'Songs'}],state.view,'view');
   document.body.dataset.view=state.view;
+  {const t=state.view==='prog'?'Custom charts':state.view==='song'?'Songs':({guitar:'Map',bass:'Bass map',piano:'Keyboard map'}[INST]||'Map'),h=document.getElementById('mapTitle');
+    if(h&&h.textContent!==t)h.textContent=t;const dt=t+' \u00b7 In All Twelve';if(document.title!==dt)document.title=dt;}
+  if(!fitAppbar.raf)fitAppbar.raf=requestAnimationFrame(()=>{fitAppbar.raf=0;fitAppbar();});
   {const mt=document.getElementById('modeTools'),n=savedCount();
     mt.innerHTML=state.view==='prog'?`<button type="button" class="btn ghost toolbtn" data-cdrawer="1" aria-expanded="${UI.charts}" aria-controls="chartsDrawer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>Your charts${n?` <span class="n">${n}</span>`:''}</button><button type="button" class="btn toolbtn" data-newchart="1">+ New chart</button>`:'';
     document.getElementById('chartsDrawer').hidden=!(state.view==='prog'&&UI.charts);
