@@ -1207,7 +1207,7 @@ body[data-boxless] .stagebar .tabs{display:none}
 <script src="ireal.js?v=2"></script>
 <script src="songbook.js?v=1"></script>
 <script src="band.js?v=8"></script>
-<script src="listen.js?v=3"></script>
+<script src="listen.js?v=4"></script>
 <script>
 (function(){
 /* ---------- music theory ---------- */
@@ -3142,24 +3142,30 @@ function earTick(){
   const fr=EAR.frames,span=fr[fr.length-1].t-fr[0].t;EAR.heard=span;
   if(span<12){ytStatus();return;}
   const X=earTpl();if(!X)return;
-  const a=LISTEN.analyse(fr,X.tpl,X.starts,{bpm:state.bpm,roots:X.roots});
+  // once locked, hold on to the tempo it found: swing ride patterns and solos can make a 3:2 or 2:1 tempo look as likely
+  const lockBpm=EAR.locked?(EAR.lockBpm||ytBpm()):null;
+  const a=LISTEN.analyse(fr,X.tpl,X.starts,lockBpm?{bpm:lockBpm,bpmSigma:0.12,roots:X.roots}:{bpm:(ytRec()&&ytRec().m.length>4&&ytBpm())||state.bpm,roots:X.roots});
   if(!a){ytStatus();return;}
   if(a.quiet){EAR.state='quiet';ytStatus();return;}
   EAR.state='listening';const pairs=earPairs(a);
   {const r0=ytRec();if(r0&&r0.m.length>1){const err=pairs.map(([t,b])=>{let d=((ytRaw(t)-b)%X.T+X.T)%X.T;if(d>X.T/2)d-=X.T;return d;}).sort((x,y)=>x-y);
     EAR.err=err.length?err[err.length>>1]*60000/a.bpm:null;}}
   EAR.last={bpm:Math.round(a.bpm),margin:+a.margin.toFixed(3),tr:a.tr,step:a.st,score:+a.score.toFixed(3)};earDbg();
-  if(YT_DBG){const r1=ytRec();try{navigator.sendBeacon('/api/play-debug.php',new Blob([JSON.stringify({song:curSong()&&curSong().id,vid:YT_.vid,vt:+ytNow().toFixed(2),bpm:a.bpm,step:a.st,tr:a.tr,margin:a.margin,score:a.score,err:EAR.err,lat:Math.round(earLat()*1000),how:EAR_LAT?'measured':'estimated',locked:EAR.locked,pins:r1?r1.m.length:0,rate:ytRateNow()})],{type:'application/json'}));}catch(e){}}
+  if(YT_DBG){const r1=ytRec();try{navigator.sendBeacon('/api/play-debug.php',new Blob([JSON.stringify({song:curSong()&&curSong().id,vid:YT_.vid,vt:+ytNow().toFixed(2),bpm:a.bpm,step:a.st,tr:a.tr,margin:a.margin,score:a.score,err:EAR.err,lat:Math.round(earLat()*1000),how:EAR_LAT?'measured':'estimated',locked:EAR.locked,skip:!!(EAR.locked&&EAR.lockBpm&&Math.abs(a.bpm/EAR.lockBpm-1)>0.06),pins:r1?r1.m.length:0,rate:ytRateNow()})],{type:'application/json'}));}catch(e){}}
   if(window.__yt)console.log('ear',JSON.stringify({k:a.k,tr:a.tr,m:+a.margin.toFixed(3),s:+a.score.toFixed(3),bpm:Math.round(a.bpm),first:+a.beats[0].toFixed(2),locked:EAR.locked}));
   const r=ytRec(),have=r&&r.m.length;
   if(!EAR.locked){
-    if(EAR.prev&&a.margin>0.08&&EAR.prevM>0.05&&earAgree(EAR.prev,pairs,X.T)){
+    // lock when looks in a row agree: two clear ones, or three fairly clear ones
+    EAR.run=EAR.prev&&a.margin>0.04&&earAgree(EAR.prev,pairs,X.T)?(EAR.run||1)+1:1;
+    if(EAR.prev&&(a.margin>0.08&&EAR.prevM>0.05&&EAR.run>=2||EAR.run>=3)){
       if(have){const pr=pairs.map(([t,b])=>[t,ytRaw(t)]);if(!earAgree(pr,pairs,X.T)){const cut=pairs[0][0];r.m=r.m.filter(x=>x[0]<cut);}}
-      EAR.locked=true;earPin(pairs,X);EAR.tr=a.tr;ytFollow();}
+      EAR.locked=true;EAR.lockBpm=a.bpm;earPin(pairs,X);EAR.tr=a.tr;ytFollow();}
     EAR.prev=pairs;EAR.prevM=a.margin;
   }else{
+    if(lockBpm&&Math.abs(a.bpm/lockBpm-1)>0.06){EAR.skip=(EAR.skip||0)+1;ytStatus();return;}   // heard a different tempo: don't trust this look
+    EAR.skip=0;
     const pred=pairs.map(([t])=>[t,Math.round(ytRaw(t))]);
-    if(earAgree(pred,pairs,X.T)){EAR.bad=0;earPin(pairs.slice(-6),X);}
+    if(earAgree(pred,pairs,X.T)){EAR.bad=0;earPin(pairs.slice(-6),X);EAR.lockBpm=0.8*EAR.lockBpm+0.2*a.bpm;}
     else if(a.margin>0.08&&EAR.prev&&earAgree(EAR.prev,pairs,X.T)&&++EAR.bad>=2){
       // the recording went somewhere the chart didn't (a skipped or extra section): follow the recording
       const cut=pairs[0][0];r.m=r.m.filter(x=>x[0]<cut);earPin(pairs,X);EAR.bad=0;}
@@ -3208,7 +3214,7 @@ function ytLoopToggle(){
 /* ---- choosing the recording: pick from a search, paste a link, or drop one ---- */
 function ytShowPick(on){document.getElementById('ytPick').hidden=!on;document.getElementById('ytHave').hidden=on;}
 async function ytCue(vid){
-  YT_.vid=vid;YT_.loop=null;clearInterval(YT_.loopTimer);earStop();EAR.locked=false;EAR.prev=null;EAR.tr=0;EAR.state='';
+  YT_.vid=vid;YT_.loop=null;clearInterval(YT_.loopTimer);earStop();EAR.locked=false;EAR.lockBpm=null;EAR.prev=null;EAR.tr=0;EAR.state='';
   if(!vid){if(YT_.P&&YT_.ready)try{YT_.P.stopVideo();}catch(e){}ytShowPick(true);ytSearch();ytStatus();return;}
   ytShowPick(false);
   try{await ytLoadApi();}catch(e){ytStatus('Couldn\u2019t reach YouTube. Check your connection and try again.');return;}
@@ -3272,7 +3278,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   else if(t.id==='ytChange'){if(YT_.ready)try{YT_.P.pauseVideo();}catch(e){}earStop();if(follow.on&&follow.yt)followStop(true);ytShowPick(true);ytSearch();}
   else if(t.id==='ytLoop')ytLoopToggle();
   else if(t.dataset.ytkey)ytMoveKey(t.dataset.ytkey);
-  else if(t.id==='ytReset'){const r=ytRec();if(r){r.m=[];r.off=0;r.done=false;ytSave();}EAR.locked=false;EAR.prev=null;EAR.tr=0;if(follow.on&&follow.yt)followStop(true);
+  else if(t.id==='ytReset'){const r=ytRec();if(r){r.m=[];r.off=0;r.done=false;ytSave();}EAR.locked=false;EAR.lockBpm=null;EAR.prev=null;EAR.tr=0;if(follow.on&&follow.yt)followStop(true);
     YT_.loop=null;clearInterval(YT_.loopTimer);if(ytPlaying())earStart();ytStatus();render();}
   else if(t.dataset.ytrate)ytRate(+t.dataset.ytrate);
   else if(t.dataset.ytnudge){const r=ytRec();if(!r)return;r.off=+((r.off||0)+(+t.dataset.ytnudge)).toFixed(3);ytSave();follow.lastBeat=-2;follow.lastIdx='';

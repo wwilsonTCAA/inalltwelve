@@ -17,7 +17,7 @@ $row = [
   'vt' => $num('vt', 0, 36000), 'bpm' => $num('bpm', 0, 400), 'step' => $num('step', 0, 4), 'tr' => $num('tr', 0, 11),
   'margin' => $num('margin', -1, 2), 'score' => $num('score', -1, 3), 'err_ms' => $num('err', -5000, 5000),
   'lat_ms' => $num('lat', 0, 2000), 'lat_how' => ($in['how'] ?? '') === 'measured' ? 'measured' : 'estimated',
-  'locked' => !empty($in['locked']), 'pins' => $num('pins', 0, 100000), 'rate' => $num('rate', 0, 4),
+  'locked' => !empty($in['locked']), 'skip' => !empty($in['skip']), 'pins' => $num('pins', 0, 100000), 'rate' => $num('rate', 0, 4),
 ];
 $dir = __DIR__ . '/../app/cache';
 if (!is_dir($dir)) @mkdir($dir, 0700, true);

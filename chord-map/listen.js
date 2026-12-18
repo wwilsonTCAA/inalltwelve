@@ -43,10 +43,10 @@ function onsetCurve(fr){const n=fr.length,o=new Float32Array(n),w=12;
 /* candidate beat periods (in frames), most likely first. A period scores for its own repeat plus its double and
    quadruple (a real beat also repeats every bar), so the beat wins over the half-time feel; a tempo near the
    chart's own BPM (when it has one) is preferred. */
-function tempoCands(o,fps,bpm0){const lo=Math.floor(fps*60/320),hi=Math.ceil(fps*60/45),n=o.length,ac=new Float32Array(4*hi+2);
+function tempoCands(o,fps,bpm0,sig){const lo=Math.floor(fps*60/320),hi=Math.ceil(fps*60/45),n=o.length,ac=new Float32Array(4*hi+2);
   for(let L=1;L<=Math.min(4*hi+1,n-1);L++){let s=0;for(let i=L;i<n;i++)s+=o[i]*o[i-L];ac[L]=s/(n-L);}
   const at=x=>{const i=Math.floor(x),f=x-i;return i+1<ac.length?ac[i]*(1-f)+ac[i+1]*f:0;};
-  const c0=bpm0||115,sg=bpm0?0.6:1.0,out=[];
+  const c0=bpm0||115,sg=sig||(bpm0?0.6:1.0),out=[];
   for(let L=lo;L<=hi;L+=0.25){const bpm=60*fps/L;const w=Math.exp(-0.5*Math.pow(Math.log2(bpm/c0)/sg,2));
     out.push({P:L,bpm,s:w*(at(L)+0.5*at(2*L)+0.25*at(4*L))});}
   out.sort((x,y)=>y.s-x.s);const keep=[];for(const c of out){if(keep.length>=3)break;if(!keep.some(k=>Math.abs(k.P-c.P)/c.P<0.06))keep.push(c);}
@@ -95,12 +95,12 @@ function align(bc,tpl,starts,opts){opts=opts||{};const T=tpl.length,trs=opts.trs
 function analyse(fr,tpl,starts,opts){opts=opts||{};if(fr.length<48*8)return null;
   const fps=(fr.length-1)/((fr[fr.length-1].t-fr[0].t)||1);const o=onsetCurve(fr);
   let loud=0;for(const f of fr)loud+=f.rms;loud/=fr.length;if(loud<(opts.quiet||0.002))return {quiet:true};
-  const P=tempoCands(o,fps,opts.bpm)[0];if(!P)return null;
+  const P=tempoCands(o,fps,opts.bpm,opts.bpmSigma)[0];if(!P)return null;
   const fine=60*fps/(P/2)<=340?P/2:P,steps=fine<P?[1,2]:[1,2];
   const beats=beatTrack(o,fine);if(beats.length<10)return null;
   const acc=beats.map(j=>{let m=0;for(let q=Math.max(0,j-2);q<=Math.min(o.length-1,j+2);q++)m=Math.max(m,o[q]);return m;});
   // a mild nudge toward the chart's own tempo when choosing between the beat and half of it
-  const b0=opts.bpm||115,wt=opts.bpm?0.08:0.04,stPen={1:wt*Math.abs(Math.log2(60*fps/fine/b0)),2:wt*Math.abs(Math.log2(60*fps/(fine*2)/b0))};
+  const b0=opts.bpm||115,wt=opts.bpmSigma?0.3:opts.bpm?0.08:0.04,stPen={1:wt*Math.abs(Math.log2(60*fps/fine/b0)),2:wt*Math.abs(Math.log2(60*fps/(fine*2)/b0))};
   const a=align(beatChroma(fr,beats),tpl,starts,Object.assign({},opts,{steps,stPen,bass:beatBass(fr,beats),acc}));if(!a)return null;
   const times=[],cb=[];for(let b=0;b<beats.length-1;b++)if((b+a.ph)%a.st===0){times.push(fr[beats[b]].t);cb.push(a.k+Math.floor((b+a.ph)/a.st));}
   return Object.assign(a,{beats:times,cb,bpm:60*fps/(fine*a.st)});}
