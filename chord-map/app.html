@@ -666,6 +666,17 @@ body{min-height:100dvh}
 .cmdcap .heard{opacity:.65;margin-right:4px}
 .cmdcap.bad{background:var(--borrow);color:#fff}
 .cmdcap .btn.ghost{color:inherit;border-color:color-mix(in srgb, currentColor 40%, transparent);min-height:36px;padding:6px 12px}
+/* fretboard above or below the chart / song: a handle on the fretboard card, shown only in Custom charts and Songs */
+.stage{position:relative}
+.stagemove{display:none}
+body[data-view="prog"] .stage,body[data-view="song"] .stage{padding-top:22px}
+body[data-view="prog"] .stagemove,body[data-view="song"] .stagemove{display:block;position:absolute;top:0;left:50%;transform:translateX(-50%);width:88px;height:22px;padding:0;border:0;background:none;cursor:grab;touch-action:none}
+.stagemove::before{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:var(--line);transition:background .15s,width .15s}
+.stagemove:hover::before,.stagemove:focus-visible::before,body.fbdrag .stagemove::before{background:var(--muted);width:56px}
+body.fbdrag,body.fbdrag *{cursor:grabbing!important;user-select:none}
+body.fbdrag .stage{box-shadow:0 10px 32px rgba(0,0,0,.18)}
+body[data-fb="below"] .stage{order:3}
+body[data-fb="below"] .workcard{order:2}
 /* section switch: Map (fretboard + chords in this shape), Custom charts, Songs. A bottom tab bar on phones */
 .modenav{display:flex;gap:4px;align-self:flex-start;padding:4px;border:1px solid var(--line);border-radius:calc(var(--radius-card) - 2px);background:var(--surface)}
 .modenav button{appearance:none;border:0;border-radius:8px;background:none;color:var(--ink-soft);font:600 15px var(--f-body);padding:9px 18px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
@@ -733,6 +744,7 @@ body{min-height:100dvh}
 <main class="wrap">
   <nav class="modenav" id="views" role="group" aria-label="Section"></nav>
   <section class="stage" aria-label="Chords and fretboard">
+    <button type="button" class="stagemove" id="stageMove" aria-label="Move the fretboard below the chart" title="Drag the fretboard above or below. Tap to swap."></button>
     <div class="stagebar">
       <div class="seg" id="presets" role="group" aria-label="Chord type"></div>
       <div class="tabs" id="tabs" role="group" aria-label="Chord shape"></div>
@@ -856,7 +868,7 @@ body{min-height:100dvh}
     <div><h3>Target notes</h3><p>Pick Targets under the neck to see the whole fretboard for the chord you've picked in the chord row. Target notes are that chord's own tones, the safe landing spots when you solo over it: filled dots, with the root in honey. Color notes are the other notes of the scale that sit well over it, usually the 9, 11 and 13, and the blue notes in Blues: rings. A 7th the chord leaves out stays faint. In Intervals mode every label reads against the chord, not the key. Switch Triads, 7ths or Jazz color to move notes between the two groups, and press Play on a progression or song to watch them follow the changes.</p></div>
     <div><h3>Color tones</h3><p>Each card's menu lists extensions that suit that chord. Rose dots mark notes from outside the key: V7♭9 and V7♯9, borrowed chords like ♭VII or iv in a major key, and secondary dominants. IVmaj7♯11 in major and VImaj7♯11 in minor stay in the key.</p></div>
     <div><h3>Sound</h3><p>Jazz guitar and Nylon are recorded notes from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM SoundFont</a> by Frank Wen, as rendered by Benjamin Gleitzman, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and trimmed to the guitar's range. They load the first time you play. Built-in is the synthesized string that works with no download. The backing band's drums are <a href="https://github.com/sfzinstruments/karoryfer.big-rusty-drums">Big Rusty Drums</a> by Karoryfer Samples (CC0); its upright bass and piano are from the same FluidR3 GM SoundFont (CC BY 3.0).</p></div>
-    <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p></div>
+    <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p><p>In Custom charts and Songs, drag the handle at the top of the fretboard card down or up to put the fretboard below or above the chart, or tap it to swap. Each section remembers where you left it.</p></div>
     <div><h3>Import from iReal Pro</h3><p>Paste an iReal Pro song or playlist link (Share, then Copy link) or open an iReal Pro HTML export. Repeats, endings, D.C., D.S. and codas are written out for playback, and the songs are saved on this device under My songs. iReal Pro is a trademark of its owner; In All Twelve is not affiliated with it.</p></div>
     <div data-inst="guitar"><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
     <div><h3>Add a chart from a photo</h3><p>Press Add from photo in the Song library (or say “scan a chart”) and take a photo of a chord chart, handwritten or printed. The chords are read for you and shown beside your photo; fix any bar, then save it to My songs, where only you can see it. Melody and lyrics are left out and the photo isn’t kept. Needs an approved login.</p></div>
@@ -1873,6 +1885,22 @@ function inKey(c,ch){if(ch.sec)return false;const q=QFAM[ch.bq||ch.q];return fun
 const outCount=c=>state.prog.chords.filter(ch=>!inKey(c,ch)).length;
 function keyNotice(){const c=ctx(),n=outCount(c),kl=pretty(state.key)+' '+MODE_NAME[state.mode];return n?`Key is now ${kl}. ${n===1?'One chord isn’t':n+' chords aren’t'} in this key: look for the small ring.`:`Key is now ${kl}. Every chord in the progression is in this key.`;}
 function restoreProgKey(){const p=state.prog;if(p.chords.length&&KEYS[p.mode]&&KEYS[p.mode].includes(p.key)&&(p.key!==state.key||p.mode!==state.mode)){state.key=p.key;state.mode=p.mode;state.alt={};setStatus(`Back in ${pretty(p.key)} ${MODE_NAME[p.mode]}, the key this progression was built in. Songs use their own key.`);return true;}return false;}
+/* the fretboard card sits above or below the chart (Custom charts) or song (Songs): drag its handle, or tap it to swap. Kept per section on this device. */
+const FBKEY='iat-fbpos';let FBPOS={};try{FBPOS=JSON.parse(localStorage.getItem(FBKEY)||'{}')||{};}catch(e){FBPOS={};}
+const fbBelow=()=>state.view!=='box'&&FBPOS[state.view]==='below';
+function fbApply(){const b=fbBelow();document.body.dataset.fb=b?'below':'above';const h=document.getElementById('stageMove');if(h){const w=state.view==='song'?'song':'chart';h.setAttribute('aria-label',b?`Move the fretboard above the ${w}`:`Move the fretboard below the ${w}`);}}
+function fbSet(below){if(state.view==='box')return;if(below)FBPOS[state.view]='below';else delete FBPOS[state.view];try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
+(function(){const h=document.getElementById('stageMove');if(!h)return;let drag=null;
+  h.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={y:e.clientY,moved:false};h.setPointerCapture(e.pointerId);});
+  h.addEventListener('pointermove',e=>{if(!drag)return;if(Math.abs(e.clientY-drag.y)>8){drag.moved=true;document.body.classList.add('fbdrag');}
+    if(!drag.moved||drag.done)return;const below=fbBelow(),dy=e.clientY-drag.y;
+    /* a short pull is enough: the other card is often off screen */
+    if(!below&&dy>70){drag.done=true;fbSet(true);h.scrollIntoView({block:'start',behavior:'smooth'});}
+    else if(below&&dy<-70){drag.done=true;fbSet(false);h.scrollIntoView({block:'start',behavior:'smooth'});}});
+  const end=e=>{if(!drag)return;const tap=!drag.moved;drag=null;document.body.classList.remove('fbdrag');if(tap&&e.type==='pointerup'){fbSet(!fbBelow());document.getElementById('stageMove').scrollIntoView({block:'nearest',behavior:'smooth'});}};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+  h.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();fbSet(true);h.focus();}else if(e.key==='ArrowUp'){e.preventDefault();fbSet(false);h.focus();}});
+  h.addEventListener('click',e=>{if(e.detail===0){fbSet(!fbBelow());h.focus();}});})();
 function render(){
   if(state.view!=='song'){state.prog.key=state.key;state.prog.mode=state.mode;}
   if(!state.lesson&&state.focus.t==='l')state.focus={t:'f',i:0};
@@ -1921,8 +1949,9 @@ function render(){
 
   seg(document.getElementById('views'),[{id:'box',name:'Map'},{id:'prog',name:`Custom charts${state.prog.chords.length?` <span class="n">${state.prog.chords.length}</span>`:''}`},{id:'song',name:'Songs'}],state.view,'view');
   document.body.dataset.view=state.view;
-  if(state.view==='prog'){document.getElementById('posTitle').textContent='Custom charts';document.getElementById('posSub').textContent=`Build your own chart from the key's chords, then play it with the band. Every chord is voiced in the ${c.cur.label} ${SHW} you picked above.`;}
-  else if(state.view==='song'){document.getElementById('posTitle').textContent='Songs';document.getElementById('posSub').textContent=`Pick a tune from the song library and press Start. The band plays the changes and the neck above follows every chord in the ${c.cur.label} ${SHW}.`;}
+  fbApply();
+  if(state.view==='prog'){document.getElementById('posTitle').textContent='Custom charts';document.getElementById('posSub').textContent=`Build your own chart from the key's chords, then play it with the band. Every chord is voiced in the ${c.cur.label} ${SHW} you picked ${fbBelow()?'below':'above'}.`;}
+  else if(state.view==='song'){document.getElementById('posTitle').textContent='Songs';document.getElementById('posSub').textContent=`Pick a tune from the song library and press Start. The band plays the changes and the neck ${fbBelow()?'below':'above'} follows every chord in the ${c.cur.label} ${SHW}.`;}
   document.getElementById('boxView').hidden=state.view!=='box';
   document.getElementById('progView').hidden=state.view!=='prog';
   document.getElementById('songView').hidden=state.view!=='song';
