@@ -217,7 +217,7 @@ function page_top(string $title): void {
     . '</div></nav><main class="narrow">';
 }
 function page_bottom(): void {
-  echo '</main><footer><span>© ' . date('Y') . ' In All Twelve</span></footer></div></body></html>';
+  echo '</main><footer><span>© ' . date('Y') . ' In All Twelve · <a href="/privacy.php">Privacy</a></span></footer></div></body></html>';
 }
 function notice(?string $msg, string $kind = 'err'): string {
   return $msg ? '<p class="notice ' . $kind . '">' . h($msg) . '</p>' : '';
