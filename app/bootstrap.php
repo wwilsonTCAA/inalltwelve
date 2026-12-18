@@ -67,6 +67,12 @@ function viewing_as(bool $fresh = false): ?array {
 function view_bar(): string {
   $v = viewing_as();
   if (!$v) return '';
+  if (is_test_account($v)) {
+    return '<div class="workbar" style="position:sticky;top:0;z-index:9999;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;padding:7px 14px;background:var(--second,#2E6B5A);color:#fff;font:600 14px/1.3 var(--f-body,system-ui,sans-serif)">'
+      . '<span>Working as the ' . h(strtolower(TEST_ROLES[$v['role']] ?? 'test account')) . '. What you do here is saved to this test account.</span>'
+      . '<style>.workbar .workas button{appearance:none;border:1px solid rgba(255,255,255,.7);background:none;color:inherit;border-radius:8px;padding:3px 12px;font:inherit;cursor:pointer}.workbar .workas button[aria-pressed="true"]{background:#fff;color:#1f4a3e}</style>'
+      . work_as_switch((string)($_SERVER['REQUEST_URI'] ?? '/admin/')) . '</div>';
+  }
   return '<div style="position:sticky;top:0;z-index:9999;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;padding:7px 14px;background:var(--accent,#7a3b1d);color:var(--on-accent,#fff);font:600 14px/1.3 var(--f-body,system-ui,sans-serif)">'
     . '<span>Viewing as ' . h($v['display_name'] ?: $v['email']) . ' (' . h(strtolower(role_label($v))) . '). Read-only: nothing you do here is saved.</span>'
     . '<form method="post" action="/view-as.php" style="margin:0">' . csrf_field() . '<input type="hidden" name="stop" value="1">'
@@ -95,6 +101,52 @@ function account_columns(): void {
     // Until then, existing accounts keep working (see is_approved) and sign-ups fail with an error.
     error_log('account_columns: ' . $e->getMessage());
   }
+  // admin test accounts (test_account() below)
+  if (!db()->query("SHOW COLUMNS FROM users LIKE 'is_test'")->fetch()) try {
+    db()->exec("ALTER TABLE users ADD COLUMN is_test TINYINT(1) NOT NULL DEFAULT 0 AFTER status_by");
+  } catch (Throwable $e) { error_log('account_columns is_test: ' . $e->getMessage()); }
+}
+
+/* ---------- admin test accounts: "Work as" a test teacher or test student ---------- */
+// Two accounts that belong to the site's admins, made on first use: a test teacher and a test student, linked to each
+// other. They can't be logged into (random password, an address that can't receive mail). An admin switches to one from
+// the "Work as" switch (fretboard map Settings, the Admin page, or the bar at the top) and, unlike View as, can save:
+// write lessons as the teacher, open them and tick practice as the student. See view-as.php.
+const TEST_ROLES = ['teacher' => 'Test teacher', 'student' => 'Test student'];
+function is_test_account(?array $u): bool { return $u && !empty($u['is_test']); }
+function test_account(string $role): ?array {
+  if (!isset(TEST_ROLES[$role])) return null;
+  account_columns();
+  $find = db()->prepare('SELECT * FROM users WHERE is_test = 1 AND role = ? ORDER BY id LIMIT 1');
+  $find->execute([$role]);
+  $u = $find->fetch();
+  if (!$u) {
+    db()->prepare("INSERT INTO users (email, display_name, role, status, status_at, is_test, password_hash) VALUES (?, ?, ?, 'approved', NOW(), 1, ?)")
+      ->execute(['admin-test-' . $role . '@inalltwelve.invalid', TEST_ROLES[$role] . ' (admin)', $role, password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
+    $find->execute([$role]);
+    $u = $find->fetch();
+  }
+  if ($u) {
+    // keep the two linked, so the test teacher always has the test student
+    $other = db()->prepare('SELECT id FROM users WHERE is_test = 1 AND role = ? ORDER BY id LIMIT 1');
+    $other->execute([$role === 'teacher' ? 'student' : 'teacher']);
+    if ($oid = $other->fetchColumn()) {
+      teacher_students_table();
+      db()->prepare('INSERT IGNORE INTO teacher_students (teacher_id, student_id) VALUES (?, ?)')
+        ->execute($role === 'teacher' ? [$u['id'], $oid] : [$oid, $u['id']]);
+    }
+  }
+  return $u ?: null;
+}
+// The Me / Test teacher / Test student switch for admins. $back: where "Me (admin)" returns to.
+function work_as_switch(string $back = '/admin/'): string {
+  if (!is_admin(real_user())) return '';
+  $v = viewing_as();
+  $now = is_test_account($v) ? $v['role'] : ($v ? '' : 'me');
+  $b = fn($val, $label) => '<button name="as" value="' . $val . '" aria-pressed="' . ($now === $val ? 'true' : 'false') . '">' . $label . '</button>';
+  return '<form method="post" action="/view-as.php" class="workas" style="display:inline-flex;flex-wrap:wrap;gap:4px;margin:0">' . csrf_field()
+    . '<input type="hidden" name="back" value="' . h($back) . '">'
+    . $b('me', 'Me (admin)') . $b('teacher', 'Test teacher') . $b('student', 'Test student') . '</form>';
 }
 const ROLES = ['student' => 'Student', 'teacher' => 'Teacher'];
 function role_label(?array $u): string {
@@ -347,8 +399,9 @@ function notice(?string $msg, string $kind = 'err'): string {
 /* ---------- viewing as is read-only ---------- */
 // While an admin views the site as a teacher or student, refuse every form and API post except stopping and logging out,
 // so nothing is changed or recorded in that person's name (billing, practice notes, voice misses, chart photos).
+// Working as an admin test account (test_account()) is the exception: those saves are the point.
 if (!empty($_SESSION['view_uid']) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
-    && !in_array($_SERVER['SCRIPT_NAME'] ?? '', ['/view-as.php', '/logout.php'], true) && viewing_as()) {
+    && !in_array($_SERVER['SCRIPT_NAME'] ?? '', ['/view-as.php', '/logout.php'], true) && viewing_as() && !is_test_account(viewing_as())) {
   http_response_code(403);
   header('Cache-Control: no-store');
   exit('You are viewing as someone else, so this wasn’t saved. Use “Back to admin” at the top of the page first.');

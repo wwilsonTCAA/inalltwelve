@@ -17,6 +17,7 @@ page_top('Admin');
 ?>
 <h1>Admin</h1>
 <p class="muted">Tools for running In All Twelve. Only admins see this page.</p>
+<section class="panel" style="margin:0 0 20px"><h2>Work as</h2><p class="muted" style="margin:0">Use the site as a teacher or a student. The test teacher and test student are linked to each other, and what you do as them is saved, so you can write a lesson as the teacher and open it as the student. Also in the fretboard map under Settings.</p><style>.workas button{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 14px;font:600 14.5px var(--f-body);cursor:pointer;min-height:40px}.workas button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}</style><?= work_as_switch('/admin/') ?></section>
 <ul class="adminlist">
 <?php foreach ($tools as [$href, $name, $what, $badge]): ?>
   <li><a href="<?= h($href) ?>"><strong><?= h($name) ?></strong><?php if ($badge): ?> <span class="badge"><?= h($badge) ?></span><?php endif; ?></a><span class="muted"><?= h($what) ?></span></li>

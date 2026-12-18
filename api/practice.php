@@ -5,8 +5,8 @@
 require __DIR__ . '/../app/bootstrap.php';
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
-$u = real_user();
-if (!$u || viewing_as() || is_admin($u) || ($u['role'] ?? '') !== 'student' || !is_approved($u)) { http_response_code(204); exit; }
+$u = is_test_account(viewing_as()) ? viewing_as() : real_user();   // the admin test student logs like a real one
+if (!$u || (viewing_as() && !is_test_account(viewing_as())) || is_admin($u) || ($u['role'] ?? '') !== 'student' || !is_approved($u)) { http_response_code(204); exit; }
 $in = json_decode((string)file_get_contents('php://input', false, null, 0, 4000), true);
 if (!is_array($in)) { http_response_code(400); exit; }
 $secs = max(0, min(60, (int)($in['s'] ?? 0)));
