@@ -234,12 +234,21 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .ytctl .fstatus{flex:none;margin:0;font-size:13.5px;line-height:1.5}
 .ytopts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .ytopts .ctl{flex-direction:row;align-items:center;gap:8px}
-.yttap{font-size:16px;padding:14px 26px;min-height:52px}
-.yttap.hit{animation:ythit .18s ease-out}
-@keyframes ythit{from{transform:scale(.94)}to{transform:none}}
 .ytrow input{flex:1 1 260px;min-width:0;font:500 14px var(--f-body);padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .ytfine{font-size:12px;color:var(--muted)}
-@media (max-width:600px){.yttap{width:100%}}
+.ytresults{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.ytres{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:0 0 8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;overflow:hidden;font:500 13px var(--f-body)}
+.ytres:hover,.ytres:focus-visible{border-color:var(--ink)}
+.ytres img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}
+.ytres .t{padding:0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.ytres .c{padding:0 9px;color:var(--muted);font-size:12px}
+#ytFindRow.big .btn{font-size:15px;padding:12px 20px}
+#ytPaste.pulse{animation:ytpulse 1s ease-in-out 3}
+@keyframes ytpulse{50%{transform:scale(1.06)}}
+.ytmic{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--borrow,#c33);margin-right:7px;vertical-align:1px;animation:ytmic 1.2s ease-in-out infinite}
+@keyframes ytmic{50%{opacity:.35}}
+.ytkey{color:var(--ink)}
+
 .importrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .songlist .grp{flex-basis:100%;margin-top:4px}
 .libcount{font:500 13px var(--f-body);color:var(--muted);letter-spacing:0;margin-left:4px}
@@ -1110,21 +1119,27 @@ body[data-boxless] .stagebar .tabs{display:none}
     <section class="panel" id="songPanel" aria-live="polite"></section>
     <section class="panel" id="ytPanel" hidden aria-label="Play along with a recording">
       <div class="panelhead"><h3>Play along with a recording</h3><button type="button" class="btn ghost" id="ytClose">Close</button></div>
-      <div class="importrow ytrow"><input id="ytUrl" type="url" inputmode="url" placeholder="Paste a YouTube link" aria-label="YouTube link"><button type="button" class="btn" id="ytLoad">Load</button><a class="lnk" id="ytFind" target="_blank" rel="noopener">Find it on YouTube</a></div>
-      <div class="ytbody">
-        <div class="ytvid" id="ytVid" hidden><div id="ytPlayer"></div></div>
+      <div id="ytPick">
+        <p class="songnote">Pick a recording of this song. The app listens to it and the chart follows along.</p>
+        <div class="ytresults" id="ytResults"></div>
+        <div class="importrow ytrow" id="ytQRow"><input id="ytQ" type="search" placeholder="Search YouTube" aria-label="Search YouTube for a recording"><button type="button" class="btn ghost" id="ytQGo">Search</button></div>
+        <div class="importrow" id="ytFindRow"><button type="button" class="btn" id="ytPaste">Paste the link</button><a class="btn ghost" id="ytFind" target="_blank" rel="noopener">Find it on YouTube ↗</a></div>
+        <div class="importrow ytrow" id="ytUrlRow" hidden><input id="ytUrl" type="url" inputmode="url" placeholder="Paste a YouTube link here" aria-label="YouTube link"><button type="button" class="btn" id="ytGo">Use this video</button></div>
+        <p class="songnote" id="ytPickNote" role="status"></p>
+      </div>
+      <div class="ytbody" id="ytHave" hidden>
+        <div class="ytvid"><div id="ytPlayer"></div></div>
         <div class="ytctl">
-          <button type="button" class="btn go yttap" id="ytTap">Tap on beat 1</button>
           <p class="fstatus" id="ytStat" role="status"></p>
           <div class="ytopts">
             <div class="ctl"><span class="lbl">Speed</span><div class="seg"><button type="button" data-ytrate="0.5" aria-pressed="false">0.5×</button><button type="button" data-ytrate="0.75" aria-pressed="false">0.75×</button><button type="button" data-ytrate="1" aria-pressed="true">1×</button></div></div>
             <div class="ctl"><span class="lbl">Chords</span><div class="seg"><button type="button" data-ytnudge="0.05" title="Light each chord a little sooner">Earlier</button><button type="button" data-ytnudge="-0.05" title="Light each chord a little later">Later</button></div></div>
             <button type="button" class="btn ghost" id="ytLoop" aria-pressed="false" disabled title="Loop the section that’s playing">Loop this section</button>
           </div>
-          <button type="button" class="lnk" id="ytReset" hidden>Start the sync over</button>
+          <div class="ytopts"><button type="button" class="lnk" id="ytChange">Pick another recording</button><button type="button" class="lnk" id="ytReset" hidden>Listen again from here</button></div>
         </div>
       </div>
-      <p class="songnote ytfine">The video plays in YouTube’s own player. Your taps are saved on this device with the song.</p>
+      <p class="songnote ytfine">Videos play in YouTube’s own player. The app listens through the microphone only while it’s learning a recording; nothing is recorded or sent.</p>
     </section>
     <div class="songpart" id="songChords"><button type="button" class="cardmove" id="chordsMove" aria-label="Move the chords below the chart" title="Drag to move the chords. Tap to swap them with the chart."></button>
     <div class="ctl"><span class="lbl" id="scl">Chords in this song, voiced in the selected box</span></div>
@@ -1185,6 +1200,7 @@ body[data-boxless] .stagebar .tabs{display:none}
 <script src="ireal.js?v=2"></script>
 <script src="songbook.js?v=1"></script>
 <script src="band.js?v=8"></script>
+<script src="listen.js?v=1"></script>
 <script>
 (function(){
 /* ---------- music theory ---------- */
@@ -3003,13 +3019,15 @@ function paintFollow(fromRender){
 
 /* ---------- play along with a recording (docs/PLAY-ALONG-PLAN.md) ----------
    A YouTube video plays in YouTube's own player (never covered, never hidden, never paywalled) and the chart follows it.
-   We can't hear the video, so the student taps beat 1 of a few bars; each tap pins a bar of the chart to a moment
-   in the video, and the bars in between are spread evenly. Syncs are kept on this device, per song. */
+   A page can't hear inside YouTube's player, so the first time a recording plays the app listens through the
+   microphone (listen.js): it finds the beat and matches the chords it hears to the chart, then pins bars of the chart
+   to moments in the video. Nothing is recorded or sent. The result is kept on this device per song, so later plays
+   need no microphone. */
 const YKEY='iat-playalong-v1';
 let YSYNC={};try{const o=JSON.parse(localStorage.getItem(YKEY)||'{}');if(o&&typeof o==='object')YSYNC=o;}catch(e){}
-const YT_={open:false,P:null,ready:false,songId:null,lv:-1,lp:0,loop:null,loopTimer:null,api:null};
+const YT_={open:false,P:null,ready:false,songId:null,vid:null,lv:-1,lp:0,loop:null,loopTimer:null,api:null,found:{},finding:false};
 function ytSave(){try{localStorage.setItem(YKEY,JSON.stringify(YSYNC));}catch(e){}}
-function ytRec(song){song=song||curSong();if(!song)return null;return YSYNC[song.id]||null;}
+function ytRec(song){song=song||curSong();if(!song)return null;const r=YSYNC[song.id];return r&&(!YT_.vid||r.v===YT_.vid)?r:null;}
 function ytId(u){u=(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;
   let m=u.match(/(?:youtu\.be\/|\/(?:embed|shorts|live|v)\/)([\w-]{11})/);if(m)return m[1];
   m=u.match(/[?&]v=([\w-]{11})/);if(m&&/youtube\.com|youtube-nocookie\.com/.test(u))return m[1];return null;}
@@ -3019,25 +3037,22 @@ function ytLoadApi(){if(YT_.api)return YT_.api;
     const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{YT_.api=null;rej();};document.head.appendChild(s);});
   return YT_.api;}
 function ytSeq(){const s=curSong();return s?formSeq(s,state.form):null;}
-/* bar n counted from bar 1 of the chart's first time through, carrying on through repeats of the form */
-function ytBarBeat(seq,n){const L=seq.length;return Math.floor(n/L)*seq.total+seq[((n%L)+L)%L].start;}
-function ytNearestBar(seq,p){if(p<=0)return 0;const L=seq.length,ch=Math.floor(p/seq.total),off=p-ch*seq.total;
-  let lo=0,hi=L-1;while(lo<hi){const m=(lo+hi+1)>>1;if(seq[m].start<=off)lo=m;else hi=m-1;}
-  const n=ch*L+lo;return p-ytBarBeat(seq,n)<=ytBarBeat(seq,n+1)-p?n:n+1;}
-/* piecewise line through the taps: video seconds <-> beats of the chart */
+/* piecewise line through the pinned bars: video seconds <-> beats of the chart */
 function ytMap(m,x,a,b,one){const n=m.length;if(!n)return null;
   if(n===1)return m[0][b]+(x-m[0][a])*(a===0?one:1/one);
   const seg=(i,j)=>m[i][b]+(x-m[i][a])*(m[j][b]-m[i][b])/(m[j][a]-m[i][a]);
   if(x<=m[0][a])return seg(0,1);if(x>=m[n-1][a])return seg(Math.max(0,n-5),n-1);
   let i=0;while(i<n-2&&m[i+1][a]<=x)i++;return seg(i,i+1);}
+const ytRaw=t=>{const r=ytRec();return r&&r.m.length?ytMap(r.m,t,0,1,state.bpm/60):null;};
 function ytBeatAt(t){const r=ytRec();if(!r||!r.m.length)return null;return ytMap(r.m,t+(r.off||0),0,1,state.bpm/60);}
 function ytTimeAt(beat){const r=ytRec();if(!r||!r.m.length)return null;return ytMap(r.m,beat,1,0,state.bpm/60)-(r.off||0);}
 function ytBpm(){const r=ytRec();if(!r||r.m.length<2)return null;const m=r.m,n=m.length,i=Math.max(0,n-5);return Math.round((m[n-1][1]-m[i][1])/(m[n-1][0]-m[i][0])*60);}
 function ytPlaying(){try{return YT_.P&&YT_.ready&&YT_.P.getPlayerState()===1;}catch(e){return false;}}
+function ytRateNow(){try{return YT_.P.getPlaybackRate()||1;}catch(e){return 1;}}
 /* the player reports its position a few times a second; in between, carry it forward at the playing speed */
 function ytNow(){const P=YT_.P;if(!P||!YT_.ready)return 0;let v=0;try{v=P.getCurrentTime()||0;}catch(e){}const now=performance.now();
   if(!ytPlaying()||Math.abs(v-YT_.lv)>0.0001){YT_.lv=v;YT_.lp=now;if(!ytPlaying())return v;}
-  let r=1;try{r=P.getPlaybackRate()||1;}catch(e){}return YT_.lv+(now-YT_.lp)/1000*r;}
+  return YT_.lv+(now-YT_.lp)/1000*ytRateNow();}
 const ytActive=()=>YT_.open&&YT_.ready&&!!ytRec()&&ytRec().m.length>0&&state.view==='song';
 function ytFollow(){
   const song=curSong(),seq=ytSeq();if(!song||!seq||!seq.length)return;
@@ -3050,33 +3065,91 @@ function ytToggle(){if(!YT_.ready)return;if(ytPlaying())YT_.P.pauseVideo();else{
 function ytSeekBar(barId){const seq=follow.seq,idx=seq.findIndex(x=>x.sec+':'+x.b===barId);if(idx<0)return false;
   const cur=ytBeatAt(ytNow())||0,ch=Math.max(0,Math.floor(cur/seq.total)),t=ytTimeAt(ch*seq.total+seq[idx].start);
   if(t==null)return false;YT_.P.seekTo(Math.max(0,t-0.05),true);YT_.lv=-1;follow.lastBeat=-2;follow.lastIdx='';return true;}
-function ytTap(){
-  const btn=document.getElementById('ytTap');
-  if(!YT_.ready){ytStatus('Load a video first.');return;}
-  if(!ytPlaying()){ytStatus('Press play on the video, then tap on beat 1.');return;}
-  const song=curSong(),seq=ytSeq();if(!song||!seq||!seq.length)return;
-  const t=ytNow();let r=ytRec();if(!r){r=YSYNC[song.id]={v:YT_.vid,m:[],off:0};}
-  const m=r.m;let beat;
-  if(!m.length)beat=0;
-  else{const last=m[m.length-1],gap=t-last[0],prev=m.length>1?last[0]-m[m.length-2][0]:0;
-    // the first few taps are taken as the next bar in a row; after that each tap snaps to the nearest bar
-    const inRow=m.length<4&&gap>0.25&&gap<(prev?prev*1.6:8);
-    beat=inRow?ytBarBeat(seq,ytNearestBar(seq,last[1])+1):ytBarBeat(seq,ytNearestBar(seq,ytBeatAt(t)));}
-  r.m=m.filter(([mt,mb])=>Math.abs(mb-beat)>0.01&&Math.abs(mt-t)>0.2&&(mt<t)===(mb<beat));
-  r.m.push([+t.toFixed(3),beat]);r.m.sort((a,b)=>a[0]-b[0]);r.v=YT_.vid;ytSave();
-  if(btn){btn.classList.remove('hit');void btn.offsetWidth;btn.classList.add('hit');}
-  follow.lastBeat=-2;follow.lastIdx='';ytFollow();ytStatus();}
+
+/* ---- listening: the microphone hears the speakers, listen.js finds where in the chart the recording is ---- */
+const EAR={ctx:null,stream:null,src:null,proc:null,fe:null,frames:[],lastVt:null,timer:null,prev:null,locked:false,bad:0,heard:0,state:'',tr:0,trSeen:0};
+function earTpl(){const song=curSong(),seq=ytSeq();if(!song||!seq||!seq.length)return null;const tpl=[],roots=[],starts=new Set();
+  const vec=ci=>{const k=model.song[ci];if(!k)return null;const v=new Float32Array(12);
+    for(const t of k.color.tones){const w=t.d===1||t.d===3?1:t.d===5?0.7:t.d===7?0.8:0.5;v[(k.ti.rootPc+t.s)%12]+=w;}const n=Math.hypot(...v);return n?v.map(x=>x/n):null;};
+  const cache=new Map();seq.forEach(e=>{starts.add(e.start);
+    let b=0;for(const sl of e.slots){const ci=sl[0],nb=sl[1],nc=sl[2];if(!cache.has(ci))cache.set(ci,vec(ci));
+      for(let q=0;q<nb;q++){tpl.push(nc?null:cache.get(ci));roots.push(nc||!model.song[ci]?-1:model.song[ci].ti.rootPc);}b+=nb;}});
+  return {tpl,roots,starts,T:tpl.length};}
+function earReset(){EAR.fe=EAR.ctx?LISTEN.makeFeatures(EAR.ctx.sampleRate):null;EAR.frames=[];EAR.lastVt=null;EAR.prev=null;}
+async function earStart(){
+  if(EAR.stream||!window.LISTEN)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ytStatus('This browser can\u2019t listen. Try Chrome or Safari.');return;}
+  EAR.state='asking';ytStatus();
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+  catch(e){EAR.state='denied';ytStatus();return;}
+  if(!YT_.open){stream.getTracks().forEach(t=>t.stop());EAR.state='';return;}
+  const A=window.AudioContext||window.webkitAudioContext;if(!EAR.ctx)EAR.ctx=new A();try{await EAR.ctx.resume();}catch(e){}
+  EAR.stream=stream;EAR.src=EAR.ctx.createMediaStreamSource(stream);EAR.proc=EAR.ctx.createScriptProcessor(2048,1,1);
+  const mute=EAR.ctx.createGain();mute.gain.value=0;EAR.src.connect(EAR.proc);EAR.proc.connect(mute);mute.connect(EAR.ctx.destination);
+  earReset();EAR.heard=0;EAR.state='listening';
+  EAR.proc.onaudioprocess=e=>{if(!ytPlaying())return;const d=e.inputBuffer.getChannelData(0),sr=EAR.ctx.sampleRate,r=ytRateNow();
+    // the block left the speakers a little before we got it: its length, plus the trip through speaker and mic
+    const vt=ytNow()-(d.length/sr+(EAR.ctx.baseLatency||0)+0.05)*r;
+    if(EAR.lastVt!=null&&Math.abs(vt-EAR.lastVt-d.length/sr*r)>0.35)earReset();   // the video jumped
+    EAR.lastVt=vt;EAR.fe.push(d,vt,EAR.frames);const cut=vt-26;let i=0;while(i<EAR.frames.length&&EAR.frames[i].t<cut)i++;if(i)EAR.frames.splice(0,i);};
+  clearInterval(EAR.timer);EAR.timer=setInterval(earTick,1500);ytStatus();}
+function earStop(){clearInterval(EAR.timer);EAR.timer=null;
+  if(EAR.stream){EAR.stream.getTracks().forEach(t=>t.stop());try{EAR.src.disconnect();EAR.proc.disconnect();}catch(e){}}
+  EAR.stream=null;EAR.src=null;EAR.proc=null;if(EAR.state!=='denied')EAR.state='';}
+/* which chart beat each heard beat is, as one list: [[video time, chart beat], ...] */
+const earPairs=a=>a.beats.map((t,i)=>[t,a.cb[i]]);
+function earAgree(p1,p2,T){let n=0,ok=0;for(const [t,b] of p2){const q=p1.find(x=>Math.abs(x[0]-t)<0.12);if(!q)continue;n++;if(((q[1]-b)%T+T)%T===0)ok++;}return n>=4&&ok/n>=0.7;}
+function earPin(pairs,X){const r=ytRec()||(YSYNC[curSong().id]={v:YT_.vid,m:[],off:0});let m=r.m;
+  for(let [t,b] of pairs){if(!X.starts.has(((b%X.T)+X.T)%X.T))continue;
+    if(m.length){const pb=ytMap(m,t,0,1,state.bpm/60);b+=X.T*Math.round((pb-b)/X.T);}
+    m=m.filter(([mt,mb])=>Math.abs(mt-t)>0.25&&Math.abs(mb-b)>0.01&&(mt<t)===(mb<b));m.push([+t.toFixed(3),b]);m.sort((x,y)=>x[0]-y[0]);}
+  r.m=m;r.v=YT_.vid;ytSave();}
+function earTick(){
+  if(!EAR.stream||!ytPlaying()||!EAR.frames.length)return;
+  const fr=EAR.frames,span=fr[fr.length-1].t-fr[0].t;EAR.heard=span;
+  if(span<12){ytStatus();return;}
+  const X=earTpl();if(!X)return;
+  const a=LISTEN.analyse(fr,X.tpl,X.starts,{bpm:state.bpm,roots:X.roots});
+  if(!a){ytStatus();return;}
+  if(a.quiet){EAR.state='quiet';ytStatus();return;}
+  EAR.state='listening';const pairs=earPairs(a);
+  if(window.__yt)console.log('ear',JSON.stringify({k:a.k,tr:a.tr,m:+a.margin.toFixed(3),s:+a.score.toFixed(3),bpm:Math.round(a.bpm),first:+a.beats[0].toFixed(2),locked:EAR.locked}));
+  const r=ytRec(),have=r&&r.m.length;
+  if(!EAR.locked){
+    if(EAR.prev&&a.margin>0.08&&EAR.prevM>0.05&&earAgree(EAR.prev,pairs,X.T)){
+      if(have){const pr=pairs.map(([t,b])=>[t,ytRaw(t)]);if(!earAgree(pr,pairs,X.T)){const cut=pairs[0][0];r.m=r.m.filter(x=>x[0]<cut);}}
+      EAR.locked=true;earPin(pairs,X);EAR.tr=a.tr;ytFollow();}
+    EAR.prev=pairs;EAR.prevM=a.margin;
+  }else{
+    const pred=pairs.map(([t])=>[t,Math.round(ytRaw(t))]);
+    if(earAgree(pred,pairs,X.T)){EAR.bad=0;earPin(pairs.slice(-6),X);}
+    else if(a.margin>0.08&&EAR.prev&&earAgree(EAR.prev,pairs,X.T)&&++EAR.bad>=2){
+      // the recording went somewhere the chart didn't (a skipped or extra section): follow the recording
+      const cut=pairs[0][0];r.m=r.m.filter(x=>x[0]<cut);earPin(pairs,X);EAR.bad=0;}
+    EAR.prev=pairs;EAR.prevM=a.margin;
+    if(a.tr!==EAR.tr){if(++EAR.trSeen>=2){EAR.tr=a.tr;EAR.trSeen=0;}}else EAR.trSeen=0;
+  }
+  ytStatus();}
+function ytKeyName(tr){const s=curSong();if(!s||!tr)return null;const want=(pcOf(s.key.replace(/m$/,''))+tr)%12;return (KEYS[s.mode]||[]).find(k=>pcOf(k)===want)||null;}
+function ytMoveKey(k){const sg=curSong();if(!sg||!k)return;sg.key=k;setSPref(sg,'key',k===sg.origKey?null:k);state.key=sg.key;state.mode=sg.mode;resetAlt();save();EAR.tr=0;EAR.prev=null;render();ytStatus();}
+
 function ytStatus(msg){const el=document.getElementById('ytStat');if(!el)return;
-  if(msg){el.textContent=msg;return;}
-  const r=ytRec(),song=curSong(),n=r&&r.v===YT_.vid?r.m.length:0;
-  const first=song&&ytSeq()&&ytSeq()[0],c1=first&&songChordNames(C_,song)[first.ch];
-  const tap=matchMedia('(pointer:fine)').matches?'tap the button (or press T)':'tap the button';
-  if(!YT_.vid)el.textContent='Paste a YouTube link for this song, or use \u201cFind it on YouTube\u201d.';
-  else if(!n)el.innerHTML=`Press play on the video. When bar ${first?first.num:1} of the chart arrives${c1?` (<b>${esc(c1)}</b>)`:''}, ${tap} on beat 1, then on beat 1 of the next three bars.`;
-  else if(n<4)el.innerHTML=`Got it. Keep tapping on beat 1: <b>${4-n}</b> more.`;
-  else{const bpm=ytBpm();el.innerHTML=`Synced${bpm?` at about <b>${bpm} BPM</b>`:''}. If the chart drifts later in the song, tap on any beat 1 there to pin it.`;}
+  const lp=document.getElementById('ytLoop'),r=ytRec(),n=r?r.m.length:0;
+  if(lp){lp.disabled=n<2;lp.setAttribute('aria-pressed',!!YT_.loop);lp.textContent=YT_.loop?'Stop looping':'Loop this section';}
   const rs=document.getElementById('ytReset');if(rs)rs.hidden=!n;
-  const lp=document.getElementById('ytLoop');if(lp){lp.disabled=n<2;lp.setAttribute('aria-pressed',!!YT_.loop);lp.textContent=YT_.loop?'Stop looping':'Loop this section';}}
+  if(msg){el.textContent=msg;return;}
+  const mic=EAR.stream?'<span class="ytmic" aria-hidden="true"></span>':'';
+  let h;
+  if(EAR.state==='denied')h='To follow the recording, the app needs to hear it. Allow the microphone for this site (in the address bar) and press play again. The sound never leaves this device.';
+  else if(EAR.state==='asking')h='Your browser is asking to use the microphone. Allow it so the app can hear the song. Nothing is recorded or sent.';
+  else if(EAR.state==='quiet')h=mic+'I can\u2019t hear the song. Turn the volume up and play it through the speakers (headphones keep it from the microphone).';
+  else if(EAR.stream&&!EAR.locked)h=mic+`Listening for the beat and the chords\u2026 ${EAR.heard>1?Math.round(EAR.heard)+' s':''}`;
+  else if(n){const bpm=ytBpm();h=mic+`Following the recording${bpm?` at about <b>${bpm} BPM</b>`:''}.${EAR.stream?' Still listening to stay in step.':''}`;}
+  else if(YT_.vid)h='Press play. The app listens for about 15 seconds to find the beat and where the chords are, then the chart follows along. Allow the microphone when asked; nothing is recorded.';
+  else h='';
+  const k=EAR.tr&&n?ytKeyName(EAR.tr):null;
+  if(k)h+=` <span class="ytkey">This recording is in <b>${esc(pretty(k))}</b>, not ${esc(pretty(curSong().key))}.</span> <button type="button" class="lnk" data-ytkey="${esc(k)}">Move the chart to ${esc(pretty(k))}</button>`;
+  el.innerHTML=h;}
 /* loop the section that's playing: when the video passes its end, it jumps back to its start */
 function ytLoopToggle(){
   if(YT_.loop){YT_.loop=null;clearInterval(YT_.loopTimer);ytStatus();return;}
@@ -3086,47 +3159,88 @@ function ytLoopToggle(){
   if(from==null||to==null||to<=from)return;YT_.loop={from,to};
   clearInterval(YT_.loopTimer);YT_.loopTimer=setInterval(()=>{if(!YT_.loop||!ytPlaying())return;if(ytNow()>=YT_.loop.to-0.02){YT_.P.seekTo(Math.max(0,YT_.loop.from-0.05),true);YT_.lv=-1;}},30);
   const s=curSong(),sc=s&&s.sections.find(x=>x.id===sec);ytStatus();const el=document.getElementById('ytStat');if(el)el.innerHTML=`Looping <b>${esc(sc&&sc.label||'this section')}</b>. Press Stop looping to carry on.`;}
+
+/* ---- choosing the recording: pick from a search, paste a link, or drop one ---- */
+function ytShowPick(on){document.getElementById('ytPick').hidden=!on;document.getElementById('ytHave').hidden=on;}
 async function ytCue(vid){
-  YT_.vid=vid;YT_.loop=null;clearInterval(YT_.loopTimer);
-  if(!vid){if(YT_.P&&YT_.ready)try{YT_.P.stopVideo();}catch(e){}document.getElementById('ytVid').hidden=true;ytStatus();return;}
-  document.getElementById('ytVid').hidden=false;
+  YT_.vid=vid;YT_.loop=null;clearInterval(YT_.loopTimer);earStop();EAR.locked=false;EAR.prev=null;EAR.tr=0;EAR.state='';
+  if(!vid){if(YT_.P&&YT_.ready)try{YT_.P.stopVideo();}catch(e){}ytShowPick(true);ytSearch();ytStatus();return;}
+  ytShowPick(false);
   try{await ytLoadApi();}catch(e){ytStatus('Couldn\u2019t reach YouTube. Check your connection and try again.');return;}
   if(YT_.P){if(YT_.ready)YT_.P.cueVideoById(vid);ytStatus();return;}
   YT_.P=new YT.Player('ytPlayer',{host:'https://www.youtube-nocookie.com',videoId:vid,playerVars:{playsinline:1,rel:0},
-    events:{onReady:()=>{YT_.ready=true;if(YT_.vid!==vid)YT_.P.cueVideoById(YT_.vid);ytRate(ytRec()&&ytRec().rate||1);ytStatus();},
-      onStateChange:e=>{if(e.data===1&&ytActive())ytFollow();ytStatus();},
-      onError:()=>ytStatus('YouTube won\u2019t play this video here (its owner may have turned off playing on other sites). Try another upload of the same song.')}});
+    events:{onReady:()=>{YT_.ready=true;if(YT_.vid&&YT_.vid!==vid)YT_.P.cueVideoById(YT_.vid);ytRate(ytRec()&&ytRec().rate||1);ytStatus();},
+      onStateChange:e=>{const r=ytRec();
+        if(e.data===1){if(ytActive())ytFollow();if(!r||!r.done)earStart();}
+        else if(e.data===0){if(r&&r.m.length>4){r.done=true;ytSave();}earStop();}
+        else if(e.data===2)earStop();
+        ytStatus();},
+      onError:()=>ytStatus('YouTube won\u2019t play this video here (its owner may have turned off playing on other sites). Pick another recording.')}});
   ytStatus();}
+function ytUse(vid){const song=curSong();if(!song||!vid)return;
+  const old=YSYNC[song.id];if(!old||old.v!==vid){YSYNC[song.id]={v:vid,m:[],off:0};ytSave();}
+  if(follow.on&&follow.yt)followStop(true);ytCue(vid);render();}
+function ytLoadText(u){u=(u||'').trim();if(!u)return false;
+  if(/spotify\.com|^spotify:|music\.apple\.com|itunes\.apple\.com/i.test(u)){
+    ytPickNote('Spotify and Apple Music don\u2019t let other apps play their songs alongside chords. Pick a YouTube recording above instead.');return true;}
+  const vid=ytId(u);if(!vid){ytPickNote('That isn\u2019t a YouTube link. On YouTube, press Share, then Copy, and paste it here.');return false;}
+  ytUse(vid);return true;}
+function ytPickNote(t){const el=document.getElementById('ytPickNote');if(el)el.textContent=t;}
+async function ytPaste(){let t='';try{t=await navigator.clipboard.readText();}catch(e){}
+  if(t&&ytLoadText(t))return;
+  const box=document.getElementById('ytUrlRow');box.hidden=false;const inp=document.getElementById('ytUrl');inp.focus();
+  ytPickNote(t?'':'Press \u2318V (Ctrl+V on Windows) to paste the link into the box.');}
+function ytQuery(){const s=curSong();return s?[s.title,s.user?'':s.composer].filter(Boolean).join(' '):'';}
+async function ytSearch(q){const box=document.getElementById('ytResults');if(!box)return;q=(q||ytQuery()).trim();if(!q)return;
+  const inp=document.getElementById('ytQ');if(inp&&!inp.value)inp.value=q;
+  if(YT_.found[q]){ytResults(YT_.found[q]);return;}
+  box.innerHTML='<p class="songnote">Looking on YouTube\u2026</p>';
+  let j=null;try{const res=await fetch('/api/yt-search.php?q='+encodeURIComponent(q),{credentials:'same-origin'});j=await res.json();}catch(e){}
+  if(!j||!j.ok){box.innerHTML='';document.getElementById('ytQRow').hidden=true;document.getElementById('ytFindRow').classList.add('big');
+    ytPickNote('Press Find it on YouTube and pick a video. Press Share, then Copy, come back here and press Paste the link.');return;}
+  YT_.found[q]=j.items;ytResults(j.items);}
+function ytResults(items){const box=document.getElementById('ytResults');
+  if(!items.length){box.innerHTML='<p class="songnote">Nothing came up. Try other words below.</p>';return;}
+  box.innerHTML=items.map(v=>`<button type="button" class="ytres" data-ytvid="${esc(v.id)}"><img src="${esc(v.thumb)}" alt="" loading="lazy"><span class="t">${esc(v.title)}</span><span class="c">${esc(v.channel)}</span></button>`).join('');}
+function ytFind(){const a=document.getElementById('ytFind');if(a)a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(ytQuery());}
+function ytOpen(on){YT_.open=on;const p=document.getElementById('ytPanel');p.hidden=!on;
+  if(!on){if(YT_.ready)try{YT_.P.pauseVideo();}catch(e){}earStop();if(follow.on&&follow.yt)followStop();YT_.loop=null;clearInterval(YT_.loopTimer);render();return;}
+  YT_.songId=null;ytSong();p.scrollIntoView({block:'nearest',behavior:'smooth'});}
+/* called by renderSong: a different song brings its own video and sync with it */
+function ytSong(){const b=document.querySelector('[data-ytopen]');const s=curSong(),r=s&&YSYNC[s.id];
+  if(b)b.innerHTML=YT_.open?'Close play along':r&&r.m&&r.m.length?'\u25b6 Play along with the recording':'Play along with a recording';
+  if(!YT_.open||!s||s.id===YT_.songId)return;YT_.songId=s.id;
+  if(follow.on&&follow.yt)followStop(true);
+  document.getElementById('ytQ').value='';document.getElementById('ytUrl').value='';document.getElementById('ytUrlRow').hidden=true;ytPickNote('');
+  document.getElementById('ytFindRow').classList.remove('big');ytFind();YT_.vid=null;ytCue(r&&r.v||null);}
 function ytRate(r){if(YT_.ready)try{YT_.P.setPlaybackRate(r);}catch(e){}
   document.querySelectorAll('[data-ytrate]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ytrate===r));
   const rec=ytRec();if(rec){rec.rate=r;ytSave();}}
-function ytLoadUrl(){const inp=document.getElementById('ytUrl'),u=inp.value.trim(),song=curSong();if(!u||!song)return;
-  if(/spotify\.com|^spotify:|music\.apple\.com|itunes\.apple\.com/i.test(u)){
-    ytStatus('Spotify and Apple Music don\u2019t let other apps play their songs alongside chords, so play along works with YouTube. Use \u201cFind it on YouTube\u201d to get the same recording there.');return;}
-  const vid=ytId(u);if(!vid){ytStatus('That doesn\u2019t look like a YouTube link. Copy the link from the video\u2019s Share button and paste it here.');return;}
-  const r=ytRec(song);if(!r||r.v!==vid){YSYNC[song.id]={v:vid,m:[],off:0};ytSave();}
-  if(follow.on&&follow.yt)followStop(true);ytCue(vid);render();}
-function ytFind(){const s=curSong();const a=document.getElementById('ytFind');if(a&&s)a.href='https://www.youtube.com/results?search_query='+encodeURIComponent([s.title,s.composer].filter(Boolean).join(' '));}
-function ytOpen(on){YT_.open=on;const p=document.getElementById('ytPanel');p.hidden=!on;
-  if(!on){if(YT_.ready)try{YT_.P.pauseVideo();}catch(e){}if(follow.on&&follow.yt)followStop();YT_.loop=null;clearInterval(YT_.loopTimer);render();return;}
-  YT_.songId=null;ytSong();p.scrollIntoView({block:'nearest',behavior:'smooth'});}
-/* called by renderSong: a different song brings its own video and sync with it */
-function ytSong(){const b=document.querySelector('[data-ytopen]');const r=ytRec();
-  if(b)b.innerHTML=YT_.open?'Close play along':r&&r.m.length?'\u25b6 Play along with the recording':'Play along with a recording';
-  if(!YT_.open)return;const s=curSong();if(!s||s.id===YT_.songId)return;YT_.songId=s.id;
-  if(follow.on&&follow.yt)followStop(true);
-  document.getElementById('ytUrl').value=r&&r.v?'https://youtu.be/'+r.v:'';ytFind();ytCue(r&&r.v||null);}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ytopen],#ytClose,#ytLoad,#ytTap,#ytReset,#ytLoop,[data-ytrate],[data-ytnudge]');if(!t)return;
-  if(t.dataset.ytopen)ytOpen(!YT_.open);else if(t.id==='ytClose')ytOpen(false);else if(t.id==='ytLoad')ytLoadUrl();else if(t.id==='ytTap')ytTap();
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ytopen],#ytClose,#ytPaste,#ytGo,#ytChange,#ytReset,#ytLoop,#ytQGo,#ytFind,[data-ytvid],[data-ytrate],[data-ytnudge],[data-ytkey]');if(!t)return;
+  if(t.dataset.ytopen)ytOpen(!YT_.open);else if(t.id==='ytClose')ytOpen(false);
+  else if(t.dataset.ytvid)ytUse(t.dataset.ytvid);
+  else if(t.id==='ytPaste')ytPaste();
+  else if(t.id==='ytGo')ytLoadText(document.getElementById('ytUrl').value);
+  else if(t.id==='ytQGo')ytSearch(document.getElementById('ytQ').value);
+  else if(t.id==='ytFind'){YT_.finding=true;}
+  else if(t.id==='ytChange'){if(YT_.ready)try{YT_.P.pauseVideo();}catch(e){}earStop();if(follow.on&&follow.yt)followStop(true);ytShowPick(true);ytSearch();}
   else if(t.id==='ytLoop')ytLoopToggle();
-  else if(t.id==='ytReset'){if(t.dataset.armed!=='1'){t.dataset.armed='1';t.textContent='Tap again to clear the taps';return;}t.dataset.armed='';t.textContent='Start the sync over';
-    const r=ytRec();if(r){r.m=[];r.off=0;ytSave();}if(follow.on&&follow.yt)followStop(true);YT_.loop=null;clearInterval(YT_.loopTimer);ytStatus();render();}
+  else if(t.dataset.ytkey)ytMoveKey(t.dataset.ytkey);
+  else if(t.id==='ytReset'){const r=ytRec();if(r){r.m=[];r.off=0;r.done=false;ytSave();}EAR.locked=false;EAR.prev=null;EAR.tr=0;if(follow.on&&follow.yt)followStop(true);
+    YT_.loop=null;clearInterval(YT_.loopTimer);if(ytPlaying())earStart();ytStatus();render();}
   else if(t.dataset.ytrate)ytRate(+t.dataset.ytrate);
   else if(t.dataset.ytnudge){const r=ytRec();if(!r)return;r.off=+((r.off||0)+(+t.dataset.ytnudge)).toFixed(3);ytSave();follow.lastBeat=-2;follow.lastIdx='';
-    const el=document.getElementById('ytStat');if(el)el.textContent=r.off?`Chords moved ${Math.abs(Math.round(r.off*1000))} ms ${r.off>0?'earlier':'later'}.`:'Chords back where you tapped them.';}});
-document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='ytUrl'&&e.key==='Enter'){e.preventDefault();ytLoadUrl();return;}
-  if((e.key==='t'||e.key==='T')&&YT_.open&&state.view==='song'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!typingIn(e.target)){e.preventDefault();if(!e.repeat)ytTap();}},true);
-document.addEventListener('paste',e=>{if(e.target&&e.target.id==='ytUrl')setTimeout(ytLoadUrl,0);});
+    const el=document.getElementById('ytStat');if(el)el.textContent=r.off?`Chords moved ${Math.abs(Math.round(r.off*1000))} ms ${r.off>0?'earlier':'later'}.`:'Chords back where the app put them.';}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target&&e.target.id==='ytUrl'){e.preventDefault();ytLoadText(e.target.value);}else if(e.target&&e.target.id==='ytQ'){e.preventDefault();ytSearch(e.target.value);}},true);
+/* a YouTube link pasted or dropped anywhere in the panel is used straight away */
+document.addEventListener('paste',e=>{if(!YT_.open||state.view!=='song')return;const t=(e.clipboardData&&e.clipboardData.getData('text'))||'';
+  if(e.target&&e.target.id==='ytQ')return;if(ytId(t)||/spotify\.com|music\.apple\.com/i.test(t)){e.preventDefault();e.stopImmediatePropagation();ytLoadText(t);}},true);
+{const p=document.getElementById('ytPanel');p.addEventListener('dragover',e=>{e.preventDefault();});
+  p.addEventListener('drop',e=>{const t=e.dataTransfer&&(e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text'));if(t&&ytId(t)){e.preventDefault();ytLoadText(t);}});}
+// tests open the page with ?debug to look inside
+if(/[?&]debug\b/.test(location.search))window.__yt={ytSeq,ytBeatAt,ytNow,ytRec,earTpl,EAR,bars:()=>ytSeq().map(e=>{const k=model.song[e.slots[0][0]];return {root:k.ti.rootPc,tones:k.color.tones.map(t=>t.s),beats:e.beats};}),bpm:()=>state.bpm};
+/* back from YouTube with a copied link: point at the Paste button */
+window.addEventListener('focus',()=>{if(!YT_.finding||!YT_.open)return;YT_.finding=false;const b=document.getElementById('ytPaste');if(b){b.classList.add('pulse');b.focus({preventScroll:true});ytPickNote('Copied the link on YouTube? Press Paste the link.');}});
 
 /* ---------- bass map: the band's bass line inside your box, on the neck as it plays ----------
    The band asks bassBox(ci) for the notes the chord's box can reach (a fret either side, so chromatic approach notes

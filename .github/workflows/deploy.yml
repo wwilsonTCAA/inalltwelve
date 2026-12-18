@@ -25,3 +25,4 @@ jobs:
             CLAUDE.md
             docs/**
             app/config.local.php
+            app/cache/**
