@@ -177,13 +177,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
 /* songs */
 .songtop .btn{flex:0 0 auto}
+#songView.drop{outline:2px dashed var(--accent);outline-offset:6px;border-radius:12px}
 #importText{width:100%;box-sizing:border-box;font:400 13px var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;resize:vertical}
 .importrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .songlist .grp{flex-basis:100%;margin-top:4px}
-.bar.multi{font-size:15px;line-height:1.25}
-.bar .bm{position:absolute;top:2px;right:5px;font:500 9.5px var(--f-mono);color:var(--muted);max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.bar.now .bm{color:var(--on-shape)}
 .bars.b3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bars.b3 .bar:nth-child(4n){box-shadow:none}.bars.b3 .bar:nth-child(3n){box-shadow:inset -2px 0 0 var(--ink)}
 .band{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;flex-basis:100%;border-top:1px solid var(--line);padding-top:12px}
 .mix{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .mix .ch{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-soft)}
@@ -212,17 +211,41 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .beats i.one.on{transform:scale(1.25)}
 .fstatus{font:500 13px var(--f-mono);color:var(--ink-soft);min-width:0;flex:1 1 220px}
 .fstatus b{color:var(--ink);font-weight:600}
-.section{display:flex;flex-direction:column;gap:6px}
+/* song chart: a lead sheet, not a grid. Bar lines only, chord names with their grip under them */
+.section{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .sechead{display:flex;gap:10px;align-items:baseline}
 .rmark{font:700 13px var(--f-body);border:1.5px solid var(--ink);border-radius:4px;padding:0 6px;line-height:1.5}
-.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:2px solid var(--ink);border-top:1px solid var(--line)}
-.bar{appearance:none;position:relative;text-align:left;border:0;border-right:1px solid var(--ink-soft);border-bottom:1px solid var(--line);background:var(--surface);color:var(--ink);padding:14px 8px 10px;min-height:58px;cursor:pointer;font:700 21px var(--f-display);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar:nth-child(4n){border-right:2px solid var(--ink)}
-.bar .bn{position:absolute;top:2px;left:5px;font:500 9.5px var(--f-mono);color:var(--muted)}
-.bar.rep{color:var(--muted);font-size:17px}
-.bar.sel{box-shadow:inset 0 0 0 2px var(--ink)}
-.bar.now{background:var(--accent);color:var(--on-shape)}
-.bar.now .bn{color:var(--on-shape)}
+.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:10px}
+.bar{appearance:none;position:relative;text-align:left;border:0;border-left:2px solid var(--ink);background:none;color:var(--ink);padding:16px 8px 6px 12px;min-height:72px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px;border-radius:0;transition:background .12s}
+.bar:nth-child(4n){box-shadow:inset -2px 0 0 var(--ink)}
+.bar.sstart{border-left:5px double var(--ink)}
+.bar.send,.bars .bar.send:nth-child(4n){box-shadow:inset -2px 0 0 var(--ink),inset -5px 0 0 var(--surface),inset -7px 0 0 var(--ink)}
+.bar .bn{position:absolute;top:1px;left:6px;font:500 9px var(--f-mono);color:var(--muted)}
+.bar .bm{position:absolute;top:1px;right:6px;font:500 9.5px var(--f-mono);color:var(--muted);max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar .chs{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.bar .chd{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1 1 0}
+.bar .cnm{font:800 22px/1 var(--f-display,var(--f-body));letter-spacing:-.01em;white-space:nowrap}
+.bar .cnm sup{font-size:.58em;font-weight:700;margin-left:0;vertical-align:.55em}
+.bar.multi .cnm{font-size:18px}
+.bar .cdg{width:100%;max-width:112px;height:auto;display:block}
+.bar.multi .cdg{max-width:84px}
+.bar .pct{font:800 30px/1 var(--f-body);color:var(--ink-soft);align-self:center;margin:auto 0;letter-spacing:-.06em}
+.bar.sel{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.bar.now{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.bar.now .cnm{color:var(--accent)}
+.cdg .fl{stroke:var(--line);stroke-width:1} .cdg .nut{stroke:var(--ink);stroke-width:3} .cdg .sl{stroke:var(--ink-soft)}
+.cdg .ff{fill:var(--ink);font:700 10px var(--f-mono);text-anchor:end;dominant-baseline:central}
+.cdg .mx{font-size:8px} .cdg .dt{font-size:6.2px} .cdg .ot{font-size:5.6px}
+.sgshapes{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.card .mshapes{justify-content:center;flex-wrap:wrap;gap:2px}
+.card .mshapes button{min-width:24px;height:24px;padding:0 4px;font-size:11px}
+.kit{position:relative;flex-basis:100%}
+.kit summary{display:inline-block}
+.kit summary{cursor:pointer;font:500 13px var(--f-body);color:var(--ink-soft);list-style:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.kit summary::-webkit-details-marker{display:none}
+.kit[open] summary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.kit .kitp{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}
+@media (max-width:600px){.bar{padding:15px 4px 4px 6px;min-height:60px}.bar .cnm{font-size:16px}.bar.multi .cnm{font-size:13px}.bar .chs{gap:3px}.bar .pct{font-size:22px}}
 @media (hover:hover) and (pointer:fine){.bar:hover{background:color-mix(in srgb, var(--ink) 6%, var(--surface))}.bar.now:hover{background:var(--accent)}}
 
 /* progression chart */
@@ -562,10 +585,10 @@ body{min-height:100dvh}
   </div>
 
   <div id="songView" class="prog" hidden>
-    <div class="songtop"><input type="search" id="songSearch" placeholder="Search songs by title, composer, key or chord (e.g. Eb7)" aria-label="Search songs"><button type="button" class="btn ghost" id="importOpen" aria-expanded="false" aria-controls="importPanel">Import from iReal Pro</button></div>
+    <div class="songtop"><input type="search" id="songSearch" placeholder="Search songs by title, composer, key or chord (e.g. Eb7)" aria-label="Search songs"><button type="button" class="btn" id="importPaste" title="Copy a song or playlist link in iReal Pro first">Paste from iReal Pro</button><button type="button" class="btn ghost" id="importOpen" aria-expanded="false" aria-controls="importPanel">More ways</button></div>
     <section class="panel" id="importPanel" hidden>
       <div class="panelhead"><h3>Import from iReal Pro</h3><button type="button" class="btn ghost" id="importClose">Close</button></div>
-      <p class="songnote">In iReal Pro, share a song or a whole playlist and choose <b>Copy link</b> or <b>Share as HTML</b>. Paste the link below, or open the HTML file. Songs are saved on this device under My songs.</p>
+      <p class="songnote">In iReal Pro, share a song or a whole playlist and copy its link. Then press <b>Paste from iReal Pro</b>, or just press ⌘V (Ctrl+V) anywhere on this tab. You can also drop an iReal Pro HTML export onto this page, open it below, or paste links into the box. Songs are saved on this device under My songs.</p>
       <textarea id="importText" rows="3" placeholder="Paste irealb:// links here" aria-label="iReal Pro links"></textarea>
       <div class="importrow"><button type="button" class="btn" id="importGo">Import</button><label class="btn ghost" for="importFile">Open a file…</label><input type="file" id="importFile" accept=".html,.htm,.txt,text/html,text/plain" hidden><span class="status" id="importNote" aria-live="polite"></span></div>
     </section>
@@ -596,7 +619,7 @@ body{min-height:100dvh}
 </dialog>
 
 <script src="ireal.js?v=1"></script>
-<script src="band.js?v=1"></script>
+<script src="band.js?v=2"></script>
 <script>
 (function(){
 /* ---------- music theory ---------- */
@@ -1098,13 +1121,13 @@ function playChart(){
 
 /* ---------- state ---------- */
 const SKEY='caged-chord-map-v2', LKEY='caged-chord-map-progs';
-let state={tone:'jazz',vol:0.8,mbox:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:true,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:0.85,piano:0.6},mute:{}},
+let state={tone:'jazz',vol:0.8,mbox:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:true,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
   choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band'])if(s[k]!==undefined)state[k]=s[k];}
+  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox'])if(s[k]!==undefined)state[k]=s[k];}
   else{const o=JSON.parse(localStorage.getItem('caged-chord-map-v1')||'null');if(o&&o.key){state.key=o.key;state.labels=o.labels||state.labels;state.ghost=!!o.ghost;}}
 }catch(e){}
-state.band=Object.assign({on:true,groove:{},mix:{},mute:{}},state.band&&typeof state.band==='object'?state.band:{});state.band.mix=Object.assign({drums:0.8,bass:0.85,piano:0.6},state.band.mix);state.band.groove=state.band.groove||{};state.band.mute=state.band.mute||{};
+state.band=Object.assign({on:true,groove:{},mix:{},mute:{}},state.band&&typeof state.band==='object'?state.band:{});state.band.mix=Object.assign({drums:0.8,bass:1,piano:0.8},state.band.mix);state.band.kit=Object.assign({kick:1,snare:1,hat:0.7,ride:0.55,crash:0.45},state.band.kit);if(!state.sbox||typeof state.sbox!=='object')state.sbox={};state.band.groove=state.band.groove||{};state.band.mute=state.band.mute||{};
 if(!MODE_NAME[state.mode])state.mode='major';
 try{if(!localStorage.getItem(SKEY)&&innerWidth<600)state.wholeScale=false;}catch(e){}
 if(!state.mbox||typeof state.mbox!=='object')state.mbox={};if(!['jazz','nylon','synth'].includes(state.tone))state.tone='jazz';if(!(state.vol>=0&&state.vol<=1))state.vol=0.8;if(!state.lvo||typeof state.lvo!=='object')state.lvo={};
@@ -1115,7 +1138,7 @@ if(!KEYS[state.mode].includes(state.key))state.key=KEYS[state.mode][pcOf(state.k
 if(!state.choice||typeof state.choice!=='object'||Array.isArray(state.choice))state.choice={major:{},minor:{}};
 state.choice.major=state.choice.major||{};state.choice.minor=state.choice.minor||{};state.choice.blues=state.choice.blues||{};
 if(!state.prog||!Array.isArray(state.prog.chords))state.prog={id:null,name:'',chords:[]};
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band}));}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox}));}catch(e){}};
 
 function ctx(){
   const key=state.key,mode=state.mode,tonic=pcOf(key);
@@ -1214,7 +1237,7 @@ function targetDots(c,k,cx,sy,rr,FN){
   return g;
 }
 function drawNeck(c,K,svgId,mini){
-  const MINI=!!mini;K=K||focusCard();
+  const MINI=!!mini;K=K||focusCard();if(!MINI&&K&&K.cc&&K.cc!==c)c=K.cc;
   /* With the whole-neck scale off, the neck zooms in on the selected box (plus any grip that reaches outside it): wider frets, bigger dots */
   const TG=!MINI&&!!state.targets&&!!K;
   const cur=c.cur,LK=K,LS=!!(LK&&LK.lesson),Z=MINI||(!TG&&!(state.scaleOn&&state.wholeScale));
@@ -1341,6 +1364,22 @@ function diagram(c,v,ti,rowStart,rows,name,box){
   });
   return `<svg class="dg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)}: ${v.fr.map(f=>f<0?'x':f).join(' ')}">${g}</svg>`;
 }
+/* small grip for the song chart: four or more frets, the first fret's number beside it, dots colored and labeled like the map */
+function chartDg(c,k){
+  if(!k||!k.v)return '';
+  const cc=k.cc||c,fr=k.v.fr,pl=fr.filter(f=>f>0),hi=pl.length?Math.max(...pl):1,lo=pl.length?Math.min(...pl):1;
+  const start=hi<=4?1:lo,rows=Math.max(4,hi-start+1);
+  const L=22,SP=13,TOP=14,FH=14,W=L+SP*5+8,H=TOP+rows*FH+3;let g='';
+  for(let r=0;r<=rows;r++){const y=TOP+r*FH;g+=`<line class="${r===0&&start===1?'nut':'fl'}" x1="${L}" x2="${L+SP*5}" y1="${y}" y2="${y}"/>`;}
+  for(let s=0;s<6;s++)g+=`<line class="sl" x1="${L+s*SP}" x2="${L+s*SP}" y1="${TOP}" y2="${TOP+rows*FH}" style="stroke-width:${(1.3-s*0.12).toFixed(2)}"/>`;
+  if(start>1)g+=`<text class="ff" x="${L-9}" y="${TOP+FH/2}">${start}</text>`;
+  fr.forEach((f,s)=>{const x=L+s*SP;
+    if(f<0){g+=`<text class="mx" x="${x}" y="${TOP-7}">\u00d7</text>`;return;}
+    const info=k.ti.map.get((TUNING[s]+f)%12);if(!info)return;const lab=labelFor(cc,info),kk='k-'+info.kind;
+    if(f===0){g+=`<circle class="oc ${kk}" cx="${x}" cy="${TOP-7}" r="5"/><text class="ot ${kk}" x="${x}" y="${TOP-7}">${lab}</text>`;return;}
+    const y=TOP+(f-start+0.5)*FH;g+=`<circle class="dc ${kk}" cx="${x}" cy="${y}" r="5.9"/><text class="dt" x="${x}" y="${y}">${lab}</text>`;});
+  return `<svg class="dg cdg" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
+}
 function cardHtml(c,k,id,focusAttr,colAttr,rows,extraFoot){
   const {ch,color,ti,vs,v}=k;
   const opts=COLORS[ch.q].map(o=>`<option value="${o.id}"${o.id===color.id?' selected':''}>${pretty(ti.root)}${o.name||''}${o.name?'':' ('+QDESC[ch.q]+')'}</option>`).join('');
@@ -1384,7 +1423,8 @@ function render(){
   model.box=c.funcs.map((fn,i)=>cardModel(c,{deg:fn.deg,acc:fn.acc,q:fn.q,sec:null},colorOf(fn.q,fnChoice(c,fn)),'f'+i));
   model.prog=state.prog.chords.map((ch,i)=>cardModel(c,ch,colorOf(ch.q,ch.color),'p'+i));
   const song=curSong();
-  model.song=song?song.chords.map((ch,i)=>cardModel(c,ch,colorOf(ch.q,songColor(song,i)),'s'+i)):[];
+  const sb=(song&&state.sbox[song.id])||{};
+  model.song=song?song.chords.map((ch,i)=>{const bx=c.pos.find(p=>p.id===sb[i]);const cc=bx&&bx.id!==c.cur.id?Object.assign({},c,{cur:bx}):c;const k=cardModel(cc,ch,colorOf(ch.q,songColor(song,i)),'s'+i);k.cc=cc;return k;}):[];
   model.lesson=lessonModel(c);
   if(state.focus.t==='l'&&!model.lesson[state.focus.i])state.focus={t:'l',i:lIdx(0)};
   if(state.focus.t==='s'&&!model.song[state.focus.i])state.focus={t:'f',i:0};
@@ -1575,11 +1615,14 @@ function renderSong(c){
   const inKey=c.key===song.key&&c.mode===song.mode;
   const form=song.forms.find(f=>f.id===state.form)||song.forms[0];
   const barText=bar=>barSlots(bar).map(([ci,bt,nc])=>nc?'N.C.':names[ci]).join(' ');
+  const nameHtml=ci=>{const ch=song.chords[ci];const col=colorOf(ch.q,songColor(song,ci));return `${esc(pretty(rootName(c,ch)))}${col.name?`<sup>${esc(col.name)}</sup>`:''}`;};
+  const chordHtml=([ci,bt,nc])=>nc?`<span class="chd"><span class="cnm">N.C.</span></span>`:`<span class="chd"><span class="cnm">${nameHtml(ci)}</span>${chartDg(c,model.song[ci])}</span>`;
   const three=song.time&&song.time[0]===3;
   const secs=song.sections.map(sec=>{
     const cells=sec.bars.map((bar,b)=>{const prev=b>0?sec.bars[b-1]:null;const txt=barText(bar);const rep=prev!=null&&barText(prev)===txt&&!(sec.meta&&sec.meta[b]);
       const multi=barSlots(bar).length>1;const id=sec.id+':'+b;const sel=state.selBar===id;const bm=sec.meta&&sec.meta[b];
-      return `<button type="button" class="bar${rep?' rep':''}${multi?' multi':''}${sel?' sel':''}" id="bar-${sec.id}-${b}" data-bar="${id}" aria-label="Bar ${sec.start+b}: ${esc(txt)}"><span class="bn">${sec.start+b}</span>${bm?`<span class="bm">${esc(bm)}</span>`:''}${rep?'%':esc(txt)}</button>`;}).join('');
+      const edge=(b===0?' sstart':'')+(b===sec.bars.length-1&&(sec===song.sections[song.sections.length-1]||/\}/.test(bm||''))?' send':'');
+      return `<button type="button" class="bar${rep?' rep':''}${multi?' multi':''}${sel?' sel':''}${edge}" id="bar-${sec.id}-${b}" data-bar="${id}" aria-label="Bar ${sec.start+b}: ${esc(txt)}"><span class="bn">${sec.start+b}</span>${bm?`<span class="bm">${esc(bm)}</span>`:''}${rep?'<span class="pct" aria-hidden="true">%</span>':`<span class="chs">${barSlots(bar).map(chordHtml).join('')}</span>`}</button>`;}).join('');
     const inForm=form.sections.includes(sec.id);
     return `<div class="section" style="${inForm?'':'opacity:.45'}"><div class="sechead">${sec.mark?`<span class="rmark">${esc(sec.mark)}</span>`:''}<span class="songmeta">${esc(sec.label)}${inForm?'':' \u00b7 not in the '+esc(form.name.toLowerCase())}</span></div><div class="bars${three?' b3':''}">${cells}</div></div>`;}).join('');
   const groove=BAND.grooveOf(song);const bs=state.band;
@@ -1599,12 +1642,16 @@ function renderSong(c){
       <div class="band">
         <label class="check" for="bandOn"><input type="checkbox" id="bandOn"${bs.on?' checked':''}> Backing band</label>
         <div class="ctl"><span class="lbl">Groove${song.style?` \u00b7 chart says ${esc(song.style)}`:''}</span><div class="seg" id="grooves">${BAND.GROOVES.map(g=>`<button type="button" data-groove="${g.id}" aria-pressed="${g.id===groove}">${esc(g.name)}</button>`).join('')}</div></div>
-        <div class="mix" role="group" aria-label="Band mix">${[['drums','Drums'],['bass','Bass'],['piano','Piano']].map(([k,n])=>`<span class="ch">${n}<input type="range" min="0" max="1" step="0.05" value="${bs.mix[k]}" data-mix="${k}" aria-label="${n} volume"><button type="button" data-mute="${k}" aria-pressed="${!!bs.mute[k]}">Mute</button></span>`).join('')}</div>
+        <div class="mix" role="group" aria-label="Band mix">${[['drums','Drums'],['bass','Bass'],['piano','Piano']].map(([k,n])=>`<span class="ch">${n}<input type="range" min="0" max="1.5" step="0.05" value="${bs.mix[k]}" data-mix="${k}" aria-label="${n} volume"><button type="button" data-mute="${k}" aria-pressed="${!!bs.mute[k]}">Mute</button></span>`).join('')}
+          <details class="kit"${kitOpen?' open':''}><summary>Drum kit \u25be</summary><div class="kitp">${[['kick','Kick'],['snare','Snare'],['hat','Hi-hat'],['ride','Ride'],['crash','Crash']].map(([k,n])=>`<span class="ch">${n}<input type="range" min="0" max="1.5" step="0.05" value="${bs.kit[k]}" data-kit="${k}" aria-label="${n} volume"></span>`).join('')}</div></details></div>
       </div>
     </div>
     ${secs}`;
-  const sr=rowsFor(c,model.song);
-  document.getElementById('sgrid').innerHTML=model.song.map((k,i)=>cardHtml(c,k,'card-s'+i,'s:'+i,'s:'+i,sr)).join('');
+  const sr=rowsFor(c,model.song.filter(k=>!k.cc||k.cc===c));
+  const shapeRow=(k,i)=>`<div class="mshapes" role="group" aria-label="Shape for ${esc(k.name)}">${c.pos.map(p=>`<button type="button" data-sbox="${i}:${p.id}" aria-pressed="${p.id===k.cc.cur.id}" style="--k:var(--sh${p.id})" title="${p.label} shape, frets ${p.lo}\u2013${p.hi}">${p.label}</button>`).join('')}</div>`;
+  document.getElementById('sgrid').innerHTML=model.song.map((k,i)=>{const cc=k.cc||c;return cardHtml(cc,k,'card-s'+i,'s:'+i,'s:'+i,cc===c?sr:rowsFor(cc,[k])).replace('<div class="chips">',shapeRow(k,i)+'<div class="chips">');}).join('');
+  const own=Object.keys(state.sbox[song.id]||{}).length;
+  document.getElementById('scl').innerHTML=`Chords in this song. Pick each chord's type, voicing and shape; the chart shows the grip you pick.${own?' <button type="button" class="btn ghost" data-sboxreset="1" style="padding:3px 9px;font-size:12px;margin-left:6px">Put every chord back in the '+esc(c.cur.label)+' shape</button>':''}`;
   if(follow.on)paintFollow(true);
 }
 
@@ -1795,6 +1842,8 @@ function act(d,b){
     state.selBar=d.bar;document.querySelectorAll('.bar.sel').forEach(el=>el.classList.remove('sel'));const el=document.getElementById(`bar-${sid}-${b}`);if(el)el.classList.add('sel');
     setFocus('s',ch);const k=cardAt('s',ch);if(k&&k.v)strum(k.v.fr);}
   else if(d.form){state.form=d.form;if(follow.on){followStart();}else render();}
+  else if(d.sbox){const sg=curSong();if(!sg)return;const [i,id]=d.sbox.split(':');const m=state.sbox[sg.id]=state.sbox[sg.id]||{};if(id===C_.cur.id)delete m[i];else m[i]=id;state.alt['s'+i]=0;state.focus={t:'s',i:+i};save();render();const k=cardAt('s',+i);if(k&&k.v&&!follow.on)strum(k.v.fr);}
+  else if(d.sboxreset){const sg=curSong();if(sg){delete state.sbox[sg.id];save();render();}}
   else if(d.groove){const sg=curSong();if(sg){state.band.groove[sg.id]=d.groove;save();document.querySelectorAll('#grooves button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.groove===d.groove));}}
   else if(d.mute){state.band.mute[d.mute]=!state.band.mute[d.mute];b.setAttribute('aria-pressed',!!state.band.mute[d.mute]);BAND.applyMix();save();}
   else if(d.delsong){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to remove';return;}
@@ -1884,7 +1933,8 @@ document.getElementById('vol').addEventListener('input',e=>{state.vol=Math.max(0
 /* start fetching the chosen guitar on the first tap anywhere, so it's ready by the first strum */
 addEventListener('pointerdown',()=>{if(SAMPLES[state.tone])loadTone(state.tone);},{once:true,capture:true});
 document.getElementById('songSearch').addEventListener('input',e=>{state.songQ=e.target.value;renderSong(C_);});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.mix){state.band.mix[t.dataset.mix]=Math.max(0,Math.min(1,+t.value||0));BAND.applyMix();save();}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.mix){state.band.mix[t.dataset.mix]=Math.max(0,Math.min(1.5,+t.value||0));BAND.applyMix();save();}else if(t.dataset&&t.dataset.kit){state.band.kit[t.dataset.kit]=Math.max(0,Math.min(1.5,+t.value||0));save();}});
+let kitOpen=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('kit'))kitOpen=e.target.open;},true);
 /* iReal Pro import */
 function importOpen(open){const pn=document.getElementById('importPanel'),bt=document.getElementById('importOpen');pn.hidden=!open;bt.setAttribute('aria-expanded',open);if(open)document.getElementById('importText').focus();}
 function runImport(text){
@@ -1900,6 +1950,25 @@ function runImport(text){
   const sg=r.songs[0];state.song=sg.id;state.form='full';state.bpm=sg.bpm||state.bpm;state.key=sg.key;state.mode=sg.mode;state.selBar=null;resetAlt();state.focus={t:'s',i:0};save();render();
 }
 document.getElementById('importOpen').addEventListener('click',()=>importOpen(document.getElementById('importPanel').hidden));
+/* one-step imports: a paste button, ⌘V anywhere on the Songs tab, or dropping an HTML export on the page */
+const hasIreal=t=>/irealb(?:ook)?:\/\//.test(t||'');
+document.getElementById('importPaste').addEventListener('click',async()=>{
+  let t='';try{t=await navigator.clipboard.readText();}catch(e){}
+  if(hasIreal(t)){importOpen(true);runImport(t);return;}
+  importOpen(true);document.getElementById('importNote').textContent=t?'The clipboard doesn\u2019t hold an iReal Pro link. In iReal Pro, share a song or playlist and copy its link, then try again.':'Paste the link into the box below (\u2318V or Ctrl+V), then press Import.';
+});
+document.addEventListener('paste',e=>{
+  if(state.view!=='song')return;const tg=e.target;if(tg&&(tg.id==='importText'))return;
+  const t=(e.clipboardData&&e.clipboardData.getData('text'))||'';if(!hasIreal(t))return;
+  e.preventDefault();importOpen(true);runImport(t);
+});
+const sv=document.getElementById('songView');
+sv.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].some(x=>x==='Files'||x==='text/plain'||x==='text/uri-list')){e.preventDefault();sv.classList.add('drop');}});
+sv.addEventListener('dragleave',e=>{if(e.target===sv)sv.classList.remove('drop');});
+sv.addEventListener('drop',e=>{sv.classList.remove('drop');const dt=e.dataTransfer;if(!dt)return;
+  const f=dt.files&&dt.files[0];
+  if(f){e.preventDefault();const rd=new FileReader();rd.onload=()=>{importOpen(true);runImport(String(rd.result||''));};rd.readAsText(f);return;}
+  const t=dt.getData('text/plain')||dt.getData('text/uri-list');if(hasIreal(t)){e.preventDefault();importOpen(true);runImport(t);}});
 document.getElementById('importClose').addEventListener('click',()=>importOpen(false));
 document.getElementById('importGo').addEventListener('click',()=>runImport(document.getElementById('importText').value));
 

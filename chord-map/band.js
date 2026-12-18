@@ -32,13 +32,13 @@ function ensureBus(){
   if(bus)return;
   bus=E.AC().createGain();bus.gain.value=0.9;
   // a gentle limiter so a loud bar never clips
-  try{const lim=E.AC().createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=0.003;lim.release.value=0.15;bus.connect(lim).connect(E.AC().destination);}catch(e){bus.connect(E.AC().destination);}
+  try{const lim=E.AC().createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=0.003;lim.release.value=0.15;bus.connect(lim).connect(E.AC().destination);}catch(e){bus.connect(E.AC().destination);}
   let rev=null;try{rev=E.AC().createConvolver();rev.buffer=makeIR(1.6);const wet=E.AC().createGain();wet.gain.value=0.22;rev.connect(wet).connect(bus);}catch(e){rev=null;}
   for(const k of ['drums','bass','piano']){const g=E.AC().createGain();g.connect(bus);inst[k]={g};
     if(rev&&k!=='bass'){const s=E.AC().createGain();s.gain.value=k==='piano'?0.5:0.25;g.connect(s).connect(rev);}}
   applyMix();
 }
-function mixState(){const b=E.state().band||(E.state().band={});b.mix=Object.assign({drums:0.8,bass:0.85,piano:0.6},b.mix||{});b.mute=b.mute||{};return b;}
+function mixState(){const b=E.state().band||(E.state().band={});b.mix=Object.assign({drums:0.8,bass:1,piano:0.8},b.mix||{});b.mute=b.mute||{};return b;}
 function applyMix(){if(!bus)return;const b=mixState();for(const k in inst)inst[k].g.gain.setTargetAtTime(b.mute[k]?0:b.mix[k],E.AC().currentTime,0.03);}
 
 /* ---------- voices ---------- */
@@ -52,16 +52,19 @@ function play(buf,dest,t,gain,dur,rate){
   live.add(s);s.onended=()=>live.delete(s);
 }
 const rr={};
+/* drum-kit mixer groups */
+const KIT_GROUP={kick:'kick',snare:'snare',side:'snare',brush:'snare',hat:'hat',chik:'hat',hatopen:'hat',ride:'ride',bell:'ride',rideb:'ride',crash:'crash'};
 function drum(p,t,vel){
   const L=bank.drums&&bank.drums[p];if(!L)return;
   const li=Math.min(L.length-1,Math.max(0,Math.round(vel*(L.length-1)+(Math.random()-0.5)*0.4)));
   const layer=L[li];const k=p+li;rr[k]=((rr[k]||0)+1)%layer.length;
-  play(layer[rr[k]],inst.drums.g,t,0.25+0.75*vel,0);
+  const kit=(E.state().band&&E.state().band.kit)||{};const grp=KIT_GROUP[p]||p;
+  play(layer[rr[k]],inst.drums.g,t,(0.25+0.75*vel)*(kit[grp]!=null?kit[grp]:1),0);
 }
 function pitched(k,midi,t,vel,dur){
   const m=bank[k];if(!m)return;let n=midi,rate=1;
   if(!m.has(n)){const keys=[...m.keys()];const near=keys.reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a);rate=Math.pow(2,(n-near)/12);n=near;}
-  play(m.get(n),inst[k].g,t,(k==='piano'?0.38:0.75)*(0.35+0.65*vel),dur,rate);
+  play(m.get(n),inst[k].g,t,(k==='piano'?0.6:1.1)*(0.35+0.65*vel),dur,rate);
 }
 
 /* ---------- harmony helpers ---------- */
