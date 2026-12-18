@@ -386,6 +386,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .progbar input[type=text]{flex:1 1 220px;min-width:0;font:600 20px var(--f-display);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
 .progbar .acts{display:flex;flex-wrap:wrap;gap:8px}
 .status{font-size:12.5px;color:var(--muted);min-height:1.4em}
+.sitefoot{order:999;border-top:1px solid var(--line);margin-top:28px;padding:20px 0 4px;color:var(--muted);font-size:14px}.sitefoot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .sitelinks .status{margin:0;font-size:13.5px;color:var(--ink-soft)}.sitelinks a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .status.err{color:var(--borrow)}
 .empty{border:1.5px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
@@ -1159,6 +1160,8 @@ body[data-boxless] .stagebar .tabs{display:none}
   </div>
 
   </div>
+  <footer class="sitefoot">© <span id="footYear">2026</span> In All Twelve · <a href="/contact.php">Contact</a> · <a href="/privacy.php">Privacy</a></footer>
+  <script>document.getElementById('footYear').textContent=new Date().getFullYear()</script>
 </main>
 
 <dialog class="help" id="helpDlg" aria-labelledby="helpTitle">
