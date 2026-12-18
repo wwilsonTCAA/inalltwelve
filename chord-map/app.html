@@ -689,6 +689,10 @@ body.fbdrag,body.fbdrag *{cursor:grabbing!important;user-select:none;-webkit-use
 body[data-fb="below"] .stage{order:3}
 body[data-fb="below"] .workcard{order:2}
 @media (prefers-reduced-motion:reduce){.lifted,.holding{scale:none;transition:none}}
+/* the row chord matching the chart or song chord being played or picked */
+.seg.fns .fnb.echo{background:var(--accent);color:var(--surface);box-shadow:inset 0 -3px 0 color-mix(in srgb, var(--surface) 55%, transparent)}
+.seg.fns .fnb.echo .fn-nm{opacity:.9}
+@media (prefers-reduced-motion:no-preference){.seg.fns .fnb{transition:background .12s,color .12s}}
 /* section switch: Map (fretboard + chords in this shape), Custom charts, Songs. A bottom tab bar on phones */
 .modenav{display:flex;gap:4px;align-self:flex-start;padding:4px;border:1px solid var(--line);border-radius:calc(var(--radius-card) - 2px);background:var(--surface)}
 .modenav button{appearance:none;border:0;border-radius:8px;background:none;color:var(--ink-soft);font:600 15px var(--f-body);padding:9px 18px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
@@ -1902,11 +1906,12 @@ function keyNotice(){const c=ctx(),n=outCount(c),kl=pretty(state.key)+' '+MODE_N
 function restoreProgKey(){const p=state.prog;if(p.chords.length&&KEYS[p.mode]&&KEYS[p.mode].includes(p.key)&&(p.key!==state.key||p.mode!==state.mode)){state.key=p.key;state.mode=p.mode;state.alt={};setStatus(`Back in ${pretty(p.key)} ${MODE_NAME[p.mode]}, the key this progression was built in. Songs use their own key.`);return true;}return false;}
 /* the fretboard card sits above or below the chart (Custom charts) or song (Songs): drag its handle, or tap it to swap. Kept per section on this device. */
 const FBKEY='iat-fbpos';let FBPOS={};try{FBPOS=JSON.parse(localStorage.getItem(FBKEY)||'{}')||{};}catch(e){FBPOS={};}
-const fbBelow=()=>state.view!=='box'&&FBPOS[state.view]==='below';
+/* the section's own card (chart or song) is on top by default; 'above' means the person put the fretboard back on top */
+const fbBelow=()=>state.view!=='box'&&FBPOS[state.view]!=='above';
 function fbApply(){const b=fbBelow(),sb=scBelow();document.body.dataset.fb=b?'below':'above';document.body.dataset.sc=sb?'below':'above';{const h3=document.getElementById('chordsMove'),h4=document.getElementById('chartMove');if(h3)h3.setAttribute('aria-label',sb?'Move the chords above the chart':'Move the chords below the chart');if(h4)h4.setAttribute('aria-label',sb?'Move the chart below the chords':'Move the chart above the chords');}const h=document.getElementById('stageMove'),h2=document.getElementById('workMove'),w=state.view==='song'?'song':'chart';if(h)h.setAttribute('aria-label',b?`Move the fretboard above the ${w}`:`Move the fretboard below the ${w}`);if(h2)h2.setAttribute('aria-label',b?`Move the ${w} below the fretboard`:`Move the ${w} above the fretboard`);}
 const scBelow=()=>FBPOS.songChords==='below';
 function scSet(below){if(below)FBPOS.songChords='below';else delete FBPOS.songChords;try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
-function fbSet(below){if(state.view==='box')return;if(below)FBPOS[state.view]='below';else delete FBPOS[state.view];try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
+function fbSet(below){if(state.view==='box')return;FBPOS[state.view]=below?'below':'above';try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
 /* swap two stacked blocks by dragging either one: cfg.pair() gives them in page order when not swapped, cfg.below() says if they are swapped */
 function makeSwap(cfg){
   const cards=cfg.pair,fbBelow=cfg.below,fbSet=cfg.set;
@@ -1999,6 +2004,7 @@ function render(){
     const n=k.vs.list.length;
     const picks=n>1?k.vs.list.map((_,j)=>`<button type="button" data-valt="f:${i}:${j}" aria-pressed="${j===k.alt}" aria-label="${NUMW[i]} chord option ${NUMW[j]||j+1}" title="${esc(k.name)}, voicing ${j+1} of ${n}">${j+1}</button>`).join(''):`<span class="one">${n?'1 voicing':'none'}</span>`;
     return `<div class="fncol"><button type="button" class="fnb" data-focus="f:${i}" aria-pressed="${state.focus.t==='f'&&i===state.focus.i}" aria-label="${NUMW[i]} chord" title="Show ${esc(rnText(k.ch,k.color,c.mode))} (${esc(k.name)}) on the neck"><span class="fn-rn">${rnHtml(k.ch,k.color,c.mode)}</span><span class="fn-nm">${esc(k.name)}</span></button><div class="vpick" role="group" aria-label="Voicings for ${esc(k.name)}">${picks}</div></div>`;}).join('');
+  rowEcho();
   drawNecks(c);
 
   const invN=model.box.filter(k=>k.vs.fallback===1).length,outN=model.box.filter(k=>k.vs.fallback>=2).length;
@@ -2662,11 +2668,15 @@ function bandNote(m,t,vel,dur,dest,tone){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.5*vel,t+0.004);g.gain.setValueAtTime(0.5*vel,t+dur);g.gain.setTargetAtTime(0,t+dur,0.05);
   src.connect(g).connect(dest);src.start(t);src.stop(t+dur+0.4);
 }
+/* light up the key's chord row (above the neck) for the chord picked or playing in a chart or song: same scale degree, any chord type */
+function rowEcho(){const f=state.focus;let j=-1;
+  if(f.t==='p'||f.t==='s'){const k=cardAt(f.t,f.i);if(k&&k.ch&&!k.ch.sec)j=model.box.findIndex(b=>b.ch.deg===k.ch.deg&&(b.ch.acc||0)===(k.ch.acc||0));}
+  document.querySelectorAll('#fns .fnb').forEach(b=>b.classList.toggle('echo',!state.lesson&&b.dataset.focus==='f:'+j));}
 function setFocus(t,i){
   state.focus={t,i};
   document.querySelectorAll('.card.focus,.rb-slot.focus').forEach(el=>el.classList.remove('focus'));
   const el=document.getElementById('card-'+t+i);if(el)el.classList.add('focus');
-  document.querySelectorAll('#fns .fnb').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.focus===t+':'+i)));
+  document.querySelectorAll('#fns .fnb').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.focus===t+':'+i)));rowEcho();
   drawNecks(C_);
 }
 function playSeq(t,list,gap){
