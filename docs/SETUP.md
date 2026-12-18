@@ -51,9 +51,10 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 
 Every login is a **teacher** or a **student** login, chosen at sign-up. Admins are the emails in `admin_emails` in the settings file. Since Dec 18, 2026 (`docs/INSTRUCTOR-PLAN.md`, "Logins and approval"):
 
-- A new account starts **waiting for approval**. It can log in, but its account page says it's waiting and the chord map sends it back there. Each admin gets an email per sign-up.
+- A new account starts **waiting for approval**. It can log in, but its account page says it's waiting (and, with `LOGIN_REQUIRED` on, the chord map sends it back there). Each admin gets an email per sign-up.
 - An admin approves or declines it on `/admin/accounts.php`, which also switches a login between teacher and student. Approving emails the person.
-- The chord map needs an **approved** login. Once Stripe is configured, students also need an `active` or `trialing` membership; teachers and admins don't (teachers are free).
+- **For now the chord map is open to everyone** (Will, Dec 18): `LOGIN_REQUIRED` in `app/config.php` is `false`. Set it to `true` to turn on the rule below.
+- With `LOGIN_REQUIRED` on, the chord map needs an **approved** login. Once Stripe is configured, students also need an `active` or `trialing` membership; teachers and admins don't (teachers are free).
 - Accounts made before this change were kept approved, as students.
 - `'chord_map_free' => true` in the settings file opens the chord map to everyone without a login. Leave it `false`.
 - The `users` columns `display_name`, `role`, `status`, `status_at` and `status_by` are added by the site itself the first time they're needed (`account_columns()` in `app/bootstrap.php`); nothing to run in phpMyAdmin.

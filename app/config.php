@@ -19,4 +19,7 @@ define('ADMIN_EMAILS', array_values((array)($C['admin_emails'] ?? [])));
 define('STRIPE_READY', str_starts_with(STRIPE_SECRET_KEY, 'sk_') && str_starts_with(STRIPE_PRICE_ID, 'price_'));
 // true: anyone can use the chord map without logging in (an escape hatch).
 // false (normal): an approved teacher or student login is needed; see can_use_tools() in bootstrap.php.
-define('CHORD_MAP_FREE', (bool)($C['chord_map_free'] ?? false));
+// Will (Dec 18): keep the site open for now. Set to true to make the chord map need an approved login.
+// Sign-up and approval work either way.
+define('LOGIN_REQUIRED', false);
+define('CHORD_MAP_FREE', (bool)($C['chord_map_free'] ?? false) || !LOGIN_REQUIRED);
