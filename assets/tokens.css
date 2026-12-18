@@ -1,7 +1,7 @@
 /* In All Twelve design tokens. The one source of truth for colors and type.
    See docs/STYLE-GUIDE.md. Light theme = "Lead sheet", dark theme = "Night session".
    Palette, type and shapes follow Will's reference design file (Dec 18, 2026):
-   graphite neutrals, one brand blue, teal and amber as accents, Inter Tight + Inter.
+   graphite neutrals, one brand blue, teal and amber as accents. Font: Manrope (Will kept it, Dec 18).
    Light is the default. <html data-theme="dark"> switches to dark; assets/theme.js sets it from the visitor's choice. */
 :root{
   /* Lead sheet (light) */
@@ -29,8 +29,8 @@
   --on-shape:#FFFFFF;
   --neck:#3A2921; --fret:#CBC3B3; --inlay:#EAE3D3;
   --shC:#3664AE; --shA:#C0571F; --shG:#358745; --shE:#8545AD; --shD:#A3861A;
-  --f-display:'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --f-body:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-display:'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-body:'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-mono:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --radius:10px; --radius-card:14px; --radius-sm:6px;
   color-scheme:light;
