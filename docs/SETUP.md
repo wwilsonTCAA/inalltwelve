@@ -64,4 +64,5 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 3. **Email.** Password-reset mail is sent with PHP `mail()` from `no-reply@inalltwelve.com`. Test that it arrives, and consider creating that mailbox in Bluehost so replies don't bounce.
 4. **Design guide and redesign.** Will wants a new style guide; the current look is a placeholder. That work happens in its own thread.
 5. **Mobile app version.** An app alongside the website, sharing the same accounts and membership (Stripe).
-6. **Bass guitar tools** (later).
+6. **Lesson plans.** A "Lesson plan" section near the settings in the chord map. A teacher adds lesson plans that can hold anything: chords to learn, songs to play, notes and more. At first Claude adds them on Will's request; later a teacher admin panel will let the teacher add them directly.
+7. **Bass guitar tools** (later).
