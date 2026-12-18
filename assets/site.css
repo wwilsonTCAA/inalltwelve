@@ -4,8 +4,8 @@ a{color:inherit}
 .wrap{max-width:1600px;margin:0 auto;padding:0 12px}
 @media (min-width:900px){.wrap{padding:0 24px}}
 nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 19px var(--f-display);letter-spacing:-.02em}
-.brand i{width:30px;height:30px;border-radius:7px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:800 18px/1 var(--f-display);letter-spacing:-.04em}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 19px var(--f-display);letter-spacing:-.02em}
+.brand i{width:30px;height:30px;border-radius:7px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:700 18px/1 var(--f-display);letter-spacing:-.04em}
 .navlinks{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:center;font-weight:500;font-size:15px}
 .navlinks a{text-decoration:none;color:var(--ink-soft)}
 .navlinks a.btn{color:var(--on-accent)}
@@ -16,8 +16,8 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-h
 button.link{appearance:none;background:none;border:0;padding:0;font:500 15px var(--f-body);color:var(--ink-soft);cursor:pointer}
 form.inline{display:inline}
 main.narrow{max-width:520px;margin:40px auto 0}
-h1{font:800 clamp(30px,5vw,42px)/1.1 var(--f-display);letter-spacing:-.025em;margin:0 0 18px}
-h2{font:800 24px var(--f-display);letter-spacing:-.015em;margin:0 0 6px}
+h1{font:700 clamp(30px,5vw,42px)/1.1 var(--f-display);letter-spacing:-.025em;margin:0 0 18px}
+h2{font:700 24px var(--f-display);letter-spacing:-.015em;margin:0 0 6px}
 .form{display:flex;flex-direction:column;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:24px}
 .form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
 .form input{font:400 16px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px}

@@ -6,9 +6,9 @@ The code source of truth is `assets/tokens.css`. The homepage, the account pages
 
 ## Feel
 
-Warm and inviting, easy on the eyes, and obvious what to do next.
+Clean, calm and easy on the eyes, and obvious what to do next.
 
-- The warmth comes from the colors of guitar woods and finishes. No stock photos of guitars.
+- Quiet graphite surfaces let the diagrams carry the color. The warm touch is the rosewood fretboard. No stock photos of guitars.
 - Every screen has one main action, shown as the one filled accent button. Everything else is a quiet outline button or a link.
 - Plain, friendly words. Headlines are in sentence case, never in all capitals. Small labels are sentence case too.
 
@@ -16,63 +16,70 @@ Warm and inviting, easy on the eyes, and obvious what to do next.
 
 | Theme | When | Feel |
 |---|---|---|
-| **Lead sheet** (light) | Default in light mode | Maple paper and rosewood ink |
-| **Night session** (dark) | Follows the device's dark mode | Deep midnight blue, warm cream text, honey highlights, a rosewood fretboard. Easy on the eyes |
+| **Lead sheet** (light) | Default in light mode | Soft light gray page, white cards, near-black text, brand-blue buttons |
+| **Night session** (dark) | Follows the device's dark mode | Graphite page and cards, white text, white buttons with brand-blue text. Easy on the eyes |
 
 `<html data-theme="light">` or `data-theme="dark"` forces a theme. A theme switch for members is still to build; it should save the choice and set that attribute.
 
 ## Colors
 
-| Token | Role | Lead sheet | Night session |
+Since Dec 18, 2026 the palette follows the reference design file Will supplied: graphite neutrals, one brand blue, teal and amber as accents. The other organization's own brand colors (its red) are not used.
+
+| Token | Role | Lead sheet (light) | Night session (dark) |
 |---|---|---|---|
-| `--bg` | Page background | `#F7F1E7` Maple paper | `#11161E` Midnight |
-| `--surface` | Cards, panels | `#FFFCF6` | `#19202A` Night |
-| `--ink` | Main text | `#2A1E17` Rosewood ink | `#F1EADF` Maple cream |
-| `--ink-soft` | Body copy, secondary text | `#66564A` | `#B9BEC6` |
-| `--muted` | Captions, labels | `#6F5F52` | `#9AA1AB` |
-| `--line` | Borders, dividers | `#E2D5C2` | `#2E3744` |
-| `--accent` | Main button, logo tile, highlights | `#11161E` Midnight | `#FFFFFF` White |
-| `--on-accent` | Text on the accent | `#FFFFFF` | `#11161E` |
-| `--root` | Root notes on diagrams only | `#A9501F` Tobacco | `#E8A94A` Honey |
-| `--on-root` | Text on a root dot | `#FFFFFF` | `#1E1408` |
-| `--second` | Chord tones, success | `#2E6B5A` Deep seafoam | `#8DCBB0` Seafoam |
+| `--bg` | Page background | `#F5F5F7` | `#1D1D1F` |
+| `--surface` | Cards, panels | `#FFFFFF` | `#26262A` |
+| `--surface-2` | Raised or pressed areas | `#E8E8EA` | `#2F2F34` |
+| `--ink` | Main text | `#1D1D1F` | `#FFFFFF` |
+| `--ink-soft` | Body copy, secondary text | `#4A4A52` | `#C4C4CC` |
+| `--muted` | Captions, labels | `#5E636A` | `#9A9AA6` |
+| `--line` | Borders, dividers | `#D9D9DD` | `#3A3A3F` |
+| `--brand` | Brand blue | `#2E3092` | `#2E3092` |
+| `--accent` | Main button, logo tile, highlights | `#2E3092` brand blue | `#FFFFFF` white |
+| `--on-accent` | Text on the accent | `#FFFFFF` | `#2E3092` |
+| `--link` | Inline links | `#3F4FD6` | `#A3A8F5` |
+| `--root` | Root notes on diagrams only | `#A9501F` | `#D1A545` amber |
+| `--on-root` | Text on a root dot | `#FFFFFF` | `#1D1D1F` |
+| `--second` | Chord tones, success | `#3E7A63` teal | `#7FAF9A` teal |
 | `--err` | Errors | `#B1335A` | `#EC7D9C` |
 | `--neck` | The fretboard | `#3A2921` | `#2B1E18` |
 
 Rules:
 
-- Use the accent for one thing per area, usually the main action. In the dark theme it is plain white with midnight text; in the light theme it is midnight with white text. No amber in the interface: it read as too close to other Claude designs (Will, Dec 18).
-- Root notes always use `--root` (honey or tobacco), the one warm color left, so they stand out on the neck. Other chord tones use `--second`. This is the same on the site and in the app.
-- The five CAGED shapes keep their own colors (`--shC`, `--shA`, `--shG`, `--shE`, `--shD`), because players learn to read them. They may be retuned later to sit better with the warm palette.
-- Text must meet 4.5:1 contrast on its background. All pairs above do.
+- Use the accent for one thing per area, usually the main action. Light theme: brand blue with white text. Dark theme: white with brand-blue text. No amber in the interface (Will, Dec 18): amber appears only on root notes.
+- Root notes always use `--root`, so they stand out on the neck. Other chord tones use `--second`. This is the same on the site and in the app.
+- The fretboard stays rosewood brown in both themes. It is In All Twelve's own touch.
+- The five CAGED shapes keep their own colors (`--shC`, `--shA`, `--shG`, `--shE`, `--shD`), because players learn to read them.
+- Text must meet 4.5:1 contrast on its background. All pairs above do. The reference file's `#6F747B` gray fails on the light background, so labels use `#5E636A` there.
 
 ## Type
 
-- **Manrope** for everything: headings, body, buttons. Loaded from Google Fonts at weights 400 to 800.
+- **Inter Tight** for headings, the logo and the 12 tile, weight 700 (800 for the tile).
+- **Inter** for body text, buttons and labels, weights 400 to 700.
 - **JetBrains Mono** only for small numbers that must line up: fret numbers, key labels.
 - **Oswald** only inside the chord map's real-book style chart.
 
 | Use | Size | Weight | Letter spacing |
 |---|---|---|---|
-| Page headline (h1) | 36 to 64px, fluid | 800 | -0.03em |
-| Section headline (h2) | 26 to 38px | 800 | -0.025em |
-| Card title (h3) | 19px | 800 | -0.01em |
+| Page headline (h1) | 36 to 72px, fluid | 700 | -0.035em |
+| Section headline (h2) | 26 to 38px | 700 | -0.025em |
+| Card title (h3) | 19px | 700 | -0.01em |
 | Body | 16 to 19px, line height 1.55 | 400 | normal |
-| Label, eyebrow | 12.5 to 14px | 700 | 0.01 to 0.02em |
+| Label, eyebrow | 12.5 to 14px | 700 | 0.01 to 0.02em, sentence case |
 | Button | 15 to 16px | 700 | normal |
 
-A hand-written look for chord names (Kalam) was tried on the canvas. It is optional and not used on the site yet.
+No all-caps anywhere, including eyebrows and badges, even where the reference file uses uppercase.
 
 ## The 12 tile (tab icon)
 
-- A rounded square with "12" in Manrope ExtraBold, as large as fits: the digits fill about 70% of the tile's width, with even space on each side, and sit optically centered.
-- Files: `favicon.svg` (midnight tile with white 12, which flips to a white tile with midnight 12 when the browser is in dark mode), `favicon-32.png`, `apple-touch-icon.png`. Every page links all three.
-- In the header, the tile uses `--accent` and `--on-accent`, so it is white with midnight text in the dark theme.
+- A rounded square with "12" in Inter Tight ExtraBold, as large as fits: the digits fill about 70% of the tile's width, with even space on each side, and sit optically centered.
+- Files: `favicon.svg` (brand-blue tile with a white 12, which flips to a white tile with a brand-blue 12 when the browser is in dark mode), `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png`. Every page links them.
+- In the header, the tile uses `--accent` and `--on-accent`.
 
 ## Shapes and spacing
 
-- Buttons: 12px corners, at least 44px tall (48px for the main call to action), 22px side padding.
-- Cards and panels: 16px corners, 1px `--line` border, `--surface` fill. No drop shadows.
+- Buttons: 10px corners, at least 44px tall (48px for the main call to action), 22px side padding.
+- Cards and panels: 14px corners, 1px `--line` border, `--surface` fill. No drop shadows.
 - Spacing steps: 4, 8, 12, 16, 20, 24, 32, 40, 56px.
 - Touch targets are at least 44px on every screen, web and app.
 
@@ -119,3 +126,4 @@ The app uses these same tokens, fonts and diagram rules. On the phone:
 
 - Dec 18, 2026: Night session background changed from rosewood brown to midnight blue, because the brown didn't read well on the chord map (Will). The fretboard stays rosewood.
 - Dec 18, 2026: the amber accent became white (dark theme) and midnight (light theme). Amber stays only for root notes, as `--root`. The 12 tab icon is now on every page.
+- Dec 18, 2026: palette, fonts and corner sizes now follow Will's reference design file: graphite neutrals, brand blue `#2E3092`, teal and amber accents, Inter Tight and Inter instead of Manrope.
