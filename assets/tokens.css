@@ -1,66 +1,75 @@
 /* In All Twelve design tokens. The one source of truth for colors and type.
    See docs/STYLE-GUIDE.md. Light theme = "Lead sheet", dark theme = "Night session".
+   Palette, type and shapes follow Will's reference design file (Dec 18, 2026):
+   graphite neutrals, one brand blue, teal and amber as accents, Inter Tight + Inter.
    The dark theme follows the device setting; <html data-theme="light|dark"> forces one. */
 :root{
   /* Lead sheet (light) */
-  --bg:#F7F1E7;        /* Maple paper */
-  --surface:#FFFCF6;   /* Card */
-  --ink:#2A1E17;       /* Rosewood ink */
-  --ink-soft:#66564A;
-  --muted:#6F5F52;
-  --line:#E2D5C2;
-  --grid:#B9A994;
-  --accent:#11161E;    /* Midnight: main buttons, logo tile, highlights */
+  --bg:#F5F5F7;
+  --surface:#FFFFFF;
+  --surface-2:#E8E8EA;
+  --ink:#1D1D1F;
+  --ink-soft:#4A4A52;
+  --muted:#5E636A;
+  --line:#D9D9DD;
+  --grid:#A9A9B0;
+  --brand:#2E3092;     /* Brand blue */
+  --accent:#2E3092;    /* Main buttons, logo tile, highlights */
   --on-accent:#FFFFFF;
-  --root:#A9501F;      /* Tobacco: root notes on diagrams only */
+  --link:#3F4FD6;
+  --root:#A9501F;      /* Root notes on diagrams only */
   --on-root:#FFFFFF;
-  --second:#2E6B5A;    /* Deep seafoam: chord tones, success */
-  --ext:#2E6B5A;
+  --second:#3E7A63;    /* Teal: chord tones, success */
+  --ext:#3E7A63;
   --color-note:#8EC3F0; /* Sky: color notes (9, 11, 13) on the neck, which stays dark in both themes */
   --borrow:#B1335A;
   --err:#B1335A;
-  --ok:#2E6B5A;
-  --dot-text:#FFFCF6;
+  --ok:#3E7A63;
+  --dot-text:#FFFFFF;
   --on-shape:#FFFFFF;
   --neck:#3A2921; --fret:#CBC3B3; --inlay:#EAE3D3;
   --shC:#3664AE; --shA:#C0571F; --shG:#358745; --shE:#8545AD; --shD:#A3861A;
-  --f-display:'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --f-body:'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-display:'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-body:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-mono:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --radius:12px; --radius-card:16px;
+  --radius:10px; --radius-card:14px; --radius-sm:6px;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     /* Night session (dark) */
-    --bg:#11161E;      /* Midnight */
-    --surface:#19202A; /* Night */
-    --ink:#F1EADF;     /* Maple cream */
-    --ink-soft:#B9BEC6;
-    --muted:#9AA1AB;
-    --line:#2E3744;
-    --grid:#4A5563;
-    --accent:#FFFFFF;  /* White: main buttons, logo tile, highlights */
-    --on-accent:#11161E;
-    --root:#E8A94A;    /* Honey: root notes on diagrams only */
-    --on-root:#1E1408;
-    --second:#8DCBB0;  /* Seafoam */
-    --ext:#8DCBB0;
+    --bg:#1D1D1F;
+    --surface:#26262A;
+    --surface-2:#2F2F34;
+    --ink:#FFFFFF;
+    --ink-soft:#C4C4CC;
+    --muted:#9A9AA6;
+    --line:#3A3A3F;
+    --grid:#55555C;
+    --brand:#2E3092;
+    --accent:#FFFFFF;  /* White buttons with brand-blue text */
+    --on-accent:#2E3092;
+    --link:#A3A8F5;
+    --root:#D1A545;    /* Amber: root notes on diagrams only */
+    --on-root:#1D1D1F;
+    --second:#7FAF9A;  /* Teal */
+    --ext:#7FAF9A;
     --color-note:#8EC3F0;
     --borrow:#EC7D9C;
     --err:#EC7D9C;
-    --ok:#8DCBB0;
-    --dot-text:#11161E;
-    --on-shape:#11161E;
+    --ok:#7FAF9A;
+    --dot-text:#1D1D1F;
+    --on-shape:#1D1D1F;
     --neck:#2B1E18; --fret:#A79F90; --inlay:#DDD5C4;
     --shC:#76A0E4; --shA:#F08D57; --shG:#6FC27E; --shE:#BB89DC; --shD:#DCBF52;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#11161E; --surface:#19202A; --ink:#F1EADF; --ink-soft:#B9BEC6; --muted:#9AA1AB; --line:#2E3744; --grid:#4A5563;
-  --accent:#FFFFFF; --on-accent:#11161E; --root:#E8A94A; --on-root:#1E1408; --second:#8DCBB0; --ext:#8DCBB0; --color-note:#8EC3F0; --borrow:#EC7D9C; --err:#EC7D9C; --ok:#8DCBB0;
-  --dot-text:#11161E; --on-shape:#11161E;
+  --bg:#1D1D1F; --surface:#26262A; --surface-2:#2F2F34; --ink:#FFFFFF; --ink-soft:#C4C4CC; --muted:#9A9AA6; --line:#3A3A3F; --grid:#55555C;
+  --brand:#2E3092; --accent:#FFFFFF; --on-accent:#2E3092; --link:#A3A8F5; --root:#D1A545; --on-root:#1D1D1F;
+  --second:#7FAF9A; --ext:#7FAF9A; --color-note:#8EC3F0; --borrow:#EC7D9C; --err:#EC7D9C; --ok:#7FAF9A;
+  --dot-text:#1D1D1F; --on-shape:#1D1D1F;
   --neck:#2B1E18; --fret:#A79F90; --inlay:#DDD5C4;
   --shC:#76A0E4; --shA:#F08D57; --shG:#6FC27E; --shE:#BB89DC; --shD:#DCBF52;
   color-scheme:dark;
