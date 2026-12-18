@@ -2779,6 +2779,9 @@ const PH_ERR={login:'Reading chart photos needs an approved account. <a href="/l
   refusal:'The reader couldn\u2019t read this photo. Try another photo.',
   max_tokens:'This chart is too long to read in one photo. Try one page at a time.',
   image:'That file isn\u2019t a photo the reader can use. Try a JPEG or PNG.',
+  key:'The chart reader\u2019s API key isn\u2019t working. The site owner needs to check it.',
+  credit:'The chart reader is out of credit. The site owner needs to top it up.',
+  server:'Something went wrong on the site while reading that photo.',
   reader:'The reader had trouble with that photo. Try again, or retake it with the whole chart in frame and good light.',
   net:'Couldn\u2019t reach the site. Check your connection and try again.'};
 /* one chord as the reader or the player wrote it -> iReal chord text (C^7, D-7, Bh7, Eo7, F/A, n, x) */
@@ -2834,10 +2837,10 @@ async function photoRead(file,strong){
   let j=null;
   try{const r=await fetch('/api/chart-photo.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({image:PHOTO.img.replace(/^data:[^,]*,/,''),type:'image/jpeg',strong:!!strong})});
-    j=await r.json().catch(()=>null);if(!j)j={ok:false,error:r.status===404?'off':'reader'};}
+    j=await r.json().catch(()=>null);if(!j)j={ok:false,error:r.status===404?'off':'reader',detail:'The site answered with code '+r.status+' and no JSON.'};}
   catch(e){j={ok:false,error:'net'};}
   PHOTO.busy=false;
-  if(!j.ok){photoPick(PH_ERR[j.error]||PH_ERR.reader);return;}
+  if(!j.ok){photoPick((PH_ERR[j.error]||PH_ERR.reader)+(j.detail?`<br><small class="muted">Details: ${esc(j.detail)}</small>`:''));return;}
   const c=j.chart;PHOTO.model=j.model||'';
   if(c.not_a_chart||!c.sections||!c.sections.length){photoPick('We couldn\u2019t find a chord chart in that photo. Try again with the whole chart in frame.');return;}
   PHOTO.chart=c;photoReview();
