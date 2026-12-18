@@ -129,7 +129,7 @@ function walk(c,ev,opts){
       const cands=pool.map(p=>nb(p,bassPrev+dir*3,28,52)).filter(m=>m!==bassPrev);
       cands.sort((a,b)=>Math.abs(a-(bassPrev+dir*3))-Math.abs(b-(bassPrev+dir*3)));
       const m=cands[0]!=null?cands[0]:bassPrev;bassPrev=m;
-      ev.push({t:i,k:'b',m,ci,nci:tgtCi,why:inf.tones.some(t=>t.pc===((m%12)+12)%12)?'ct':'step',v:0.6+Math.random()*0.15,d:(nxtBeat-i)*0.92});return;
+      ev.push({t:i,k:'b',m,ci,nci:tgtCi,why:((m%12)+12)%12===inf.root?'rootAgain':inf.tones.some(t=>t.pc===((m%12)+12)%12)?'ct':'step',v:0.6+Math.random()*0.15,d:(nxtBeat-i)*0.92});return;
     }
     const m=nb(pc,first?bassPrev-2:bassPrev,28,52);bassPrev=m;
     ev.push({t:i,k:'b',m,ci,nci:tgtCi,why,v:first?0.8:0.65+Math.random()*0.1,d:(nxtBeat-i)*0.92});
@@ -303,6 +303,8 @@ function genBar(n){
   if(E.strum)gtr(c,ev,groove);
   // the topline: notes that start inside this bar, in beats from the top of the chart
   if(song.melody)song.melody.forEach(x=>{if(x.b>=e.start-1e-6&&x.b<e.start+e.beats-1e-6)ev.push({t:x.b-e.start,k:'l',m:x.m,v:0.8,d:x.l});});
+  // the bar's whole bass line, handed over before it plays, so the page can show it as one steady strip
+  if(E.onBassBar){const bl=ev.filter(x=>x.k==='b'&&x.t<c.beats).sort((a,b)=>a.t-b.t);bl.forEach(x=>{x.bar=n;});E.onBassBar(n,bl,e);}
   ev.forEach(x=>{if(x.t>=c.beats)return;x.at=start+swingT(x.t,groove);B.queue.push(x);});
 }
 function pump(){
