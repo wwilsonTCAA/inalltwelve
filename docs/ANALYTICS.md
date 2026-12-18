@@ -1,11 +1,13 @@
-# Usage analytics (Google Analytics 4)
+# Usage analytics (Google Tag Manager + Google Analytics 4)
 
-What we measure, how it is wired, and the one-time setup in Google Analytics. Added Dec 18, 2026.
+What we measure, how it is wired, and the one-time setup in Tag Manager and Analytics. Added Dec 18, 2026. Will chose Tag Manager (container `GTM-55NTR43Q`) so tags can be changed without a deploy.
 
 ## How it is wired
 
 - `assets/analytics.js` loads on every page (homepage, fretboard map, account and admin pages), right after `theme.js`.
-- It is **off until `GA_ID`** at the top of that file holds the site's Measurement ID (`G-…`). The ID is public by design; it is not a secret.
+- It loads the Tag Manager container `GTM_ID` (`GTM-55NTR43Q`) at the top of that file; empty turns everything off. The ID is public by design.
+- Events go to the dataLayer as `{event: 'song_play', ev: {song_title: …}}`. `ev` is cleared before each event, so no parameter carries over to the next. `site_area`, `instrument` and `theme` are pushed once per page as top-level dataLayer values.
+- Nothing reaches Google Analytics until the container has a Google tag and a GA4 event tag (setup below). Consent mode defaults are set by the site before the container loads.
 - The fretboard map adds its own events in one block near the end of `chord-map/app.html` ("usage analytics"). That block only watches; it never changes what the app does.
 - Bump `?v=` on the `analytics.js` script tags (`index.html`, `chord-map/app.html`, `app/bootstrap.php`) when the file changes.
 
@@ -48,22 +50,26 @@ Every event also carries `site_area` (home, fretboard_map, account, …), `instr
 | `voice_command` with `ok` = no | a command wasn't understood (the words themselves go only to `/admin/voice.php`, as before) | |
 | `js_error` | a script error someone actually hit | `message`, `where` |
 
-## One-time setup in Google Analytics (Will)
+## One-time setup (Will, then Claude)
 
-1. Go to https://analytics.google.com and sign in with the Google account that should own the data.
-2. **Admin** (gear, bottom left) > **Create** > **Account**. Account name "In All Twelve". Leave the data-sharing boxes unticked. Accept the terms.
-3. Property name "In All Twelve", time zone and currency yours. Business details: Education, small. Objective: "Understand web and/or app traffic".
-4. Data collection: **Web**. Website URL `https://inalltwelve.com`, stream name "inalltwelve.com". Leave Enhanced measurement on.
-5. Copy the **Measurement ID** (starts with `G-`) and send it to Claude. Claude puts it in `GA_ID` and deploys.
-6. Admin > Data collection and modification > **Data retention**: set event data to **14 months** (the default is 2, which is too short to compare seasons).
-7. Admin > Data display > **Custom definitions** > Create custom dimension, scope **Event**, one for each parameter below (dimension name = parameter name). GA only reports a parameter after it is registered, and not backwards, so do this on day one. Claude can do this step in the Claude app's browser once you are signed in.
-   - `section`, `from`, `how`, `visited`
-   - `song_title`, `song_source`, `song_style`, `song_key`, `play_from`
-   - `control`, `place`, `action`, `value`, `panel`, `interactive`
-   - `ok`, `commands`, `step`
-   - `site_area`, `instrument`, `theme`
-   - Custom metrics (scope Event, unit Standard): `seconds`, `bpm`.
-8. Optional: Admin > Data display > Events, mark `song_play` as a **key event**, so reports show how many visits end up playing a tune.
+**Will, in Google Analytics** (https://analytics.google.com):
+
+1. **Admin** > **Create** > **Account** "In All Twelve" (data-sharing boxes unticked), property "In All Twelve", platform **Web**, URL `https://inalltwelve.com`. Leave Enhanced measurement on.
+2. Copy the stream's **Measurement ID** (`G-…`, Admin > Data streams > the stream).
+3. Admin > Data collection and modification > **Data retention**: event data **14 months**.
+
+**In Tag Manager** (https://tagmanager.google.com, container `GTM-55NTR43Q`; Claude can do this in the Claude app's browser once Will is signed in):
+
+4. **Variables** > New > Data Layer Variable, version 2, one per parameter: `ev.section`, `ev.from`, `ev.how`, `ev.visited`, `ev.song_title`, `ev.song_source`, `ev.song_style`, `ev.song_key`, `ev.play_from`, `ev.bpm`, `ev.control`, `ev.place`, `ev.action`, `ev.value`, `ev.panel`, `ev.interactive`, `ev.ok`, `ev.commands`, `ev.step`, `ev.seconds`, `ev.message`, `ev.where`, and top-level `site_area`, `instrument`, `theme`. Name each `dlv - <parameter>`.
+5. **Triggers** > New > Custom Event, event name (regex) `^(section_view|song_open|song_play|ui_click|panel_open|voice_command|voice_undo|import_songs|chart_photo|undo|redo|rage_click|quick_close|u_turn|js_error)$`, named "IA12 events".
+6. **Tags** > New > **Google tag** with the `G-…` ID, trigger Initialization - All Pages. Shared event settings: `site_area`, `instrument`, `theme` from their variables.
+7. **Tags** > New > **Google Analytics: GA4 Event**, Measurement ID the same `G-…`, event name `{{Event}}`, event parameters: each `ev.` variable from step 4 under its plain name (`song_title` = `{{dlv - song_title}}`, …). Trigger "IA12 events".
+8. **Preview** on https://inalltwelve.com to check the events, then **Submit** > Publish.
+
+**Back in Google Analytics:**
+
+9. Admin > Data display > **Custom definitions** > custom dimension, scope **Event**, one for each parameter name in step 4 except `bpm` and `seconds`, which are custom **metrics**. GA only reports a parameter after it is registered, and not backwards, so do this on day one.
+10. Optional: mark `song_play` as a **key event**.
 
 ## Answering the questions
 
@@ -73,7 +79,7 @@ In GA, **Explore** > Free form. Pick the event in a filter (`Event name` exactly
 - **Most popular songs**: `song_open` and `song_play` by `song_title`; filter `song_source` = songbook for our own tunes.
 - **How often features are used**: `ui_click` by `action` and `control`, split by `place`. Voice: `voice_command` by `how` and `ok`.
 - **GUI traps**: `rage_click` by `control` and `place`; `quick_close` by `panel`; `u_turn` by `section` and `visited`; `voice_undo` by `commands`; `js_error` by `message`. A control that tops the rage list, or a sheet that is mostly closed straight away, is the place to look.
-- **Watch it live**: Reports > Realtime, or Admin > DebugView after opening the site with the Google Analytics Debugger extension.
+- **Watch it live**: Reports > Realtime, or Tag Manager's Preview mode, which shows every dataLayer event as it happens.
 
 ## Still to decide
 

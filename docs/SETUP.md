@@ -13,7 +13,7 @@ The record of what runs where, as set up on Dec 17, 2026. No passwords or keys b
 | Temporary address | https://qyb.sib.mybluehost.me | cPanel "Main Domain"; still serves the site, not redirected |
 | Database | MySQL `qybsibmy_inalltwelve`, user `qybsibmy_wilsonadmin` | Tables: `users`, `password_resets`, `login_attempts`, `voice_misses` (created on first use) |
 | Payments | Stripe, **not set up yet** | Until it is, the chord map is free and Subscribe is hidden |
-| Analytics | Google Analytics 4, **ID not set yet** | `assets/analytics.js` on every page; off until `GA_ID` is filled in. Setup steps and events: `docs/ANALYTICS.md` |
+| Analytics | Google Tag Manager `GTM-55NTR43Q` → Google Analytics 4 (**GA4 tag not set up yet**) | `assets/analytics.js` on every page loads the container. Setup steps and events: `docs/ANALYTICS.md` |
 | Domains registered | inalltwelve.com, inall12.com at Bluehost | Both expire **Dec 17, 2028**, autorenew on |
 
 ## Deploys
@@ -76,7 +76,7 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 
 ### Will's to-do
 
-- **Create the Google Analytics property** and send Claude the Measurement ID (`G-…`). Steps: `docs/ANALYTICS.md`. Opening any `/admin/` page keeps that browser out of the numbers.
+- **Create the Google Analytics property** and send Claude the Measurement ID (`G-…`); Claude then sets up the GA4 tags in Tag Manager. Steps: `docs/ANALYTICS.md`. Opening any `/admin/` page keeps that browser out of the numbers.
 - **Check the first 50 songbook tunes.** They're live in the Songs tab as drafts (Dec 18). Play each one through and tell Claude what to fix; checked tunes get `checked` set in `chord-map/songbook.js`.
 
 ### Roadmap

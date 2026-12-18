@@ -1,5 +1,7 @@
-/* In All Twelve usage analytics: Google Analytics 4. Plan and Will's setup steps: docs/ANALYTICS.md.
-   Off until GA_ID below holds the site's Measurement ID (G-...). The ID is public by design, so it lives here.
+/* In All Twelve usage analytics: Google Tag Manager container GTM-55NTR43Q, which sends to Google Analytics 4.
+   Plan, events and the Tag Manager setup: docs/ANALYTICS.md. Empty GTM_ID turns it all off. The ID is public.
+   Events go to the dataLayer as {event:'song_play', ev:{...parameters}}; ev is cleared before each one so no
+   parameter carries over. Page-wide values (site_area, instrument, theme) are pushed once at load.
    Never sent: anything a person types or says (searches, voice words, chart text), emails, names, photos.
    Sent by itself on every page: page views, a ui_click for each button or link (its label, where it sits, and
    which action it runs), and "friction" events that point at GUI traps: rage_click (fast repeat taps on one
@@ -10,7 +12,7 @@
    Visitors in the EU, UK and Switzerland get cookieless measurement (consent mode, storage denied). */
 (function(){
   'use strict';
-  var GA_ID='';
+  var GTM_ID='GTM-55NTR43Q';
   var OPT='iat-no-analytics';
   var w=window,d=document,q=null;
   try{q=new URLSearchParams(location.search).get('analytics');}catch(e){}
@@ -19,7 +21,7 @@
   if(q==='on')ls(OPT,null);
   var privacy=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||w.doNotTrack==='1';
   var local=location.protocol==='file:'||/^(localhost|127\.|\[::1\])/.test(location.hostname);
-  var on=!!GA_ID&&!privacy&&!local&&ls(OPT)!=='1';
+  var on=!!GTM_ID&&!privacy&&!local&&ls(OPT)!=='1';
 
   function clip(s,n){s=String(s==null?'':s).replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'\u2026':s;}
   var api={on:on,track:function(){},set:function(){},clip:clip,describe:null};
@@ -40,14 +42,16 @@
   var area=path==='/'||path==='/index.html'?'home':/^\/chord-map\//.test(path)?'fretboard_map':clip(path.replace(/^\/|\.php$|\/$/g,'')||'home',40);
   var inst='';
   if(area==='fretboard_map'){var i='';try{i=new URLSearchParams(location.search).get('i')||'';}catch(e){}inst=i==='bass'||i==='piano'?i:'guitar';}
-  gtag('set',{site_area:area,instrument:inst||'(none)',theme:d.documentElement.dataset.theme||'light'});
-  gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+  gtag('set',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  w.dataLayer.push({site_area:area,instrument:inst||'(none)',theme:d.documentElement.dataset.theme||'light'});
 
-  var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
+  w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+  var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+encodeURIComponent(GTM_ID);
   (d.head||d.documentElement).appendChild(s);
 
-  api.track=function(name,p){var o={};p=p||{};for(var k in p)if(p[k]!==undefined&&p[k]!==null)o[k]=typeof p[k]==='string'?clip(p[k],100):p[k];gtag('event',name,o);};
-  api.set=function(p){gtag('set',p);};
+  api.track=function(name,p){var o={};p=p||{};for(var k in p)if(p[k]!==undefined&&p[k]!==null)o[k]=typeof p[k]==='string'?clip(p[k],100):p[k];
+    w.dataLayer.push({ev:null});w.dataLayer.push({event:name,ev:o});};
+  api.set=function(p){w.dataLayer.push(p);};
 
   /* ---------- what a control is and where it sits ---------- */
   function labelOf(el){
