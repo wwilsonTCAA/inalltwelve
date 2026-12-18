@@ -345,12 +345,20 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 /* sections on the chart */
 .rb-sec{display:flex;align-items:center;gap:6px;margin:6px 0 -4px}
 .rb-sec:first-child{margin-top:0}
-.rb-secname{font:600 clamp(15px,2.2vw,19px) 'Oswald','Arial Narrow',var(--f-body);color:#0c0c0c;background:#E8AE52;border:0;border-radius:6px;padding:3px 9px;min-width:0;max-width:60vw}
+.rb-secname{cursor:text;font:600 clamp(15px,2.2vw,19px) 'Oswald','Arial Narrow',var(--f-body);color:#0c0c0c;background:#E8AE52;border:0;border-radius:6px;padding:3px 9px;min-width:0;max-width:60vw}
 .rb-secname::placeholder{color:#5a4320}
 .rb-secname:focus{outline:2px solid #f3f1ea;outline-offset:2px}
 .rb-secx{appearance:none;border:0;background:none;color:#aaa;font:500 14px var(--f-body);cursor:pointer;padding:4px 6px;border-radius:6px}
 .rb-secx:hover{color:#f3f1ea}
 .rb-bar.gap{border:0!important;visibility:hidden}
+.rb-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.rb-slots{flex:1;display:flex;align-items:stretch;min-width:0}
+.rb-tl{position:relative;height:64px;margin:4px 0 6px;border-radius:4px;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(to right,rgba(243,241,234,.32) 1px,transparent 1px) 0 0/25% 100%,linear-gradient(to right,rgba(243,241,234,.12) 1px,transparent 1px) 0 0/calc(100% / var(--cells)) 100%,
+  linear-gradient(to bottom,rgba(243,241,234,.08) 1px,transparent 1px) 0 0/100% 12.5%,rgba(255,255,255,.04)}
+.rb-tn{position:absolute;height:12.5%;box-sizing:border-box;border-radius:2px;background:var(--dc);border:1px solid rgba(0,0,0,.35);pointer-events:none}
+.rb-tn.cut{border-top-left-radius:0;border-bottom-left-radius:0}
+.rb-secpen{color:#E8AE52;font-size:14px;margin-left:-2px;pointer-events:none}
 .rb-row .rb-bar:not(.gap):has(+ .rb-bar.gap){border-right:2px solid #f3f1ea}
 /* the band row on the Progression chart */
 .pband{gap:8px 14px}
@@ -358,7 +366,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .mix .inst{min-width:64px;text-align:left}
 .mix .inst[aria-pressed="false"]{text-decoration:line-through;opacity:.7}
 /* topline grid */
-.topline{--dg1:#D9534F;--dg2:#E8873A;--dg3:#D4AF37;--dg4:#4FA36B;--dg5:#2FA3B5;--dg6:#4F6FD0;--dg7:#9A5BC6}
+.topline,.rb{--dg1:#D9534F;--dg2:#E8873A;--dg3:#D4AF37;--dg4:#4FA36B;--dg5:#2FA3B5;--dg6:#4F6FD0;--dg7:#9A5BC6}
 .tlctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .tlctl .ctl{flex-direction:row;align-items:center;gap:8px}
 .tl{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
@@ -622,8 +630,8 @@ body{min-height:100dvh}
 
     <section class="panel topline" aria-labelledby="tlh">
       <div class="panelhead"><h3 id="tlh">Topline</h3>
-        <div class="tlctl"><div class="ctl"><span class="lbl" id="tlrl">Grid</span><div class="seg" id="tlres" role="group" aria-labelledby="tlrl"></div></div><button type="button" class="btn ghost" id="tlclear">Clear</button></div></div>
-      <p class="songnote" id="tlnote">Write a melody over the chart: tap a square to add a note on that scale degree and beat, drag right to hold it longer, tap a note to remove it. It plays with the band.</p>
+        <div class="tlctl"><div class="ctl"><span class="lbl" id="tlrl">Grid</span><div class="seg" id="tlres" role="group" aria-labelledby="tlrl"></div></div><label class="check" for="tlchart"><input type="checkbox" id="tlchart"> Show on the chart</label><button type="button" class="btn ghost" id="tlclear">Clear</button></div></div>
+      <p class="songnote" id="tlnote">Write a melody right on the chart (the strip above each bar's chords) or in this grid: tap a square to add a note on that scale degree and beat, drag right to hold it longer, tap a note to remove it. Rows run from 1 at the bottom up to the octave. It plays with the band.</p>
       <div id="tl"></div>
     </section>
 
@@ -675,7 +683,7 @@ body{min-height:100dvh}
     <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p></div>
     <div><h3>Import from iReal Pro</h3><p>Paste an iReal Pro song or playlist link (Share, then Copy link) or open an iReal Pro HTML export. Repeats, endings, D.C., D.S. and codas are written out for playback, and the songs are saved on this device under My songs. iReal Pro is a trademark of its owner; In All Twelve is not affiliated with it.</p></div>
     <div><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
-    <div><h3>Play a chart with a band</h3><p>Play chart runs the progression with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The Topline grid under the chart is for melodies: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression.</p></div>
+    <div><h3>Play a chart with a band</h3><p>Play chart runs the progression with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The topline goes right on the chart, in the strip above each bar's chords (switch it off with Show on the chart), and the Topline grid under the chart shows the same notes in one long row: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression.</p></div>
     <div><h3>Progressions</h3><p>Progressions are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved progressions follow you to every device.</p></div>
   </section>
 </dialog>
@@ -1147,6 +1155,14 @@ function rbDiagram(c,k){
     const y=TOP+(f-mn+0.5)*FH;g+=`<circle class="dc k-${info.kind}" cx="${x}" cy="${y}" r="6.3"/><text class="dt" x="${x}" y="${y}">${lab}</text>`;});
   return `<svg class="rb-dg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(k.name)}: ${v.fr.map(f=>f<0?'x':f).join(' ')}">${g}</svg>`;
 }
+/* the topline strip above a bar's chords: the same notes as the Topline grid, 8 rows (1 to the octave), beat positions in % */
+function barTopline(bi){
+  const B0=bi*4,mel=state.prog.melody||[],res=TL.res();
+  const notes=mel.filter(n=>n.b<B0+4-1e-6&&n.b+n.l>B0+1e-6).map(n=>{const r=TL.ROWS.findIndex(x=>x.d===n.d&&x.o===(n.o|0));if(r<0)return '';
+    const a=Math.max(n.b,B0),e=Math.min(n.b+n.l,B0+4);
+    return `<i class="rb-tn${n.b<B0?' cut':''}" style="left:${(a-B0)*25}%;width:${(e-a)*25}%;top:${r*12.5}%;--dc:var(--dg${n.d+1})"></i>`;}).join('');
+  return `<div class="rb-tl" data-tlbar="${bi}" style="--cells:${4*res}" aria-label="Topline for bar ${bi+1}: tap to add or remove a note">${notes}</div>`;
+}
 function chartHtml(c){
   const chords=state.prog.chords,L=chartLayout(chords),f=state.focus,secs=chartSecs(L);
   let ins=f.t==='p'&&chords[f.i]?L.start[f.i]+(chords[f.i].beats||4):L.pos;
@@ -1155,7 +1171,7 @@ function chartHtml(c){
   secs.forEach((sec,si)=>{
     const nx=secs[si+1];prevSingle=null;
     const n=nx?nx.bar-sec.bar:Math.max(4,Math.ceil((Math.max(L.pos,ins)-sec.bar*4+1)/16)*4);
-    if(sec.name!==null)rows+=`<div class="rb-sec"><input type="text" class="rb-secname" data-part="${sec.i}" value="${esc(sec.name)}" placeholder="Name this section" maxlength="40" aria-label="Section name" list="partNames" style="width:calc(${Math.max(4,sec.name.length)}*.62em + 26px)"><button type="button" class="rb-secx" data-unpart="${sec.i}" aria-label="Remove this section break" title="Remove this section break">✕</button></div>`;
+    if(sec.name!==null)rows+=`<div class="rb-sec"><input type="text" class="rb-secname" data-part="${sec.i}" value="${esc(sec.name)}" placeholder="Name this section" maxlength="40" aria-label="Section name (click to rename)" title="Click to rename this section" list="partNames" style="width:calc(${Math.max(4,sec.name.length)}*.62em + 26px)"><span class="rb-secpen" aria-hidden="true">✎</span><button type="button" class="rb-secx" data-unpart="${sec.i}" aria-label="Remove this section break" title="Remove this section break">✕</button></div>`;
     for(let r=0;r<Math.ceil(n/4);r++){
       let cells='';
       for(let cI=0;cI<4;cI++){
@@ -1163,8 +1179,7 @@ function chartHtml(c){
         if(r*4+cI>=n){cells+='<div class="rb-bar gap" aria-hidden="true"></div>';continue;}
         const bar=L.bars[bi],first=bi===0;
         const lastFilled=L.pos>0&&Math.ceil(L.pos/4)-1===bi;
-        let inner='',used=0;
-        if(first)inner+='<div class="rb-ts" aria-label="4/4 time"><span>4</span><span>4</span></div>';
+        let inner='',used=0;const ts=first?'<div class="rb-ts" aria-label="4/4 time"><span>4</span><span>4</span></div>':'';
         if(bar){
           const single=bar.slots.length===1&&bar.slots[0].beats===4&&!bar.slots[0].cont?chords[bar.slots[0].i]:null;
           const rep=single&&prevSingle&&sameChord(single,prevSingle);
@@ -1176,7 +1191,7 @@ function chartHtml(c){
           prevSingle=single;
         }else prevSingle=null;
         if(used<4){const at=bi*4+used===ins;inner+=`<div class="rb-slot rb-open" style="--b:${4-used}">${at?'<div class="rb-next" title="Next chord goes here">+</div>':''}</div>`;}
-        cells+=`<div class="rb-bar${first?' first':''}${lastFilled?' final':''}${!bar?' blank':''}">${inner}</div>`;
+        cells+=`<div class="rb-bar${first?' first':''}${lastFilled?' final':''}${!bar?' blank':''}">${ts}<div class="rb-body">${state.tlchart?barTopline(bi):''}<div class="rb-slots">${inner}</div></div></div>`;
       }
       rows+=`<div class="rb-row">${cells}</div>`;
     }
@@ -1226,7 +1241,7 @@ const SKEY='caged-chord-map-v2', LKEY='caged-chord-map-progs';
 let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:false,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
   choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','tlres'])if(s[k]!==undefined)state[k]=s[k];}
+  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','tlres','tlchart'])if(s[k]!==undefined)state[k]=s[k];}
   else{const o=JSON.parse(localStorage.getItem('caged-chord-map-v1')||'null');if(o&&o.key){state.key=o.key;state.labels=o.labels||state.labels;state.ghost=!!o.ghost;}}
 }catch(e){}
 state.band=Object.assign({on:true,groove:{},mix:{},mute:{}},state.band&&typeof state.band==='object'?state.band:{});state.band.mix=Object.assign({drums:0.8,bass:1,piano:0.8},state.band.mix);state.band.kit=Object.assign({kick:1,snare:1,hat:0.7,ride:0.55,crash:0.45},state.band.kit);if(!state.sbox||typeof state.sbox!=='object')state.sbox={};state.band.groove=state.band.groove||{};state.band.mute=state.band.mute||{};
@@ -1245,9 +1260,9 @@ if(!KEYS[state.mode].includes(state.key))state.key=KEYS[state.mode][pcOf(state.k
 if(!state.choice||typeof state.choice!=='object'||Array.isArray(state.choice))state.choice={major:{},minor:{}};
 state.choice.major=state.choice.major||{};state.choice.minor=state.choice.minor||{};state.choice.blues=state.choice.blues||{};
 if(!state.prog||!Array.isArray(state.prog.chords))state.prog={id:null,name:'',chords:[]};
-if(!Array.isArray(state.prog.melody))state.prog.melody=[];if(state.tlres!==1&&state.tlres!==2)state.tlres=2;
+if(!Array.isArray(state.prog.melody))state.prog.melody=[];if(state.tlres!==1&&state.tlres!==2)state.tlres=2;if(typeof state.tlchart!=='boolean')state.tlchart=true;
 state.band.mix=Object.assign({guitar:0.8,lead:1},state.band.mix);
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,tlres:state.tlres}));}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,tlres:state.tlres,tlchart:state.tlchart}));}catch(e){}};
 
 function ctx(){
   const key=state.key,mode=state.mode,tonic=pcOf(key);
@@ -1600,24 +1615,31 @@ function renderTopline(c){
     </div></div></div>`;
   const ns=el.querySelector('.tl-scroll');if(ns)ns.scrollLeft=left;
 }
-function tlCell(e){
-  const a=document.getElementById('tlArea');if(!a)return null;const r=a.getBoundingClientRect();
-  const res=TL.res(),cw=TL.BEAT/res,step=Math.floor((e.clientX-r.left)/cw),row=Math.floor((e.clientY-r.top)/TL.RH);
-  if(step<0||row<0||row>=TL.ROWS.length)return null;return {a,step,row,res,cw};
+function tlCell(e,a){
+  const r=a.getBoundingClientRect(),res=TL.res(),bar=a.dataset.tlbar;
+  if(bar!==undefined){// a strip above one bar in the chart: 4 beats across its width
+    const cw=r.width/(4*res),step=+bar*4*res+Math.floor((e.clientX-r.left)/cw),row=Math.floor((e.clientY-r.top)/(r.height/TL.ROWS.length));
+    if(row<0||row>=TL.ROWS.length)return null;return {a,step,row,res,cw,x0:r.left-+bar*4*res*cw,pct:true,bar:+bar};}
+  const cw=TL.BEAT/res,step=Math.floor((e.clientX-r.left)/cw),row=Math.floor((e.clientY-r.top)/TL.RH);
+  if(step<0||row<0||row>=TL.ROWS.length)return null;return {a,step,row,res,cw,x0:r.left};
 }
 document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest||!e.target.closest('#tlArea')||e.button>0)return;
-  const p=tlCell(e);if(!p)return;const R=TL.ROWS[p.row],b=p.step/p.res,mel=state.prog.melody||(state.prog.melody=[]);
+  const area=e.target.closest&&e.target.closest('#tlArea,.rb-tl');if(!area||e.button>0)return;
+  const p=tlCell(e,area);if(!p)return;const R=TL.ROWS[p.row],b=p.step/p.res,mel=state.prog.melody||(state.prog.melody=[]);
   const hit=mel.findIndex(n=>n.d===R.d&&(n.o|0)===R.o&&b>=n.b-1e-6&&b<n.b+n.l-1e-6);
   if(hit>=0){mel.splice(hit,1);save();renderTopline(C_);return;}
   const n={b,d:R.d,o:R.o,l:1/p.res};
-  const el=document.createElement('div');el.className='tl-n new';el.style.cssText=`left:${b*TL.BEAT}px;top:${p.row*TL.RH}px;width:${n.l*TL.BEAT}px;--dc:var(--dg${R.d+1})`;p.a.appendChild(el);
+  const el=document.createElement(p.pct?'i':'div');
+  if(p.pct){el.className='rb-tn new';el.style.cssText=`left:${(b-p.bar*4)*25}%;top:${p.row*12.5}%;width:${n.l*25}%;--dc:var(--dg${R.d+1})`;}
+  else{el.className='tl-n new';el.style.cssText=`left:${b*TL.BEAT}px;top:${p.row*TL.RH}px;width:${n.l*TL.BEAT}px;--dc:var(--dg${R.d+1})`;}
+  p.a.appendChild(el);
   TL.drag={n,el,p,x0:e.clientX};
   if(ensureAC())BAND.preview(melodyMidi(C_,n));
 });
 document.addEventListener('pointermove',e=>{const d=TL.drag;if(!d)return;
-  const step=Math.floor((e.clientX-d.p.a.getBoundingClientRect().left)/d.p.cw);
-  d.n.l=Math.max(1,step-d.p.step+1)/d.p.res;d.el.style.width=d.n.l*TL.BEAT+'px';});
+  const r=d.p.a.getBoundingClientRect(),x0=d.p.pct?r.left-d.p.bar*4*d.p.res*d.p.cw:r.left;
+  const step=Math.floor((e.clientX-x0)/d.p.cw);
+  d.n.l=Math.max(1,step-d.p.step+1)/d.p.res;d.el.style.width=d.p.pct?d.n.l*25+'%':d.n.l*TL.BEAT+'px';});
 document.addEventListener('pointerup',()=>{const d=TL.drag;if(!d)return;TL.drag=null;
   const mel=state.prog.melody;
   // a new note replaces any note it overlaps on the same row
@@ -1649,6 +1671,7 @@ function renderProg(c){
   if(secFocus!=null){const inp=document.querySelector(`.rb-secname[data-part="${secFocus}"]`);if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}}
   document.getElementById('pband').innerHTML=progBandHtml();
   seg(document.getElementById('tlres'),[{id:'1',name:'Beats'},{id:'2',name:'8th notes'}],String(TL.res()),'tlres');
+  document.getElementById('tlchart').checked=!!state.tlchart;
   const tc=document.getElementById('tlclear');tc.disabled=!(state.prog.melody||[]).length;tc.textContent=TL.clearArmed?'Tap again to clear':'Clear';
   renderTopline(c);
   if(chartOn()){
@@ -2172,6 +2195,7 @@ document.addEventListener('change',e=>{
   if(t.id==='anyRoot'){state.anyRoot=+t.value;render();return;}
   if(t.id==='anyQ'){state.anyQ=t.value;state.anyColor=COLORS[t.value][state.ptier==='triads'?0:1]?.id||COLORS[t.value][0].id;render();return;}
   if(t.id==='anyColor'){state.anyColor=t.value;render();return;}
+  if(t.id==='tlchart'){state.tlchart=t.checked;render();return;}
   if(t.id==='pclk'){state.click=t.checked;if(t.checked)ensureAC();save();return;}
   if(t.classList&&t.classList.contains('rb-secname')){render();return;}
   if(t.id==='pbpm'){const v=Math.round(+t.value);if(v>=40&&v<=260){state.bpm=v;followRetempo();save();}else t.value=state.bpm;return;}
