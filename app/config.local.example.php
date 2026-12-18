@@ -10,7 +10,8 @@ return [
   'stripe_webhook_secret' => 'whsec_...',
   'stripe_price_id' => 'price_...',
   'mail_from' => 'no-reply@inalltwelve.com',
+  // true lets anyone use the chord map without logging in; normally false
   'chord_map_free' => false,
-  // log-in emails that can open the admin pages, e.g. /admin/voice.php
+  // log-in emails that can open the admin pages and approve new logins (/admin/accounts.php)
   'admin_emails' => ['you@example.com'],
 ];

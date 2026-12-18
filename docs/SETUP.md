@@ -45,12 +45,18 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/app/`: shared PHP, config, and schema; blocked from the web
 - `/api/voice-miss.php`: stores commands the fretboard map missed (words only)
 - `/admin/voice.php`: the missed commands, for admins listed in `admin_emails`
+- `/admin/accounts.php`: approve or decline new logins and switch them between teacher and student, for admins
 
-## Who can use the chord map
+## Logins and who can use the chord map
 
-- Stripe not configured: everyone.
-- Stripe configured: only members whose subscription is `active` or `trialing`. Anyone else is sent to sign up or to their account page.
-- `'chord_map_free' => true` in the settings file opens it to everyone at any time.
+Every login is a **teacher** or a **student** login, chosen at sign-up. Admins are the emails in `admin_emails` in the settings file. Since Dec 18, 2026 (`docs/INSTRUCTOR-PLAN.md`, "Logins and approval"):
+
+- A new account starts **waiting for approval**. It can log in, but its account page says it's waiting and the chord map sends it back there. Each admin gets an email per sign-up.
+- An admin approves or declines it on `/admin/accounts.php`, which also switches a login between teacher and student. Approving emails the person.
+- The chord map needs an **approved** login. Once Stripe is configured, students also need an `active` or `trialing` membership; teachers and admins don't (teachers are free).
+- Accounts made before this change were kept approved, as students.
+- `'chord_map_free' => true` in the settings file opens the chord map to everyone without a login. Leave it `false`.
+- The `users` columns `display_name`, `role`, `status`, `status_at` and `status_by` are added by the site itself the first time they're needed (`account_columns()` in `app/bootstrap.php`); nothing to run in phpMyAdmin.
 
 ## Bluehost notes learned the hard way
 
