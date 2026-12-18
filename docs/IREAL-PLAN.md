@@ -1,6 +1,17 @@
 # iReal Pro import and playback: plan
 
-Status: plan only, nothing built yet. Written Dec 18, 2026. Roadmap item 7 in `docs/SETUP.md`.
+Written Dec 18, 2026. Roadmap item 7 in `docs/SETUP.md`.
+
+## Status (Dec 18, 2026)
+
+Built and live in the chord map's Songs view:
+
+- **Import** (`chord-map/ireal.js`): paste `irealb://` / `irealbook://` links or open an iReal HTML export. Songs and playlists are saved on the device (`localStorage`, key `iat-my-songs-v1`) under My songs. Repeats, endings, `x`/`r` repeats, D.C./D.S., codas, Fine, time signatures and several chords per bar are handled; tested against 226 real charts. Members only, because the whole chord map is.
+- **Band** (`chord-map/band.js`): drums, walking bass and piano comping generated from the chords, scheduled on the audio clock with a lookahead scheduler; the follow-along clock runs on the same clock. Grooves: Swing, Two-feel, Ballad, Jazz waltz, Bossa, Even 8ths, Funk, picked from the iReal style name and changeable per song. Per-instrument volume and mute. Works for built-in songs too.
+- **Sounds:** drums from Big Rusty Drums (Karoryfer, CC0) in `sounds/drums.json` (11 kit pieces, 2 to 3 velocity layers, 2 round robins); upright bass and piano from FluidR3 GM (CC BY 3.0) in `sounds/bass.json` and `sounds/piano.json`. Superior Drummer and Kontakt sounds are not used (their licenses forbid shipping them in an app).
+
+Next: more grooves (samba, Afro 12/8, gypsy, shuffle, country), Rhodes/organ/guitar comping, saving My songs to the member's account (MySQL), drum fills and endings, Web MIDI out.
+
 
 ## Goal
 

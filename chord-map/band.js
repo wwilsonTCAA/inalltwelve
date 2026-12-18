@@ -1,0 +1,279 @@
+/* In All Twelve: backing band.
+   Drums, walking bass and piano comping, generated live from the song's chords and scheduled on the
+   Web Audio clock a little ahead of time, so the sound and the neck stay together.
+   Sounds: drums from Big Rusty Drums by Karoryfer Samples (CC0); upright bass and piano from the
+   FluidR3 GM SoundFont by Frank Wen (CC BY 3.0), as rendered by Benjamin Gleitzman's midi-js-soundfonts.
+   The main script builds it with makeBand({...}), passing the audio context, state and helpers it needs. */
+window.makeBand=function(E){
+'use strict';
+const {ensureAC,makeIR,follow,curSong,songColor,colorOf,rootName,pcOf}=E;
+const KITS={drums:'sounds/drums.json',bass:'sounds/bass.json',piano:'sounds/piano.json'};
+const NAMES={C:0,Db:1,D:2,Eb:3,E:4,F:5,Gb:6,G:7,Ab:8,A:9,Bb:10,B:11};
+const bank={drums:null,bass:null,piano:null};let loading=null,failed=false;
+let bus=null,inst={};
+const GROOVES=[
+  {id:'swing',name:'Swing'},{id:'swing2',name:'Two-feel'},{id:'ballad',name:'Ballad'},{id:'waltz',name:'Jazz waltz'},
+  {id:'bossa',name:'Bossa'},{id:'even8',name:'Even 8ths'},{id:'funk',name:'Funk'}];
+const SWUNG={swing:1,swing2:1,ballad:1,waltz:1};
+
+function b64buf(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;}
+const decode=ab=>new Promise((res,rej)=>E.AC().decodeAudioData(ab,res,rej));
+function load(){
+  if(bank.drums&&bank.bass&&bank.piano)return Promise.resolve(true);
+  if(loading)return loading;if(!ensureAC())return Promise.resolve(false);
+  loading=Promise.all(Object.entries(KITS).map(async([k,url])=>{
+    const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);const j=await r.json();
+    if(k==='drums'){const m={};await Promise.all(Object.entries(j).map(async([key,b64])=>{const [p,l,rr]=key.split(':');const buf=await decode(b64buf(b64));((m[p]=m[p]||[])[+l]=m[p][+l]||[])[+rr]=buf;}));bank.drums=m;}
+    else{const m=new Map();await Promise.all(Object.entries(j).map(async([key,b64])=>{const mt=/^([A-G]b?)(\d)$/.exec(key);if(!mt)return;m.set((+mt[2]+1)*12+NAMES[mt[1]],await decode(b64buf(b64)));}));bank[k]=m;}
+  })).then(()=>true).catch(()=>{failed=true;return false;}).finally(()=>{loading=null;});
+  return loading;
+}
+function ensureBus(){
+  if(bus)return;
+  bus=E.AC().createGain();bus.gain.value=0.9;
+  // a gentle limiter so a loud bar never clips
+  try{const lim=E.AC().createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=0.003;lim.release.value=0.15;bus.connect(lim).connect(E.AC().destination);}catch(e){bus.connect(E.AC().destination);}
+  let rev=null;try{rev=E.AC().createConvolver();rev.buffer=makeIR(1.6);const wet=E.AC().createGain();wet.gain.value=0.22;rev.connect(wet).connect(bus);}catch(e){rev=null;}
+  for(const k of ['drums','bass','piano']){const g=E.AC().createGain();g.connect(bus);inst[k]={g};
+    if(rev&&k!=='bass'){const s=E.AC().createGain();s.gain.value=k==='piano'?0.5:0.25;g.connect(s).connect(rev);}}
+  applyMix();
+}
+function mixState(){const b=E.state().band||(E.state().band={});b.mix=Object.assign({drums:0.8,bass:0.85,piano:0.6},b.mix||{});b.mute=b.mute||{};return b;}
+function applyMix(){if(!bus)return;const b=mixState();for(const k in inst)inst[k].g.gain.setTargetAtTime(b.mute[k]?0:b.mix[k],E.AC().currentTime,0.03);}
+
+/* ---------- voices ---------- */
+const live=new Set();
+function play(buf,dest,t,gain,dur,rate){
+  const s=E.AC().createBufferSource();s.buffer=buf;if(rate&&rate!==1)s.playbackRate.value=rate;
+  const g=E.AC().createGain();g.gain.value=0;s.connect(g).connect(dest);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+0.004);
+  if(dur){const end=t+dur;g.gain.setValueAtTime(gain,end);g.gain.setTargetAtTime(0,end,0.05);s.start(t);s.stop(end+0.4);}
+  else{s.start(t);}
+  live.add(s);s.onended=()=>live.delete(s);
+}
+const rr={};
+function drum(p,t,vel){
+  const L=bank.drums&&bank.drums[p];if(!L)return;
+  const li=Math.min(L.length-1,Math.max(0,Math.round(vel*(L.length-1)+(Math.random()-0.5)*0.4)));
+  const layer=L[li];const k=p+li;rr[k]=((rr[k]||0)+1)%layer.length;
+  play(layer[rr[k]],inst.drums.g,t,0.25+0.75*vel,0);
+}
+function pitched(k,midi,t,vel,dur){
+  const m=bank[k];if(!m)return;let n=midi,rate=1;
+  if(!m.has(n)){const keys=[...m.keys()];const near=keys.reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a);rate=Math.pow(2,(n-near)/12);n=near;}
+  play(m.get(n),inst[k].g,t,(k==='piano'?0.38:0.75)*(0.35+0.65*vel),dur,rate);
+}
+
+/* ---------- harmony helpers ---------- */
+function chordInfo(song,ci){
+  const ch=song.chords[ci];const col=colorOf(ch.q,songColor(song,ci));
+  const root=pcOf(rootName(E.ctx(),ch));
+  const tones=col.tones.map(t=>({pc:(root+t.s)%12,d:t.d,req:t.req,s:t.s}));
+  return {root,tones,q:ch.q,third:tones.find(t=>t.d===3),fifth:tones.find(t=>t.d===5),seventh:tones.find(t=>t.d===7)};
+}
+const near=(pc,prev,lo,hi)=>{let best=null;for(let m=lo;m<=hi;m++)if(((m%12)+12)%12===pc&&(best===null||Math.abs(m-prev)<Math.abs(best-prev)))best=m;return best===null?lo+pc:best;};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function scalePcs(info){
+  // the chord's own notes plus diatonic passing tones from the key, for walking lines
+  const s=new Set(info.tones.map(t=>t.pc));
+  if(E.ctx()&&E.ctx().members)E.ctx().members.forEach(p=>s.add(p));
+  return [...s];
+}
+
+/* ---------- the band's memory between bars ---------- */
+let bassPrev=40,voicePrev=null;
+
+/* Bar context: beats, chord per beat, next chord, flags */
+function barCtx(entry,nextEntry,song,n){
+  const beats=entry.beats;const at=[];const rest=[];
+  // the chord sounding at each beat (a chord shorter than a beat counts on the beat it starts in)
+  for(let i=0;i<beats;i++){let t=0,pick=entry.slots[entry.slots.length-1];for(const sl of entry.slots){if(i<t+sl[1]-1e-9){pick=sl;break;}t+=sl[1];}at.push(pick[0]);rest.push(!!pick[2]);}
+  const infos={};const info=ci=>infos[ci]||(infos[ci]=chordInfo(song,ci));
+  const nextCi=nextEntry?nextEntry.slots[0][0]:at[0];
+  return {beats,at,rest,info,nextCi,n,secStart:entry.b===0,secEnd:!!entry.last};
+}
+
+/* ---------- grooves: each returns events {t (beats), k:'d'|'b'|'p', p|m|ns, v, d} ---------- */
+function walk(c,ev,opts){
+  const steps=opts&&opts.two?[0,2]:[...Array(c.beats).keys()];
+  steps.forEach((i,si)=>{
+    const ci=c.at[i];if(c.rest[i])return;const inf=c.info(ci);
+    const nxtBeat=si+1<steps.length?steps[si+1]:c.beats;
+    const tgtCi=nxtBeat<c.beats?c.at[nxtBeat]:c.nextCi;const tgt=c.info(tgtCi).root;
+    const changing=tgtCi!==ci||nxtBeat>=c.beats;
+    let pc;
+    const first=i===0||c.at[i-1]!==ci;
+    if(first)pc=inf.root;
+    else if(opts&&opts.two)pc=(inf.fifth||inf.tones[0]).pc;
+    else if(changing&&nxtBeat===i+1){
+      // approach the next root: half step above or below, or its fifth
+      pc=rnd([(tgt+1)%12,(tgt+11)%12,(tgt+11)%12,(tgt+7)%12]);
+    }else{
+      const pool=Math.random()<0.65?inf.tones.filter(t=>t.d!==1&&t.d<=7).map(t=>t.pc):scalePcs(inf);
+      const tgtM=near(tgt,bassPrev,28,52);const dir=Math.sign(tgtM-bassPrev)||rnd([1,-1]);
+      const cands=pool.map(p=>near(p,bassPrev+dir*3,28,52)).filter(m=>m!==bassPrev);
+      cands.sort((a,b)=>Math.abs(a-(bassPrev+dir*3))-Math.abs(b-(bassPrev+dir*3)));
+      const m=cands[0]!=null?cands[0]:bassPrev;bassPrev=m;
+      ev.push({t:i,k:'b',m,v:0.6+Math.random()*0.15,d:(nxtBeat-i)*0.92});return;
+    }
+    const m=near(pc,first?bassPrev-2:bassPrev,28,52);bassPrev=m;
+    ev.push({t:i,k:'b',m,v:first?0.8:0.65+Math.random()*0.1,d:(nxtBeat-i)*0.92});
+    // two-feel pickup: a skip note into the next chord now and then
+    if(opts&&opts.two&&si===steps.length-1&&Math.random()<0.3){const pm=near((tgt+rnd([1,11]))%12,bassPrev,28,52);ev.push({t:3.5,k:'b',m:pm,v:0.5,d:0.4});}
+  });
+}
+function pattBass(c,ev,hits){
+  // hits: [beat, 'r'|'5'|'8'|'b7'|'a' (approach), length]
+  hits.forEach(([t,w,d])=>{
+    const i=Math.floor(t);if(i>=c.beats)return;const ci=c.at[i];if(c.rest[i])return;const inf=c.info(ci);
+    const tgt=c.info(i+1<c.beats?c.at[i+1]:c.nextCi).root;
+    const pc=w==='r'||w==='8'?inf.root:w==='5'?(inf.fifth||inf.tones[0]).pc:w==='b7'?(inf.seventh||inf.fifth||inf.tones[0]).pc:(tgt+rnd([1,11]))%12;
+    let m=near(pc,bassPrev,28,50);if(w==='8')m=Math.min(m+12,55);if(w==='r'&&(t===0||c.at[i-1]!==ci))m=near(pc,36,28,47);
+    bassPrev=w==='8'?m-12:m;ev.push({t,k:'b',m,v:t===0?0.8:0.65,d});
+  });
+}
+function voicing(inf){
+  let ts=inf.tones.slice();
+  if(ts.length>=4)ts=ts.filter(t=>t.d!==1);                  // rootless: the bass has the root
+  if(ts.length>4)ts=ts.filter(t=>!(t.d===5&&!t.req));
+  const center=voicePrev?voicePrev.reduce((a,b)=>a+b,0)/voicePrev.length:62;
+  let ns=ts.map(t=>near(t.pc,center,52,76)).sort((a,b)=>a-b);
+  ns=[...new Set(ns)];
+  while(ns.length>1&&ns[ns.length-1]-ns[0]>14){ns[ns.length-1]-=12;ns.sort((a,b)=>a-b);}
+  voicePrev=ns;return ns;
+}
+function comp(c,ev,hits,vel){
+  hits.forEach(([t,d])=>{
+    const i=Math.floor(t);if(i>=c.beats||c.rest[i])return;
+    // an offbeat hit just before a chord change anticipates the next chord
+    const ai=t%1&&i+1<c.beats?i+1:i;const ci=c.at[t%1?Math.min(ai,c.beats-1):i];
+    ev.push({t,k:'p',ns:voicing(c.info(ci)),v:(vel||0.55)+Math.random()*0.12,d});
+  });
+}
+const SW_COMP=[[[1.5,0.4]],[[0,0.9],[2.5,0.4]],[[1.5,0.4],[3,0.8]],[[0,0.4],[1.5,1.2]],[[2.5,0.4]],[[1,0.3],[2.5,0.4]],[[0,1.6]],[[3.5,0.4]]];
+function chordChanges(c){const ch=[];for(let i=1;i<c.beats;i++)if(c.at[i]!==c.at[i-1])ch.push(i);return ch;}
+const G={
+  swing(c,ev){
+    const B=c.beats;
+    for(let i=0;i<B;i++){ev.push({t:i,k:'d',p:'ride',v:i%2?0.62:0.5});if(i%2)ev.push({t:i,k:'d',p:'chik',v:0.55});ev.push({t:i,k:'d',p:'kick',v:0.12});}
+    for(let i=1;i<B;i+=2)ev.push({t:i+0.5,k:'d',p:'ride',v:0.32});
+    if(Math.random()<0.35)ev.push({t:rnd([1.5,2.5,3.5]),k:'d',p:'snare',v:0.18});
+    if(c.secEnd&&B===4){ev.push({t:2.5,k:'d',p:'snare',v:0.35},{t:3,k:'d',p:'snare',v:0.45},{t:3.5,k:'d',p:'snare',v:0.55});}
+    if(c.secStart&&c.n>0)ev.push({t:0,k:'d',p:'crash',v:0.45},{t:0,k:'d',p:'kick',v:0.5});
+    walk(c,ev);
+    const chg=chordChanges(c);
+    comp(c,ev,chg.length?[[0,0.5],...chg.map(i=>[i-0.5,0.6])]:rnd(SW_COMP));
+  },
+  swing2(c,ev){
+    const B=c.beats;
+    for(let i=0;i<B;i++){ev.push({t:i,k:'d',p:'ride',v:i%2?0.55:0.45});if(i%2)ev.push({t:i,k:'d',p:'chik',v:0.5});}
+    for(let i=1;i<B;i+=2)ev.push({t:i+0.5,k:'d',p:'ride',v:0.28});
+    if(c.secStart&&c.n>0)ev.push({t:0,k:'d',p:'crash',v:0.4});
+    walk(c,ev,{two:B===4});if(B!==4)walk(c,ev);
+    const chg=chordChanges(c);comp(c,ev,chg.length?[[0,0.5],...chg.map(i=>[i-0.5,0.6])]:rnd(SW_COMP),0.5);
+  },
+  ballad(c,ev){
+    const B=c.beats;
+    for(let i=0;i<B;i++){ev.push({t:i,k:'d',p:'rideb',v:0.35});ev.push({t:i+0.5,k:'d',p:'brush',v:0.15});if(i%2)ev.push({t:i,k:'d',p:'brush',v:0.4},{t:i,k:'d',p:'chik',v:0.35});}
+    ev.push({t:0,k:'d',p:'kick',v:0.25});
+    walk(c,ev,{two:B===4});if(B!==4)walk(c,ev);
+    const chg=chordChanges(c);comp(c,ev,[[0,chg.length?chg[0]-0.1:B-0.2],...chg.map(i=>[i,B-i-0.1])],0.45);
+  },
+  waltz(c,ev){
+    const B=c.beats;
+    for(let i=0;i<B;i++)ev.push({t:i,k:'d',p:'ride',v:i===0?0.55:0.45});
+    ev.push({t:1.5,k:'d',p:'ride',v:0.3},{t:1,k:'d',p:'chik',v:0.5},{t:0,k:'d',p:'kick',v:0.2});
+    if(c.secStart&&c.n>0)ev.push({t:0,k:'d',p:'crash',v:0.4});
+    walk(c,ev);
+    comp(c,ev,rnd([[[1,0.4],[2,0.4]],[[1,0.9]],[[0.5,0.4],[2,0.6]],[[2,0.5]]]));
+  },
+  bossa(c,ev){
+    const B=c.beats;
+    for(let i=0;i<B*2;i++)ev.push({t:i/2,k:'d',p:'hat',v:i%2?0.22:0.4});
+    const cl=c.n%2===0?[0,1.5,3]:[1,2.5];cl.forEach(t=>t<B&&ev.push({t,k:'d',p:'side',v:0.55}));
+    [[0,0.5],[1.5,0.3],[2,0.5],[3.5,0.3]].forEach(([t,v])=>t<B&&ev.push({t,k:'d',p:'kick',v}));
+    pattBass(c,ev,[[0,'r',1.4],[1.5,'r',0.45],[2,'5',1.4],[3.5,'5',0.45]]);
+    comp(c,ev,c.n%2===0?[[0,1.3],[1.5,0.4],[3,0.4]]:[[0.5,0.4],[2,1.3],[3.5,0.4]],0.45);
+  },
+  even8(c,ev){
+    const B=c.beats;
+    for(let i=0;i<B*2;i++)ev.push({t:i/2,k:'d',p:'hat',v:i%2?0.3:0.5});
+    [[0,0.7],[2,0.6],[2.5,0.45]].forEach(([t,v])=>t<B&&ev.push({t,k:'d',p:'kick',v}));
+    [1,3].forEach(t=>t<B&&ev.push({t,k:'d',p:'snare',v:0.6}));
+    if(c.secStart&&c.n>0)ev.push({t:0,k:'d',p:'crash',v:0.5});
+    if(c.secEnd&&B===4)ev.push({t:3.5,k:'d',p:'snare',v:0.5});
+    pattBass(c,ev,[[0,'r',0.9],[1,'r',0.45],[1.5,'r',0.45],[2,'5',0.9],[3,'8',0.45],[3.5,'a',0.45]]);
+    const chg=chordChanges(c);comp(c,ev,chg.length?[[0,chg[0]-0.1],...chg.map(i=>[i,B-i-0.1])]:[[0,1.4],[1.5,2.3]],0.45);
+  },
+  funk(c,ev){
+    const B=c.beats;
+    for(let i=0;i<B*4;i++)ev.push({t:i/4,k:'d',p:'hat',v:i%2?0.12:i%4?0.3:0.45});
+    [[0,0.75],[0.75,0.5],[2.5,0.6]].forEach(([t,v])=>t<B&&ev.push({t,k:'d',p:'kick',v}));
+    [[1,0.7],[3,0.7],[1.75,0.12],[3.25,0.12]].forEach(([t,v])=>t<B&&ev.push({t,k:'d',p:'snare',v}));
+    if(c.secStart&&c.n>0)ev.push({t:0,k:'d',p:'crash',v:0.45});
+    pattBass(c,ev,[[0,'r',0.4],[0.75,'r',0.2],[1.5,'8',0.2],[2.5,'r',0.4],[3,'b7',0.2],[3.5,'5',0.2]]);
+    comp(c,ev,[[0.5,0.2],[1.75,0.2],[3.5,0.2]],0.42);
+  }
+};
+
+/* ---------- scheduler ---------- */
+const B={on:false,queue:[],nextN:0,ready:false};
+function swingT(t,groove){if(!SWUNG[groove])return t;const f=t%1;if(Math.abs(f-0.5)<1e-6){const r=E.state().bpm>220?0.58:E.state().bpm>170?0.62:0.66;return Math.floor(t)+r;}return t;}
+function grooveOf(song){return (E.state().band&&E.state().band.groove&&E.state().band.groove[song.id])||song.groove||IREAL.grooveFor(song.style,'',song.time);}
+function barStartBeat(n){
+  // n<0: count-in bars
+  const ci=E.state().countIn||0;const b0=follow.seq[0].beats;
+  if(n<0)return (n+ci)*b0;
+  const L=follow.seq.length;return follow.countBeats+Math.floor(n/L)*follow.total+follow.seq[n%L].start;
+}
+function genBar(n){
+  const song=curSong();if(!song)return;const groove=grooveOf(song);
+  const L=follow.seq.length;const start=barStartBeat(n);
+  if(n<0){const b0=follow.seq[0].beats;for(let i=0;i<b0;i++)B.queue.push({at:start+i,k:'d',p:'side',v:i===0?0.75:0.55});return;}
+  const e=follow.seq[n%L],nx=follow.seq[(n+1)%L];
+  const c=barCtx(e,nx,song,n);
+  const ev=[];(G[groove]||G.swing)(c,ev);
+  ev.forEach(x=>{if(x.t>=c.beats)return;x.at=start+swingT(x.t,groove);B.queue.push(x);});
+}
+function pump(){
+  if(!B.on||!B.ready||!follow.on)return;
+  const now=follow.clock();const la=document.hidden?1500:160;
+  const horizonBeat=(now+la-follow.t0)/follow.beatMs;
+  while(barStartBeat(B.nextN)<horizonBeat+0.01)genBar(B.nextN++);
+  const keep=[];const spb=follow.beatMs/1000;
+  for(const x of B.queue){
+    const tMs=follow.t0+x.at*follow.beatMs;
+    if(tMs>now+la){keep.push(x);continue;}
+    if(tMs<now-30)continue;
+    const t=Math.max(E.AC().currentTime,tMs/1000+(E.AC().outputLatency||0));
+    if(x.k==='d')drum(x.p,t,x.v);
+    else if(x.k==='b')pitched('bass',x.m,t,x.v,x.d*spb);
+    else if(x.k==='p')x.ns.forEach((m,i)=>pitched('piano',m,t+i*0.004,x.v,x.d*spb));
+  }
+  B.queue=keep;
+}
+function silence(){for(const s of live){try{s.stop();}catch(e){}}live.clear();}
+function reset(n){B.queue=[];silence();B.nextN=n;bassPrev=40;voicePrev=null;}
+/* follow mode calls these */
+const api={
+  GROOVES,grooveOf,load,applyMix,
+  get failed(){return failed;},
+  enabled:()=>!!(E.state().band&&E.state().band.on!==false),
+  async start(){
+    B.on=true;B.ready=false;ensureAC();ensureBus();reset(-(E.state().countIn||0));
+    const ok=await load();if(!ok||!B.on){B.on=ok&&B.on;return ok;}
+    B.ready=true;
+    // skip bars that went by while the sounds loaded
+    const now=follow.clock();const beat=(now-follow.t0)/follow.beatMs;
+    while(barStartBeat(B.nextN+1)<=beat)B.nextN++;
+    pump();return true;
+  },
+  stop(){B.on=false;B.ready=false;reset(0);},
+  jump(n){reset(n);pump();},
+  retempo(){/* queued notes keep their beat positions; the new tempo applies as they are scheduled */},
+  pump,
+  ready:()=>B.ready
+};
+return api;
+};
+

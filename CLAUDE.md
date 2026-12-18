@@ -5,7 +5,7 @@ Music theory site for guitar (bass later) at https://inalltwelve.com. Read `docs
 - Plain static HTML + PHP 8 + MySQL on Bluehost shared hosting (Apache). No build step, no Composer; Stripe is called with curl in `app/bootstrap.php`.
 - Pushing to `main` deploys to Bluehost over FTPS (`.github/workflows/deploy.yml`). Treat a push as a production release.
 - Never commit secrets. They live only in `app/config.local.php` on the server and in GitHub Actions secrets.
-- The chord map is one large file, `chord-map/app.html` (originally a Claude artifact). Edit it surgically.
+- The chord map is one large file, `chord-map/app.html` (originally a Claude artifact). Edit it surgically. The iReal Pro reader is `chord-map/ireal.js` and the backing band is `chord-map/band.js`; both load before the main script, and their `<script>` tags carry `?v=`: bump it when either changes.
 - Lint PHP with `php -l` before pushing. A local test needs MariaDB and `php -S`; create `app/config.local.php` from the example for that and don't commit it.
 - Keep `docs/SETUP.md` up to date when hosting, domains or settings change.
 - Colors, fonts and the look of the site and app: `docs/STYLE-GUIDE.md`. Tokens live in `assets/tokens.css`, loaded by every page; change them there. The site sits behind an edge cache, so when a stylesheet changes, bump the `?v=` on its links in `index.html`, `chord-map/app.html` and `app/bootstrap.php`.

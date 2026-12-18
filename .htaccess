@@ -13,9 +13,9 @@ RewriteRule ^ https://inalltwelve.com%{REQUEST_URI} [L,R=301]
   Require all denied
 </FilesMatch>
 # Keep pages and styles fresh at Bluehost's edge cache so deploys show up quickly.
-# Stylesheet links also carry ?v=... ; bump it when a stylesheet changes.
+# Stylesheet and script links also carry ?v=... ; bump it when one changes.
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html|css)$">
+  <FilesMatch "\.(html|css|js)$">
     Header set Cache-Control "public, max-age=300"
   </FilesMatch>
 </IfModule>

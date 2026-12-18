@@ -176,6 +176,20 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .legend i{width:12px;height:12px;border-radius:50%;background:var(--k);display:inline-block}
 
 /* songs */
+.songtop .btn{flex:0 0 auto}
+#importText{width:100%;box-sizing:border-box;font:400 13px var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;resize:vertical}
+.importrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.songlist .grp{flex-basis:100%;margin-top:4px}
+.bar.multi{font-size:15px;line-height:1.25}
+.bar .bm{position:absolute;top:2px;right:5px;font:500 9.5px var(--f-mono);color:var(--muted);max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar.now .bm{color:var(--on-shape)}
+.bars.b3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.band{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;flex-basis:100%;border-top:1px solid var(--line);padding-top:12px}
+.mix{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.mix .ch{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-soft)}
+.mix input[type=range]{width:90px;accent-color:var(--accent)}
+.mix button{appearance:none;font:500 12px var(--f-body);color:var(--ink-soft);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:none;cursor:pointer}
+.mix button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .songtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .songtop input{flex:1 1 260px;min-width:0;font:400 15px var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
 .songlist{display:flex;flex-wrap:wrap;gap:8px}
@@ -506,7 +520,13 @@ body{min-height:100dvh}
   </div>
 
   <div id="songView" class="prog" hidden>
-    <div class="songtop"><input type="search" id="songSearch" placeholder="Search songs by title, composer, key or chord (e.g. Eb7)" aria-label="Search songs"></div>
+    <div class="songtop"><input type="search" id="songSearch" placeholder="Search songs by title, composer, key or chord (e.g. Eb7)" aria-label="Search songs"><button type="button" class="btn ghost" id="importOpen" aria-expanded="false" aria-controls="importPanel">Import from iReal Pro</button></div>
+    <section class="panel" id="importPanel" hidden>
+      <div class="panelhead"><h3>Import from iReal Pro</h3><button type="button" class="btn ghost" id="importClose">Close</button></div>
+      <p class="songnote">In iReal Pro, share a song or a whole playlist and choose <b>Copy link</b> or <b>Share as HTML</b>. Paste the link below, or open the HTML file. Songs are saved on this device under My songs.</p>
+      <textarea id="importText" rows="3" placeholder="Paste irealb:// links here" aria-label="iReal Pro links"></textarea>
+      <div class="importrow"><button type="button" class="btn" id="importGo">Import</button><label class="btn ghost" for="importFile">Open a file…</label><input type="file" id="importFile" accept=".html,.htm,.txt,text/html,text/plain" hidden><span class="status" id="importNote" aria-live="polite"></span></div>
+    </section>
     <div class="songlist" id="songList"></div>
     <section class="panel" id="songPanel" aria-live="polite"></section>
     <div class="ctl"><span class="lbl" id="scl">Chords in this song, voiced in the selected box</span></div>
@@ -523,13 +543,16 @@ body{min-height:100dvh}
     <div><h3>Reading the numerals</h3><p>Uppercase is major, lowercase is minor, ° is diminished, + is augmented. Major keys run <span class="mono">I ii iii IV V vi vii°</span>; Blues uses the three dominant chords <span class="mono">I7 IV7 V7</span> with the blues scale (1 ♭3 4 ♭5 5 ♭7) on the neck; natural minor runs <span class="mono">i ii° III iv v VI VII</span>. The harmonic minor switch raises the 7th, giving the major V and the leading-tone vii°.</p></div>
     <div><h3>Target notes</h3><p>Pick Targets under the neck to see the whole fretboard for the chord you've picked in the chord row. Target notes are that chord's own tones, the safe landing spots when you solo over it: filled dots, with the root in honey. Color notes are the other notes of the scale that sit well over it, usually the 9, 11 and 13, and the blue notes in Blues: rings. A 7th the chord leaves out stays faint. In Intervals mode every label reads against the chord, not the key. Switch Triads, 7ths or Jazz color to move notes between the two groups, and press Play on a progression or song to watch them follow the changes.</p></div>
     <div><h3>Color tones</h3><p>Each card's menu lists extensions that suit that chord. Rose dots mark notes from outside the key: V7♭9 and V7♯9, borrowed chords like ♭VII or iv in a major key, and secondary dominants. IVmaj7♯11 in major and VImaj7♯11 in minor stay in the key.</p></div>
-    <div><h3>Sound</h3><p>Jazz guitar and Nylon are recorded notes from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM SoundFont</a> by Frank Wen, as rendered by Benjamin Gleitzman, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and trimmed to the guitar's range. They load the first time you play. Built-in is the synthesized string that works with no download.</p></div>
-    <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Follow along runs a beat clock at your tempo and moves the neck with each bar, so you can practice the positions while iReal Pro plays the backing track.</p></div>
+    <div><h3>Sound</h3><p>Jazz guitar and Nylon are recorded notes from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM SoundFont</a> by Frank Wen, as rendered by Benjamin Gleitzman, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and trimmed to the guitar's range. They load the first time you play. Built-in is the synthesized string that works with no download. The backing band's drums are <a href="https://github.com/sfzinstruments/karoryfer.big-rusty-drums">Big Rusty Drums</a> by Karoryfer Samples (CC0); its upright bass and piano are from the same FluidR3 GM SoundFont (CC BY 3.0).</p></div>
+    <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p></div>
+    <div><h3>Import from iReal Pro</h3><p>Paste an iReal Pro song or playlist link (Share, then Copy link) or open an iReal Pro HTML export. Repeats, endings, D.C., D.S. and codas are written out for playback, and the songs are saved on this device under My songs. iReal Pro is a trademark of its owner; In All Twelve is not affiliated with it.</p></div>
     <div><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
     <div><h3>Progressions</h3><p>Progressions are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved progressions follow you to every device.</p></div>
   </section>
 </dialog>
 
+<script src="ireal.js?v=1"></script>
+<script src="band.js?v=1"></script>
 <script>
 (function(){
 /* ---------- music theory ---------- */
@@ -1031,12 +1054,13 @@ function playChart(){
 
 /* ---------- state ---------- */
 const SKEY='caged-chord-map-v2', LKEY='caged-chord-map-progs';
-let state={tone:'jazz',vol:0.8,mbox:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:true,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',selBar:null,
+let state={tone:'jazz',vol:0.8,mbox:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:true,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:0.85,piano:0.6},mute:{}},
   choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors'])if(s[k]!==undefined)state[k]=s[k];}
+  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band'])if(s[k]!==undefined)state[k]=s[k];}
   else{const o=JSON.parse(localStorage.getItem('caged-chord-map-v1')||'null');if(o&&o.key){state.key=o.key;state.labels=o.labels||state.labels;state.ghost=!!o.ghost;}}
 }catch(e){}
+state.band=Object.assign({on:true,groove:{},mix:{},mute:{}},state.band&&typeof state.band==='object'?state.band:{});state.band.mix=Object.assign({drums:0.8,bass:0.85,piano:0.6},state.band.mix);state.band.groove=state.band.groove||{};state.band.mute=state.band.mute||{};
 if(!MODE_NAME[state.mode])state.mode='major';
 try{if(!localStorage.getItem(SKEY)&&innerWidth<600)state.wholeScale=false;}catch(e){}
 if(!state.mbox||typeof state.mbox!=='object')state.mbox={};if(!['jazz','nylon','synth'].includes(state.tone))state.tone='jazz';if(!(state.vol>=0&&state.vol<=1))state.vol=0.8;if(!state.lvo||typeof state.lvo!=='object')state.lvo={};
@@ -1047,7 +1071,7 @@ if(!KEYS[state.mode].includes(state.key))state.key=KEYS[state.mode][pcOf(state.k
 if(!state.choice||typeof state.choice!=='object'||Array.isArray(state.choice))state.choice={major:{},minor:{}};
 state.choice.major=state.choice.major||{};state.choice.minor=state.choice.minor||{};state.choice.blues=state.choice.blues||{};
 if(!state.prog||!Array.isArray(state.prog.chords))state.prog={id:null,name:'',chords:[]};
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors}));}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band}));}catch(e){}};
 
 function ctx(){
   const key=state.key,mode=state.mode,tonic=pcOf(key);
@@ -1458,7 +1482,22 @@ function loadProg(id){
 }
 
 /* ---------- songs view ---------- */
-const curSong=()=>SONGS.find(x=>x.id===state.song)||null;
+/* My songs: imported from iReal Pro, kept on this device */
+const UKEY='iat-my-songs-v1';
+let USER_SONGS=[];try{const u=JSON.parse(localStorage.getItem(UKEY)||'[]');if(Array.isArray(u))USER_SONGS=u.filter(x=>x&&x.id&&Array.isArray(x.chords)&&Array.isArray(x.sections));}catch(e){}
+function saveUserSongs(){try{localStorage.setItem(UKEY,JSON.stringify(USER_SONGS));return true;}catch(e){return false;}}
+const allSongs=()=>USER_SONGS.concat(SONGS);
+const curSong=()=>allSongs().find(x=>x.id===state.song)||null;
+/* a bar is a chord index (one chord, four beats) or {c:[[chord, beats, rest?],...], beats} */
+const barSlots=bar=>typeof bar==='number'?[[bar,4]]:bar.c;
+const barBeats=bar=>typeof bar==='number'?4:bar.beats;
+function importSongs(text){
+  const r=IREAL.importText(text,{pcOf,MAJ,LETTERS,KEYS});
+  let added=0,updated=0;
+  r.songs.forEach(sg=>{const i=USER_SONGS.findIndex(x=>x.id===sg.id);if(i>=0){USER_SONGS[i]=sg;updated++;}else{USER_SONGS.unshift(sg);added++;}});
+  const ok=!r.songs.length||saveUserSongs();
+  return {...r,added,updated,ok};
+}
 const songKey=song=>song.id+'@'+(song.v||1);
 const songColor=(song,i)=>(state.songColors[songKey(song)]||{})[i]||song.chords[i].color;
 const norm=x=>String(x).toLowerCase().replace(/\u266d/g,'b').replace(/\u266f/g,'#').replace(/\s+/g,'');
@@ -1472,38 +1511,52 @@ function songMatches(c,song,q){
 }
 function formSeq(song,formId){
   const f=song.forms.find(x=>x.id===formId)||song.forms[0];const seq=[];
-  f.sections.forEach(sid=>{const sec=song.sections.find(x=>x.id===sid);sec.bars.forEach((ch,b)=>seq.push({sec:sid,b,ch,num:sec.start+b}));});
+  const push=(sid,b)=>{const sec=song.sections.find(x=>x.id===sid);if(!sec||sec.bars[b]==null)return;const bar=sec.bars[b];const slots=barSlots(bar);
+    seq.push({sec:sid,b,ch:slots[0][0],slots,beats:barBeats(bar),num:sec.start+b,last:b===sec.bars.length-1});};
+  if(f.order&&song.order)song.order.forEach(o=>push(o.sec,o.b));
+  else f.sections.forEach(sid=>{const sec=song.sections.find(x=>x.id===sid);sec.bars.forEach((_,b)=>push(sid,b));});
+  let t=0;seq.forEach(e=>{e.start=t;t+=e.beats;});seq.total=t;
   return seq;
 }
 function renderSong(c){
   const q=state.songQ;
-  const list=SONGS.filter(sg=>songMatches(c,sg,q));
-  document.getElementById('songList').innerHTML=list.length?list.map(sg=>`<button type="button" class="pick" data-song="${sg.id}" aria-pressed="${sg.id===state.song}"><span class="pr" style="font-size:15px">${esc(sg.title)}</span><span class="pn">${esc(sg.composer)} \u00b7 ${pretty(sg.key)}${sg.mode==='minor'?'m':''} \u00b7 ${esc(sg.style)}</span></button>`).join('')
+  const mine=USER_SONGS.filter(sg=>songMatches(c,sg,q)),built=SONGS.filter(sg=>songMatches(c,sg,q));
+  const pick=sg=>`<button type="button" class="pick" data-song="${sg.id}" aria-pressed="${sg.id===state.song}"><span class="pr" style="font-size:15px">${esc(sg.title)}</span><span class="pn">${esc(sg.composer)} \u00b7 ${pretty(sg.key)}${sg.mode==='minor'?'m':''} \u00b7 ${esc(sg.style)}</span></button>`;
+  document.getElementById('songList').innerHTML=mine.length||built.length?
+    (USER_SONGS.length?`<span class="lbl grp">My songs (${USER_SONGS.length})</span>`+(mine.length?mine.map(pick).join(''):`<p class="none" style="text-align:left;padding:4px 0;margin:0">None match.</p>`)+`<span class="lbl grp">Songs from In All Twelve</span>`:'')+built.map(pick).join('')
     :`<p class="none" style="text-align:left;padding:4px 0">No songs match \u201c${esc(q)}\u201d.</p>`;
   const song=curSong();const panel=document.getElementById('songPanel');
   if(!song){panel.innerHTML='<p class="none">Pick a song.</p>';document.getElementById('sgrid').innerHTML='';return;}
   const names=songChordNames(c,song);
   const inKey=c.key===song.key&&c.mode===song.mode;
   const form=song.forms.find(f=>f.id===state.form)||song.forms[0];
+  const barText=bar=>barSlots(bar).map(([ci,bt,nc])=>nc?'N.C.':names[ci]).join(' ');
+  const three=song.time&&song.time[0]===3;
   const secs=song.sections.map(sec=>{
-    const cells=sec.bars.map((ch,b)=>{const prev=b>0?sec.bars[b-1]:null;const rep=prev===ch;
-      const id=sec.id+':'+b;const sel=state.selBar===id;
-      return `<button type="button" class="bar${rep?' rep':''}${sel?' sel':''}" id="bar-${sec.id}-${b}" data-bar="${id}" aria-label="Bar ${sec.start+b}: ${esc(names[ch])}"><span class="bn">${sec.start+b}</span>${rep?'%':esc(names[ch])}</button>`;}).join('');
+    const cells=sec.bars.map((bar,b)=>{const prev=b>0?sec.bars[b-1]:null;const txt=barText(bar);const rep=prev!=null&&barText(prev)===txt&&!(sec.meta&&sec.meta[b]);
+      const multi=barSlots(bar).length>1;const id=sec.id+':'+b;const sel=state.selBar===id;const bm=sec.meta&&sec.meta[b];
+      return `<button type="button" class="bar${rep?' rep':''}${multi?' multi':''}${sel?' sel':''}" id="bar-${sec.id}-${b}" data-bar="${id}" aria-label="Bar ${sec.start+b}: ${esc(txt)}"><span class="bn">${sec.start+b}</span>${bm?`<span class="bm">${esc(bm)}</span>`:''}${rep?'%':esc(txt)}</button>`;}).join('');
     const inForm=form.sections.includes(sec.id);
-    return `<div class="section" style="${inForm?'':'opacity:.45'}"><div class="sechead"><span class="rmark">${esc(sec.mark)}</span><span class="songmeta">${esc(sec.label)}${inForm?'':' \u00b7 not in the '+esc(form.name.toLowerCase())}</span></div><div class="bars">${cells}</div></div>`;}).join('');
+    return `<div class="section" style="${inForm?'':'opacity:.45'}"><div class="sechead">${sec.mark?`<span class="rmark">${esc(sec.mark)}</span>`:''}<span class="songmeta">${esc(sec.label)}${inForm?'':' \u00b7 not in the '+esc(form.name.toLowerCase())}</span></div><div class="bars${three?' b3':''}">${cells}</div></div>`;}).join('');
+  const groove=BAND.grooveOf(song);const bs=state.band;
   panel.innerHTML=`
     <div class="songhead"><h3>${esc(song.title)}</h3><span class="songmeta">${esc(song.composer)} \u00b7 ${pretty(song.key)} ${song.mode} \u00b7 ${esc(song.style)}</span></div>
     <p class="songnote">${esc(song.note)}</p>
     ${inKey?'':`<p class="songnote" style="color:var(--borrow)">You\u2019re viewing it in ${keyLabel(c)}. <button type="button" class="btn ghost" data-songkey="1" style="padding:3px 9px;font-size:12px">Back to ${pretty(song.key)} ${song.mode}</button></p>`}
-    <div class="irl"><span class="lbl">iReal Pro</span>${song.ireal.map((l,i)=>`<a href="${l.url}">${esc(l.label)}</a><button type="button" data-copylink="${i}">Copy link</button>`).join('')}<span class="status" id="copyNote"></span></div>
+    <div class="irl"><span class="lbl">iReal Pro</span>${song.ireal.map((l,i)=>`<a href="${esc(l.url)}">${esc(l.label)}</a><button type="button" data-copylink="${i}">Copy link</button>`).join('')}${song.user?`<button type="button" data-delsong="${esc(song.id)}">Remove from my songs</button>`:''}<span class="status" id="copyNote"></span></div>
     <div class="follow">
-      <div class="ctl"><span class="lbl">Follow along</span><div class="seg" id="forms">${song.forms.map(f=>`<button type="button" data-form="${f.id}" aria-pressed="${f.id===form.id}">${esc(f.name)}</button>`).join('')}</div></div>
+      ${song.forms.length>1?`<div class="ctl"><span class="lbl">Play</span><div class="seg" id="forms">${song.forms.map(f=>`<button type="button" data-form="${f.id}" aria-pressed="${f.id===form.id}">${esc(f.name)}</button>`).join('')}</div></div>`:''}
       <div class="ctl"><span class="lbl">Tempo (bpm)</span><div class="tempo"><button type="button" data-bpm="-4" aria-label="Slower">\u2212</button><input id="bpm" type="number" inputmode="numeric" min="40" max="260" value="${state.bpm}" aria-label="Tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button></div></div>
       <div class="ctl"><span class="lbl">Count-in</span><div class="seg">${[0,1,2].map(n=>`<button type="button" data-countin="${n}" aria-pressed="${n===state.countIn}">${n?n+' bar':'None'}</button>`).join('')}</div></div>
       <label class="check" for="clk"><input type="checkbox" id="clk"${state.click?' checked':''}> Click</label>
       <button type="button" class="btn go${follow.on?' on':''}" id="followGo">${follow.on?'\u25a0 Stop':'\u25b6 Start'}</button>
-      <div class="beats" id="beats" aria-hidden="true"><i class="one"></i><i></i><i></i><i></i></div>
-      <div class="fstatus" id="fstatus">${follow.on?'':'Set the same tempo and count-in as iReal Pro, then press Start in both. Tap a bar while it\u2019s running to jump there in time.'}</div>
+      <div class="beats" id="beats" aria-hidden="true"><i class="one"></i><i></i><i></i>${three?'':'<i></i>'}</div>
+      <div class="fstatus" id="fstatus">${follow.on?'':bs.on?'Press Start to play along with the band. Tap a bar while it\u2019s running to jump there.':'Set the same tempo and count-in as iReal Pro, then press Start in both. Tap a bar while it\u2019s running to jump there in time.'}</div>
+      <div class="band">
+        <label class="check" for="bandOn"><input type="checkbox" id="bandOn"${bs.on?' checked':''}> Backing band</label>
+        <div class="ctl"><span class="lbl">Groove${song.style?` \u00b7 chart says ${esc(song.style)}`:''}</span><div class="seg" id="grooves">${BAND.GROOVES.map(g=>`<button type="button" data-groove="${g.id}" aria-pressed="${g.id===groove}">${esc(g.name)}</button>`).join('')}</div></div>
+        <div class="mix" role="group" aria-label="Band mix">${[['drums','Drums'],['bass','Bass'],['piano','Piano']].map(([k,n])=>`<span class="ch">${n}<input type="range" min="0" max="1" step="0.05" value="${bs.mix[k]}" data-mix="${k}" aria-label="${n} volume"><button type="button" data-mute="${k}" aria-pressed="${!!bs.mute[k]}">Mute</button></span>`).join('')}</div>
+      </div>
     </div>
     ${secs}`;
   const sr=rowsFor(c,model.song);
@@ -1511,65 +1564,89 @@ function renderSong(c){
   if(follow.on)paintFollow(true);
 }
 
-/* follow mode: a steady beat clock that walks the bars and moves the neck, so the page keeps pace with iReal Pro */
-const follow={on:false,t0:0,beatMs:600,seq:[],countBeats:4,lastBeat:-2,lastIdx:-1,timer:null,lock:null};
-function followStart(){
-  const song=curSong();if(!song)return;
-  follow.seq=formSeq(song,state.form);follow.beatMs=60000/state.bpm;follow.countBeats=state.countIn*4;
-  follow.t0=performance.now();follow.lastBeat=-2;follow.lastIdx=-99;follow.on=true;
+/* follow mode: a beat clock that walks the bars and moves the neck. With the backing band on it runs on the
+   audio clock, so the band (band.js) and the neck stay together; without it, it keeps pace with iReal Pro. */
+const follow={on:false,starting:false,t0:0,beatMs:600,seq:[],total:0,countBeats:4,lastBeat:-2,lastIdx:'',timer:null,lock:null,band:false,clock:()=>performance.now()};
+const BAND=makeBand({AC:()=>AC,ctx:()=>C_,state:()=>state,ensureAC,makeIR,follow,curSong,songColor,colorOf,rootName,pcOf});
+async function followStart(){
+  const song=curSong();if(!song||follow.starting)return;
+  if(follow.on)followStop(true);
+  follow.seq=formSeq(song,state.form);if(!follow.seq.length)return;
+  follow.total=follow.seq.total;follow.beatMs=60000/state.bpm;follow.countBeats=state.countIn*follow.seq[0].beats;
+  follow.band=BAND.enabled()&&ensureAC();
   if(state.click)ensureAC();
+  if(follow.band&&!BAND.ready()){
+    follow.starting=true;const st=document.getElementById('fstatus');if(st)st.textContent='Loading the band\u2026';
+    const ok=await BAND.load();follow.starting=false;
+    if(!ok){follow.band=false;if(st)st.textContent='Couldn\u2019t load the band\u2019s sounds. Check your connection; the neck will still follow along.';}
+    if(curSong()!==song)return;
+  }
+  follow.clock=follow.band?()=>(AC.currentTime-(AC.outputLatency||0))*1000:()=>performance.now();
+  follow.t0=follow.clock()+(follow.band?200:0);follow.lastBeat=-2;follow.lastIdx='';follow.on=true;
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{follow.lock=l;}).catch(()=>{});}catch(e){}
+  if(follow.band)BAND.start();
   clearInterval(follow.timer);follow.timer=setInterval(followTick,12);
   render();followTick();
 }
-function followStop(){
-  follow.on=false;clearInterval(follow.timer);follow.timer=null;
+function followStop(quiet){
+  follow.on=false;clearInterval(follow.timer);follow.timer=null;BAND.stop();
   try{if(follow.lock)follow.lock.release();}catch(e){}follow.lock=null;
   document.querySelectorAll('.bar.now').forEach(el=>el.classList.remove('now'));
-  render();
+  if(!quiet)render();
 }
 function followJump(barId){
   const idx=follow.seq.findIndex(x=>x.sec+':'+x.b===barId);if(idx<0)return false;
-  follow.t0=performance.now()-(follow.countBeats+idx*4)*follow.beatMs;follow.lastBeat=-2;follow.lastIdx=-99;followTick();return true;
+  follow.t0=follow.clock()-(follow.countBeats+follow.seq[idx].start)*follow.beatMs;follow.lastBeat=-2;follow.lastIdx='';
+  if(follow.band)BAND.jump(idx);followTick();return true;
 }
 function followRetempo(){
-  if(!follow.on)return;const now=performance.now();const pos=(now-follow.t0)/follow.beatMs;
-  follow.beatMs=60000/state.bpm;follow.t0=now-pos*follow.beatMs;
+  if(!follow.on)return;const now=follow.clock();const pos=(now-follow.t0)/follow.beatMs;
+  follow.beatMs=60000/state.bpm;follow.t0=now-pos*follow.beatMs;BAND.retempo();
 }
 function tick1(accent){
   if(!state.click||!AC)return;const t=AC.currentTime+0.005;const o=AC.createOscillator(),g=AC.createGain();
   o.frequency.value=accent?1500:1000;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(accent?0.35:0.2,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);
   o.connect(g).connect(AC.destination);o.start(t);o.stop(t+0.08);
 }
+/* which bar holds beat `off` of the form, and which chord is sounding at beat `bib` of that bar */
+function seqAt(off){let lo=0,hi=follow.seq.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(follow.seq[m].start<=off)lo=m;else hi=m-1;}return lo;}
+function slotAt(e,bib){let t=0;for(const sl of e.slots){if(bib<t+sl[1])return sl[0];t+=sl[1];}return e.slots[e.slots.length-1][0];}
 function followTick(){
   if(!follow.on)return;
-  const beat=Math.floor((performance.now()-follow.t0)/follow.beatMs);
-  if(beat===follow.lastBeat)return;follow.lastBeat=beat;
-  const inCount=beat<follow.countBeats;
-  const pb=inCount?beat:beat-follow.countBeats;const beatInBar=((pb%4)+4)%4;
-  tick1(beatInBar===0);
-  const idx=inCount?-1:Math.floor(pb/4)%follow.seq.length;
-  follow.cur={beat:beatInBar,idx,inCount,count:inCount?beat+1:0};
-  if(idx!==follow.lastIdx||inCount){follow.lastIdx=idx;paintFollow(false);}else paintBeats();
+  if(follow.band)BAND.pump();
+  const beat=Math.floor((follow.clock()-follow.t0)/follow.beatMs);
+  if(beat===follow.lastBeat||beat<0)return;follow.lastBeat=beat;
+  const inCount=beat<follow.countBeats;let idx=-1,bib,ci,bpb;
+  if(inCount){bpb=follow.seq[0].beats;bib=beat%bpb;ci=follow.seq[0].slots[0][0];}
+  else{const off=(beat-follow.countBeats)%follow.total;idx=seqAt(off);const e=follow.seq[idx];bib=off-e.start;bpb=e.beats;ci=slotAt(e,bib);}
+  tick1(bib===0);
+  follow.cur={beat:bib,bpb,idx,inCount,count:inCount?beat+1:0,ci};
+  const key=idx+':'+ci;
+  if(key!==follow.lastIdx||inCount){follow.lastIdx=key;paintFollow(false);}else paintBeats();
 }
 function paintBeats(){
-  const el=document.getElementById('beats');if(!el||!follow.cur)return;
-  [...el.children].forEach((d,i)=>d.classList.toggle('on',follow.on&&i===follow.cur.beat));
+  const el=document.getElementById('beats');if(!el)return;
+  const n=follow.cur&&follow.on?follow.cur.bpb:el.children.length;
+  if(n&&el.children.length!==n)el.innerHTML='<i class="one"></i>'+'<i></i>'.repeat(Math.max(0,n-1));
+  [...el.children].forEach((d,i)=>d.classList.toggle('on',follow.on&&!!follow.cur&&i===follow.cur.beat));
 }
 function paintFollow(fromRender){
   const song=curSong();const st=document.getElementById('fstatus');if(!song||!follow.cur){paintBeats();return;}
   document.querySelectorAll('.bar.now').forEach(el=>el.classList.remove('now'));
-  const names=songChordNames(C_,song);
+  const names=songChordNames(C_,song);const ci=follow.cur.ci;
   if(follow.cur.inCount){
-    if(st)st.innerHTML=`Count-in \u00b7 <b>${follow.cur.count}</b> of ${follow.countBeats} \u00b7 first chord <b>${esc(names[follow.seq[0].ch])}</b>`;
-    if(!fromRender&&follow.seq[0]&&!(state.focus.t==='s'&&state.focus.i===follow.seq[0].ch))setFocus('s',follow.seq[0].ch);
+    if(st)st.innerHTML=`Count-in \u00b7 <b>${follow.cur.count}</b> of ${follow.countBeats} \u00b7 first chord <b>${esc(names[ci])}</b>`;
   }else{
     const cur=follow.seq[follow.cur.idx];const el=document.getElementById(`bar-${cur.sec}-${cur.b}`);if(el)el.classList.add('now');
-    let j=follow.cur.idx,steps=0;do{j=(j+1)%follow.seq.length;steps++;}while(follow.seq[j].ch===cur.ch&&steps<follow.seq.length);
-    const nxt=follow.seq[j];
-    if(st)st.innerHTML=`Bar <b>${cur.num}</b> \u00b7 <b>${esc(names[cur.ch])}</b> \u2192 next <b>${esc(names[nxt.ch])}</b> in ${steps} bar${steps>1?'s':''}`;
-    if(!fromRender&&!(state.focus.t==='s'&&state.focus.i===cur.ch))setFocus('s',cur.ch);
+    // beats until the chord changes
+    let j=follow.cur.idx,pos=follow.cur.beat,beats=0,nxt=ci;
+    for(let guard=0;guard<4000;guard++){const e=follow.seq[j];let t=0;let found=false;
+      for(const sl of e.slots){const end=t+sl[1];if(end>pos&&sl[0]!==ci&&t>=pos){beats+=t-pos;nxt=sl[0];found=true;break;}t=end;}
+      if(found)break;beats+=e.beats-pos;pos=0;j=(j+1)%follow.seq.length;if(j===follow.cur.idx&&guard>0)break;}
+    const bpb=cur.beats;const when=nxt===ci?'':beats<bpb?` in ${beats} beat${beats>1?'s':''}`:` in ${Math.round(beats/bpb)} bar${Math.round(beats/bpb)>1?'s':''}`;
+    if(st)st.innerHTML=`Bar <b>${cur.num}</b> \u00b7 <b>${esc(names[ci])}</b>${nxt===ci?'':` \u2192 next <b>${esc(names[nxt])}</b>${when}`}`;
   }
+  if(!fromRender&&!(state.focus.t==='s'&&state.focus.i===ci))setFocus('s',ci);
   paintBeats();
 }
 
@@ -1663,13 +1740,17 @@ document.addEventListener('click',e=>{
   else if(d.focus){const [t,i]=d.focus.split(':');setFocus(t,+i);const k=cardAt(t,+i);if(k&&k.v)strum(k.v.fr);}
   else if(d.play){const [t,i]=d.play.split(':');const k=cardAt(t,+i);if(k&&k.v){setFocus(t,+i);strum(k.v.fr);}}
   else if(d.alt){const [t,i]=d.alt.split(':');const k=cardAt(t,+i);if(k&&k.vs.list.length>1){state.alt[k.altKey]=(k.alt+1)%k.vs.list.length;state.focus={t,i:+i};render();const nk=cardAt(t,+i);if(nk.v&&!follow.on)strum(nk.v.fr);}}
-  else if(d.song){if(d.song!==state.song){if(follow.on)followStop();state.song=d.song;state.selBar=null;}const sg=curSong();if(sg){state.key=sg.key;state.mode=sg.mode;resetAlt();state.focus={t:'s',i:0};}render();}
+  else if(d.song){if(d.song!==state.song){if(follow.on)followStop();state.song=d.song;state.selBar=null;const ns=curSong();if(ns&&ns.user){state.form='full';state.bpm=ns.bpm||state.bpm;}else if(ns&&!ns.forms.some(f=>f.id===state.form))state.form=ns.forms[0].id;}const sg=curSong();if(sg){state.key=sg.key;state.mode=sg.mode;resetAlt();state.focus={t:'s',i:0};}render();}
   else if(d.songkey){const sg=curSong();if(sg){state.key=sg.key;state.mode=sg.mode;resetAlt();render();}}
-  else if(d.bar){const sg=curSong();if(!sg)return;const [sid,b]=d.bar.split(':');const sec=sg.sections.find(x=>x.id===sid);const ch=sec.bars[+b];
+  else if(d.bar){const sg=curSong();if(!sg)return;const [sid,b]=d.bar.split(':');const sec=sg.sections.find(x=>x.id===sid);const ch=barSlots(sec.bars[+b])[0][0];
     if(follow.on){if(!followJump(d.bar)){state.form=sg.forms.find(f=>f.sections.includes(sid)).id;followStart();followJump(d.bar);}return;}
     state.selBar=d.bar;document.querySelectorAll('.bar.sel').forEach(el=>el.classList.remove('sel'));const el=document.getElementById(`bar-${sid}-${b}`);if(el)el.classList.add('sel');
     setFocus('s',ch);const k=cardAt('s',ch);if(k&&k.v)strum(k.v.fr);}
   else if(d.form){state.form=d.form;if(follow.on){followStart();}else render();}
+  else if(d.groove){const sg=curSong();if(sg){state.band.groove[sg.id]=d.groove;save();document.querySelectorAll('#grooves button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.groove===d.groove));}}
+  else if(d.mute){state.band.mute[d.mute]=!state.band.mute[d.mute];b.setAttribute('aria-pressed',!!state.band.mute[d.mute]);BAND.applyMix();save();}
+  else if(d.delsong){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to remove';return;}
+    if(follow.on)followStop(true);USER_SONGS=USER_SONGS.filter(x=>x.id!==d.delsong);saveUserSongs();delete state.band.groove[d.delsong];state.song=(USER_SONGS[0]||SONGS[0]).id;const sg=curSong();if(sg){state.key=sg.key;state.mode=sg.mode;state.form=sg.user?'full':sg.forms[0].id;resetAlt();}render();}
   else if(d.bpm){state.bpm=Math.max(40,Math.min(260,state.bpm+(+d.bpm)));const inp=document.getElementById('bpm');if(inp)inp.value=state.bpm;const pin=document.getElementById('pbpm');if(pin)pin.value=state.bpm;followRetempo();save();}
   else if(d.countin!==undefined){state.countIn=+d.countin;render();}
   else if(d.copylink!==undefined){const sg=curSong();const url=sg&&sg.ireal[+d.copylink].url;const note=document.getElementById('copyNote');
@@ -1735,6 +1816,8 @@ document.addEventListener('change',e=>{
   if(t.id==='multiChk'){state.multi=t.checked;render();return;}
   if(t.id==='wholescale'){state.wholeScale=t.checked;drawNecks(C_);save();return;}
   if(t.id==='clk'){state.click=t.checked;if(t.checked)ensureAC();save();return;}
+  if(t.id==='bandOn'){state.band.on=t.checked;save();if(t.checked){ensureAC();BAND.load();}if(follow.on)followStart();else render();return;}
+  if(t.id==='importFile'){const f=t.files&&t.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>runImport(String(rd.result||''));rd.readAsText(f);t.value='';return;}
   if(t.id==='bpm'){const v=Math.round(+t.value);if(v>=40&&v<=260){state.bpm=v;followRetempo();save();}else t.value=state.bpm;return;}
   if(t.id==='harm'){state.harm=t.checked;state.focus={t:'f',i:0};resetAlt();render();return;}
   if(t.id==='anyRoot'){state.anyRoot=+t.value;render();return;}
@@ -1753,6 +1836,24 @@ document.getElementById('vol').addEventListener('input',e=>{state.vol=Math.max(0
 /* start fetching the chosen guitar on the first tap anywhere, so it's ready by the first strum */
 addEventListener('pointerdown',()=>{if(SAMPLES[state.tone])loadTone(state.tone);},{once:true,capture:true});
 document.getElementById('songSearch').addEventListener('input',e=>{state.songQ=e.target.value;renderSong(C_);});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.mix){state.band.mix[t.dataset.mix]=Math.max(0,Math.min(1,+t.value||0));BAND.applyMix();save();}});
+/* iReal Pro import */
+function importOpen(open){const pn=document.getElementById('importPanel'),bt=document.getElementById('importOpen');pn.hidden=!open;bt.setAttribute('aria-expanded',open);if(open)document.getElementById('importText').focus();}
+function runImport(text){
+  const note=document.getElementById('importNote');
+  const r=importSongs(text);
+  if(!r.found){note.textContent='No iReal Pro links found. Links start with irealb://';return;}
+  if(!r.songs.length){note.textContent=r.errors[0]||'Those links couldn’t be read.';return;}
+  if(!r.ok){note.textContent='This device is out of storage space, so the songs weren’t saved.';return;}
+  const n=r.added+r.updated;
+  note.textContent=`Imported ${n} song${n>1?'s':''}${r.playlist?` from “${r.playlist}”`:''}${r.updated?` (${r.updated} updated)`:''}${r.errors.length?`. ${r.errors.length} couldn’t be read.`:'.'}`;
+  document.getElementById('importText').value='';
+  if(follow.on)followStop(true);
+  const sg=r.songs[0];state.song=sg.id;state.form='full';state.bpm=sg.bpm||state.bpm;state.key=sg.key;state.mode=sg.mode;state.selBar=null;resetAlt();state.focus={t:'s',i:0};save();render();
+}
+document.getElementById('importOpen').addEventListener('click',()=>importOpen(document.getElementById('importPanel').hidden));
+document.getElementById('importClose').addEventListener('click',()=>importOpen(false));
+document.getElementById('importGo').addEventListener('click',()=>runImport(document.getElementById('importText').value));
 
 /* Fretboard sizing. The neck fits the screen on its own: as wide as the stage allows, and never so tall that the chord
    strip and the box buttons fall off the bottom of the window. The player can make it bigger or smaller with the
