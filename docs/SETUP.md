@@ -48,6 +48,7 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/api/voice-miss.php`: stores commands the fretboard map missed (words only)
 - `/api/chart-photo.php`: reads a chart photo with Claude Haiku for approved logins and returns the chords to check (keeps no photo; logs usage in `chart_reads`)
 - `/admin/voice.php`: the missed commands, for admins listed in `admin_emails`
+- `/admin/chart-reads.php`: chart photos read this month, cost so far, and why any failed, for admins
 - `/admin/accounts.php`: approve or decline new logins and switch them between teacher and student, for admins
 
 ## Logins and who can use the chord map

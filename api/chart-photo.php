@@ -12,6 +12,14 @@ header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
 function out(int $code, array $body): never { http_response_code($code); echo json_encode($body, JSON_UNESCAPED_UNICODE); exit; }
+// a PHP crash still answers in JSON, so the page can say what happened
+register_shutdown_function(function () {
+  $e = error_get_last();
+  if (!$e || !in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true) || headers_sent()) return;
+  error_log('chart-photo fatal: ' . $e['message'] . ' line ' . $e['line']);
+  http_response_code(500); header('Content-Type: application/json');
+  echo json_encode(['ok' => false, 'error' => 'server']);
+});
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['ok' => false, 'error' => 'method']);
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -40,7 +48,7 @@ try {
   if ((int)$st->fetchColumn() >= CHART_PHOTO_MONTHLY) out(429, ['ok' => false, 'error' => 'monthly']);
 } catch (Throwable $e) {
   error_log('chart-photo db: ' . $e->getMessage());
-  out(500, ['ok' => false, 'error' => 'server']);
+  out(500, ['ok' => false, 'error' => 'server'] + (is_admin($u) ? ['detail' => 'database: ' . $e->getMessage()] : []));
 }
 
 $system = <<<'TXT'
@@ -114,6 +122,7 @@ $res = json_decode((string)$body, true);
 
 $usage = is_array($res['usage'] ?? null) ? $res['usage'] : [];
 $log = function (bool $ok, string $why = '') use ($u, $model, $usage, $ms) {
+  $why = mb_substr($why, 0, 250);
   try {
     db()->prepare('INSERT INTO chart_reads (user_id, model, ok, why, in_tokens, out_tokens, ms) VALUES (?, ?, ?, ?, ?, ?, ?)')
       ->execute([$u['id'], $model, $ok ? 1 : 0, $why ?: null, (int)($usage['input_tokens'] ?? 0), (int)($usage['output_tokens'] ?? 0), $ms]);
@@ -122,15 +131,19 @@ $log = function (bool $ok, string $why = '') use ($u, $model, $usage, $ms) {
 
 if ($code !== 200 || !is_array($res)) {
   error_log('chart-photo api ' . $code . ': ' . substr((string)$body, 0, 500));
-  $log(false, 'http ' . $code);
-  out(502, ['ok' => false, 'error' => $code === 429 || $code === 529 ? 'busy' : 'reader']);
+  $apiErr = is_array($res['error'] ?? null) ? trim(($res['error']['type'] ?? '') . ': ' . ($res['error']['message'] ?? '')) : '';
+  if ($code === 0) $apiErr = 'no connection to the Claude API';
+  $why = 'http ' . $code . ($apiErr !== '' ? ' ' . $apiErr : '');
+  $log(false, $why);
+  $err = $code === 429 || $code === 529 ? 'busy' : ($code === 401 || $code === 403 ? 'key' : (stripos($apiErr, 'credit') !== false ? 'credit' : 'reader'));
+  out(502, ['ok' => false, 'error' => $err] + (is_admin($u) ? ['detail' => $why] : []));
 }
 $stop = $res['stop_reason'] ?? '';
-if ($stop === 'refusal' || $stop === 'max_tokens') { $log(false, $stop); out(502, ['ok' => false, 'error' => $stop]); }
+if ($stop === 'refusal' || $stop === 'max_tokens') { $log(false, $stop); out(502, ['ok' => false, 'error' => $stop] + (is_admin($u) ? ['detail' => 'stop_reason ' . $stop] : [])); }
 $text = '';
 foreach (($res['content'] ?? []) as $b) if (($b['type'] ?? '') === 'text') $text .= $b['text'];
 $chart = json_decode($text, true);
-if (!is_array($chart) || !isset($chart['sections']) || !is_array($chart['sections'])) { $log(false, 'parse'); out(502, ['ok' => false, 'error' => 'reader']); }
+if (!is_array($chart) || !isset($chart['sections']) || !is_array($chart['sections'])) { $why = 'parse: ' . mb_substr($text, 0, 200); $log(false, $why); out(502, ['ok' => false, 'error' => 'reader'] + (is_admin($u) ? ['detail' => $why] : [])); }
 
 // keep only what the review screen uses, with sane sizes
 $s = fn($v, int $n) => mb_substr(trim((string)$v), 0, $n);

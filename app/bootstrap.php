@@ -144,7 +144,7 @@ function chart_reads_table(): void {
     user_id INT UNSIGNED NOT NULL,
     model VARCHAR(40) NOT NULL,
     ok TINYINT(1) NOT NULL DEFAULT 1,
-    why VARCHAR(40) NULL,
+    why VARCHAR(255) NULL,
     in_tokens INT UNSIGNED NOT NULL DEFAULT 0,
     out_tokens INT UNSIGNED NOT NULL DEFAULT 0,
     ms INT UNSIGNED NOT NULL DEFAULT 0,
@@ -152,6 +152,9 @@ function chart_reads_table(): void {
     INDEX (user_id, created_at),
     INDEX (created_at)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+  // first version had a 40-character reason column; error details need more
+  $len = (int)db()->query("SELECT CHARACTER_MAXIMUM_LENGTH FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'chart_reads' AND COLUMN_NAME = 'why'")->fetchColumn();
+  if ($len && $len < 255) db()->exec('ALTER TABLE chart_reads MODIFY why VARCHAR(255) NULL');
   $done = true;
 }
 
