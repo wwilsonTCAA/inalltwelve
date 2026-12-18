@@ -16,7 +16,11 @@ define('STRIPE_PRICE_ID', $C['stripe_price_id']);
 define('MAIL_FROM', $C['mail_from'] ?? 'no-reply@inalltwelve.com');
 // accounts that can open the admin pages (e.g. /admin/voice.php)
 // photo-of-a-chart import (api/chart-photo.php): off until an Anthropic API key is set
-define('ANTHROPIC_API_KEY', trim((string)($C['anthropic_api_key'] ?? '')));
+// a key written in brackets ['sk-ant-…'] still works: take the first piece of text
+$__k = $C['anthropic_api_key'] ?? '';
+while (is_array($__k)) $__k = reset($__k);
+define('ANTHROPIC_API_KEY', trim((string)$__k));
+unset($__k);
 define('ANTHROPIC_API_URL', (string)($C['anthropic_api_url'] ?? 'https://api.anthropic.com/v1/messages'));
 define('CHART_PHOTO_DAILY', max(1, (int)($C['chart_photo_daily_limit'] ?? 30)));
 define('CHART_PHOTO_MONTHLY', max(1, (int)($C['chart_photo_monthly_cap'] ?? 3000)));
