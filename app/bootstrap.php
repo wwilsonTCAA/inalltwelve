@@ -209,7 +209,7 @@ function page_top(string $title): void {
     . '<title>' . h($title) . ' · ' . SITE_NAME . '</title>'
     . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     . '<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">'
-    . '<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"><link rel="stylesheet" href="/assets/tokens.css?v=20261218g"><script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=2"></script><link rel="stylesheet" href="/assets/site.css?v=20261218h"></head><body><div class="wrap">'
+    . '<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"><link rel="stylesheet" href="/assets/tokens.css?v=20261218g"><script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script><link rel="stylesheet" href="/assets/site.css?v=20261218h"></head><body><div class="wrap">'
     . '<nav><a class="brand" href="/"><i>12</i>In All Twelve</a><div class="navlinks">'
     . '<a href="/chord-map/">Fretboard map</a>' . (is_admin($u) ? '<a href="/admin/">Admin</a>' : '') . '<button type="button" class="link" data-theme-toggle>Light mode</button>'
     . ($u ? '<a href="/account.php">Account</a><form method="post" action="/logout.php" class="inline">' . csrf_field() . '<button class="link">Log out</button></form>'

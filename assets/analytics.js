@@ -1,7 +1,7 @@
-/* In All Twelve usage analytics: Google Tag Manager container GTM-55NTR43Q, which sends to Google Analytics 4.
-   Plan, events and the Tag Manager setup: docs/ANALYTICS.md. Empty GTM_ID turns it all off. The ID is public.
-   Events go to the dataLayer as {event:'song_play', ev:{...parameters}}; ev is cleared before each one so no
-   parameter carries over. Page-wide values (site_area, instrument, theme) are pushed once at load.
+/* In All Twelve usage analytics. GTM-55NTR43Q is the Google tag that Google Analytics made for property
+   G-GCTM14YGJW: it is managed in Google Analytics (Admin > Data collection > Google tag), not in a Tag Manager
+   account, and sends page views and enhanced measurement by itself. Our events go to it as gtag('event', ...),
+   which it forwards to that property. Plan, events and the Analytics setup: docs/ANALYTICS.md. Empty GTM_ID = off.
    Never sent: anything a person types or says (searches, voice words, chart text), emails, names, photos.
    Sent by itself on every page: page views, a ui_click for each button or link (its label, where it sits, and
    which action it runs), and "friction" events that point at GUI traps: rage_click (fast repeat taps on one
@@ -42,16 +42,16 @@
   var area=path==='/'||path==='/index.html'?'home':/^\/chord-map\//.test(path)?'fretboard_map':clip(path.replace(/^\/|\.php$|\/$/g,'')||'home',40);
   var inst='';
   if(area==='fretboard_map'){var i='';try{i=new URLSearchParams(location.search).get('i')||'';}catch(e){}inst=i==='bass'||i==='piano'?i:'guitar';}
-  gtag('set',{allow_google_signals:false,allow_ad_personalization_signals:false});
-  w.dataLayer.push({site_area:area,instrument:inst||'(none)',theme:d.documentElement.dataset.theme||'light'});
+  gtag('set',{allow_google_signals:false,allow_ad_personalization_signals:false,
+    site_area:area,instrument:inst||'(none)',theme:d.documentElement.dataset.theme||'light'});
 
   w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
   var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+encodeURIComponent(GTM_ID);
   (d.head||d.documentElement).appendChild(s);
 
   api.track=function(name,p){var o={};p=p||{};for(var k in p)if(p[k]!==undefined&&p[k]!==null)o[k]=typeof p[k]==='string'?clip(p[k],100):p[k];
-    w.dataLayer.push({ev:null});w.dataLayer.push({event:name,ev:o});};
-  api.set=function(p){w.dataLayer.push(p);};
+    gtag('event',name,o);};
+  api.set=function(p){gtag('set',p);};
 
   /* ---------- what a control is and where it sits ---------- */
   function labelOf(el){
