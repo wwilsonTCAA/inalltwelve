@@ -41,7 +41,7 @@ function ensureBus(){
   applyMix();
 }
 const CHANNELS=['drums','bass','piano','guitar','lead'];
-function mixState(){const b=E.state().band||(E.state().band={});b.mix=Object.assign({drums:0.8,bass:1,piano:0.8,guitar:0.8,lead:1},b.mix||{});b.mute=b.mute||{};return b;}
+function mixState(){const b=E.state().band||(E.state().band={});b.mix=Object.assign({drums:0.8,bass:1,piano:0.8,guitar:0.8,lead:1.2},b.mix||{});b.mute=b.mute||{};return b;}
 function applyMix(){if(!bus)return;const b=mixState();for(const k in inst)inst[k].g.gain.setTargetAtTime(b.mute[k]?0:b.mix[k],E.AC().currentTime,0.03);}
 
 /* ---------- voices ---------- */
@@ -280,7 +280,34 @@ function pump(){
   B.queue=keep;
 }
 /* the topline plays on the piano samples, or a plucked guitar note if they haven't loaded */
-function lead(m,t,v,dur){if(bank.piano)pitched('piano',m,t,v,dur,'lead');else if(E.note)E.note(m,t,v,dur,inst.lead.g);}
+function lead(m,t,v,dur){
+  const snd=(E.state().band&&E.state().band.lead)||'piano';
+  if(snd==='piano'&&bank.piano)return pitched('piano',m,t,Math.min(1,v*1.25),dur,'lead');
+  if(SYN[snd])return synth(snd,m,t,v,dur);
+  if(E.note)E.note(m,t,v*1.3,dur,inst.lead.g,snd==='piano'?null:snd);
+}
+/* built-in topline voices, made from oscillators (no sound files) */
+const SYN={lead:1,flute:1,vibes:1};
+function synth(kind,m,t,v,dur){
+  const A=E.AC(),f=440*Math.pow(2,(m-69)/12),out=A.createGain(),end=t+Math.max(0.12,dur);out.connect(inst.lead.g);
+  const osc=(type,fr,det)=>{const o=A.createOscillator();o.type=type;o.frequency.value=fr;if(det)o.detune.value=det;return o;};
+  let srcs=[];
+  if(kind==='lead'){
+    const lp=A.createBiquadFilter();lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(f*2,t);lp.frequency.linearRampToValueAtTime(f*7,t+0.04);lp.frequency.setTargetAtTime(f*3,t+0.05,0.2);lp.connect(out);
+    srcs=[osc('sawtooth',f,-7),osc('sawtooth',f,7),osc('square',f/2,0)];const mixg=[0.22,0.22,0.1];srcs.forEach((o,i)=>{const g=A.createGain();g.gain.value=mixg[i];o.connect(g).connect(lp);});
+    out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(v*0.75,t+0.01);out.gain.setTargetAtTime(v*0.55,t+0.02,0.1);out.gain.setValueAtTime(v*0.55,end);out.gain.setTargetAtTime(0,end,0.05);
+  }else if(kind==='flute'){
+    const o=osc('sine',f),o2=osc('triangle',f*2),g2=A.createGain();g2.gain.value=0.12;const vib=osc('sine',5.2),vg=A.createGain();vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*0.006,t+0.35);vib.connect(vg).connect(o.frequency);vg.connect(o2.frequency);
+    o.connect(out);o2.connect(g2).connect(out);srcs=[o,o2,vib];
+    out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(v*0.95,t+0.06);out.gain.setValueAtTime(v*0.95,end);out.gain.setTargetAtTime(0,end,0.07);
+  }else{ // vibes: a struck bar with a slow tremolo
+    const o=osc('sine',f),o2=osc('sine',f*4),g2=A.createGain();g2.gain.setValueAtTime(0.25,t);g2.gain.setTargetAtTime(0,t,0.08);
+    const trem=osc('sine',5.5),tg=A.createGain();tg.gain.value=0.18;const am=A.createGain();am.gain.value=0.82;trem.connect(tg).connect(am.gain);
+    o.connect(am);o2.connect(g2).connect(am);am.connect(out);srcs=[o,o2,trem];
+    out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(v,t+0.004);out.gain.setTargetAtTime(0,t,Math.min(1.4,0.5+dur*0.4));out.gain.setTargetAtTime(0,end,0.15);
+  }
+  srcs.forEach(o=>{o.start(t);o.stop(end+0.6);});live.add(srcs[0]);srcs[0].onended=()=>live.delete(srcs[0]);
+}
 function silence(){for(const s of live){try{s.stop();}catch(e){}}live.clear();}
 function reset(n){B.queue=[];silence();B.nextN=n;bassPrev=40;voicePrev=null;}
 /* follow mode calls these */
