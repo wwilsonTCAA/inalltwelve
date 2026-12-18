@@ -128,13 +128,15 @@ A lesson's `body` is JSON: a list of blocks, each with a `type`, an `id` and its
 
 ## Subscription
 
-Stripe is not on yet, so this is open. The options:
+**Decided by Will (Dec 18): instructors use it free, and students pay the regular membership.**
 
-- **A. Everyone pays their own membership; instructors pay a higher Teacher plan.** Simple, and teachers who already have members as students pay only for the teacher tools. Students without a membership can't open their book, which is a hard sell for a teacher.
-- **B. A Teacher plan that covers its students.** The teacher pays for a number of student seats (for example 10, 25, unlimited), and linked students get full member access while linked. Students who leave the studio can keep a membership of their own. Teachers bring students to us, and many teachers already charge lessons that can absorb it.
-- **C. The lesson book is free for students; everything else needs a membership.** A linked student can open their book and use the tools on its pages, but the full chord map and the tune library are for members. A natural path from student to member.
+What that means in practice:
 
-Recommendation: **B**, with C's rule for students whose teacher's plan has run out (they keep reading their book). It works with the single Stripe price we planned, plus one Teacher price with a seat quantity, which Stripe Checkout supports directly.
+- **Instructor accounts are free** and include the full app (chord map, tune library, band), since teachers need the tools to write lessons and to play along in lessons.
+- **Students need an active membership** to open their lesson book and the tools on its pages. A linked student without one sees their lesson tabs and titles, with a "Join to open your lessons" button, so the teacher's invite leads straight to sign-up. A free trial (Stripe supports trial days on the same price) makes the first lesson painless.
+- **Instructor status is granted, not self-served.** Because a teacher account is free, anyone could call themselves a teacher to get the app for nothing. So at first Will (or Claude, on Will's request) turns instructor on by hand. Later, a "Teach with In All Twelve" application that Will approves, or a rule such as "stays free while you have at least one paying student".
+- **Teachers bring members.** Optional later: a teacher invite link that carries a discount for the student, or a referral reward for the teacher, both of which Stripe coupons and promotion codes cover.
+- **Billing stays simple:** one membership price, the one we already planned. No Teacher price or seat counts to build.
 
 ## The app
 
@@ -149,13 +151,12 @@ Recommendation: **B**, with C's rule for students whose teacher's plan has run o
 3. **Instructor screens.** Student list, student profile with private notes, the lesson editor with the first blocks (notes, chords, voicings, changes, practice item), drafts, Save to publish, templates, send to a group.
 4. **Tunes in lessons.** Needs iReal plan phases 1 and 4 (import and the `songs` table). Tune blocks, assigning a tune with key and tempo, and playing it with follow-along, then with the band when that lands.
 5. **Tune books.** Shared song books from instructors, the library screen with built-in, mine and from my teacher.
-6. **Teacher plan in Stripe**, once Stripe is on for regular members.
+6. **Membership gate on lesson books**, once Stripe is on: the "Join to open your lessons" screen and a trial.
 7. **Instant push and notifications**, practice log, and the app wrap.
 
 ## Open questions for Will
 
-1. Is this first for your own students (you as the one instructor), or for any teacher who signs up? A single studio is much less work: no teacher sign-up, plan or vetting to build at first.
-2. Who pays: the teacher for their students, each student, or a free lesson book with paid tools (options A to C above)?
-3. Will any students be under 13?
-4. Do you already have lessons on paper or PDF we could use as the first pages, to get the layout right?
-5. Should the paper look stay light even at night, or follow the app's dark theme?
+1. Is this first for your own students (you as the one instructor), or for any teacher who signs up? A single studio is much less work: no teacher sign-up or vetting to build at first.
+2. Will any students be under 13?
+3. Do you already have lessons on paper or PDF we could use as the first pages, to get the layout right?
+4. Should the paper look stay light even at night, or follow the app's dark theme?
