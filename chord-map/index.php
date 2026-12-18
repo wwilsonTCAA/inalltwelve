@@ -9,4 +9,7 @@ if (!can_use_tools($u)) {
 }
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: private');
-readfile(__DIR__ . '/app.html');
+$html = file_get_contents(__DIR__ . '/app.html');
+// admins get an Admin link in the app bar, just before the dark/light switch
+if (is_admin($u)) $html = preg_replace('/<button[^>]*class="iconbtn"[^>]*data-theme-toggle/', '<a class="iconbtn" href="/admin/" title="Admin pages" style="text-decoration:none;padding:0 12px;width:auto">Admin</a>$0', $html, 1);
+echo $html;

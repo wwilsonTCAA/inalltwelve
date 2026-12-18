@@ -48,6 +48,7 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/app/`: shared PHP, config, and schema; blocked from the web
 - `/api/voice-miss.php`: stores commands the fretboard map missed (words only)
 - `/api/chart-photo.php`: reads a chart photo with Claude Haiku for approved logins and returns the chords to check (keeps no photo; logs usage in `chart_reads`)
+- `/admin/`: the admin hub linking every admin page (with counts of logins waiting and commands to check). Admins see an "Admin" link in the header of every page and in the fretboard map's app bar; the static homepage asks `/api/me.php` whether to show it.
 - `/admin/voice.php`: the missed commands, for admins listed in `admin_emails`
 - `/admin/chart-reads.php`: chart photos read this month, cost so far, and why any failed, for admins
 - `/admin/accounts.php`: approve or decline new logins and switch them between teacher and student, for admins
