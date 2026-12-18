@@ -1,6 +1,8 @@
 # Song library and sharing: plan
 
-Status: plan only, nothing built. Written Dec 18, 2026. Roadmap item 11 in `docs/SETUP.md`. Builds on `docs/IREAL-PLAN.md` (import, My songs, band), `docs/INSTRUCTOR-PLAN.md` (students, tune books) and `docs/VOICE-PLAN.md` (commands).
+Status: first step built Dec 18, 2026; the rest is plan. Written Dec 18, 2026.
+
+**Built (Dec 18):** `chord-map/songbook.js` holds the first 50 tunes (8 practice forms, 30 jazz standards, 12 pop/soul/blues; list in the project files at `songbook/first-50-draft.md`, with Knockin' on Heaven's Door in place of Peg). Charts are written in iReal chord text, read by `ireal.js` at load, and play with the band; each has **Open in iReal Pro**. The Songs tab shows the whole songbook with a count, pickers for style, key, form and level (each option shows how many tunes it leaves), sort by title, style, key, level or year, and Clear filters. "Load up <title>" by voice or typing now finds songbook and My songs tunes too. All 50 are drafts (`checked: ''`) until Will or a teacher plays them through. Not built yet: Keep (+), auto-keep, account sync, sharing. Roadmap item 11 in `docs/SETUP.md`. Builds on `docs/IREAL-PLAN.md` (import, My songs, band), `docs/INSTRUCTOR-PLAN.md` (students, tune books) and `docs/VOICE-PLAN.md` (commands).
 
 ## Goal
 
