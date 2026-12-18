@@ -693,6 +693,17 @@ body[data-fb="below"] .workcard{order:2}
 .seg.fns .fnb.echo{background:var(--accent);color:var(--surface);box-shadow:inset 0 -3px 0 color-mix(in srgb, var(--surface) 55%, transparent)}
 .seg.fns .fnb.echo .fn-nm{opacity:.9}
 @media (prefers-reduced-motion:no-preference){.seg.fns .fnb{transition:background .12s,color .12s}}
+/* the topline lives on the chart: + Topline shows it, Hide puts it away, the editor opens out of it */
+.rb-tlbar{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+.rb-tllbl{font:600 13px var(--f-body);color:#e6e3da;margin-right:2px}
+.rb-tlbtn{appearance:none;border:1.5px solid #E8AE52;border-radius:8px;background:none;color:#E8AE52;font:600 13px var(--f-body);padding:5px 12px;min-height:32px;cursor:pointer}
+.rb-tlbtn.ghost{border-color:#666;color:#cfcac0}
+.rb-tlbtn[aria-expanded="true"]{background:#E8AE52;color:#111}
+@media (hover:hover) and (pointer:fine){.rb-tlbtn:hover{background:rgba(232,174,82,.14)}.rb-tlbtn[aria-expanded="true"]:hover{background:#E8AE52;opacity:.9}}
+#tlSlot .topline{margin:0 0 12px;color:var(--ink);font-family:var(--f-body);font-size:14px;letter-spacing:0}
+#tlSlot .topline .lbl{font-family:var(--f-body)}
+#tlSlot .topline>summary{display:none}
+#tlSlot .topline:not([open]){display:none}
 /* section switch: Map (fretboard + chords in this shape), Custom charts, Songs. A bottom tab bar on phones */
 .modenav{display:flex;gap:4px;align-self:flex-start;padding:4px;border:1px solid var(--line);border-radius:calc(var(--radius-card) - 2px);background:var(--surface)}
 .modenav button{appearance:none;border:0;border-radius:8px;background:none;color:var(--ink-soft);font:600 15px var(--f-body);padding:9px 18px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
@@ -821,12 +832,12 @@ body[data-fb="below"] .workcard{order:2}
     </div>
     <div class="chartbar"><div class="tempo"><span class="lbl" style="margin-right:6px">Tempo</span><button type="button" data-bpm="-4" aria-label="Slower">−</button><input id="pbpm" type="number" inputmode="numeric" min="40" max="260" aria-label="Chart tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button><span class="lbl" style="margin-left:6px">bpm</span></div><label class="check" for="ploop"><input type="checkbox" id="ploop"> Loop</label><button type="button" class="btn ghost" id="addsec" title="The next chord you add starts a new section">+ Section</button></div>
     <div class="follow pband" id="pband"></div>
-    <details class="panel topline" id="tldrawer">
+    <div id="tlHome" hidden><details class="panel topline" id="tldrawer">
       <summary><span class="tlsum">Topline editor</span><span class="tlhint">Open for the big grid. Close it to write on the strip above each bar.</span></summary>
       <div class="tlctl"><div class="ctl"><span class="lbl" id="tlsl">Sound</span><div class="seg" id="tlsound" role="group" aria-labelledby="tlsl"></div></div><div class="ctl"><span class="lbl" id="tlrl">Grid</span><div class="seg" id="tlres" role="group" aria-labelledby="tlrl"></div></div><button type="button" class="btn ghost" id="tlclear">Clear</button></div>
-      <p class="songnote" id="tlnote">Tap a square to add a note on that scale degree and beat, drag right to hold it longer, tap a note to remove it. Rows run from 1 at the bottom up to the octave. Cmd+Z (Ctrl+Z) undoes. Turn Topline off in the band to hide it.</p>
+      <p class="songnote" id="tlnote">Tap a square to add a note on that scale degree and beat, drag right to hold it longer, tap a note to remove it. Rows run from 1 at the bottom up to the octave. Cmd+Z (Ctrl+Z) undoes. Close the editor at the top of the chart to write on the strip above each bar, or press Hide to put the topline away.</p>
       <div id="tl"></div>
-    </details>
+    </details></div>
     <div id="pgrid"></div>
     <div id="pedit"></div>
 
@@ -1487,6 +1498,8 @@ function chartHtml(c){
   const title=(state.prog.name||'').trim()||(chords.length?'Untitled chart':'New chart');
   return `<div class="rb" id="rbChart"><div class="rb-title">${esc(title)}</div>
     <div class="rb-sub"><span>(${esc(pretty(c.key))} ${esc(MODE_NAME[c.mode])})</span><span>${esc(c.cur.label)} ${SHW}</span></div>
+    ${state.band.mute.lead?`<div class="rb-tlbar"><button type="button" class="rb-tlbtn" data-mute="lead" title="Show the topline (the melody line) over the chords, and play it">+ Topline</button></div>`:`<div class="rb-tlbar on"><span class="rb-tllbl">Topline</span><button type="button" class="rb-tlbtn" data-tledit="1" aria-expanded="${!!state.tldrawer}">${state.tldrawer?'Close the editor':'Open the editor'}</button><button type="button" class="rb-tlbtn ghost" data-mute="lead" title="Hide the topline and stop playing it. + Topline brings it back.">Hide</button></div>`}
+    <div id="tlSlot"></div>
     <div class="rb-rows">${rows}</div>
     ${outCount(c)?`<p class="rb-oknote"><span class="rb-ok" style="vertical-align:.1em;margin:0 6px 0 0"></span>Not one of the chords of ${esc(pretty(c.key)+' '+MODE_NAME[c.mode])}: borrowed, secondary, or from another key.</p>`:''}
     ${chords.length?'':'<p class="rb-hint">Pick a length, then tap chords below. Each tap fills the next space in the chart.</p>'}</div>
@@ -2140,7 +2153,9 @@ function renderProg(c){
   const at=n&&PTIERS.find(t=>state.prog.chords.every(ch=>{const x=tierChord(t.id,ch,c.mode);return ch.q===x.q&&ch.color===x.color;}));
   seg(document.getElementById('ptiers'),PTIERS.concat(n&&!at?[{id:'custom',name:'Custom'}]:[]),n?(at?at.id:'custom'):state.ptier,'ptier');
   const ae=document.activeElement,secFocus=ae&&ae.classList&&ae.classList.contains('rb-secname')?ae.dataset.part:null;
+  {const drn=document.getElementById('tldrawer');if(drn&&drn.closest('#pgrid'))document.getElementById('tlHome').appendChild(drn);}
   document.getElementById('pgrid').innerHTML=chartHtml(c);
+  {const drn=document.getElementById('tldrawer'),slot=document.getElementById('tlSlot');if(drn&&slot)slot.appendChild(drn);}
   document.getElementById('pedit').innerHTML=editHtml(c);
   if(secFocus!=null){const inp=document.querySelector(`.rb-secname[data-part="${secFocus}"]`);if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}}
   document.getElementById('pband').innerHTML=progBandHtml();
@@ -2745,6 +2760,7 @@ function act(d,b){
   else if(d.sbox){const sg=curSong();if(!sg)return;const [i,id]=d.sbox.split(':');const m=state.sbox[sg.id]=state.sbox[sg.id]||{};if(id===C_.cur.id)delete m[i];else m[i]=id;state.alt['s'+i]=0;state.focus={t:'s',i:+i};save();render();const k=cardAt('s',+i);if(k&&k.v&&!follow.on)strum(k.v.fr);}
   else if(d.sboxreset){const sg=curSong();if(sg){delete state.sbox[sg.id];save();render();}}
   else if(d.groove){const sg=curSong();if(sg){state.band.groove[sg.id]=d.groove;save();const gs=document.querySelector('[data-groovesel]');if(gs)gs.value=d.groove;}}
+  else if(d.tledit){state.tldrawer=!state.tldrawer;save();render();}
   else if(d.mute){state.band.mute[d.mute]=!state.band.mute[d.mute];document.querySelectorAll(`[data-mute="${d.mute}"]`).forEach(x=>x.setAttribute('aria-pressed',!state.band.mute[d.mute]));BAND.applyMix();if(d.mute==='lead'&&state.view==='prog')render();else save();}
   else if(d.pbox){const [i,id]=d.pbox.split(':');const ch=state.prog.chords[+i];if(!ch)return;if(id===C_.cur.id)delete ch.box;else ch.box=id;ch.alt=0;ch.lv=false;delete state.alt['p'+i];state.focus={t:'p',i:+i};render();const k=model.prog[+i];if(k&&k.v&&!follow.on)strum(k.v.fr);}
   else if(d.pgroove){state.prog.groove=d.pgroove;render();}
