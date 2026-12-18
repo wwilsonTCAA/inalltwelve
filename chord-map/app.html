@@ -704,6 +704,9 @@ body[data-fb="below"] .workcard{order:2}
 #tlSlot .topline .lbl{font-family:var(--f-body)}
 #tlSlot .topline>summary{display:none}
 #tlSlot .topline:not([open]){display:none}
+.rb-tlbtn.sing.rec{background:#C9404A;border-color:#C9404A;color:#fff}
+.rb-tlmsg{font:500 12.5px var(--f-body);color:#cfcac0;margin-left:4px}
+@media (prefers-reduced-motion:no-preference){.rb-tlbtn.sing.rec{animation:recpulse 1.2s ease-in-out infinite}@keyframes recpulse{50%{box-shadow:0 0 0 6px rgba(201,64,74,.25)}}}
 /* section switch: Map (fretboard + chords in this shape), Custom charts, Songs. A bottom tab bar on phones */
 .modenav{display:flex;gap:4px;align-self:flex-start;padding:4px;border:1px solid var(--line);border-radius:calc(var(--radius-card) - 2px);background:var(--surface)}
 .modenav button{appearance:none;border:0;border-radius:8px;background:none;color:var(--ink-soft);font:600 15px var(--f-body);padding:9px 18px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
@@ -835,7 +838,7 @@ body[data-fb="below"] .workcard{order:2}
     <div id="tlHome" hidden><details class="panel topline" id="tldrawer">
       <summary><span class="tlsum">Topline editor</span><span class="tlhint">Open for the big grid. Close it to write on the strip above each bar.</span></summary>
       <div class="tlctl"><div class="ctl"><span class="lbl" id="tlsl">Sound</span><div class="seg" id="tlsound" role="group" aria-labelledby="tlsl"></div></div><div class="ctl"><span class="lbl" id="tlrl">Grid</span><div class="seg" id="tlres" role="group" aria-labelledby="tlrl"></div></div><button type="button" class="btn ghost" id="tlclear">Clear</button></div>
-      <p class="songnote" id="tlnote">Tap a square to add a note on that scale degree and beat, drag right to hold it longer, tap a note to remove it. Rows run from 1 at the bottom up to the octave. Cmd+Z (Ctrl+Z) undoes. Close the editor at the top of the chart to write on the strip above each bar, or press Hide to put the topline away.</p>
+      <p class="songnote" id="tlnote">Tap a square to add a note on that scale degree and beat, drag right to hold it longer, tap a note to remove it. Rows run from 1 at the bottom up to the octave. Cmd+Z (Ctrl+Z) undoes. Close the editor at the top of the chart to write on the strip above each bar, or press Hide to put the topline away. Or press Sing it and sing the line over the band: after a one-bar count-in it listens through one pass of the chart, snaps what you sing to the key's notes and the grid, and puts it here (Undo takes it back). Your voice never leaves this device.</p>
       <div id="tl"></div>
     </details></div>
     <div id="pgrid"></div>
@@ -1423,7 +1426,7 @@ function melodyMidi(c,n){let base=60+c.tonic;if(base>66)base-=12;return base+sca
 function progSong(){
   const c=C_,p=state.prog;
   return {id:'__prog',prog:true,title:p.name||'',style:'',time:[4,4],groove:p.groove||'even8',chords:p.chords,
-    melody:(p.melody||[]).map(n=>({b:n.b,l:n.l,m:melodyMidi(c,n)}))};
+    melody:SING.on?[]:(p.melody||[]).map(n=>({b:n.b,l:n.l,m:melodyMidi(c,n)}))};
 }
 const sameChord=(a,b)=>a&&b&&a.deg===b.deg&&a.acc===b.acc&&a.q===b.q&&(a.sec||null)===(b.sec||null)&&a.color===b.color&&!!a.lv===!!b.lv&&(a.alt||0)===(b.alt||0)&&(a.box||'')===(b.box||'');
 function rbQual(name){
@@ -1498,7 +1501,7 @@ function chartHtml(c){
   const title=(state.prog.name||'').trim()||(chords.length?'Untitled chart':'New chart');
   return `<div class="rb" id="rbChart"><div class="rb-title">${esc(title)}</div>
     <div class="rb-sub"><span>(${esc(pretty(c.key))} ${esc(MODE_NAME[c.mode])})</span><span>${esc(c.cur.label)} ${SHW}</span></div>
-    ${state.band.mute.lead?`<div class="rb-tlbar"><button type="button" class="rb-tlbtn" data-mute="lead" title="Show the topline (the melody line) over the chords, and play it">+ Topline</button></div>`:`<div class="rb-tlbar on"><span class="rb-tllbl">Topline</span><button type="button" class="rb-tlbtn" data-tledit="1" aria-expanded="${!!state.tldrawer}">${state.tldrawer?'Close the editor':'Open the editor'}</button><button type="button" class="rb-tlbtn ghost" data-mute="lead" title="Hide the topline and stop playing it. + Topline brings it back.">Hide</button></div>`}
+    ${state.band.mute.lead?`<div class="rb-tlbar"><button type="button" class="rb-tlbtn" data-mute="lead" title="Show the topline (the melody line) over the chords, and play it">+ Topline</button></div>`:`<div class="rb-tlbar on"><span class="rb-tllbl">Topline</span><button type="button" class="rb-tlbtn" data-tledit="1" aria-expanded="${!!state.tldrawer}">${state.tldrawer?'Close the editor':'Open the editor'}</button><button type="button" class="rb-tlbtn sing${SING.on?' rec':''}" data-sing="1" aria-pressed="${SING.on}" title="Sing the topline over the band; it snaps to the key's notes and the grid. Your voice stays on this device.">${SING.on?'\u25A0 Stop singing':'\u{1F3A4} Sing it'}</button><button type="button" class="rb-tlbtn ghost" data-mute="lead" title="Hide the topline and stop playing it. + Topline brings it back.">Hide</button>${SING.msg?`<span class="rb-tlmsg" aria-live="polite">${esc(SING.msg)}</span>`:''}</div>`}
     <div id="tlSlot"></div>
     <div class="rb-rows">${rows}</div>
     ${outCount(c)?`<p class="rb-oknote"><span class="rb-ok" style="vertical-align:.1em;margin:0 6px 0 0"></span>Not one of the chords of ${esc(pretty(c.key)+' '+MODE_NAME[c.mode])}: borrowed, secondary, or from another key.</p>`:''}
@@ -2133,6 +2136,86 @@ document.addEventListener('pointerup',()=>{const d=TL.drag;if(!d)return;TL.drag=
   for(let i=mel.length-1;i>=0;i--){const m=mel[i];if(m.d===d.n.d&&(m.o|0)===d.n.o&&m.b<d.n.b+d.n.l-1e-6&&d.n.b<m.b+m.l-1e-6)mel.splice(i,1);}
   mel.push(d.n);mel.sort((a,b)=>a.b-b.b||a.d-b.d);save();renderProg(C_);});
 document.addEventListener('pointercancel',()=>{const d=TL.drag;if(!d)return;TL.drag=null;d.el.remove();});
+/* ---------- sing a topline: the mic is heard in the browser only (nothing is uploaded or saved). The band plays the chart once
+   after a count-in; each slice of the voice gets a pitch, the pitch is snapped to the nearest note of the key (the topline's rows)
+   and to the grid (beats or 8th notes), and repeated slices on one note become one held note. It replaces the topline; Undo brings the old one back. */
+const SING={on:false,stream:null,src:null,an:null,buf:null,frames:[],timer:null,msg:'',old:null,lat:0};
+function pitchOf(buf,sr){
+  // YIN difference function, 70 to 1100 Hz
+  const n=buf.length,half=n>>1,minT=Math.floor(sr/1100),maxT=Math.min(half-1,Math.floor(sr/70));
+  let rms=0;for(let i=0;i<n;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/n);if(rms<0.012)return {f:0,rms};
+  const d=new Float32Array(maxT+1);
+  for(let t=1;t<=maxT;t++){let sum=0;for(let i=0;i<half;i++){const x=buf[i]-buf[i+t];sum+=x*x;}d[t]=sum;}
+  let run=0,best=-1;const cm=new Float32Array(maxT+1);cm[0]=1;
+  for(let t=1;t<=maxT;t++){run+=d[t];cm[t]=run?d[t]*t/run:1;}
+  for(let t=minT;t<=maxT;t++){if(cm[t]<0.15){while(t+1<=maxT&&cm[t+1]<cm[t])t++;best=t;break;}}
+  if(best<0)return {f:0,rms};
+  const a=cm[best-1]||cm[best],b=cm[best],c=cm[best+1]||cm[best],den=a+c-2*b,sh=den?(a-c)/(2*den):0;
+  return {f:sr/(best+sh),rms};
+}
+function singMsg(m){SING.msg=m;const el=document.querySelector('.rb-tlmsg');if(el)el.textContent=m;else if(state.view==='prog')renderProg(C_);}
+async function singToggle(){
+  if(SING.on){singStop(true);return;}
+  if(!state.prog.chords.length){singMsg('Add some chords first, then sing over them.');return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!ensureAC()){singMsg('This browser can\u2019t use the microphone here.');return;}
+  if(follow.on||follow.starting)followStop(true);
+  singMsg('Allow the microphone to sing\u2026');
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});}
+  catch(e){singMsg(e&&e.name==='NotAllowedError'?'The microphone is blocked. Allow it in the browser\u2019s site settings, then try again.':'Couldn\u2019t open the microphone.');return;}
+  try{if(AC.state==='suspended')await AC.resume();}catch(e){}
+  SING.stream=stream;SING.src=AC.createMediaStreamSource(stream);SING.an=AC.createAnalyser();SING.an.fftSize=2048;SING.src.connect(SING.an);
+  SING.buf=new Float32Array(SING.an.fftSize);SING.frames=[];
+  const tr=stream.getAudioTracks()[0],set=tr&&tr.getSettings?tr.getSettings():{};SING.lat=typeof set.latency==='number'?set.latency:0.02;
+  SING.on=true;SING.old={ploop:state.ploop,countIn:state.countIn};state.ploop=false;if(state.countIn<1)state.countIn=1;
+  SING.msg='Count-in\u2026 sing when the chart starts. Headphones help.';
+  followStart('prog');state.countIn=SING.old.countIn;
+  const win=SING.an.fftSize/AC.sampleRate;
+  SING.timer=setInterval(()=>{
+    if(!SING.on)return;
+    if(!follow.on&&!follow.starting){singStop(false);return;}
+    if(!follow.on)return;
+    SING.an.getFloatTimeDomainData(SING.buf);const {f,rms}=pitchOf(SING.buf,AC.sampleRate);
+    // the moment this slice was sung, on the same clock the chart plays by
+    const t=(AC.currentTime-win/2-SING.lat-(AC.outputLatency||0))*1000;
+    const pos=(t-follow.t0)/follow.beatMs-follow.countBeats;
+    SING.frames.push({pos,f,rms});
+    if(pos>=0){const bar=Math.floor(pos/4)+1,m=SING.msg;const nm=`Singing \u00b7 bar ${bar}`;if(m!==nm)singMsg(nm);}
+  },20);
+}
+function singStop(user){
+  if(!SING.on)return;SING.on=false;clearInterval(SING.timer);SING.timer=null;
+  try{SING.src.disconnect();}catch(e){}try{SING.stream.getTracks().forEach(t=>t.stop());}catch(e){}SING.stream=null;
+  if(SING.old){state.ploop=SING.old.ploop;SING.old=null;}
+  if(follow.on||follow.starting)followStop(true);
+  const notes=singNotes(SING.frames,C_);SING.frames=[];
+  if(!notes){singMsg(user?'Stopped. Nothing was sung yet.':'Didn\u2019t hear any notes. Sing a little louder, closer to the mic.');render();return;}
+  state.prog.melody=notes;if(state.band.mute.lead)state.band.mute.lead=false;
+  save();SING.msg=`Got ${notes.length} note${notes.length>1?'s':''} from your singing. Undo takes it back.`;render();
+}
+function singNotes(frames,c){
+  const res=TL.res(),step=1/res,total=progSeq().total||0;if(!total)return null;
+  const voiced=frames.filter(x=>x.f>0&&x.pos>=0&&x.pos<total);if(voiced.length<3)return null;
+  const midi=f=>69+12*Math.log2(f/440);
+  const base=melodyMidi(c,{d:0,o:0}),sc=scaleSemis(c);
+  // move the whole take by octaves so its middle sits in the rows (low and high voices both fit)
+  const ms=voiced.map(x=>midi(x.f)).sort((a,b)=>a-b),med=ms[ms.length>>1];
+  const shift=Math.round((med-(base+6))/12)*12;
+  const snap=m=>{let rel=m-shift-base;while(rel<-0.5)rel+=12;while(rel>12.5)rel-=12;
+    let best=null;[...sc.map((s,i)=>({s,d:i,o:0})),{s:12,d:0,o:1}].forEach(o=>{const dd=Math.abs(rel-o.s);if(!best||dd<best.dd-1e-9)best={d:o.d,o:o.o,dd};});return best;};
+  const cells=Math.ceil(total*res),out=[];
+  let prev=null;
+  for(let k=0;k<cells;k++){
+    const a=k*step,b=a+step,inCell=frames.filter(x=>x.pos>=a&&x.pos<b);if(!inCell.length){prev=null;continue;}
+    const v=inCell.filter(x=>x.f>0);
+    if(v.length<Math.max(2,inCell.length*0.5)){prev=null;continue;}
+    const mm=v.map(x=>midi(x.f)).sort((p,q)=>p-q),m=mm[mm.length>>1],sn=snap(m);
+    // a new note starts on a pitch change or after a breath (an unvoiced slice at the top of the cell)
+    const breath=inCell.slice(0,2).some(x=>!x.f);
+    if(prev&&prev.d===sn.d&&prev.o===sn.o&&!breath&&prev.b+prev.l>=a-1e-6){prev.l+=step;continue;}
+    prev={b:+a.toFixed(4),d:sn.d,o:sn.o,l:step};out.push(prev);
+  }
+  return out.length?out:null;
+}
 /* the band row: shared by Songs and the Progression chart */
 const BAND_CH={drums:'Drums',bass:BASS?'Bass (your box)':'Bass',piano:'Piano',guitar:INST==='guitar'?'Guitar':'Your '+INST,lead:'Topline'};
 function mixHtml(list){const bs=state.band;if(BASS)list=list.filter(k=>k!=='guitar');
@@ -2760,6 +2843,7 @@ function act(d,b){
   else if(d.sbox){const sg=curSong();if(!sg)return;const [i,id]=d.sbox.split(':');const m=state.sbox[sg.id]=state.sbox[sg.id]||{};if(id===C_.cur.id)delete m[i];else m[i]=id;state.alt['s'+i]=0;state.focus={t:'s',i:+i};save();render();const k=cardAt('s',+i);if(k&&k.v&&!follow.on)strum(k.v.fr);}
   else if(d.sboxreset){const sg=curSong();if(sg){delete state.sbox[sg.id];save();render();}}
   else if(d.groove){const sg=curSong();if(sg){state.band.groove[sg.id]=d.groove;save();const gs=document.querySelector('[data-groovesel]');if(gs)gs.value=d.groove;}}
+  else if(d.sing){singToggle();}
   else if(d.tledit){state.tldrawer=!state.tldrawer;save();render();}
   else if(d.mute){state.band.mute[d.mute]=!state.band.mute[d.mute];document.querySelectorAll(`[data-mute="${d.mute}"]`).forEach(x=>x.setAttribute('aria-pressed',!state.band.mute[d.mute]));BAND.applyMix();if(d.mute==='lead'&&state.view==='prog')render();else save();}
   else if(d.pbox){const [i,id]=d.pbox.split(':');const ch=state.prog.chords[+i];if(!ch)return;if(id===C_.cur.id)delete ch.box;else ch.box=id;ch.alt=0;ch.lv=false;delete state.alt['p'+i];state.focus={t:'p',i:+i};render();const k=model.prog[+i];if(k&&k.v&&!follow.on)strum(k.v.fr);}
