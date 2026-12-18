@@ -1,6 +1,6 @@
 # Instructor module and lesson book: plan
 
-Status: plan only, nothing built yet. Written Dec 18, 2026. This replaces roadmap item 6 ("Lesson plans") in `docs/SETUP.md` and leans on the iReal plan in `docs/IREAL-PLAN.md`.
+Status: phase 1 (teacher and student logins with approval) built Dec 18, 2026; the rest is plan only. Written Dec 18, 2026. This replaces roadmap item 6 ("Lesson plans") in `docs/SETUP.md` and leans on the iReal plan in `docs/IREAL-PLAN.md`.
 
 ## Goal
 
@@ -29,7 +29,7 @@ Later the teacher also hands out whole books of tunes (a Real Book or iReal Pro 
 Decided by Will (Dec 18):
 
 - **Everyone who uses the app needs a login**, and every login is either a **teacher** login or a **student** login. Sign-up asks which one ("I'm a teacher" / "I'm a student"). Will's own account is **admin**.
-- **The administrator approves every new login** until the payment system is on. A new account starts as *pending*: it can sign in, but sees only a "Your account is waiting for approval" page. Will gets an email for each sign-up and approves or declines it on an admin page, where he can also change a login between teacher and student.
+- **The administrator approves every new login** until the payment system is on. A new account starts as *pending*: it can sign in, but sees only a "Your account is waiting for approval" page. Will gets an email for each sign-up and approves or declines it on an admin page (`/admin/accounts.php`), where he can also change a login between teacher and student.
 - This covers the chord map too: once accounts are built, the chord map and every other tool need an approved login. (Today, with Stripe off, the chord map is open to everyone; that ends when approval goes live.)
 - **After payments are on**, a student's access comes from their membership instead of approval. Teacher logins stay approved by hand, since they are free.
 
@@ -157,7 +157,7 @@ What that means in practice:
 
 ## Build phases
 
-1. **Teacher and student logins with approval.** Add `role` and `status` to `users`, the "I'm a teacher / I'm a student" choice on sign-up, the waiting-for-approval page, an email to Will on each sign-up, and an admin page to approve, decline and change roles. The chord map and other tools then require an approved login. This can be built now, before any lesson work.
+1. **Teacher and student logins with approval.** Add `role` and `status` to `users`, the "I'm a teacher / I'm a student" choice on sign-up, the waiting-for-approval page, an email to Will on each sign-up, and an admin page to approve, decline and change roles. The chord map and other tools then require an approved login. **Built Dec 18:** `/admin/accounts.php`, `account_columns()` in `app/bootstrap.php`.
 2. **Linking and server-stored books.** `studio_links`, `lessons` and `book_versions` tables, the invite flow, PHP endpoints to read a book, and the 15-second check. The hard-coded `LESSON` grips become the first voicings module.
 3. **Teacher screens.** Built from the module designs Will and the instructor settle on. Student list, student profile with private notes, the lesson editor with the first modules (notes, chords, voicings, changes, practice item), drafts, Save to publish, templates, send to a group.
 4. **Tunes in lessons.** Needs iReal plan phases 1 and 4 (import and the `songs` table). Tune modules, assigning a tune with key and tempo, and playing it with follow-along, then with the band when that lands.

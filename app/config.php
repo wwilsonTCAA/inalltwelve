@@ -16,7 +16,7 @@ define('STRIPE_PRICE_ID', $C['stripe_price_id']);
 define('MAIL_FROM', $C['mail_from'] ?? 'no-reply@inalltwelve.com');
 // accounts that can open the admin pages (e.g. /admin/voice.php)
 define('ADMIN_EMAILS', array_values((array)($C['admin_emails'] ?? [])));
-// true: anyone can use the chord map; false: members only
 define('STRIPE_READY', str_starts_with(STRIPE_SECRET_KEY, 'sk_') && str_starts_with(STRIPE_PRICE_ID, 'price_'));
-// Until Stripe is set up nobody could subscribe, so the chord map stays open to everyone.
-define('CHORD_MAP_FREE', (bool)($C['chord_map_free'] ?? false) || !STRIPE_READY);
+// true: anyone can use the chord map without logging in (an escape hatch).
+// false (normal): an approved teacher or student login is needed; see can_use_tools() in bootstrap.php.
+define('CHORD_MAP_FREE', (bool)($C['chord_map_free'] ?? false));

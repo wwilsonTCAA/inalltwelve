@@ -2,6 +2,11 @@
 CREATE TABLE IF NOT EXISTS users (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   email VARCHAR(255) NOT NULL UNIQUE,
+  display_name VARCHAR(100) NULL,
+  role VARCHAR(16) NOT NULL DEFAULT 'student',   -- 'student' or 'teacher'; admins come from admin_emails in config.local.php
+  status VARCHAR(16) NOT NULL DEFAULT 'pending',  -- 'pending', 'approved' or 'declined'; an admin approves new logins
+  status_at TIMESTAMP NULL,
+  status_by INT UNSIGNED NULL,
   password_hash VARCHAR(255) NOT NULL,
   stripe_customer_id VARCHAR(64) NULL UNIQUE,
   sub_id VARCHAR(64) NULL,

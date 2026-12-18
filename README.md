@@ -18,4 +18,4 @@ Full record of how hosting, domains, deploys and the database are set up: [docs/
 4. **GitHub secrets** (repo Settings > Secrets and variables > Actions): `FTP_SERVER` (e.g. `ftp.inalltwelve.com`), `FTP_USERNAME`, `FTP_PASSWORD` from a cPanel FTP account, and `FTP_DIR` (e.g. `/public_html/`, ending in a slash).
 5. **Domains.** inalltwelve.com as the primary domain, inall12.com as an alias (parked) domain; `.htaccess` sends every other host name to https://inalltwelve.com. Turn on Bluehost's free SSL for both.
 
-To open the chord map to everyone, set `chord_map_free` to `true` in `config.local.php`.
+The chord map needs an approved teacher or student login (admins approve them at `/admin/accounts.php`). To open it to everyone without a login, set `chord_map_free` to `true` in `config.local.php`.

@@ -32,16 +32,62 @@ function csrf_check(): void {
 }
 
 /* ---------- users ---------- */
-function current_user(): ?array {
+function current_user(bool $fresh = false): ?array {
   static $u = false;
-  if ($u !== false) return $u;
+  if ($u !== false && !$fresh) return $u;
   $u = null;
   if (!empty($_SESSION['uid'])) {
+    account_columns();
     $st = db()->prepare('SELECT * FROM users WHERE id = ?');
     $st->execute([$_SESSION['uid']]);
     $u = $st->fetch() ?: null;
   }
   return $u;
+}
+
+/* ---------- teacher and student logins, approved by an admin (docs/INSTRUCTOR-PLAN.md) ---------- */
+// Adds the role and approval columns to users the first time they're needed, so there is nothing to run by hand.
+// Accounts that existed before this change are kept approved (as students), so nobody is locked out;
+// admins can decline them on /admin/accounts.php. The same columns are in app/schema.sql.
+function account_columns(): void {
+  static $done = false;
+  if ($done) return;
+  $done = true;
+  $has = db()->query("SHOW COLUMNS FROM users LIKE 'status'")->fetch();
+  if (!$has) try {
+    db()->exec("ALTER TABLE users
+      ADD COLUMN display_name VARCHAR(100) NULL AFTER email,
+      ADD COLUMN role VARCHAR(16) NOT NULL DEFAULT 'student' AFTER display_name,
+      ADD COLUMN status VARCHAR(16) NOT NULL DEFAULT 'pending' AFTER role,
+      ADD COLUMN status_at TIMESTAMP NULL AFTER status,
+      ADD COLUMN status_by INT UNSIGNED NULL AFTER status_at");
+    db()->exec("UPDATE users SET status = 'approved', status_at = NOW()");
+  } catch (Throwable $e) {
+    // e.g. the database user may not ALTER tables: run the ALTER above in phpMyAdmin instead.
+    // Until then, existing accounts keep working (see is_approved) and sign-ups fail with an error.
+    error_log('account_columns: ' . $e->getMessage());
+  }
+}
+const ROLES = ['student' => 'Student', 'teacher' => 'Teacher'];
+function role_label(?array $u): string {
+  if (is_admin($u)) return 'Admin';
+  return ROLES[$u['role'] ?? ''] ?? 'Student';
+}
+// Admins are always approved; everyone else waits for an admin.
+function is_approved(?array $u): bool {
+  // a row without a status column predates logins with approval, and those accounts were all approved
+  return $u && (is_admin($u) || !array_key_exists('status', $u) || $u['status'] === 'approved');
+}
+// Who may open the fretboard map and the other tools. Before payments are on: any approved login.
+// Once Stripe is set up, students also need an active membership; teachers and admins don't (teachers are free).
+function can_use_tools(?array $u): bool {
+  if (CHORD_MAP_FREE) return true;
+  if (!is_approved($u)) return false;
+  if (!STRIPE_READY || is_admin($u) || ($u['role'] ?? '') === 'teacher') return true;
+  return is_member($u);
+}
+function send_mail(string $to, string $subject, string $body): void {
+  @mail($to, $subject, $body, 'From: ' . SITE_NAME . ' <' . MAIL_FROM . '>');
 }
 function log_in(int $uid): void { session_regenerate_id(true); $_SESSION['uid'] = $uid; }
 function require_login(): array {

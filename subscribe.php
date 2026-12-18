@@ -2,7 +2,7 @@
 require __DIR__ . '/app/bootstrap.php';
 csrf_check();
 $u = require_login();
-if (is_member($u)) redirect('/account.php');
+if (is_member($u) || !is_approved($u)) redirect('/account.php');
 try {
   $s = stripe('POST', 'checkout/sessions', [
     'mode' => 'subscription',
