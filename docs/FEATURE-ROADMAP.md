@@ -55,7 +55,7 @@ Status for each: Planned, Building, or Live. Sizes are rough: S (a day or less),
 - Where: Settings > **Install the app**, plus one dismissible banner after a player's third visit. Never a pop-up on the first visit.
 - How: a web app manifest and service worker so it installs to the home screen and opens full screen. Then Capacitor wraps the same pages for the App Store and Google Play. Payments stay on the website through Stripe.
 
-**4. Tuner and metronome.** Free. Size S each.
+**4. Tuner and metronome.** Free. Size S each. **Live (Dec 18).** Practice tab copy waits for that tab; the band row already had a Click checkbox, which plays the click alone when the band is off.
 - Where: the **Tools** icon in the app bar opens a small sheet with two tabs, Tuner and Metronome. The Practice tab has the same two at its top. The band row also gets a **Click** chip, so a chart can play with just the click.
 - How: the tuner shows the note and a needle (standard tuning first, then drop D, DADGAD and bass). The metronome has tempo, tap tempo and beats per bar, and it shares the tempo with the band.
 - Voice: "tune up", "click at 90", "stop the click".

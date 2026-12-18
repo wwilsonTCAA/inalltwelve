@@ -69,6 +69,17 @@ Mapped to what the fretboard map (`chord-map/app.html`) does today. Examples are
 | "Go to bar seventeen" / "back to the top" / "take it from the bridge" | Jumps in the chart | Bar chart (new: needs a "go to bar" command) |
 | "Back to B flat blues" | Returns to the song's own key | "Back to key" button |
 
+### Tuner and metronome (built Dec 18)
+
+| Say | Does |
+| --- | --- |
+| "Tune up" / "tuner" | Opens Tools > Tuner and starts listening |
+| "Drop D tuning" / "DADGAD" / "open G" / "bass tuning" / "standard tuning" | Picks the tuning and starts the tuner |
+| "Stop the tuner" | Turns the tuner off and closes the sheet |
+| "Click at ninety" / "metronome" | Sets the tempo (shared with the band) and starts the metronome |
+| "Three beats" / "six beats per bar" | Beats per bar (2 to 7) |
+| "Stop the click" / "stop" | Stops the metronome |
+
 ### Coming with the other plans
 
 - **iReal band** (`docs/IREAL-PLAN.md`): "play it as a bossa", "drums only", "mute the piano", "count me in", "four times through", "import my iReal playlist" (import still needs a tap, since it opens a file or link).
