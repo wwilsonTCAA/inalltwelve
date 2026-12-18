@@ -3163,6 +3163,10 @@ function earTick(){
   if(!EAR.locked&&EAR.anchor!=null){
     // a teacher said where bar 1 is: count beats from there. Wait for two looks that agree on the tempo first.
     const ok=EAR.anchorBpm&&Math.abs(a.bpm/EAR.anchorBpm-1)<0.03;EAR.anchorBpm=a.bpm;if(!ok){ytStatus();return;}
+    // fast tunes are often heard at half the tempo (or slow ones at double): take the octave nearest the chart's BPM
+    const want=state.bpm||a.bpm,dist=x=>Math.abs(Math.log2(x/want));
+    if(dist(a.bpm*2)<dist(a.bpm)){const bt=[];a.beats.forEach((t,i)=>{bt.push(t);if(i+1<a.beats.length)bt.push((t+a.beats[i+1])/2);});a.beats=bt;a.bpm*=2;}
+    else if(dist(a.bpm/2)<dist(a.bpm)){let k=0;a.beats.forEach((t,i)=>{if(Math.abs(t-EAR.anchor)<Math.abs(a.beats[k]-EAR.anchor))k=i;});a.beats=a.beats.filter((t,i)=>(i-k)%2===0);a.bpm/=2;}
     const per=60/a.bpm;let i0=0;a.beats.forEach((t,i)=>{if(Math.abs(t-EAR.anchor)<Math.abs(a.beats[i0]-EAR.anchor))i0=i;});
     const near=Math.abs(a.beats[i0]-EAR.anchor)<per*0.5;
     const ap=a.beats.map((t,i)=>[t,near?i-i0:Math.round((t-EAR.anchor)/per)]);
