@@ -4,5 +4,5 @@ rect{fill:#2E3092}text{fill:#FFFFFF}
 @media (prefers-color-scheme:dark){rect{fill:#FFFFFF}text{fill:#2E3092}}
 </style>
 <rect width="32" height="32" rx="7"/>
-<text x="16" y="23.1" text-anchor="middle" font-family="'Inter Tight',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-weight="800" font-size="20" letter-spacing="-0.8">12</text>
+<text x="16" y="23.1" text-anchor="middle" font-family="Manrope,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-weight="800" font-size="20" letter-spacing="-0.8">12</text>
 </svg>

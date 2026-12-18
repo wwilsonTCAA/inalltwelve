@@ -54,8 +54,7 @@ Rules:
 
 ## Type
 
-- **Inter Tight** for headings, the logo and the 12 tile, weight 700 (800 for the tile).
-- **Inter** for body text, buttons and labels, weights 400 to 700.
+- **Manrope** for everything: headings, body, buttons, the logo and the 12 tile. Loaded from Google Fonts at weights 400 to 800. Headings use 700 (800 for the tile).
 - **JetBrains Mono** only for small numbers that must line up: fret numbers, key labels.
 - **Oswald** only inside the chord map's real-book style chart.
 
@@ -72,7 +71,7 @@ No all-caps anywhere, including eyebrows and badges, even where the reference fi
 
 ## The 12 tile (tab icon)
 
-- A rounded square with "12" in Inter Tight ExtraBold, as large as fits: the digits fill about 70% of the tile's width, with even space on each side, and sit optically centered.
+- A rounded square with "12" in Manrope ExtraBold, as large as fits: the digits fill about 70% of the tile's width, with even space on each side, and sit optically centered.
 - Files: `favicon.svg` (brand-blue tile with a white 12, which flips to a white tile with a brand-blue 12 when the browser is in dark mode), `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png`. Every page links them.
 - In the header, the tile uses `--accent` and `--on-accent`.
 
@@ -128,3 +127,4 @@ The app uses these same tokens, fonts and diagram rules. On the phone:
 - Dec 18, 2026: the amber accent became white (dark theme) and midnight (light theme). Amber stays only for root notes, as `--root`. The 12 tab icon is now on every page.
 - Dec 18, 2026: palette, fonts and corner sizes now follow Will's reference design file: graphite neutrals, brand blue `#2E3092`, teal and amber accents, Inter Tight and Inter instead of Manrope.
 - Dec 18, 2026: light is the default, the device setting is ignored, and a dark/light switch saved in a cookie is on every page. Membership and pricing are hidden during the open beta.
+- Dec 18, 2026: back to Manrope for all text (Will liked the new colors and shapes but preferred Manrope over Inter Tight and Inter).
