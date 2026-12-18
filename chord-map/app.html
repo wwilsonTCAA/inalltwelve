@@ -415,7 +415,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   --k-ct:#f3f1ea;--k-root:#E8AE52;--k-ext:#4EC2B1;--k-bor:#EE86A3}
 .rb .k-ct{--k:var(--k-ct)} .rb .k-root{--k:var(--k-root)} .rb .k-ext{--k:var(--k-ext)} .rb .k-bor{--k:var(--k-bor)}
 .rb-title{text-align:center;font-weight:600;font-size:clamp(22px,3.6vw,34px);line-height:1.1;letter-spacing:.01em}
-.rb-sub{display:flex;justify-content:space-between;gap:12px;font-size:clamp(14px,2.2vw,20px);color:#e6e3da;margin:4px 2px 12px}
+.rb-sub{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:clamp(14px,2.2vw,20px);color:#e6e3da;margin:4px 2px 12px}
 .rb-rows{display:flex;flex-direction:column;gap:10px}
 .rb-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .rb-bar{position:relative;display:flex;align-items:stretch;min-height:clamp(96px,15vw,150px);border-left:2px solid #f3f1ea;padding:0 3px 0 6px}
@@ -604,6 +604,13 @@ body{min-height:100dvh}
 .workhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .workhead h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;font-size:22px;line-height:1.15;margin:0 auto 0 0}
 .workhead h2 .fr{font:500 14px var(--f-mono);color:var(--muted);margin-left:6px}
+.work.notitle{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.work.notitle .worksub{order:1;flex:1 1 420px}
+.work.notitle .workhead{order:2;margin-left:auto}
+.rb-legend{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px;font:500 12.5px var(--f-body);color:#c9c5ba;letter-spacing:0}
+.rb-legend>span{display:inline-flex;align-items:center;gap:6px}
+.rb-legend i{width:11px;height:11px;border-radius:50%;background:var(--k);display:inline-block}
+@media (max-width:760px){.rb-sub{flex-wrap:wrap}.rb-legend{order:3;flex-basis:100%;justify-content:flex-start}}
 .worksub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px}
 .worksub p{margin:0;color:var(--muted);font-size:13.5px;max-width:90ch;flex:1 1 420px}
 .legend{gap:6px 16px}
@@ -858,14 +865,14 @@ body.tlmoving,body.tlmoving *{cursor:grabbing!important;user-select:none;-webkit
 
   <div class="workcard">
   <button type="button" class="cardmove" id="workMove" aria-label="Move the chart above the fretboard" title="Drag to move this card. Tap to swap the cards."></button>
-  <section class="work" aria-live="polite">
+  <section class="work" id="workSec" aria-live="polite">
     <div class="workhead">
       <h2 id="posTitle"></h2>
       <button class="btn" id="playAll" type="button"></button>
     </div>
     <div class="worksub">
       <p id="posSub"></p>
-      <div class="legend">
+      <div class="legend" id="workLegend">
         <span class="k-root"><i></i>Root</span>
         <span class="k-ct"><i></i>Chord tone (3, 5, 7)</span>
         <span class="k-ext"><i></i>Color tone (6, 9, 11, 13, sus)</span>
@@ -1573,7 +1580,7 @@ function chartHtml(c){
   });
   const title=(state.prog.name||'').trim()||(chords.length?'Untitled chart':'New chart');
   return `<div class="rb" id="rbChart"><div class="rb-title">${esc(title)}</div>
-    <div class="rb-sub"><span>(${esc(pretty(c.key))} ${esc(MODE_NAME[c.mode])})</span><span>${esc(c.cur.label)} ${SHW}</span></div>
+    <div class="rb-sub"><span>(${esc(pretty(c.key))} ${esc(MODE_NAME[c.mode])})</span><span class="rb-legend" aria-label="Note colours"><span class="k-root"><i></i>Root</span><span class="k-ct"><i></i>Chord tone (3, 5, 7)</span><span class="k-ext"><i></i>Color tone (6, 9, 11, 13, sus)</span><span class="k-bor"><i></i>Outside the key</span></span><span>${esc(c.cur.label)} ${SHW}</span></div>
     ${state.band.mute.lead?`<div class="rb-tlbar"><button type="button" class="rb-tlbtn" data-mute="lead" title="Show the topline (the melody line) over the chords, and play it">+ Topline</button></div>`:`<div class="rb-tlbar on"><span class="rb-tllbl">Topline</span><button type="button" class="rb-tlbtn" data-tledit="1" aria-expanded="${!!state.tldrawer}">${state.tldrawer?'Close the editor':'Open the editor'}</button><button type="button" class="rb-tlbtn sing${SING.on?' rec':''}" data-sing="1" aria-pressed="${SING.on}" title="Sing the topline over the band; it snaps to the key's notes and the grid. Your voice stays on this device.">${SING.on?'\u25A0 Stop singing':'\u{1F3A4} Sing it'}</button>${SING.on?'<span class="rb-rec" title="The microphone is on"><b></b>Mic on</span><span class="rb-meter" id="singMeter" role="meter" aria-label="Mic level" aria-valuemin="0" aria-valuemax="100"><i></i></span><span class="rb-hear" id="singHear" aria-live="off"></span>':''}<label class="rb-snap" title="On: sung and dragged notes land on the grid (beats or 8ths). Off: they keep the timing you sang or dragged."><input type="checkbox" data-tlsnap="1"${state.tlsnap!==false?' checked':''}> Snap to grid</label><button type="button" class="rb-tlbtn ghost" data-mute="lead" title="Hide the topline and stop playing it. + Topline brings it back.">Hide</button>${SING.msg?`<span class="rb-tlmsg" aria-live="polite">${esc(SING.msg)}</span>`:''}</div>`}
     <div id="tlSlot"></div>
     <div class="rb-rows">${rows}</div>
@@ -2125,6 +2132,8 @@ function render(){
     document.getElementById('addDrawer').hidden=UI.pd!=='add';document.getElementById('startDrawer').hidden=UI.pd!=='start';
     document.querySelectorAll('.buildtools [data-pdrawer]').forEach(b=>b.setAttribute('aria-expanded',String(UI.pd===b.dataset.pdrawer)));}
   fbApply();
+  /* Custom charts and Songs: the app bar and section switch already name the section, so the card skips its own title; on Custom charts the colour legend sits inside the chart */
+  document.getElementById('posTitle').hidden=state.view!=='box';document.getElementById('workSec').classList.toggle('notitle',state.view!=='box');document.getElementById('workLegend').hidden=state.view==='prog';
   if(state.view==='prog'){document.getElementById('posTitle').textContent='Custom charts';document.getElementById('posSub').textContent=`Build your own chart from the key's chords, then play it with the band. Every chord is voiced in the ${c.cur.label} ${SHW} you picked ${fbBelow()?'below':'above'}.`;}
   else if(state.view==='song'){document.getElementById('posTitle').textContent='Songs';document.getElementById('posSub').textContent=`Pick a tune from the song library and press Start. The band plays the changes and the neck ${fbBelow()?'below':'above'} follows every chord in the ${c.cur.label} ${SHW}.`;}
   document.getElementById('boxView').hidden=state.view!=='box';
