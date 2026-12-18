@@ -38,7 +38,7 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 ## Site map
 
 - `/`: homepage (`index.html`, static)
-- `/chord-map/`: the CAGED chord map. `index.php` serves `app.html`; direct requests for `app.html` are blocked
+- `/chord-map/`: the fretboard map (it was called the CAGED chord map; the address stays /chord-map/). `index.php` serves `app.html`; direct requests for `app.html` are blocked
 - `/signup.php`, `/login.php`, `/logout.php`, `/forgot.php`, `/reset.php`, `/account.php`: accounts
 - `/subscribe.php`, `/billing.php`, `/stripe-webhook.php`: Stripe, inactive until it's configured
 - `/app/`: shared PHP, config, and schema; blocked from the web

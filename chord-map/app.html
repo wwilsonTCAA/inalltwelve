@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>CAGED Chord Map</title>
+<title>Fretboard map · In All Twelve</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -398,7 +398,7 @@ body{min-height:100dvh}
 
 <header class="appbar">
   <div class="appbar-in">
-    <nav class="crumb" aria-label="Breadcrumb"><a class="back" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>In All Twelve</span></a><h1>CAGED chord map</h1></nav>
+    <nav class="crumb" aria-label="Breadcrumb"><a class="back" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>In All Twelve</span></a><h1>Fretboard map</h1></nav>
     <div class="keybar" role="group" aria-label="Key and scale">
       <div class="seg" id="modes" role="group" aria-label="Scale"></div>
       <div class="seg keys" id="keys" role="group" aria-label="Key"></div>
@@ -434,12 +434,12 @@ body{min-height:100dvh}
     </div>
     <div class="seg fns" id="fns" role="group" aria-label="Show on the neck"></div>
     <div class="neckbox" aria-label="Fretboard">
-      <div class="neckscroll"><svg class="neck" id="neck" role="img" aria-label="Fretboard with the five CAGED positions"></svg></div>
+      <div class="neckscroll"><svg class="neck" id="neck" role="img" aria-label="Fretboard with the five chord shapes"></svg></div>
       <div class="grip" id="neckGrip" role="slider" tabindex="0" aria-label="Fretboard size" aria-valuemin="50" aria-valuemax="250" aria-valuenow="100" title="Drag to make the fretboard bigger or smaller. Double-click to fit the screen."></div>
     </div>
     <section class="multi" id="multi" hidden aria-label="Selected chords side by side"></section>
     <div class="neckbar">
-      <div class="tabs" id="tabs" role="group" aria-label="CAGED box"></div>
+      <div class="tabs" id="tabs" role="group" aria-label="Chord shape"></div>
       <div class="neckview">
         <div class="seg" id="neckmode" role="group" aria-label="Neck view"></div>
         <div class="seg zoomctl" role="group" aria-label="Fretboard size">
@@ -515,8 +515,8 @@ body{min-height:100dvh}
 </main>
 
 <dialog class="help" id="helpDlg" aria-labelledby="helpTitle">
-  <div class="sheethead"><h2 id="helpTitle">How the chord map works</h2><form method="dialog"><button class="iconbtn sm" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></form></div>
-  <p class="lede">Every diatonic chord inside each of the five CAGED boxes, in any major or minor key. Build progressions, add 7ths and color tones, and see every chord voiced in the box you're playing in.</p>
+  <div class="sheethead"><h2 id="helpTitle">How the fretboard map works</h2><form method="dialog"><button class="iconbtn sm" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></form></div>
+  <p class="lede">Every chord in the key inside each of the five chord shapes up the neck (C, A, G, E and D, named for the open chords they come from), in any major, minor or blues key. Build progressions, add 7ths and color tones, and see every chord voiced in the box you're playing in.</p>
   <section class="notes">
     <div><h3>The five boxes</h3><p>Each box is named for the open-chord grip the tonic chord takes inside it. In major the order cycles C, A, G, E, D up the neck. In minor the same five boxes hold the Am, Gm, Em, Dm and Cm shapes, the relative major's boxes seen from the minor tonic.</p></div>
     <div><h3>Reading the numerals</h3><p>Uppercase is major, lowercase is minor, ° is diminished, + is augmented. Major keys run <span class="mono">I ii iii IV V vi vii°</span>; Blues uses the three dominant chords <span class="mono">I7 IV7 V7</span> with the blues scale (1 ♭3 4 ♭5 5 ♭7) on the neck; natural minor runs <span class="mono">i ii° III iv v VI VII</span>. The harmonic minor switch raises the 7th, giving the major V and the leading-tone vii°.</p></div>
@@ -524,7 +524,7 @@ body{min-height:100dvh}
     <div><h3>Color tones</h3><p>Each card's menu lists extensions that suit that chord. Rose dots mark notes from outside the key: V7♭9 and V7♯9, borrowed chords like ♭VII or iv in a major key, and secondary dominants. IVmaj7♯11 in major and VImaj7♯11 in minor stay in the key.</p></div>
     <div><h3>Sound</h3><p>Jazz guitar and Nylon are recorded notes from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM SoundFont</a> by Frank Wen, as rendered by Benjamin Gleitzman, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and trimmed to the guitar's range. They load the first time you play. Built-in is the synthesized string that works with no download.</p></div>
     <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Follow along runs a beat clock at your tempo and moves the neck with each bar, so you can practice the positions while iReal Pro plays the backing track.</p></div>
-    <div><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two CAGED boxes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
+    <div><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
     <div><h3>Progressions</h3><p>Progressions are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved progressions follow you to every device.</p></div>
   </section>
 </dialog>

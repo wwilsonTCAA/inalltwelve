@@ -1,6 +1,6 @@
 # In All Twelve
 
-The inalltwelve.com site: a static homepage, the CAGED chord map at /chord-map/, and PHP login and Stripe subscriptions. Runs on Bluehost shared hosting (Apache, PHP 8, MySQL). Every push to `main` deploys by FTPS through GitHub Actions.
+The inalltwelve.com site: a static homepage, the fretboard map at /chord-map/ (it was called the CAGED chord map), and PHP login and Stripe subscriptions. Runs on Bluehost shared hosting (Apache, PHP 8, MySQL). Every push to `main` deploys by FTPS through GitHub Actions.
 
 Full record of how hosting, domains, deploys and the database are set up: [docs/SETUP.md](docs/SETUP.md).
 
