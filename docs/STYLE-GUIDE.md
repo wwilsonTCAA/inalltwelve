@@ -1,0 +1,96 @@
+# In All Twelve style guide
+
+The look of In All Twelve on the website and in the future mobile app. Agreed with Will on Dec 17, 2026. The design canvas with the mockups is at https://claude.ai/artifact/4pfwxn9ipnjZmzGGbZG4MD (page "Round 2").
+
+The code source of truth is `assets/tokens.css`. The homepage, the account pages and the chord map all load it. Change a color or font there, not in each page.
+
+## Feel
+
+Warm and inviting, easy on the eyes, and obvious what to do next.
+
+- The warmth comes from the colors of guitar woods and finishes. No stock photos of guitars.
+- Every screen has one main action, shown as the one filled accent button. Everything else is a quiet outline button or a link.
+- Plain, friendly words. Headlines are in sentence case, never in all capitals. Small labels are sentence case too.
+
+## Two themes
+
+| Theme | When | Feel |
+|---|---|---|
+| **Lead sheet** (light) | Default in light mode | Maple paper and rosewood ink |
+| **Night session** (dark) | Follows the device's dark mode | Deep rosewood, maple-cream text, honey highlights. Easy on the eyes |
+
+`<html data-theme="light">` or `data-theme="dark"` forces a theme. A theme switch for members is still to build; it should save the choice and set that attribute.
+
+## Colors
+
+| Token | Role | Lead sheet | Night session |
+|---|---|---|---|
+| `--bg` | Page background | `#F7F1E7` Maple paper | `#17120F` Rosewood |
+| `--surface` | Cards, panels | `#FFFCF6` | `#221A15` Ebony |
+| `--ink` | Main text | `#2A1E17` Rosewood ink | `#F4EADC` Maple cream |
+| `--ink-soft` | Body copy, secondary text | `#66564A` | `#C2B4A4` |
+| `--muted` | Captions, labels | `#6F5F52` | `#A89A8B` |
+| `--line` | Borders, dividers | `#E2D5C2` | `#3D3129` |
+| `--accent` | Main button, root notes, links that matter | `#A9501F` Tobacco | `#E8A94A` Honey |
+| `--on-accent` | Text on the accent | `#FFFFFF` | `#1E1408` |
+| `--second` | Chord tones, success | `#2E6B5A` Deep seafoam | `#8DCBB0` Seafoam |
+| `--err` | Errors | `#B1335A` | `#EC7D9C` |
+| `--neck` | The fretboard | `#3A2921` | `#2B1E18` |
+
+Rules:
+
+- Use the accent for one thing per area: the main action, or the root notes on a diagram. If everything is orange, nothing is.
+- Root notes always use the accent. Other chord tones use `--second`. This is the same on the site and in the app.
+- The five CAGED shapes keep their own colors (`--shC`, `--shA`, `--shG`, `--shE`, `--shD`), because players learn to read them. They may be retuned later to sit better with the warm palette.
+- Text must meet 4.5:1 contrast on its background. All pairs above do.
+
+## Type
+
+- **Manrope** for everything: headings, body, buttons. Loaded from Google Fonts at weights 400 to 800.
+- **JetBrains Mono** only for small numbers that must line up: fret numbers, key labels.
+- **Oswald** only inside the chord map's real-book style chart.
+
+| Use | Size | Weight | Letter spacing |
+|---|---|---|---|
+| Page headline (h1) | 36 to 64px, fluid | 800 | -0.03em |
+| Section headline (h2) | 26 to 38px | 800 | -0.025em |
+| Card title (h3) | 19px | 800 | -0.01em |
+| Body | 16 to 19px, line height 1.55 | 400 | normal |
+| Label, eyebrow | 12.5 to 14px | 700 | 0.01 to 0.02em |
+| Button | 15 to 16px | 700 | normal |
+
+A hand-written look for chord names (Kalam) was tried on the canvas. It is optional and not used on the site yet.
+
+## Shapes and spacing
+
+- Buttons: 12px corners, at least 44px tall (48px for the main call to action), 22px side padding.
+- Cards and panels: 16px corners, 1px `--line` border, `--surface` fill. No drop shadows.
+- Spacing steps: 4, 8, 12, 16, 20, 24, 32, 40, 56px.
+- Touch targets are at least 44px on every screen, web and app.
+
+## Diagrams
+
+Diagrams are the heart of the product, so they look the same everywhere.
+
+- Chord boxes are vertical: strings as columns, a thick nut line at the top, × for muted and an open circle for open strings.
+- The neck is horizontal, low strings at the bottom, in `--neck` with `--fret` lines.
+- Dots are filled circles with the interval inside (R, 3, 5, 7…) in bold. Root = `--accent`, chord tones = `--second`.
+
+## Photography
+
+Lifestyle photos of real people playing in warm, real rooms, the kind of feel Berklee uses. Not stock product shots of guitars. Until there are real photos, leave the space out rather than use stock.
+
+## The mobile app
+
+The app uses these same tokens, fonts and diagram rules. On the phone:
+
+- Bottom tab bar: Map, Keys, Practice, Account.
+- Key and shape pickers are rows of 44px chips; the selected one is filled with the accent.
+- One full-width accent button per screen for the main action (for example, Play chord).
+
+## Still open
+
+- A theme switch for members.
+- Retuning the five CAGED shape colors to the warm palette.
+- A logo. The "12" tile is a placeholder.
+- Real lifestyle photos.
