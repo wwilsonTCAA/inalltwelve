@@ -622,6 +622,11 @@ body{min-height:100dvh}
 .sheet .check{padding:6px 0}
 .sheet .vol{margin-top:8px}.sheet .vol input{flex:1;width:auto}
 .sheet .keyhint{gap:8px 14px}
+.hotrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hotrow kbd{font:600 13px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:3px 9px;background:var(--surface);color:var(--ink);min-width:2.2em;text-align:center}
+.hotrow kbd.wait{border-color:var(--accent);color:var(--accent)}
+.hotkey .status{margin:4px 0 0;font-size:12px;color:var(--muted)}
+@media (hover:none){.ctl.hotkey{display:none}}
 @media (max-width:600px){.sheet{z-index:42;left:0;right:0;bottom:0;top:auto!important;width:auto;max-height:80dvh;border-radius:var(--radius-card) var(--radius-card) 0 0;padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))}}
 /* installable app: Settings > App, and the one-time strip from the third visit (assets/install.js) */
 .sheet .instrow{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -954,8 +959,11 @@ body[data-boxless] .stagebar .tabs{display:none}
   <div class="ctl"><span class="lbl" id="thl">Theme</span><div class="seg" id="themes" role="group" aria-labelledby="thl"></div></div>
   <div class="ctl install"><span class="lbl">App</span>
     <div class="instrow"><button type="button" class="btn" id="installBtn" hidden>Install the app</button><span class="status" id="installNote"></span></div></div>
+  <div class="ctl hotkey"><span class="lbl" id="hotl">Voice hot key</span>
+    <div class="hotrow"><kbd id="hotKbd" aria-labelledby="hotl">M</kbd><button type="button" class="btn ghost" id="hotSet" aria-describedby="hotNote">Change</button><button type="button" class="btn ghost" id="hotReset" hidden>Use M</button></div>
+    <p class="status" id="hotNote" aria-live="polite">Press it anywhere on the map to say a command.</p></div>
   <div class="ctl keyhelp"><span class="lbl">Keyboard</span>
-    <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>C</kbd> <kbd>A</kbd> <kbd>G</kbd> <kbd>E</kbd> <kbd>D</kbd> jump to that shape</span><span><kbd>[</kbd> <kbd>]</kbd> previous / next shape</span><span><kbd>Space</kbd> strum</span><span><kbd>/</kbd> tell the app</span><span><kbd>M</kbd> say a command</span></div></div>
+    <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>C</kbd> <kbd>A</kbd> <kbd>G</kbd> <kbd>E</kbd> <kbd>D</kbd> jump to that shape</span><span><kbd>[</kbd> <kbd>]</kbd> previous / next shape</span><span><kbd>Space</kbd> strum</span><span><kbd>/</kbd> tell the app</span><span><kbd id="hotHint">M</kbd> say a command</span></div></div>
 </div>
 
 <div class="sheet libsheet" id="libSheet" role="dialog" aria-label="Song library" hidden>
@@ -4099,6 +4107,41 @@ function voiceStart(){
 }
 function voiceStop(){micDrop('voice');VOICE.want=false;VOICE.mode='off';VOICE.armed=0;clearTimeout(VOICE.timer);if(VOICE.rec){try{VOICE.rec.abort();}catch(e){}}VOICE.running=false;micUi();}
 function saveWake(){try{localStorage.setItem('iat-wake',VOICE.wake?'1':'0');}catch(e){}micUi();}
+/* ---------- voice hot key (Settings): one key or key combo that starts listening ---------- */
+const IS_MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
+const HOT_DEF={code:'KeyM',ctrl:false,alt:false,shift:false,meta:false};
+const HOT={k:HOT_DEF,capturing:false};
+try{const v=JSON.parse(localStorage.getItem('iat-voice-key')||'null');if(v&&typeof v.code==='string')HOT.k=v;}catch(e){}
+const HOT_MODS=['Shift','Control','Alt','Meta','AltGraph','CapsLock','Fn','OS'];
+const HOT_NAMES={Space:'Space',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Enter:'Enter',Tab:'Tab',Backspace:'Backspace',Delete:'Delete',Insert:'Insert',Home:'Home',End:'End',PageUp:'Page Up',PageDown:'Page Down',ArrowUp:'\u2191',ArrowDown:'\u2193',ArrowLeft:'\u2190',ArrowRight:'\u2192',Escape:'Esc',Pause:'Pause',ScrollLock:'Scroll Lock',PrintScreen:'Print Screen',ContextMenu:'Menu'};
+function hotKeyName(code){if(/^Key[A-Z]$/.test(code))return code.slice(3);if(/^Digit\d$/.test(code))return code.slice(5);if(/^Numpad/.test(code))return 'Num '+code.slice(6);if(/^F\d+$/.test(code))return code;return HOT_NAMES[code]||code;}
+function hotLabel(k){const m=[];if(k.ctrl)m.push(IS_MAC?'\u2303':'Ctrl');if(k.alt)m.push(IS_MAC?'\u2325':'Alt');if(k.shift)m.push(IS_MAC?'\u21e7':'Shift');if(k.meta)m.push(IS_MAC?'\u2318':'Win');m.push(hotKeyName(k.code));return m.join(IS_MAC?'':'+');}
+const hotFn=k=>/^F\d+$/.test(k.code);
+const hotStrong=k=>k.ctrl||k.alt||k.meta||hotFn(k);
+function hotMatch(e){const k=HOT.k;return !e.repeat&&e.code===k.code&&!!e.ctrlKey===!!k.ctrl&&!!e.altKey===!!k.alt&&!!e.shiftKey===!!k.shift&&!!e.metaKey===!!k.meta;}
+/* keys the map already uses, and browser shortcuts we shouldn't take over */
+function hotClash(k){const bare=!k.ctrl&&!k.alt&&!k.meta,n=hotKeyName(k.code);
+  if(['Escape','Enter','Tab','Backspace'].includes(k.code))return 'is needed for typing and closing panels';
+  if(bare&&/^Key[CAGEDT]$/.test(k.code))return 'already jumps to a shape or taps the tempo';
+  if(bare&&/^(Digit[1-9]|Arrow\w+|BracketLeft|BracketRight|Space|Slash|Home)$/.test(k.code))return 'already does something on the map';
+  if((k.ctrl||k.meta)&&!k.alt&&/^Key[ACFKLNPQRSTVWXYZ]$/.test(k.code))return 'is a browser shortcut';
+  return '';}
+function hotUi(msg){const l=hotLabel(HOT.k),kb=document.getElementById('hotKbd'),hh=document.getElementById('hotHint'),rs=document.getElementById('hotReset'),st=document.getElementById('hotSet'),nt=document.getElementById('hotNote');
+  if(!kb)return;kb.textContent=HOT.capturing?'\u2026':l;kb.classList.toggle('wait',HOT.capturing);if(hh)hh.textContent=l;
+  st.textContent=HOT.capturing?'Cancel':'Change';rs.hidden=HOT.capturing||HOT.k.code===HOT_DEF.code&&!hotStrong(HOT.k)&&!HOT.k.shift;
+  nt.textContent=msg||(HOT.capturing?'Press the key or combo you want (Esc to cancel). Ctrl, Alt or \u2318 combos and F keys also work while you type.':'Press '+l+' anywhere on the map to say a command'+(hotStrong(HOT.k)?', even while typing.':'.'));
+  const mb=document.getElementById('micBtn');if(mb&&SR)mb.title='Say a command ('+l+')';}
+function hotSave(k){HOT.k=k;try{if(k.code===HOT_DEF.code&&!k.ctrl&&!k.alt&&!k.shift&&!k.meta)localStorage.removeItem('iat-voice-key');else localStorage.setItem('iat-voice-key',JSON.stringify(k));}catch(e){}}
+function hotCapture(on){HOT.capturing=on;hotUi();}
+window.addEventListener('keydown',e=>{if(!HOT.capturing)return;e.preventDefault();e.stopImmediatePropagation();
+  if(HOT_MODS.includes(e.key))return;
+  if(e.code==='Escape'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){hotCapture(false);return;}
+  if(!e.code){hotCapture(false);hotUi('That key can\u2019t be used. Try another.');return;}
+  const k={code:e.code,ctrl:e.ctrlKey,alt:e.altKey,shift:e.shiftKey,meta:e.metaKey},why=hotClash(k);
+  HOT.capturing=false;if(why){hotUi(hotLabel(k)+' '+why+'. Try another key, or add Alt or Ctrl.');return;}
+  hotSave(k);hotUi('Voice hot key is now '+hotLabel(k)+'.');},true);
+document.getElementById('hotSet').addEventListener('click',e=>{e.stopPropagation();hotCapture(!HOT.capturing);});
+document.getElementById('hotReset').addEventListener('click',e=>{e.stopPropagation();HOT.capturing=false;hotSave({...HOT_DEF});hotUi('Voice hot key is back to M.');});
 /* listen for one command; while "Hey 12" is on, the mic button just opens the command window */
 function listenOnce(){
   if(VOICE.wake&&VOICE.running){VOICE.armed=Date.now()+6000;voiceNote('Listening\u2026');micUi();setTimeout(micUi,6100);return;}
@@ -4117,12 +4160,13 @@ CMD_RULES.unshift({id:'wake',test:t=>has(t,'stop listening','dont listen','hands
   mb.addEventListener('click',e=>{e.stopPropagation();listenOnce();});
   cm.addEventListener('click',e=>{e.stopPropagation();cmdOpen(false);listenOnce();});
   wk.addEventListener('change',()=>{setWake(wk.checked);});
-  document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey)return;const el=e.target;
-    if(el&&el.closest&&el.closest('input,select,textarea,[contenteditable]'))return;
-    if(e.key==='m'||e.key==='M'){e.preventDefault();listenOnce();}});
+  /* a hot key with Ctrl, Alt or Cmd (or an F key) works even while typing; a plain key doesn't */
+  document.addEventListener('keydown',e=>{if(e.defaultPrevented||HOT.capturing||!hotMatch(e))return;const el=e.target;
+    if(!hotStrong(HOT.k)&&el&&el.closest&&el.closest('input,select,textarea,[contenteditable]'))return;
+    if(hotMatch(e)){e.preventDefault();listenOnce();}});
   /* "Hey 12" stays on between visits, but only starts by itself if the mic is already allowed (no surprise prompt) */
   if(VOICE.wake&&SR){try{navigator.permissions.query({name:'microphone'}).then(p=>{if(p.state==='granted')voiceStart();else{VOICE.wake=false;micUi();}},()=>{VOICE.wake=false;micUi();});}catch(e){VOICE.wake=false;}}
-  micUi();
+  micUi();hotUi();
 }
 
 /* ---------- Tools: tuner and metronome (docs/FEATURE-ROADMAP.md item 4). Free for everyone.
