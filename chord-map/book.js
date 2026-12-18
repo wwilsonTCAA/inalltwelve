@@ -194,12 +194,13 @@ function draw(){
   if(!B.pages.length){view.innerHTML=`<div class="lb-paper lb-empty"><h2>Your lesson book</h2><p class="lb-meta">Nothing here yet</p><p class="lb-text" style="margin-top:14px">When your teacher writes a lesson for you, it shows up here as a page: chords and grips to learn, changes and tunes to play with the band, and practice to tick off.</p></div>`;return;}
   const pages=B.pages.filter(p=>p.teacher_id===B.teacher).slice().reverse();   // oldest on the left, like a binder
   let cur=pages.find(p=>p.id===B.page)||pages[pages.length-1];B.page=cur.id;
+  const wasNew=cur.new;if(wasNew){cur.new=false;post({do:'seen',id:cur.id});}
   view.innerHTML=(teachers.length>1?`<div class="lb-teachers seg" role="group" aria-label="Teacher">${teachers.map(([id,n])=>`<button type="button" data-lb="teacher" data-t="${id}" aria-pressed="${id===B.teacher}">${esc(n)}</button>`).join('')}</div>`:'')
     +`<div class="lb-tabs" role="tablist" aria-label="Lessons">${pages.map(p=>`<button type="button" role="tab" data-lb="page" data-p="${p.id}" aria-selected="${p.id===cur.id}">${esc(p.title)}${p.new?'<span class="dot" aria-label="new"></span>':''}</button>`).join('')}</div>`
     +`<article class="lb-paper" role="tabpanel"><h2>${esc(cur.title)}</h2><p class="lb-meta">${esc(cur.teacher)} \u00b7 ${esc(fmtDate(cur.date))}${cur.updated&&cur.updated>cur.date?' \u00b7 updated '+esc(fmtDate(cur.updated)):''}</p>`
     +cur.modules.map(m=>{const x=modHtml(m,cur);return x?`<div class="lb-mod">${x}</div>`:'';}).join('')+`</article>`;
   const sel=view.querySelector('.lb-tabs [aria-selected="true"]');if(sel)sel.scrollIntoView({block:'nearest',inline:'nearest'});
-  if(cur.new){cur.new=false;post({do:'seen',id:cur.id});tab();}
+  if(wasNew)tab();
 }
 function fmtDate(d){if(!d)return '';const t=new Date(String(d).replace(' ','T'));return isNaN(t)?'':t.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}
 

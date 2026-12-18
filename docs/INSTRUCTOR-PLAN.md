@@ -62,6 +62,7 @@ Teachers see what each linked student did on the fretboard map since their last 
 - **Links:** an admin links students to teachers on `/admin/teachers.php` (`teacher_students`). Later: a join code the teacher makes and the student types into their account (Will's idea).
 - **Teacher pages:** `/students.php` (list, last 7 days) and `/students.php?id=` (one student; teacher sets the last lesson date; ranges since last lesson, 7, 14, 30 days). Report code: `app/practice-report.php`.
 - **Admin "View as":** the View as button on `/admin/accounts.php` (Approved tab) shows the site as that teacher or student sees it, read-only (`view-as.php`, `viewing_as()` and the POST guard in `app/bootstrap.php`). A bar on every page and in the map says who you're viewing as, with Back to admin.
+- **Admin "Work as" (Dec 18, Will's ask):** an admin-only switch (fretboard map Settings > Admin: work as, the Admin page, and the bar at the top while switched) between **Me (admin)**, **Test teacher** and **Test student**. Those two accounts are made on first use (`test_account()` in `app/bootstrap.php`, `users.is_test`), linked to each other, and can't be logged into. Unlike View as, saving works: write and publish lessons as the test teacher, open them and tick practice as the test student (whose practice is logged too).
 
 ### Lesson book (built Dec 18, 2026)
 
