@@ -10,6 +10,8 @@ Built and live in the chord map's Songs view:
 - **Band** (`chord-map/band.js`): drums, walking bass and piano comping generated from the chords, scheduled on the audio clock with a lookahead scheduler; the follow-along clock runs on the same clock. Grooves: Swing, Two-feel, Ballad, Jazz waltz, Bossa, Even 8ths, Funk, picked from the iReal style name and changeable per song. Per-instrument volume and mute. Works for built-in songs too.
 - **Sounds:** drums from Big Rusty Drums (Karoryfer, CC0) in `sounds/drums.json` (11 kit pieces, 2 to 3 velocity layers, 2 round robins); upright bass and piano from FluidR3 GM (CC BY 3.0) in `sounds/bass.json` and `sounds/piano.json`. Superior Drummer and Kontakt sounds are not used (their licenses forbid shipping them in an app).
 
+Dec 18, later: lead-sheet chart (chord name and grip in every bar, first-fret number, map colors and labels on the dots), per-chord shape picker on the song cards (`state.sbox`), drum-kit mixer (kick, snare, hi-hat, ride, crash) with quieter cymbals, more bass and piano headroom (sliders to 150%), and one-step import: Paste from iReal Pro button (reads the clipboard), ⌘V anywhere on the Songs tab, and drag-and-drop of an HTML export.
+
 Next: more grooves (samba, Afro 12/8, gypsy, shuffle, country), Rhodes/organ/guitar comping, saving My songs to the member's account (MySQL), drum fills and endings, Web MIDI out.
 
 
