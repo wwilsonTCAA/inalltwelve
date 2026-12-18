@@ -10,8 +10,10 @@
   --muted:#6F5F52;
   --line:#E2D5C2;
   --grid:#B9A994;
-  --accent:#A9501F;    /* Tobacco: main buttons, root notes */
+  --accent:#11161E;    /* Midnight: main buttons, logo tile, highlights */
   --on-accent:#FFFFFF;
+  --root:#A9501F;      /* Tobacco: root notes on diagrams only */
+  --on-root:#FFFFFF;
   --second:#2E6B5A;    /* Deep seafoam: chord tones, success */
   --ext:#2E6B5A;
   --color-note:#8EC3F0; /* Sky: color notes (9, 11, 13) on the neck, which stays dark in both themes */
@@ -38,8 +40,10 @@
     --muted:#9AA1AB;
     --line:#2E3744;
     --grid:#4A5563;
-    --accent:#E8A94A;  /* Honey */
-    --on-accent:#1E1408;
+    --accent:#FFFFFF;  /* White: main buttons, logo tile, highlights */
+    --on-accent:#11161E;
+    --root:#E8A94A;    /* Honey: root notes on diagrams only */
+    --on-root:#1E1408;
     --second:#8DCBB0;  /* Seafoam */
     --ext:#8DCBB0;
     --color-note:#8EC3F0;
@@ -55,7 +59,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#11161E; --surface:#19202A; --ink:#F1EADF; --ink-soft:#B9BEC6; --muted:#9AA1AB; --line:#2E3744; --grid:#4A5563;
-  --accent:#E8A94A; --on-accent:#1E1408; --second:#8DCBB0; --ext:#8DCBB0; --color-note:#8EC3F0; --borrow:#EC7D9C; --err:#EC7D9C; --ok:#8DCBB0;
+  --accent:#FFFFFF; --on-accent:#11161E; --root:#E8A94A; --on-root:#1E1408; --second:#8DCBB0; --ext:#8DCBB0; --color-note:#8EC3F0; --borrow:#EC7D9C; --err:#EC7D9C; --ok:#8DCBB0;
   --dot-text:#11161E; --on-shape:#11161E;
   --neck:#2B1E18; --fret:#A79F90; --inlay:#DDD5C4;
   --shC:#76A0E4; --shA:#F08D57; --shG:#6FC27E; --shE:#BB89DC; --shD:#DCBF52;

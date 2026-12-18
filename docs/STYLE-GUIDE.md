@@ -31,16 +31,18 @@ Warm and inviting, easy on the eyes, and obvious what to do next.
 | `--ink-soft` | Body copy, secondary text | `#66564A` | `#B9BEC6` |
 | `--muted` | Captions, labels | `#6F5F52` | `#9AA1AB` |
 | `--line` | Borders, dividers | `#E2D5C2` | `#2E3744` |
-| `--accent` | Main button, root notes, links that matter | `#A9501F` Tobacco | `#E8A94A` Honey |
-| `--on-accent` | Text on the accent | `#FFFFFF` | `#1E1408` |
+| `--accent` | Main button, logo tile, highlights | `#11161E` Midnight | `#FFFFFF` White |
+| `--on-accent` | Text on the accent | `#FFFFFF` | `#11161E` |
+| `--root` | Root notes on diagrams only | `#A9501F` Tobacco | `#E8A94A` Honey |
+| `--on-root` | Text on a root dot | `#FFFFFF` | `#1E1408` |
 | `--second` | Chord tones, success | `#2E6B5A` Deep seafoam | `#8DCBB0` Seafoam |
 | `--err` | Errors | `#B1335A` | `#EC7D9C` |
 | `--neck` | The fretboard | `#3A2921` | `#2B1E18` |
 
 Rules:
 
-- Use the accent for one thing per area: the main action, or the root notes on a diagram. If everything is orange, nothing is.
-- Root notes always use the accent. Other chord tones use `--second`. This is the same on the site and in the app.
+- Use the accent for one thing per area, usually the main action. In the dark theme it is plain white with midnight text; in the light theme it is midnight with white text. No amber in the interface: it read as too close to other Claude designs (Will, Dec 18).
+- Root notes always use `--root` (honey or tobacco), the one warm color left, so they stand out on the neck. Other chord tones use `--second`. This is the same on the site and in the app.
 - The five CAGED shapes keep their own colors (`--shC`, `--shA`, `--shG`, `--shE`, `--shD`), because players learn to read them. They may be retuned later to sit better with the warm palette.
 - Text must meet 4.5:1 contrast on its background. All pairs above do.
 
@@ -61,6 +63,12 @@ Rules:
 
 A hand-written look for chord names (Kalam) was tried on the canvas. It is optional and not used on the site yet.
 
+## The 12 tile (tab icon)
+
+- A rounded square with "12" in Manrope ExtraBold, as large as fits: the digits fill about 70% of the tile's width, with even space on each side, and sit optically centered.
+- Files: `favicon.svg` (midnight tile with white 12, which flips to a white tile with midnight 12 when the browser is in dark mode), `favicon-32.png`, `apple-touch-icon.png`. Every page links all three.
+- In the header, the tile uses `--accent` and `--on-accent`, so it is white with midnight text in the dark theme.
+
 ## Shapes and spacing
 
 - Buttons: 12px corners, at least 44px tall (48px for the main call to action), 22px side padding.
@@ -74,7 +82,7 @@ Diagrams are the heart of the product, so they look the same everywhere.
 
 - Chord boxes are vertical: strings as columns, a thick nut line at the top, × for muted and an open circle for open strings.
 - The neck is horizontal, low strings at the bottom, in `--neck` with `--fret` lines.
-- Dots are filled circles with the interval inside (R, 3, 5, 7…) in bold. Root = `--accent`, chord tones = `--second`.
+- Dots are filled circles with the interval inside (R, 3, 5, 7…) in bold. Root = `--root`, chord tones = `--second`.
 - Color notes (9, 11, 13 over a chord) are rings in `--color-note` (sky), the same in both themes because the neck stays dark. Filled means "land here", a ring means "color".
 
 ## Photography
@@ -104,9 +112,10 @@ The app uses these same tokens, fonts and diagram rules. On the phone:
 
 - A theme switch on the rest of the site (the chord map has one in Settings, saved on the device as `iat-theme`).
 - Retuning the five CAGED shape colors to the warm palette.
-- A logo. The "12" tile is a placeholder.
+- A full logo. For now the mark is the "12" tile.
 - Real lifestyle photos.
 
 ## Changes
 
 - Dec 18, 2026: Night session background changed from rosewood brown to midnight blue, because the brown didn't read well on the chord map (Will). The fretboard stays rosewood.
+- Dec 18, 2026: the amber accent became white (dark theme) and midnight (light theme). Amber stays only for root notes, as `--root`. The 12 tab icon is now on every page.
