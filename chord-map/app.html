@@ -1136,7 +1136,7 @@ function playChart(){
 
 /* ---------- state ---------- */
 const SKEY='caged-chord-map-v2', LKEY='caged-chord-map-progs';
-let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:true,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
+let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:false,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
   choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
   if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox'])if(s[k]!==undefined)state[k]=s[k];}
@@ -1144,7 +1144,12 @@ try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
 }catch(e){}
 state.band=Object.assign({on:true,groove:{},mix:{},mute:{}},state.band&&typeof state.band==='object'?state.band:{});state.band.mix=Object.assign({drums:0.8,bass:1,piano:0.8},state.band.mix);state.band.kit=Object.assign({kick:1,snare:1,hat:0.7,ride:0.55,crash:0.45},state.band.kit);if(!state.sbox||typeof state.sbox!=='object')state.sbox={};state.band.groove=state.band.groove||{};state.band.mute=state.band.mute||{};
 if(!MODE_NAME[state.mode])state.mode='major';
-try{if(!localStorage.getItem(SKEY)&&innerWidth<600)state.wholeScale=false;}catch(e){}
+/* The simple starting view: Major, key of C, Triads, C shape, Box. New visitors get it, and the homepage button
+   (/chord-map/?start) always opens on it. Saved progressions, sound, theme and fretboard size are kept. */
+try{if(new URLSearchParams(location.search).has('start')){
+  Object.assign(state,{key:'C',mode:'major',harm:false,pos:'C',lesson:false,multi:false,wholeScale:false,scaleOn:true,view:'box',focus:{t:'f',i:0},mbox:{},mhide:{},alt:{}});
+  state.choice=Object.assign({},state.choice,{major:{}});
+  history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
 if(!state.mbox||typeof state.mbox!=='object')state.mbox={};if(!['jazz','nylon','synth'].includes(state.tone))state.tone='jazz';if(!(state.vol>=0&&state.vol<=1))state.vol=0.8;if(!state.lvo||typeof state.lvo!=='object')state.lvo={};
 if(state.view==='lesson')state.view='box';
 if(!Array.isArray(state.lpick)||state.lpick.length!==3)state.lpick=[0,0,0];
