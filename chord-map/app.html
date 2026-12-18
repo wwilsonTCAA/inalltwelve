@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/tokens.css?v=20261218a">
+<link rel="stylesheet" href="/assets/tokens.css?v=20261218b">
 <script>try{var t=localStorage.getItem("iat-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Layout: rosewood neck overview as the hero (five CAGED boxes as clickable bands), chord row above it; below, either the box's seven chords or the progression chart, both voiced in the selected box */
@@ -106,6 +106,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .nk-also{fill:color-mix(in srgb, var(--k) 16%, var(--neck));stroke:var(--k);stroke-width:1.6;stroke-dasharray:2.5 2;opacity:1}
 .nk-alsot{fill:var(--k);opacity:1;font-weight:700}
 .nk-dot{fill:var(--k)}
+.tg-root,.tg-tgt{stroke:var(--inlay);stroke-width:1;stroke-opacity:.55} .tg-root{fill:var(--accent)} .tg-tgt{fill:var(--second)}
+.tg-t{fill:var(--dot-text);font:700 8.5px var(--f-mono);text-anchor:middle;dominant-baseline:central} .tg-t.root{fill:var(--on-accent)}
+.tg-col{fill:color-mix(in srgb, var(--color-note) 22%, var(--neck));stroke:var(--color-note);stroke-width:2}
+.tg-colt{fill:var(--color-note);font:700 8px var(--f-mono);text-anchor:middle;dominant-baseline:central}
+.tg-key{display:inline-flex;flex-wrap:wrap;gap:4px 14px;margin-left:10px}
+.tg-key>span{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-mono)}
+.tg-sw{width:11px;height:11px;border-radius:50%;display:inline-block}
+.tg-sw.root{background:linear-gradient(90deg,var(--accent) 50%,var(--second) 50%)}
+.tg-sw.col{box-sizing:border-box;border:2px solid var(--color-note);background:color-mix(in srgb, var(--color-note) 22%, var(--neck))}
+.tg-sw.sc{box-sizing:border-box;border:1px solid var(--muted)}
 .nk-dt{fill:var(--on-shape);font:700 8.5px var(--f-mono);text-anchor:middle;dominant-baseline:central}
 
 .tabs{display:flex;flex-wrap:wrap;gap:8px}
@@ -510,6 +520,7 @@ body{min-height:100dvh}
   <section class="notes">
     <div><h3>The five boxes</h3><p>Each box is named for the open-chord grip the tonic chord takes inside it. In major the order cycles C, A, G, E, D up the neck. In minor the same five boxes hold the Am, Gm, Em, Dm and Cm shapes, the relative major's boxes seen from the minor tonic.</p></div>
     <div><h3>Reading the numerals</h3><p>Uppercase is major, lowercase is minor, ° is diminished, + is augmented. Major keys run <span class="mono">I ii iii IV V vi vii°</span>; Blues uses the three dominant chords <span class="mono">I7 IV7 V7</span> with the blues scale (1 ♭3 4 ♭5 5 ♭7) on the neck; natural minor runs <span class="mono">i ii° III iv v VI VII</span>. The harmonic minor switch raises the 7th, giving the major V and the leading-tone vii°.</p></div>
+    <div><h3>Target notes</h3><p>Pick Targets under the neck to see the whole fretboard for the chord you've picked in the chord row. Target notes are that chord's own tones, the safe landing spots when you solo over it: filled dots, with the root in honey. Color notes are the other notes of the scale that sit well over it, usually the 9, 11 and 13, and the blue notes in Blues: rings. A 7th the chord leaves out stays faint. In Intervals mode every label reads against the chord, not the key. Switch Triads, 7ths or Jazz color to move notes between the two groups, and press Play on a progression or song to watch them follow the changes.</p></div>
     <div><h3>Color tones</h3><p>Each card's menu lists extensions that suit that chord. Rose dots mark notes from outside the key: V7♭9 and V7♯9, borrowed chords like ♭VII or iv in a major key, and secondary dominants. IVmaj7♯11 in major and VImaj7♯11 in minor stay in the key.</p></div>
     <div><h3>Sound</h3><p>Jazz guitar and Nylon are recorded notes from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM SoundFont</a> by Frank Wen, as rendered by Benjamin Gleitzman, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and trimmed to the guitar's range. They load the first time you play. Built-in is the synthesized string that works with no download.</p></div>
     <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Follow along runs a beat clock at your tempo and moves the neck with each bar, so you can practice the positions while iReal Pro plays the backing track.</p></div>
@@ -1019,10 +1030,10 @@ function playChart(){
 
 /* ---------- state ---------- */
 const SKEY='caged-chord-map-v2', LKEY='caged-chord-map-progs';
-let state={tone:'jazz',vol:0.8,mbox:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,scaleOn:true,alsoCT:true,wholeScale:true,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',selBar:null,
+let state={tone:'jazz',vol:0.8,mbox:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:true,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',selBar:null,
   choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors'])if(s[k]!==undefined)state[k]=s[k];}
+  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors'])if(s[k]!==undefined)state[k]=s[k];}
   else{const o=JSON.parse(localStorage.getItem('caged-chord-map-v1')||'null');if(o&&o.key){state.key=o.key;state.labels=o.labels||state.labels;state.ghost=!!o.ghost;}}
 }catch(e){}
 if(!MODE_NAME[state.mode])state.mode='major';
@@ -1035,7 +1046,7 @@ if(!KEYS[state.mode].includes(state.key))state.key=KEYS[state.mode][pcOf(state.k
 if(!state.choice||typeof state.choice!=='object'||Array.isArray(state.choice))state.choice={major:{},minor:{}};
 state.choice.major=state.choice.major||{};state.choice.minor=state.choice.minor||{};state.choice.blues=state.choice.blues||{};
 if(!state.prog||!Array.isArray(state.prog.chords))state.prog={id:null,name:'',chords:[]};
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors}));}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors}));}catch(e){}};
 
 function ctx(){
   const key=state.key,mode=state.mode,tonic=pcOf(key);
@@ -1102,10 +1113,42 @@ function cardAt(t,i){return t==='p'?model.prog[i]:t==='s'?model.song[i]:t==='l'?
 function focusCard(){const f=state.focus;return cardAt(f.t,f.i)||model.box[0];}
 
 /* ---------- neck ---------- */
+/* Targets view: the whole neck for the focused chord. Target notes are its chord tones (filled; root in the accent),
+   color notes are its own color tones plus every other scale note but a 7th (rings: the 9, 11 and 13, and the
+   blue notes in blues), and a 7th the chord leaves out stays faint. Labels read against the chord, not the key, in Intervals mode. */
+function tensionLabel(c,k,pc){
+  const n=noteInKey(c,pc),r=k.ti.root,li=(LETTERS.indexOf(n[0])-LETTERS.indexOf(r[0])+7)%7;
+  let d=((pc-k.ti.rootPc-MAJ[li])%12+12)%12;if(d>6)d-=12;
+  return (d>0?'\u266f'.repeat(d):'\u266d'.repeat(-d))+[1,9,3,11,5,13,7][li];
+}
+function targetInfo(c,k,pc){
+  const t=k.ti.map.get(pc);
+  if(t)return t.kind==='root'?{cls:'root',lab:labelFor(c,t),bor:false}:{cls:t.t.color?'col':'tgt',lab:labelFor(c,t),bor:t.kind==='bor'};
+  if(!c.members.has(pc)||(c.mode==='minor'&&state.harm&&pc===(c.tonic+10)%12))return null;
+  const n=noteInKey(c,pc),li=(LETTERS.indexOf(n[0])-LETTERS.indexOf(k.ti.root[0])+7)%7;
+  const lab=state.labels==='note'?pretty(n):state.labels==='degree'?degLabel(c,n):tensionLabel(c,k,pc);
+  return {cls:li===6?'sc':'col',lab,bor:false};
+}
+function targetDots(c,k,cx,sy,rr,FN){
+  let g='';
+  for(let s=0;s<6;s++)for(let f=0;f<=FN;f++){
+    const ti=targetInfo(c,k,(TUNING[s]+f)%12);if(!ti)continue;const x=cx(f),y=sy(s);
+    if(ti.cls==='sc'){if(state.scaleOn)g+=`<circle class="nk-sc${f===0?' open':''}" cx="${x}" cy="${y}" r="${rr(6.5)}"/><text class="nk-sct${f===0?' open':''}" x="${x}" y="${y}">${ti.lab}</text>`;continue;}
+    if(ti.cls==='col'){g+=`<circle class="tg-col" cx="${x}" cy="${y}" r="${rr(7.5)}"/><text class="tg-colt" x="${x}" y="${y}">${ti.lab}</text>`;continue;}
+    g+=`${ti.bor?`<circle class="nk-bor" cx="${x}" cy="${y}" r="${rr(10.5)}"/>`:''}<circle class="tg-${ti.cls}" cx="${x}" cy="${y}" r="${rr(8.5)}"/><text class="tg-t ${ti.cls}" x="${x}" y="${y}">${ti.lab}</text>`;
+  }
+  const tg=[],cl=[];k.color.tones.forEach(t=>{const lab=labelFor(c,k.ti.map.get((k.ti.rootPc+t.s)%12));(t.color?cl:tg).push(lab);});
+  for(let li of [1,2,3,4,5]){const pc=[...c.members].find(p=>{if(k.ti.map.has(p))return false;const n=noteInKey(c,p);return (LETTERS.indexOf(n[0])-LETTERS.indexOf(k.ti.root[0])+7)%7===li;});
+    if(pc!=null){const ti=targetInfo(c,k,pc);if(ti&&ti.cls==='col'&&!cl.includes(ti.lab))cl.push(ti.lab);}}
+  if(state.labels==='interval'){const num=l=>{const d=+l.replace(/[^0-9]/g,'');return d>7?d-7:d;};cl.sort((a,b)=>num(a)-num(b));}
+  document.getElementById('neckCap').innerHTML=`<b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) across the neck in ${esc(pretty(c.key)+' '+MODE_NAME[c.mode])} <span class="tg-key"><span><i class="tg-sw root"></i>Target notes ${tg.map(esc).join(' ')}</span><span><i class="tg-sw col"></i>Color notes ${cl.length?cl.map(esc).join(' '):'none'}</span>${state.scaleOn&&[...c.members].some(p=>{const t=targetInfo(c,k,p);return t&&t.cls==='sc';})?'<span><i class="tg-sw sc"></i>Rest of the scale</span>':''}</span>`;
+  return g;
+}
 function drawNeck(c,K,svgId,mini){
   const MINI=!!mini;K=K||focusCard();
   /* With the whole-neck scale off, the neck zooms in on the selected box (plus any grip that reaches outside it): wider frets, bigger dots */
-  const cur=c.cur,LK=K,LS=!!(LK&&LK.lesson),Z=MINI||!(state.scaleOn&&state.wholeScale);
+  const TG=!MINI&&!!state.targets&&!!K;
+  const cur=c.cur,LK=K,LS=!!(LK&&LK.lesson),Z=MINI||(!TG&&!(state.scaleOn&&state.wholeScale));
   let zlo=MINI&&cur.lo>0?cur.lo-1:cur.lo,zhi=MINI?cur.hi+1:cur.hi;
   if(LS&&!MINI){zlo=Math.min(zlo,LK.win.lo);zhi=Math.max(zhi,LK.win.hi);}
   if(LK&&LK.oct){zlo=Math.min(zlo,LK.vs.octave.lo);zhi=Math.max(zhi,LK.vs.octave.hi);}
@@ -1115,20 +1158,22 @@ function drawNeck(c,K,svgId,mini){
   const x0=f=>f<=0?NX-OW:NX+(f-1)*FW,x1=f=>f<=0?NX:NX+f*FW,cx=f=>f===0?NX-OW/2:NX+(f-0.5)*FW,sy=s=>NT+(5-s)*SS,rr=n=>(n*RZ).toFixed(1);
   const VX=Z?(zlo===0?NX-OW-34:x0(zlo)-0.3*FW-34):0,VW=Z?x1(zhi)+0.3*FW-VX:W;
   let g='';
-  g+=`<rect class="nk-hl" style="--k:var(--sh${cur.id})" x="${x0(cur.lo)}" y="${NT-14}" width="${x1(cur.hi)-x0(cur.lo)}" height="${neckH+28}" rx="6"/>`;
+  g+=`<rect class="nk-hl" style="--k:var(--sh${cur.id})${TG?';opacity:.1':''}" x="${x0(cur.lo)}" y="${NT-14}" width="${x1(cur.hi)-x0(cur.lo)}" height="${neckH+28}" rx="6"/>`;
   if(!MINI)c.pos.forEach((p,i)=>{
     const sel=p.id===cur.id,y=(i%2)*LANE+2,x=x0(p.lo),w=x1(p.hi)-x,v0=Math.max(x,VX+34),v1=Math.min(x+w,VX+VW),vis=v1-v0,tx=Z?(v0+v1)/2:x+w/2,lab=!Z||vis>=190?`${p.label} shape · ${p.lo}–${p.hi}`:vis>=44?p.label:'';
     g+=`<g class="band" data-pos="${p.id}" role="button" tabindex="0" aria-label="${p.label} shape, frets ${p.lo} to ${p.hi}" style="--k:var(--sh${p.id})"><rect x="${x+1}" y="${y}" width="${w-2}" height="${BH}" rx="${BH/2}" style="fill-opacity:${sel?1:.28}"/><text x="${tx}" y="${y+BH*0.69}" text-anchor="middle" style="fill:${sel?'var(--on-shape)':'var(--ink)'}">${lab}</text></g>`;
   });
   g+=`<rect class="nk-board" x="${NX}" y="${NT-9}" width="${FN*FW}" height="${neckH+18}" rx="2"/>`;
-  if(LS&&(LK.place.plo<cur.lo||LK.place.phi>cur.hi))g+=`<rect class="nk-oct" style="--k:var(--sh${fitsBox(LK.place,cur)?cur.id:LK.place.box})" x="${x0(LK.win.lo)}" y="${NT-14}" width="${x1(LK.win.hi)-x0(LK.win.lo)}" height="${neckH+28}" rx="6"/>`;
-  if(K&&K.oct){const o=K.vs.octave;g+=`<rect class="nk-hl" style="--k:var(--sh${cur.id});opacity:.14" x="${x0(o.lo)}" y="${NT-14}" width="${x1(o.hi)-x0(o.lo)}" height="${neckH+28}" rx="6"/><rect class="nk-oct" style="--k:var(--sh${cur.id})" x="${x0(o.lo)}" y="${NT-14}" width="${x1(o.hi)-x0(o.lo)}" height="${neckH+28}" rx="6"/>`;}
+  if(!TG&&LS&&(LK.place.plo<cur.lo||LK.place.phi>cur.hi))g+=`<rect class="nk-oct" style="--k:var(--sh${fitsBox(LK.place,cur)?cur.id:LK.place.box})" x="${x0(LK.win.lo)}" y="${NT-14}" width="${x1(LK.win.hi)-x0(LK.win.lo)}" height="${neckH+28}" rx="6"/>`;
+  if(!TG&&K&&K.oct){const o=K.vs.octave;g+=`<rect class="nk-hl" style="--k:var(--sh${cur.id});opacity:.14" x="${x0(o.lo)}" y="${NT-14}" width="${x1(o.hi)-x0(o.lo)}" height="${neckH+28}" rx="6"/><rect class="nk-oct" style="--k:var(--sh${cur.id})" x="${x0(o.lo)}" y="${NT-14}" width="${x1(o.hi)-x0(o.lo)}" height="${neckH+28}" rx="6"/>`;}
   g+='<!--INLAYS-->';
   for(let f=1;f<=FN;f++)g+=`<line class="nk-fret" x1="${NX+f*FW}" x2="${NX+f*FW}" y1="${NT-9}" y2="${NT+neckH+9}"/>`;
   g+=`<line class="nk-nut" x1="${NX}" x2="${NX}" y1="${NT-10}" y2="${NT+neckH+10}"/>`;
   for(let s=0;s<6;s++){g+=`<line class="nk-str" x1="${NX-32}" x2="${NX+FN*FW}" y1="${sy(s)}" y2="${sy(s)}" style="stroke-width:${(2.3-s*0.32).toFixed(2)}"/>`;if(!Z)g+=`<text class="nk-sn" x="10" y="${sy(s)}">${STR[s]}</text>`;}
   for(let f=0;f<=FN;f++)g+=`<text class="nk-num" x="${cx(f)}" y="${NT+neckH+(Z?34:28)}" style="${[3,5,7,9,12,15].includes(f)?'fill:var(--ink);font-weight:600':''}">${f}</text>`;
   const k=K;
+  if(TG)g+=targetDots(c,k,cx,sy,rr,FN);
+  else{
   if(state.wholeScale&&state.scaleOn){
     const inBox=f=>(LS&&f>=k.win.lo&&f<=k.win.hi)||(f>=cur.lo&&f<=cur.hi&&(f>0||cur.lo===0))||(k&&k.oct&&f>=k.vs.octave.lo&&f<=k.vs.octave.hi);
     for(let s=0;s<6;s++)for(let f=0;f<=FN;f++){
@@ -1157,6 +1202,7 @@ function drawNeck(c,K,svgId,mini){
     if(LS&&k.ghost){const [gs,gf]=k.ghost;g+=`<circle class="nk-lgh" cx="${cx(gf)}" cy="${sy(gs)}" r="${rr(8.5)}"/><text class="nk-lgt" x="${cx(gf)}" y="${sy(gs)}">${labelFor(c,k.ti.map.get(k.ti.rootPc))}</text>`;}
     if(!MINI)document.getElementById('neckCap').innerHTML=LS?`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) from your lesson in the ${esc((fitsBox(k.place,cur)?cur:c.pos.find(p=>p.id===k.place.box)||cur).label)} shape · frets ${k.place.plo}–${k.place.phi}${fitsBox(k.place,cur)===1?' (reaches one fret past the box)':''}${k.ghost?' · dashed circle is the root, not played':''}${k.places.length>1?' · faint dots: the same grip an octave away':''}${state.alsoCT?' · dashed circles in the chord’s color are its other chord tones':''}`:`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) in the ${cur.label} shape${k.oct?` · an octave up, frets ${k.vs.octave.lo}–${k.vs.octave.hi}`:''}${state.alsoCT?' · dashed circles in the chord’s color are its other chord tones in this box':''}${state.focus.t==='p'?' · from your progression':''}`;
   }
+  }
   if(Z){g+=`<rect x="${VX}" y="${NT-16}" width="32" height="${neckH+32}" style="fill:var(--surface)"/>`;for(let s=0;s<6;s++)g+=`<text class="nk-sn" x="${VX+15}" y="${sy(s)}">${STR[s]}</text>`;}
   /* Fret markers sit in the gap between two strings. Where notes cover that gap, a marker moves to the nearest open gap
      (the 12th-fret pair goes out to e-B and A-E), so the 3/5/7/9/12/15 landmarks stay visible under clusters. */
@@ -1171,7 +1217,7 @@ function drawNeck(c,K,svgId,mini){
   g=g.replace('<!--INLAYS-->',inl);
   const svg=document.getElementById(svgId||'neck');
   svg.setAttribute('viewBox',`${VX.toFixed(1)} 0 ${VW.toFixed(1)} ${H}`);svg.classList.toggle('zoom',Z);svg.innerHTML=g;if(!MINI)fitNeck();
-  if(k)svg.setAttribute('aria-label',`Fretboard showing ${k.name} in the ${cur.label} shape`);
+  if(k)svg.setAttribute('aria-label',TG?`Whole fretboard: target notes and color notes for ${k.name} in ${pretty(c.key)} ${MODE_NAME[c.mode]}`:`Fretboard showing ${k.name} in the ${cur.label} shape`);
 }
 /* Side-by-side view: one zoomed neck per chord in the 'Show on the neck' row. Each panel has its own shape (defaults to
    the selected one) and voicing; panels in the same shape show the same frets. */
@@ -1260,7 +1306,7 @@ function render(){
   seg(document.getElementById('labels'),[{id:'interval',name:'Intervals'},{id:'note',name:'Notes'},{id:'degree',name:'Key degrees'}],state.labels,'labels');
   document.getElementById('ghost').checked=state.scaleOn;
   document.getElementById('alsoct').checked=state.alsoCT;
-  seg(document.getElementById('neckmode'),[{id:'whole',name:'Whole neck'},{id:'box',name:'Box'},{id:'multi',name:'Side by side'}],state.multi?'multi':state.scaleOn&&state.wholeScale?'whole':'box','nmode');
+  seg(document.getElementById('neckmode'),[{id:'whole',name:'Whole neck'},{id:'box',name:'Box'},{id:'multi',name:'Side by side'},{id:'targets',name:'Targets'}],state.multi?'multi':state.targets?'targets':state.scaleOn&&state.wholeScale?'whole':'box','nmode');
   seg(document.getElementById('themes'),[{id:'auto',name:'Device'},{id:'light',name:'Lead sheet'},{id:'dark',name:'Night session'}],themeNow(),'theme');
   document.getElementById('tabs').innerHTML=c.pos.map(p=>`<button type="button" class="tab" data-pos="${p.id}" aria-pressed="${p.id===c.cur.id}" style="--k:var(--sh${p.id})"><span class="sw">${p.label}</span>${p.label} shape <span class="fr">${p.lo}–${p.hi}</span></button>`).join('');
 
@@ -1589,7 +1635,7 @@ function addChord(ch){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-pos],[data-focus],[data-pfocus]');if(!b||b.disabled)return;const d=b.dataset;
-  if(d.nmode){state.multi=d.nmode==='multi';if(d.nmode==='whole'){state.wholeScale=true;state.scaleOn=true;}else if(d.nmode==='box')state.wholeScale=false;render();}
+  if(d.nmode){state.multi=d.nmode==='multi';state.targets=d.nmode==='targets';if(d.nmode==='whole'){state.wholeScale=true;state.scaleOn=true;}else if(d.nmode==='box')state.wholeScale=false;render();}
   else if(d.theme){setTheme(d.theme);render();}
   else if(d.mbox){const [key,id]=d.mbox.split(':');state.mbox[key]=id;render();const it=lastMulti.find(x=>x.key===key);if(it&&it.k&&it.k.v)strum(it.k.v.fr);}
   else if(d.mvo){const [n,j]=d.mvo.split(':').map(Number);const it=lastMulti[n];if(!it)return;if(it.t==='l')state.lvo['l'+it.i]=j;else state.alt['m'+it.i]=j;state.focus={t:it.t,i:it.i};lessonAnchor='box';render();const nt=lastMulti[n];if(nt&&nt.k&&nt.k.v)strum(nt.k.v.fr);}

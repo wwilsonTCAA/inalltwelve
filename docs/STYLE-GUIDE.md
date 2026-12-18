@@ -75,6 +75,7 @@ Diagrams are the heart of the product, so they look the same everywhere.
 - Chord boxes are vertical: strings as columns, a thick nut line at the top, × for muted and an open circle for open strings.
 - The neck is horizontal, low strings at the bottom, in `--neck` with `--fret` lines.
 - Dots are filled circles with the interval inside (R, 3, 5, 7…) in bold. Root = `--accent`, chord tones = `--second`.
+- Color notes (9, 11, 13 over a chord) are rings in `--color-note` (sky), the same in both themes because the neck stays dark. Filled means "land here", a ring means "color".
 
 ## Photography
 
