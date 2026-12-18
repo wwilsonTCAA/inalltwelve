@@ -26,16 +26,21 @@ page_top('Your account'); ?>
 <?php elseif (can_use_tools($u)): ?>
   <div class="panel">
     <h2>You’re all set</h2>
-    <p>Your account is approved<?= STRIPE_READY ? '' : ', and memberships aren’t open yet, so everything is free to use for now' ?>.</p>
+    <p>Your account is approved<?= STRIPE_READY ? '' : ', and everything is free to use during the open beta' ?>.</p>
     <a class="btn" href="/chord-map/">Open the fretboard map</a>
     <?php if ($u['stripe_customer_id']): ?><form method="post" action="/billing.php" class="inline"><?= csrf_field() ?><button class="btn ghost">Billing history</button></form><?php endif; ?>
   </div>
 <?php else: ?>
   <div class="panel">
+<?php if (STRIPE_READY): ?>
     <h2>Become a member</h2>
     <p>Membership gives you ongoing access to every tool on In All Twelve, and new ones as they arrive.</p>
+<?php else: ?>
+    <h2>Waiting for approval</h2>
+    <p>Your account is waiting to be approved. You’ll be able to open the fretboard map once it is.</p>
+<?php endif; ?>
     <?php if ($u['sub_status'] === 'past_due'): ?><p class="notice err">Your last payment didn’t go through. Update your card to keep access.</p><?php endif; ?>
-    <form method="post" action="/subscribe.php" class="inline"><?= csrf_field() ?><button class="btn">Subscribe</button></form>
+    <?php if (STRIPE_READY): ?><form method="post" action="/subscribe.php" class="inline"><?= csrf_field() ?><button class="btn">Subscribe</button></form><?php endif; ?>
     <?php if ($u['stripe_customer_id']): ?><form method="post" action="/billing.php" class="inline"><?= csrf_field() ?><button class="btn ghost">Billing history</button></form><?php endif; ?>
   </div>
 <?php endif; ?>

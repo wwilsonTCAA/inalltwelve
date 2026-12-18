@@ -4,8 +4,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/tokens.css?v=20261218e">
-<script>try{var t=localStorage.getItem("iat-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/assets/tokens.css?v=20261218f">
+<script src="/assets/theme.js?v=3"></script>
 <style>
 /* Layout: rosewood neck overview as the hero (five CAGED boxes as clickable bands), chord row above it; below, either the box's seven chords or the progression chart, both voiced in the selected box */
 *{box-sizing:border-box}
@@ -154,7 +154,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .pk-w{fill:#FBF7EF;stroke:#B9AE9C;stroke-width:1}
 .pk-b{fill:#23262D;stroke:#0E1013;stroke-width:1}
 [data-theme="dark"] .pk-w{fill:#E7E0D3}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pk-w{fill:#E7E0D3}}
 .pk-zone{fill:var(--k)}
 .pk-dot{fill:var(--k)} .pk-dott{fill:var(--on-shape)}
 .pk-also{fill:color-mix(in srgb, var(--k) 18%, #FBF7EF);stroke:var(--k);stroke-width:1.6;stroke-dasharray:2.5 2} .pk-alsot{fill:var(--k)}
@@ -626,6 +625,7 @@ body{min-height:100dvh}
       <button type="button" class="iconbtn mic" id="micBtn" aria-pressed="false" title="Say a command (press M)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="t">Voice</span><i class="dot" aria-hidden="true"></i></button>
       <button type="button" class="iconbtn" id="cmdBtn" aria-expanded="false" aria-controls="cmdSheet" title="Tell the app what to show (press /)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 12.5V6A1.5 1.5 0 0 1 4 4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 8.5h7M6.5 11h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="t">Ask</span></button>
       <button type="button" class="iconbtn" id="setBtn" aria-expanded="false" aria-controls="setSheet" title="Display and sound settings"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h8M15 5.5h2M3 14.5h2M9 14.5h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="13" cy="5.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="14.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="t">Settings</span></button>
+      <button type="button" class="iconbtn" data-theme-toggle><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg><span class="t">Dark mode</span></button>
       <button type="button" class="iconbtn" id="helpBtn" aria-haspopup="dialog" title="How the map works"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.9 7.8a2.2 2.2 0 1 1 3 2.1c-.6.3-.9.7-.9 1.4v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.1" fill="currentColor"/></svg><span class="t">Help</span></button>
     </div>
   </div>
@@ -1818,7 +1818,7 @@ function render(){
   document.getElementById('ghost').checked=state.scaleOn;
   document.getElementById('alsoct').checked=state.alsoCT;
   seg(document.getElementById('neckmode'),[{id:'whole',name:PIANO?'Whole keyboard':'Whole neck'},{id:'box',name:PIANO?'Zone':'Box'},{id:'multi',name:'Side by side'},{id:'targets',name:'Targets'}],state.multi?'multi':state.targets?'targets':state.scaleOn&&state.wholeScale?'whole':'box','nmode');
-  seg(document.getElementById('themes'),[{id:'auto',name:'Device'},{id:'light',name:'Lead sheet'},{id:'dark',name:'Night session'}],themeNow(),'theme');
+  seg(document.getElementById('themes'),[{id:'light',name:'Light'},{id:'dark',name:'Dark'}],themeNow(),'theme');
   document.getElementById('tabs').innerHTML=c.pos.map(p=>`<button type="button" class="tab" data-pos="${p.id}" title="${p.label} ${SHW}, ${FRW}${rng(p)}" aria-pressed="${p.id===c.cur.id}" style="--k:var(--sh${p.id})"><span class="sw">${p.label}</span>${p.label} ${SHW} <span class="fr">${rng(p)}</span></button>`).join('');
 
   model.box=c.funcs.map((fn,i)=>cardModel(c,{deg:fn.deg,acc:fn.acc,q:fn.q,sec:null},colorOf(fn.q,fnChoice(c,fn)),'f'+i));
@@ -2759,9 +2759,10 @@ document.getElementById('zoomFit').addEventListener('click',()=>setNeckScale(1))
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});}
 
 /* Theme: follows the device unless the player picks one; saved on this device */
-function themeNow(){try{return localStorage.getItem('iat-theme')||'auto';}catch(e){return 'auto';}}
-function setTheme(t){try{if(t==='auto')localStorage.removeItem('iat-theme');else localStorage.setItem('iat-theme',t);}catch(e){}
-  if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;}
+/* Light is the default and the device setting is ignored; the app-bar switch and Settings share assets/theme.js */
+function themeNow(){return document.documentElement.dataset.theme==='dark'?'dark':'light';}
+function setTheme(t){window.iatSetTheme(t==='dark'?'dark':'light');}
+document.addEventListener('iat-theme',()=>render());
 
 /* ---------- commands: tell the app what you want (docs/VOICE-PLAN.md) ----------
    Typed today, spoken next. Text is cleaned into tokens, split into clauses ("B flat nine in the A shape" = two),
@@ -2963,7 +2964,7 @@ const CMD_RULES=[
   {id:'scale',test:t=>has(t,'scale tones','scale notes','the scale'),run:t=>{state.scaleOn=!has(t,'hide','off','no','without');render();return state.scaleOn?'Showing scale tones':'Hiding scale tones';}},
   {id:'sound',test:t=>has(t,'jazz guitar','nylon','classical','built in sound','synth'),run:t=>{const id=has(t,'nylon','classical')?'nylon':has(t,'synth','built')?'synth':'jazz';act({tone:id});return 'Sound: '+SOUNDS.find(s=>s.id===id).name;}},
   {id:'theme',test:t=>has(t,'dark','night session','light mode','lead sheet','light theme','device theme'),run:t=>{
-    const th=has(t,'dark','night')?'dark':has(t,'device','auto')?'auto':'light';act({theme:th});return {dark:'Night session (dark)',light:'Lead sheet (light)',auto:'Theme follows your device'}[th];}},
+    const th=has(t,'dark','night')?'dark':'light';act({theme:th});return {dark:'Dark mode',light:'Light mode'}[th];}},
   {id:'volume',test:t=>has(t,'louder','quieter','softer','volume','mute','unmute'),run:t=>{
     if(has(t,'unmute'))return setVol(0.8);if(has(t,'mute'))return setVol(0);const i=t.findIndex(isNum);
     if(i>=0){const n=numAt(t,i).n;return setVol(n<=10?n/10:n/100);}return setVol(state.vol+(has(t,'louder','up')?0.15:-0.15));}},

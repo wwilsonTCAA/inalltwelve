@@ -2,7 +2,7 @@
    See docs/STYLE-GUIDE.md. Light theme = "Lead sheet", dark theme = "Night session".
    Palette, type and shapes follow Will's reference design file (Dec 18, 2026):
    graphite neutrals, one brand blue, teal and amber as accents, Inter Tight + Inter.
-   The dark theme follows the device setting; <html data-theme="light|dark"> forces one. */
+   Light is the default. <html data-theme="dark"> switches to dark; assets/theme.js sets it from the visitor's choice. */
 :root{
   /* Lead sheet (light) */
   --bg:#F5F5F7;
@@ -35,36 +35,7 @@
   --radius:10px; --radius-card:14px; --radius-sm:6px;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    /* Night session (dark) */
-    --bg:#1D1D1F;
-    --surface:#26262A;
-    --surface-2:#2F2F34;
-    --ink:#FFFFFF;
-    --ink-soft:#C4C4CC;
-    --muted:#9A9AA6;
-    --line:#3A3A3F;
-    --grid:#55555C;
-    --brand:#2E3092;
-    --accent:#FFFFFF;  /* White buttons with brand-blue text */
-    --on-accent:#2E3092;
-    --link:#A3A8F5;
-    --root:#D1A545;    /* Amber: root notes on diagrams only */
-    --on-root:#1D1D1F;
-    --second:#7FAF9A;  /* Teal */
-    --ext:#7FAF9A;
-    --color-note:#8EC3F0;
-    --borrow:#EC7D9C;
-    --err:#EC7D9C;
-    --ok:#7FAF9A;
-    --dot-text:#1D1D1F;
-    --on-shape:#1D1D1F;
-    --neck:#2B1E18; --fret:#A79F90; --inlay:#DDD5C4;
-    --shC:#76A0E4; --shA:#F08D57; --shG:#6FC27E; --shE:#BB89DC; --shD:#DCBF52;
-    color-scheme:dark;
-  }
-}
+/* Night session (dark): only when the visitor picks it. Light is the default and the device setting is ignored (Will, Dec 18). */
 :root[data-theme="dark"]{
   --bg:#1D1D1F; --surface:#26262A; --surface-2:#2F2F34; --ink:#FFFFFF; --ink-soft:#C4C4CC; --muted:#9A9AA6; --line:#3A3A3F; --grid:#55555C;
   --brand:#2E3092; --accent:#FFFFFF; --on-accent:#2E3092; --link:#A3A8F5; --root:#D1A545; --on-root:#1D1D1F;
