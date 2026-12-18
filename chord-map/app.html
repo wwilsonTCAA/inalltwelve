@@ -386,6 +386,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .progbar input[type=text]{flex:1 1 220px;min-width:0;font:600 20px var(--f-display);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
 .progbar .acts{display:flex;flex-wrap:wrap;gap:8px}
 .status{font-size:12.5px;color:var(--muted);min-height:1.4em}
+.sitelinks .status{margin:0;font-size:13.5px;color:var(--ink-soft)}.sitelinks a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .status.err{color:var(--borrow)}
 .empty{border:1.5px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
@@ -974,6 +975,7 @@ body[data-boxless] .stagebar .tabs{display:none}
     <p class="status" id="hotNote" aria-live="polite">Press it anywhere on the map to say a command.</p></div>
   <div class="ctl keyhelp"><span class="lbl">Keyboard</span>
     <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>C</kbd> <kbd>A</kbd> <kbd>G</kbd> <kbd>E</kbd> <kbd>D</kbd> jump to that shape</span><span><kbd>[</kbd> <kbd>]</kbd> previous / next shape</span><span><kbd>Space</kbd> strum</span><span><kbd>/</kbd> tell the app</span><span><kbd id="hotHint">M</kbd> say a command</span></div></div>
+  <div class="ctl sitelinks"><span class="lbl">In All Twelve</span><p class="status"><a href="/contact.php">Contact us</a> · <a href="/privacy.php">Privacy</a></p></div>
 </div>
 
 <div class="sheet libsheet" id="libSheet" role="dialog" aria-label="Song library" hidden>
