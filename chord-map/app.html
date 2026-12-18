@@ -283,7 +283,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .sacts .status:empty{display:none}
 .lnk{appearance:none;border:none;background:none;padding:0;font:500 13px var(--f-body);color:var(--ink-soft);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
 .lnk:hover{color:var(--ink);text-decoration-color:currentColor}
-.offkey{color:var(--borrow)}
+.offkey{color:var(--borrow);font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+#songPanel button.offkey{appearance:none;border:none;background:none;padding:0;color:var(--borrow);font:700 14.5px var(--f-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-left:4px}
+.songmsg{color:var(--ink);font-weight:600}
 .gsel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-soft)}
 .gsel select{font:500 13px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 6px}
 #songPanel{gap:10px}
@@ -2174,6 +2176,11 @@ let SPREF={};try{const o=JSON.parse(localStorage.getItem(PKEY)||'{}');if(o&&type
 const saveSPref=()=>{try{localStorage.setItem(PKEY,JSON.stringify(SPREF));}catch(e){}};
 function applyHome(sg){if(sg.origKey==null)sg.origKey=sg.key;const p=SPREF[sg.id];sg.key=p&&p.key&&KEYS[sg.mode]&&KEYS[sg.mode].includes(p.key)?p.key:sg.origKey;}
 allSongs().forEach(applyHome);
+/* songs play in their own key: the page key follows the song while the Songs tab is open */
+let songMsg='';
+function songKeyIn(why){const sg=curSong();if(!sg||sg.key===state.key&&sg.mode===state.mode)return false;state.key=sg.key;state.mode=sg.mode;state.alt={};
+  if(why)songMsg=`Switched to ${pretty(sg.key)} ${MODE_NAME[sg.mode]}, the key of ${sg.title.replace(/\.$/,'')}.`;return true;}
+if(state.view==='song')songKeyIn();
 const songBpm=sg=>(SPREF[sg.id]&&SPREF[sg.id].bpm)||sg.bpm||0;
 function setSPref(sg,k,v){const p=SPREF[sg.id]||(SPREF[sg.id]={});if(v==null)delete p[k];else p[k]=v;if(!Object.keys(p).length)delete SPREF[sg.id];saveSPref();}
 function rememberBpm(){if(state.view!=='song')return;const sg=curSong();if(sg)setSPref(sg,'bpm',state.bpm===sg.bpm?null:state.bpm);}
@@ -2268,7 +2275,7 @@ function renderSong(c){
       <div class="stitle"><h3>${esc(song.title)}</h3><span class="songmeta">${[song.composer,song.style].filter(Boolean).map(esc).join(' \u00b7 ')}</span></div>
       <div class="sacts">${keySel}${SPREF[song.id]?'<button type="button" class="lnk" data-songreset="1">Reset key and tempo</button>':''}${song.ireal.map((l,i)=>`<a class="lnk" href="${esc(l.url)}">${esc(l.label)}</a><button type="button" class="lnk" data-copylink="${i}">Copy link</button>`).join('')}${song.user?`<button type="button" class="lnk" data-delsong="${esc(song.id)}">Remove</button>`:''}<span class="status" id="copyNote"></span></div>
     </div>
-    <p class="songnote">${esc(song.note)}${inKey?'':` <span class="offkey">You\u2019re viewing it in ${keyLabel(c)}.</span> <button type="button" class="lnk" data-songkey="1">Back to ${pretty(song.key)} ${song.mode}</button>`}</p>
+    <p class="songnote">${esc(song.note)}${inKey?(songMsg?` <span class="songmsg" role="status">${esc(songMsg)}</span>`:''):` <span class="offkey">You\u2019re viewing it in ${keyLabel(c)}.</span> <button type="button" class="offkey back" data-songkey="1">Back to ${pretty(song.key)} ${song.mode}</button>`}</p>
     <div class="follow">
       ${song.forms.length>1?`<div class="ctl"><span class="lbl">Play</span><div class="seg" id="forms">${song.forms.map(f=>`<button type="button" data-form="${f.id}" aria-pressed="${f.id===form.id}">${esc(f.name)}</button>`).join('')}</div></div>`:''}
       <button type="button" class="btn go${follow.on?' on':''}" id="followGo">${follow.on?'\u25a0 Stop':'\u25b6 Start'}</button>
@@ -2565,7 +2572,7 @@ function addChord(ch){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-pos],[data-focus],[data-pfocus]');if(!b||b.disabled)return;act(b.dataset,b);});
 function act(d,b){
-  b=b||{id:''};
+  b=b||{id:''};songMsg='';
   if(d.nmode){state.multi=d.nmode==='multi';state.targets=d.nmode==='targets';if(d.nmode==='whole'){state.wholeScale=true;state.scaleOn=true;}else if(d.nmode==='box')state.wholeScale=false;render();}
   else if(d.theme){setTheme(d.theme);render();}
   else if(d.mbox){const [key,id]=d.mbox.split(':');state.mbox[key]=id;render();const it=lastMulti.find(x=>x.key===key);if(it&&it.k&&it.k.v)strum(it.k.v.fr);}
@@ -2587,11 +2594,14 @@ function act(d,b){
   else if(d.focus&&d.focus[0]==='l'){lessonFocus(+d.focus.split(':')[1]);}
   else if(d.preset==='lesson'){state.lesson=true;resetAlt();lessonFocus(lIdx(0));}
   else if(d.mode){lessonAnchor='auto';if(d.mode!==state.mode){state.key=KEYS[d.mode][pcOf(state.key)];state.mode=d.mode;state.focus={t:'f',i:0};resetAlt();if(state.view==='prog'&&state.prog.chords.length)setStatus(keyNotice());render();}}
+  else if(d.key&&state.view==='song'&&curSong()&&curSong().mode===state.mode&&(KEYS[state.mode]||[]).includes(d.key)){const sg=curSong();lessonAnchor='auto';
+    if(d.key!==sg.key){sg.key=d.key;setSPref(sg,'key',d.key===sg.origKey?null:d.key);songMsg=`${sg.title} is now in ${pretty(d.key)} ${MODE_NAME[sg.mode]}${d.key===sg.origKey?' (its original key)':''}. Saved for this song.`;}
+    state.key=d.key;resetAlt();save();render();}
   else if(d.key){lessonAnchor='auto';const ch=d.key!==state.key;state.key=d.key;resetAlt();if(ch&&state.view==='prog'&&state.prog.chords.length)setStatus(keyNotice());render();}
   else if(d.preset&&d.preset!=='custom'){state.lesson=false;if(state.focus.t==='l')state.focus={t:'f',i:0};const c=C_;c.funcs.forEach(fn=>{state.choice[c.mode][fn.rn]=fnPick(d.preset,fn,c.mode);});resetAlt();render();}
   else if(d.labels){state.labels=d.labels;render();}
   else if(d.pos){lessonAnchor='box';state.mbox={};state.pos=d.pos;resetAlt();render();}
-  else if(d.view){if((follow.on||follow.starting)&&follow.src!==d.view)followStop(true);if(d.view==='prog'&&state.view==='song')restoreProgKey();state.view=d.view;if(d.view==='prog'&&state.prog.chords.length&&state.focus.t!=='p')state.focus={t:'p',i:0};if(d.view==='song'&&state.focus.t!=='s')state.focus={t:'s',i:0};if(d.view!=='song'&&state.focus.t==='s')state.focus={t:'f',i:0};render();}
+  else if(d.view){if((follow.on||follow.starting)&&follow.src!==d.view)followStop(true);if(d.view==='prog'&&state.view==='song')restoreProgKey();if(d.view==='song'&&state.view!=='song'){state.view=d.view;if(songKeyIn(true))resetAlt();}state.view=d.view;if(d.view==='prog'&&state.prog.chords.length&&state.focus.t!=='p')state.focus={t:'p',i:0};if(d.view==='song'&&state.focus.t!=='s')state.focus={t:'s',i:0};if(d.view!=='song'&&state.focus.t==='s')state.focus={t:'f',i:0};render();}
   else if(d.valt){const [t,i,j]=d.valt.split(':');const k=cardAt(t,+i);if(k){state.alt[k.altKey]=+j;state.focus={t,i:+i};render();const nk=cardAt(t,+i);if(nk&&nk.v&&!follow.on)strum(nk.v.fr);}}
   else if(d.focus){const [t,i]=d.focus.split(':');setFocus(t,+i);const k=cardAt(t,+i);if(k&&k.v)strum(k.v.fr);}
   else if(d.play){const [t,i]=d.play.split(':');const k=cardAt(t,+i);if(k&&k.v){setFocus(t,+i);strum(k.v.fr);}}

@@ -174,3 +174,12 @@ Sending to another person is outward-facing, so voice shares always show who it'
 3. ~~Should visitors see the shared-link preview?~~ **Decided (Will, Dec 18): yes, visitors see a preview of a shared tune.**
 4. **First 50 tunes:** which ones. On Will's to-do list (Dec 18); he's thinking it over. A starter list can come from the most-requested standards plus the progressions Will teaches most.
 5. **Members' public charts:** build later, or never.
+
+## Song key and page key (Dec 18)
+
+Will: songs shouldn't fall into whatever key the page is set to; the two should work together. Built:
+- Opening the Songs tab, loading a song, or reloading the page puts the page in the song's key and mode. When that changes the key, the song panel says so ("Switched to C minor, the key of Mr. P.C.").
+- On the Songs tab, tapping a key letter moves the song to that key (same as the panel's Key menu) and saves it for that song. Reset key and tempo goes back to the original.
+- Tapping Major, Minor or Blues against the song's own mode is allowed for study, with a bold, underlined notice ("You're viewing it in C major. Back to C minor").
+- Leaving Songs for the Progression chart restores the progression's own key, as before.
+
