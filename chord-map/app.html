@@ -367,6 +367,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .mix .inst[aria-pressed="false"]{text-decoration:line-through;opacity:.7}
 /* topline grid */
 .topline,.rb{--dg1:#D9534F;--dg2:#E8873A;--dg3:#D4AF37;--dg4:#4FA36B;--dg5:#2FA3B5;--dg6:#4F6FD0;--dg7:#9A5BC6}
+.topline>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;cursor:pointer;list-style:none}
+.topline>summary::-webkit-details-marker{display:none}
+.topline>summary::before{content:'\25B8';color:var(--ink-soft);margin-right:-4px}
+.topline[open]>summary::before{content:'\25BE'}
+.tlsum{font:700 16px var(--f-display);color:var(--ink)}
+.tlhint{font-size:12.5px;color:var(--muted)}
+.topline[open]>summary .tlhint{display:none}
+.topline[open]{gap:10px}
 .tlctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .tlctl .ctl{flex-direction:row;align-items:center;gap:8px}
 .tl{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
@@ -616,6 +624,8 @@ body{min-height:100dvh}
       <div class="acts">
         <button class="btn" type="button" id="psave">Save</button>
         <button class="btn ghost" type="button" id="psaveas">Save as new</button>
+        <button class="btn ghost" type="button" id="pundo" title="Undo (Cmd+Z)" aria-label="Undo">↶ Undo</button>
+        <button class="btn ghost" type="button" id="predo" title="Redo (Shift+Cmd+Z)" aria-label="Redo">↷</button>
         <button class="btn ghost" type="button" id="pnew">Clear</button>
       </div>
     </div>
@@ -625,15 +635,15 @@ body{min-height:100dvh}
     </div>
     <div class="chartbar"><div class="tempo"><span class="lbl" style="margin-right:6px">Tempo</span><button type="button" data-bpm="-4" aria-label="Slower">−</button><input id="pbpm" type="number" inputmode="numeric" min="40" max="260" aria-label="Chart tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button><span class="lbl" style="margin-left:6px">bpm</span></div><label class="check" for="ploop"><input type="checkbox" id="ploop"> Loop</label><button type="button" class="btn ghost" id="addsec" title="The next chord you add starts a new section">+ Section</button></div>
     <div class="follow pband" id="pband"></div>
+    <details class="panel topline" id="tldrawer">
+      <summary><span class="tlsum">Topline editor</span><span class="tlhint">Open for the big grid. Close it to write on the strip above each bar.</span></summary>
+      <div class="tlctl"><div class="ctl"><span class="lbl" id="tlsl">Sound</span><div class="seg" id="tlsound" role="group" aria-labelledby="tlsl"></div></div><div class="ctl"><span class="lbl" id="tlrl">Grid</span><div class="seg" id="tlres" role="group" aria-labelledby="tlrl"></div></div><button type="button" class="btn ghost" id="tlclear">Clear</button></div>
+      <p class="songnote" id="tlnote">Tap a square to add a note on that scale degree and beat, drag right to hold it longer, tap a note to remove it. Rows run from 1 at the bottom up to the octave. Cmd+Z (Ctrl+Z) undoes. Turn Topline off in the band to hide it.</p>
+      <div id="tl"></div>
+    </details>
     <div id="pgrid"></div>
     <div id="pedit"></div>
 
-    <section class="panel topline" aria-labelledby="tlh">
-      <div class="panelhead"><h3 id="tlh">Topline</h3>
-        <div class="tlctl"><div class="ctl"><span class="lbl" id="tlrl">Grid</span><div class="seg" id="tlres" role="group" aria-labelledby="tlrl"></div></div><label class="check" for="tlchart"><input type="checkbox" id="tlchart"> Show on the chart</label><button type="button" class="btn ghost" id="tlclear">Clear</button></div></div>
-      <p class="songnote" id="tlnote">Write a melody right on the chart (the strip above each bar's chords) or in this grid: tap a square to add a note on that scale degree and beat, drag right to hold it longer, tap a note to remove it. Rows run from 1 at the bottom up to the octave. It plays with the band.</p>
-      <div id="tl"></div>
-    </section>
 
     <section class="panel" aria-labelledby="addh">
       <div class="panelhead"><h3 id="addh">Add a chord</h3><div class="seg" id="addtabs" role="group" aria-label="Chord source"></div></div>
@@ -683,13 +693,13 @@ body{min-height:100dvh}
     <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p></div>
     <div><h3>Import from iReal Pro</h3><p>Paste an iReal Pro song or playlist link (Share, then Copy link) or open an iReal Pro HTML export. Repeats, endings, D.C., D.S. and codas are written out for playback, and the songs are saved on this device under My songs. iReal Pro is a trademark of its owner; In All Twelve is not affiliated with it.</p></div>
     <div><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
-    <div><h3>Play a chart with a band</h3><p>Play chart runs the progression with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The topline goes right on the chart, in the strip above each bar's chords (switch it off with Show on the chart), and the Topline grid under the chart shows the same notes in one long row: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression.</p></div>
+    <div><h3>Play a chart with a band</h3><p>Play chart runs the progression with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The topline goes right on the chart, in the strip above each bar's chords (turn Topline off in the band to hide it). Open the Topline editor drawer above the chart for a big grid of the same notes, and pick the topline's sound there: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression. Cmd+Z (Ctrl+Z) undoes changes to the chart and the topline, Shift+Cmd+Z redoes, and the space bar starts and stops a song or the chart.</p></div>
     <div><h3>Progressions</h3><p>Progressions are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved progressions follow you to every device.</p></div>
   </section>
 </dialog>
 
 <script src="ireal.js?v=1"></script>
-<script src="band.js?v=3"></script>
+<script src="band.js?v=4"></script>
 <script>
 (function(){
 /* ---------- music theory ---------- */
@@ -1191,7 +1201,7 @@ function chartHtml(c){
           prevSingle=single;
         }else prevSingle=null;
         if(used<4){const at=bi*4+used===ins;inner+=`<div class="rb-slot rb-open" style="--b:${4-used}">${at?'<div class="rb-next" title="Next chord goes here">+</div>':''}</div>`;}
-        cells+=`<div class="rb-bar${first?' first':''}${lastFilled?' final':''}${!bar?' blank':''}">${ts}<div class="rb-body">${state.tlchart?barTopline(bi):''}<div class="rb-slots">${inner}</div></div></div>`;
+        cells+=`<div class="rb-bar${first?' first':''}${lastFilled?' final':''}${!bar?' blank':''}">${ts}<div class="rb-body">${!state.band.mute.lead?barTopline(bi):''}<div class="rb-slots">${inner}</div></div></div>`;
       }
       rows+=`<div class="rb-row">${cells}</div>`;
     }
@@ -1241,7 +1251,7 @@ const SKEY='caged-chord-map-v2', LKEY='caged-chord-map-progs';
 let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:false,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
   choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','tlres','tlchart'])if(s[k]!==undefined)state[k]=s[k];}
+  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','tlres','tldrawer'])if(s[k]!==undefined)state[k]=s[k];}
   else{const o=JSON.parse(localStorage.getItem('caged-chord-map-v1')||'null');if(o&&o.key){state.key=o.key;state.labels=o.labels||state.labels;state.ghost=!!o.ghost;}}
 }catch(e){}
 state.band=Object.assign({on:true,groove:{},mix:{},mute:{}},state.band&&typeof state.band==='object'?state.band:{});state.band.mix=Object.assign({drums:0.8,bass:1,piano:0.8},state.band.mix);state.band.kit=Object.assign({kick:1,snare:1,hat:0.7,ride:0.55,crash:0.45},state.band.kit);if(!state.sbox||typeof state.sbox!=='object')state.sbox={};state.band.groove=state.band.groove||{};state.band.mute=state.band.mute||{};
@@ -1260,9 +1270,9 @@ if(!KEYS[state.mode].includes(state.key))state.key=KEYS[state.mode][pcOf(state.k
 if(!state.choice||typeof state.choice!=='object'||Array.isArray(state.choice))state.choice={major:{},minor:{}};
 state.choice.major=state.choice.major||{};state.choice.minor=state.choice.minor||{};state.choice.blues=state.choice.blues||{};
 if(!state.prog||!Array.isArray(state.prog.chords))state.prog={id:null,name:'',chords:[]};
-if(!Array.isArray(state.prog.melody))state.prog.melody=[];if(state.tlres!==1&&state.tlres!==2)state.tlres=2;if(typeof state.tlchart!=='boolean')state.tlchart=true;
+if(!Array.isArray(state.prog.melody))state.prog.melody=[];if(state.tlres!==1&&state.tlres!==2)state.tlres=2;state.tldrawer=!!state.tldrawer;if(!state.band.lead)state.band.lead='piano';
 state.band.mix=Object.assign({guitar:0.8,lead:1},state.band.mix);
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,tlres:state.tlres,tlchart:state.tlchart}));}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,tlres:state.tlres,tldrawer:state.tldrawer}));try{histTrack();}catch(e){}}catch(e){}};
 
 function ctx(){
   const key=state.key,mode=state.mode,tonic=pcOf(key);
@@ -1590,6 +1600,37 @@ function render(){
   renderSong(c);
   save();
 }
+/* ---------- undo: snapshots of the progression (chords, sections, groove, topline) taken as it changes ---------- */
+const HIST={undo:[],redo:[],last:null,at:0,typing:false};
+function histTrack(){
+  const cur=JSON.stringify(state.prog);if(HIST.last===null||cur===HIST.last){HIST.last=cur;return;}
+  const now=Date.now();
+  // typing a name keeps one undo step per burst
+  if(!(HIST.typing&&now-HIST.at<1200)){HIST.undo.push(HIST.last);if(HIST.undo.length>200)HIST.undo.shift();}
+  HIST.redo=[];HIST.last=cur;HIST.at=now;HIST.typing=false;
+  const u=document.getElementById('pundo');if(u){u.disabled=false;document.getElementById('predo').disabled=true;}
+}
+function undo(redo){
+  const from=redo?HIST.redo:HIST.undo,to=redo?HIST.undo:HIST.redo;if(!from.length)return false;
+  to.push(HIST.last);HIST.last=from.pop();state.prog=JSON.parse(HIST.last);if(!Array.isArray(state.prog.melody))state.prog.melody=[];
+  if(state.focus.t==='p'&&!state.prog.chords[state.focus.i])state.focus=state.prog.chords.length?{t:'p',i:state.prog.chords.length-1}:{t:'f',i:0};
+  resetAlt();setStatus(redo?'Redone':'Undone');render();return true;
+}
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[type=text]'))HIST.typing=true;},true);
+const typingIn=el=>el&&el.closest&&el.closest('input:not([type=checkbox]):not([type=range]),textarea,select,[contenteditable]');
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='z'||e.key==='Z'||e.key==='y')){
+    if(typingIn(e.target)||state.view!=='prog')return;
+    const redo=e.key==='y'||e.shiftKey;if(undo(redo))e.preventDefault();return;}
+  // space bar: start or stop the song or the progression
+  if(e.key===' '&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!typingIn(e.target)&&!(e.target.closest&&e.target.closest('dialog,[role=dialog]'))){
+    if(state.view==='prog'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)playChart();}
+    else if(state.view==='song'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){if(follow.on||follow.starting)followStop();else followStart('song');}}
+  }
+},true);
+document.addEventListener('keyup',e=>{if(e.key===' '&&(state.view==='prog'||state.view==='song')&&!typingIn(e.target))e.preventDefault();},true);
+const LEAD_SOUNDS=[{id:'piano',name:'Piano'},{id:'jazz',name:'Jazz guitar'},{id:'nylon',name:'Nylon'},{id:'lead',name:'Synth lead'},{id:'flute',name:'Soft flute'},{id:'vibes',name:'Vibes'}];
+
 /* ---------- topline grid: scale degrees by beat, under the chart's chords ---------- */
 const TL={BEAT:40,RH:24,res:()=>state.tlres===1?1:2,step:()=>TL.BEAT,
   ROWS:[{d:0,o:1},{d:6,o:0},{d:5,o:0},{d:4,o:0},{d:3,o:0},{d:2,o:0},{d:1,o:0},{d:0,o:0}],drag:null,clearArmed:false};
@@ -1649,7 +1690,7 @@ document.addEventListener('pointercancel',()=>{const d=TL.drag;if(!d)return;TL.d
 /* the band row: shared by Songs and the Progression chart */
 const BAND_CH={drums:'Drums',bass:'Bass',piano:'Piano',guitar:'Guitar',lead:'Topline'};
 function mixHtml(list){const bs=state.band;
-  return `<div class="mix" role="group" aria-label="Band: tap an instrument to add it or take it out">${list.map(k=>`<span class="ch"><button type="button" class="inst" data-mute="${k}" aria-pressed="${!bs.mute[k]}" title="Tap to ${bs.mute[k]?'add':'take out'} the ${BAND_CH[k].toLowerCase()}">${BAND_CH[k]}</button><input type="range" min="0" max="1.5" step="0.05" value="${bs.mix[k]}" data-mix="${k}" aria-label="${BAND_CH[k]} volume"></span>`).join('')}
+  return `<div class="mix" role="group" aria-label="Band: tap an instrument to add it or take it out">${list.map(k=>`<span class="ch"><button type="button" class="inst" data-mute="${k}" aria-pressed="${!bs.mute[k]}" title="Tap to ${bs.mute[k]?'add':'take out'} the ${BAND_CH[k].toLowerCase()}">${BAND_CH[k]}</button><input type="range" min="0" max="${k==='lead'?2.5:1.5}" step="0.05" value="${bs.mix[k]}" data-mix="${k}" aria-label="${BAND_CH[k]} volume"></span>`).join('')}
     <details class="kit"${kitOpen?' open':''}><summary>Drum kit \u25be</summary><div class="kitp">${[['kick','Kick'],['snare','Snare'],['hat','Hi-hat'],['ride','Ride'],['crash','Crash']].map(([k,n])=>`<span class="ch">${n}<input type="range" min="0" max="1.5" step="0.05" value="${bs.kit[k]}" data-kit="${k}" aria-label="${n} volume"></span>`).join('')}</div></details></div>`;}
 function progBandHtml(){
   const g=state.prog.groove||'even8';
@@ -1671,7 +1712,9 @@ function renderProg(c){
   if(secFocus!=null){const inp=document.querySelector(`.rb-secname[data-part="${secFocus}"]`);if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}}
   document.getElementById('pband').innerHTML=progBandHtml();
   seg(document.getElementById('tlres'),[{id:'1',name:'Beats'},{id:'2',name:'8th notes'}],String(TL.res()),'tlres');
-  document.getElementById('tlchart').checked=!!state.tlchart;
+  const dr=document.getElementById('tldrawer');dr.hidden=!!state.band.mute.lead;if(dr.open!==!!state.tldrawer)dr.open=!!state.tldrawer;
+  seg(document.getElementById('tlsound'),LEAD_SOUNDS,state.band.lead||'piano','tlsound');
+  document.getElementById('pundo').disabled=!HIST.undo.length;document.getElementById('predo').disabled=!HIST.redo.length;
   const tc=document.getElementById('tlclear');tc.disabled=!(state.prog.melody||[]).length;tc.textContent=TL.clearArmed?'Tap again to clear':'Clear';
   renderTopline(c);
   if(chartOn()){
@@ -1888,7 +1931,7 @@ async function followStart(src){
   if(follow.band&&(!BAND.loaded()&&!BAND.failed||src==='prog'&&S&&!S.bufs&&!S.failed)){
     follow.starting=true;const st=document.getElementById(src==='prog'?'pstatus':'fstatus');if(st)st.textContent='Loading the band\u2026';
     if(src==='prog')render();
-    const [ok]=await Promise.all([BAND.load(),src==='prog'?loadTone(state.tone):null]);
+    const [ok]=await Promise.all([BAND.load(),src==='prog'?loadTone(state.tone):null,src==='prog'&&SAMPLES[state.band.lead]?loadTone(state.band.lead):null]);
     if(!follow.starting)return;follow.starting=false;if(st)st.textContent='';
     if(!ok){if(src==='song')follow.band=false;if(st)st.textContent=src==='prog'?'Couldn\u2019t load the drums, bass and piano. Check your connection; the guitar still plays.':'Couldn\u2019t load the band\u2019s sounds. Check your connection; the neck will still follow along.';}
     if(src==='song'&&curSong()!==song||state.view!==src){render();return;}
@@ -2041,8 +2084,8 @@ function bandStrum(ci,t,vel,dur,dest,up,slow){
     g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+0.003);const end=t+Math.max(0.08,dur);g.gain.setValueAtTime(v,end);g.gain.setTargetAtTime(0,end,0.04);
     src.connect(g).connect(dest);src.start(st);src.stop(end+0.4);});
 }
-function bandNote(m,t,vel,dur,dest){
-  const S=SAMPLES[state.tone],b=S&&S.bufs&&S.bufs.get(m)||buf(m);const src=AC.createBufferSource();src.buffer=b;const g=AC.createGain();
+function bandNote(m,t,vel,dur,dest,tone){
+  const S=SAMPLES[tone||state.tone],b=S&&S.bufs&&S.bufs.get(m)||buf(m);const src=AC.createBufferSource();src.buffer=b;const g=AC.createGain();
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.5*vel,t+0.004);g.gain.setValueAtTime(0.5*vel,t+dur);g.gain.setTargetAtTime(0,t+dur,0.05);
   src.connect(g).connect(dest);src.start(t);src.stop(t+dur+0.4);
 }
@@ -2111,10 +2154,11 @@ function act(d,b){
   else if(d.sbox){const sg=curSong();if(!sg)return;const [i,id]=d.sbox.split(':');const m=state.sbox[sg.id]=state.sbox[sg.id]||{};if(id===C_.cur.id)delete m[i];else m[i]=id;state.alt['s'+i]=0;state.focus={t:'s',i:+i};save();render();const k=cardAt('s',+i);if(k&&k.v&&!follow.on)strum(k.v.fr);}
   else if(d.sboxreset){const sg=curSong();if(sg){delete state.sbox[sg.id];save();render();}}
   else if(d.groove){const sg=curSong();if(sg){state.band.groove[sg.id]=d.groove;save();document.querySelectorAll('#grooves button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.groove===d.groove));}}
-  else if(d.mute){state.band.mute[d.mute]=!state.band.mute[d.mute];document.querySelectorAll(`[data-mute="${d.mute}"]`).forEach(x=>x.setAttribute('aria-pressed',!state.band.mute[d.mute]));BAND.applyMix();save();}
+  else if(d.mute){state.band.mute[d.mute]=!state.band.mute[d.mute];document.querySelectorAll(`[data-mute="${d.mute}"]`).forEach(x=>x.setAttribute('aria-pressed',!state.band.mute[d.mute]));BAND.applyMix();if(d.mute==='lead'&&state.view==='prog')render();else save();}
   else if(d.pgroove){state.prog.groove=d.pgroove;render();}
   else if(d.psec!==undefined){const a=state.prog.chords,ch=a[+d.psec];if(!ch)return;if(isPart(ch))delete ch.part;else{if(+d.psec>0&&!isPart(a[0]))a[0].part=nextPartName();ch.part=nextPartName();}render();}
   else if(d.unpart!==undefined){if(d.unpart==='next')delete state.prog.nextPart;else{const ch=state.prog.chords[+d.unpart];if(ch)delete ch.part;}render();}
+  else if(d.tlsound){state.band.lead=d.tlsound;if(SAMPLES[d.tlsound])loadTone(d.tlsound);save();seg(document.getElementById('tlsound'),LEAD_SOUNDS,state.band.lead,'tlsound');if(ensureAC())BAND.preview(melodyMidi(C_,{d:4,o:0}));}
   else if(d.tlres){state.tlres=+d.tlres===1?1:2;render();}
   else if(d.delsong){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to remove';return;}
     if(follow.on)followStop(true);USER_SONGS=USER_SONGS.filter(x=>x.id!==d.delsong);saveUserSongs();delete state.band.groove[d.delsong];state.song=(USER_SONGS[0]||SONGS[0]).id;const sg=curSong();if(sg){state.key=sg.key;state.mode=sg.mode;state.form=sg.user?'full':sg.forms[0].id;resetAlt();}render();}
@@ -2137,6 +2181,8 @@ function act(d,b){
   else if(d.pload){loadProg(d.pload);}
   else if(d.pdel){if(pendingDel===d.pdel){clearTimeout(pendingTimer);deleteProg(d.pdel);}else{pendingDel=d.pdel;renderSaved();clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>{pendingDel=null;renderSaved();},4000);}}
   else if(b.id==='psave')saveProg(false);
+  else if(b.id==='pundo')undo(false);
+  else if(b.id==='predo')undo(true);
   else if(b.id==='addsec'){const a=state.prog.chords;if(a.length&&!isPart(a[0]))a[0].part=nextPartName();state.prog.nextPart=nextPartName();if(a.length)state.focus={t:'p',i:a.length-1};render();
     const inp=document.querySelector('.rb-secname[data-part="next"]');if(inp){inp.focus();inp.select();}}
   else if(b.id==='tlclear'){if(!TL.clearArmed){TL.clearArmed=true;b.textContent='Tap again to clear';setTimeout(()=>{TL.clearArmed=false;const x=document.getElementById('tlclear');if(x)x.textContent='Clear';},3000);}else{TL.clearArmed=false;state.prog.melody=[];render();}}
@@ -2195,7 +2241,6 @@ document.addEventListener('change',e=>{
   if(t.id==='anyRoot'){state.anyRoot=+t.value;render();return;}
   if(t.id==='anyQ'){state.anyQ=t.value;state.anyColor=COLORS[t.value][state.ptier==='triads'?0:1]?.id||COLORS[t.value][0].id;render();return;}
   if(t.id==='anyColor'){state.anyColor=t.value;render();return;}
-  if(t.id==='tlchart'){state.tlchart=t.checked;render();return;}
   if(t.id==='pclk'){state.click=t.checked;if(t.checked)ensureAC();save();return;}
   if(t.classList&&t.classList.contains('rb-secname')){render();return;}
   if(t.id==='pbpm'){const v=Math.round(+t.value);if(v>=40&&v<=260){state.bpm=v;followRetempo();save();}else t.value=state.bpm;return;}
@@ -2213,8 +2258,8 @@ addEventListener('pointerdown',()=>{if(SAMPLES[state.tone])loadTone(state.tone);
 document.getElementById('songSearch').addEventListener('input',e=>{state.songQ=e.target.value;renderSong(C_);});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.classList&&t.classList.contains('rb-secname')){const v=t.value.slice(0,40);if(t.dataset.part==='next')state.prog.nextPart=v;else{const ch=state.prog.chords[+t.dataset.part];if(ch)ch.part=v;}t.style.width=`calc(${Math.max(4,v.length)}*.62em + 26px)`;save();return;}
-  if(t.dataset&&t.dataset.mix){state.band.mix[t.dataset.mix]=Math.max(0,Math.min(1.5,+t.value||0));BAND.applyMix();save();}else if(t.dataset&&t.dataset.kit){state.band.kit[t.dataset.kit]=Math.max(0,Math.min(1.5,+t.value||0));save();}});
-let kitOpen=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('kit'))kitOpen=e.target.open;},true);
+  if(t.dataset&&t.dataset.mix){state.band.mix[t.dataset.mix]=Math.max(0,Math.min(t.dataset.mix==='lead'?2.5:1.5,+t.value||0));BAND.applyMix();save();}else if(t.dataset&&t.dataset.kit){state.band.kit[t.dataset.kit]=Math.max(0,Math.min(1.5,+t.value||0));save();}});
+let kitOpen=false;document.addEventListener('toggle',e=>{if(e.target.id==='tldrawer'){if(state.tldrawer!==e.target.open){state.tldrawer=e.target.open;save();}return;}if(e.target.classList&&e.target.classList.contains('kit'))kitOpen=e.target.open;},true);
 /* iReal Pro import */
 function importOpen(open){const pn=document.getElementById('importPanel'),bt=document.getElementById('importOpen');pn.hidden=!open;bt.setAttribute('aria-expanded',open);if(open)document.getElementById('importText').focus();}
 function runImport(text){
