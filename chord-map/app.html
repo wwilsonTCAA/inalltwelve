@@ -248,6 +248,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .ytmic{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--borrow,#c33);margin-right:7px;vertical-align:1px;animation:ytmic 1.2s ease-in-out infinite}
 @keyframes ytmic{50%{opacity:.35}}
 .ytkey{color:var(--ink)}
+.ytdbg{border:1px dashed var(--line);border-radius:8px;padding:10px;font:500 12.5px var(--f-body);display:flex;flex-direction:column;gap:8px}
 
 .importrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .songlist .grp{flex-basis:100%;margin-top:4px}
@@ -1139,6 +1140,7 @@ body[data-boxless] .stagebar .tabs{display:none}
           <div class="ytopts"><button type="button" class="lnk" id="ytChange">Pick another recording</button><button type="button" class="lnk" id="ytReset" hidden>Listen again from here</button></div>
         </div>
       </div>
+      <div class="ytdbg" id="ytDbg" hidden><div id="ytDbgInfo"></div><div class="importrow"><button type="button" class="btn ghost" id="ytMeasure">Measure the speaker delay</button><span class="songnote" id="ytDbgOut"></span></div></div>
       <p class="songnote ytfine">Videos play in YouTube’s own player. The app listens through the microphone only while it’s learning a recording; nothing is recorded or sent.</p>
     </section>
     <div class="songpart" id="songChords"><button type="button" class="cardmove" id="chordsMove" aria-label="Move the chords below the chart" title="Drag to move the chords. Tap to swap them with the chart."></button>
@@ -1200,7 +1202,7 @@ body[data-boxless] .stagebar .tabs{display:none}
 <script src="ireal.js?v=2"></script>
 <script src="songbook.js?v=1"></script>
 <script src="band.js?v=8"></script>
-<script src="listen.js?v=1"></script>
+<script src="listen.js?v=2"></script>
 <script>
 (function(){
 /* ---------- music theory ---------- */
@@ -3059,7 +3061,7 @@ function ytFollow(){
   if(follow.on&&follow.yt){follow.seq=seq;follow.total=seq.total;return;}
   if(follow.on||follow.starting)followStop(true);
   Object.assign(follow,{src:'song',song,noLoop:false,seq,total:seq.total,beatMs:1000,countBeats:0,band:false,t0:0,lastBeat:-2,lastIdx:'',yt:true,
-    clock:()=>{const b=ytBeatAt(ytNow());return b==null?-1e12:b*1000;}});
+    clock:()=>{const b=ytBeatAt(ytNow()+YT_LEAD*ytRateNow());return b==null?-1e12:b*1000;}});
   follow.on=true;clearInterval(follow.timer);follow.timer=setInterval(followTick,12);render();followTick();}
 function ytToggle(){if(!YT_.ready)return;if(ytPlaying())YT_.P.pauseVideo();else{YT_.P.playVideo();if(ytActive())ytFollow();}}
 function ytSeekBar(barId){const seq=follow.seq,idx=seq.findIndex(x=>x.sec+':'+x.b===barId);if(idx<0)return false;
@@ -3075,23 +3077,49 @@ function earTpl(){const song=curSong(),seq=ytSeq();if(!song||!seq||!seq.length)r
     let b=0;for(const sl of e.slots){const ci=sl[0],nb=sl[1],nc=sl[2];if(!cache.has(ci))cache.set(ci,vec(ci));
       for(let q=0;q<nb;q++){tpl.push(nc?null:cache.get(ci));roots.push(nc||!model.song[ci]?-1:model.song[ci].ti.rootPc);}b+=nb;}});
   return {tpl,roots,starts,T:tpl.length};}
+/* How long from a sound leaving the speakers to it reaching us. Measured once per device with "Measure the
+   speaker delay" (debug panel), else estimated from what the browser reports. */
+let EAR_LAT=null;try{const o=JSON.parse(localStorage.getItem('iat-ear-lat-v1')||'null');if(o&&o.lat>0&&o.lat<1)EAR_LAT=o;}catch(e){}
+function earLat(){if(EAR_LAT)return EAR_LAT.lat;const c=EAR.ctx;let tl=0;try{tl=EAR.stream.getAudioTracks()[0].getSettings().latency||0;}catch(e){}
+  return (c&&c.outputLatency||0.02)+(c&&c.baseLatency||0.01)+(tl||0.01)+0.02;}
+const YT_LEAD=0.08;   // light each chord a hair before it sounds, so the eye is there when the ear is
+async function earMeasure(){
+  const out=document.getElementById('ytDbgOut');const say=t=>{if(out)out.textContent=t;};
+  if(YT_.ready&&ytPlaying())YT_.P.pauseVideo();
+  if(!EAR.stream){await earStart(true);if(!EAR.stream){say('No microphone.');return;}}
+  const c=EAR.ctx,t0=c.currentTime+0.4,clicks=[];EAR.cal={blocks:[]};
+  for(let i=0;i<8;i++){const t=t0+i*0.45,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=2200;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.5,t+0.001);g.gain.exponentialRampToValueAtTime(0.0001,t+0.02);o.connect(g).connect(c.destination);o.start(t);o.stop(t+0.03);clicks.push(t);}
+  say('Listening for 8 clicks\u2026');await new Promise(r=>setTimeout(r,(0.4+8*0.45+0.8)*1000));
+  const B=EAR.cal.blocks;EAR.cal=null;const sr=c.sampleRate;
+  // a sharp rise in the high end marks each click
+  const pts=[];for(const b of B){for(let j=1;j<b.d.length;j++)pts.push([b.c-(b.d.length-1-j)/sr,Math.abs(b.d[j]-b.d[j-1])]);}
+  const lv=pts.map(p=>p[1]).sort((a,b)=>a-b),noise=lv[Math.floor(lv.length*0.5)]||1e-4,peak=lv[lv.length-1]||0,th=Math.max(noise*8,peak*0.25);
+  const lats=[];for(const t of clicks){const hit=pts.find(p=>p[0]>t-0.01&&p[0]<t+0.7&&p[1]>th);if(hit)lats.push(hit[0]-t);}
+  if(lats.length<5){say(`Heard ${lats.length} of 8 clicks. Turn the volume up and try again.`);return;}
+  lats.sort((a,b)=>a-b);const lat=lats[lats.length>>1],spread=lats[lats.length-1]-lats[0];
+  EAR_LAT={lat:+lat.toFixed(4),at:Date.now(),spread:+spread.toFixed(4)};try{localStorage.setItem('iat-ear-lat-v1',JSON.stringify(EAR_LAT));}catch(e){}
+  say(`Speaker-to-mic delay: ${Math.round(lat*1000)} ms (clicks ${lats.map(x=>Math.round(x*1000)).join(', ')}). Saved for this device. Press Listen again to redo the song with it.`);
+  if(!ytPlaying())earStop();earDbg();}
 function earReset(){EAR.fe=EAR.ctx?LISTEN.makeFeatures(EAR.ctx.sampleRate):null;EAR.frames=[];EAR.lastVt=null;EAR.prev=null;}
-async function earStart(){
+async function earStart(forCal){
   if(EAR.stream||!window.LISTEN)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ytStatus('This browser can\u2019t listen. Try Chrome or Safari.');return;}
   EAR.state='asking';ytStatus();
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
   catch(e){EAR.state='denied';ytStatus();return;}
-  if(!YT_.open){stream.getTracks().forEach(t=>t.stop());EAR.state='';return;}
+  if(!YT_.open&&!forCal){stream.getTracks().forEach(t=>t.stop());EAR.state='';return;}
   const A=window.AudioContext||window.webkitAudioContext;if(!EAR.ctx)EAR.ctx=new A();try{await EAR.ctx.resume();}catch(e){}
   EAR.stream=stream;EAR.src=EAR.ctx.createMediaStreamSource(stream);EAR.proc=EAR.ctx.createScriptProcessor(2048,1,1);
   const mute=EAR.ctx.createGain();mute.gain.value=0;EAR.src.connect(EAR.proc);EAR.proc.connect(mute);mute.connect(EAR.ctx.destination);
   earReset();EAR.heard=0;EAR.state='listening';
-  EAR.proc.onaudioprocess=e=>{if(!ytPlaying())return;const d=e.inputBuffer.getChannelData(0),sr=EAR.ctx.sampleRate,r=ytRateNow();
-    // the block left the speakers a little before we got it: its length, plus the trip through speaker and mic
-    const vt=ytNow()-(d.length/sr+(EAR.ctx.baseLatency||0)+0.05)*r;
+  EAR.proc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0),sr=EAR.ctx.sampleRate,r=ytRateNow();
+    if(EAR.cal)EAR.cal.blocks.push({c:EAR.ctx.currentTime,d:Float32Array.from(d)});
+    if(!ytPlaying())return;
+    // the newest sample left the speakers a little before we got it: the trip out through the speakers and back in
+    const vt=ytNow()-earLat()*r;
     if(EAR.lastVt!=null&&Math.abs(vt-EAR.lastVt-d.length/sr*r)>0.35)earReset();   // the video jumped
-    EAR.lastVt=vt;EAR.fe.push(d,vt,EAR.frames);const cut=vt-26;let i=0;while(i<EAR.frames.length&&EAR.frames[i].t<cut)i++;if(i)EAR.frames.splice(0,i);};
+    EAR.lastVt=vt;EAR.fe.push(d,vt,EAR.frames,r);const cut=vt-26;let i=0;while(i<EAR.frames.length&&EAR.frames[i].t<cut)i++;if(i)EAR.frames.splice(0,i);};
   clearInterval(EAR.timer);EAR.timer=setInterval(earTick,1500);ytStatus();}
 function earStop(){clearInterval(EAR.timer);EAR.timer=null;
   if(EAR.stream){EAR.stream.getTracks().forEach(t=>t.stop());try{EAR.src.disconnect();EAR.proc.disconnect();}catch(e){}}
@@ -3113,6 +3141,9 @@ function earTick(){
   if(!a){ytStatus();return;}
   if(a.quiet){EAR.state='quiet';ytStatus();return;}
   EAR.state='listening';const pairs=earPairs(a);
+  {const r0=ytRec();if(r0&&r0.m.length>1){const err=pairs.map(([t,b])=>{let d=((ytRaw(t)-b)%X.T+X.T)%X.T;if(d>X.T/2)d-=X.T;return d;}).sort((x,y)=>x-y);
+    EAR.err=err.length?err[err.length>>1]*60000/a.bpm:null;}}
+  EAR.last={bpm:Math.round(a.bpm),margin:+a.margin.toFixed(3),tr:a.tr,step:a.st,score:+a.score.toFixed(3)};earDbg();
   if(window.__yt)console.log('ear',JSON.stringify({k:a.k,tr:a.tr,m:+a.margin.toFixed(3),s:+a.score.toFixed(3),bpm:Math.round(a.bpm),first:+a.beats[0].toFixed(2),locked:EAR.locked}));
   const r=ytRec(),have=r&&r.m.length;
   if(!EAR.locked){
@@ -3130,6 +3161,14 @@ function earTick(){
     if(a.tr!==EAR.tr){if(++EAR.trSeen>=2){EAR.tr=a.tr;EAR.trSeen=0;}}else EAR.trSeen=0;
   }
   ytStatus();}
+/* the debug panel (open the page with ?debug): what the listener thinks, and how far the chords are from the beat */
+const YT_DBG=/[?&]debug\b/.test(location.search);
+function earDbg(){const el=document.getElementById('ytDbg');if(!el)return;el.hidden=!YT_DBG;if(!YT_DBG)return;
+  const o=document.getElementById('ytDbgInfo');if(!o)return;const L=EAR.last,r=ytRec();
+  o.innerHTML=[`Delay used: <b>${Math.round(earLat()*1000)} ms</b> (${EAR_LAT?'measured':'estimated'})`,`Chords shown early by ${Math.round(YT_LEAD*1000)} ms${r&&r.off?`, nudged ${Math.round(r.off*1000)} ms`:''}`,
+    L?`Last listen: ${L.bpm} BPM, ${L.step===2?'half-beat grid':'beat grid'}, key shift ${L.tr}, margin ${L.margin}`:'Not listened yet',
+    EAR.err!=null?`Heard beats vs pinned chart: <b>${EAR.err>0?'+':''}${Math.round(EAR.err)} ms</b> (plus = chart behind the sound)`:'',
+    `Pins: ${r?r.m.length:0}${r&&r.done?' (done)':''}`].filter(Boolean).join('<br>');}
 function ytKeyName(tr){const s=curSong();if(!s||!tr)return null;const want=(pcOf(s.key.replace(/m$/,''))+tr)%12;return (KEYS[s.mode]||[]).find(k=>pcOf(k)===want)||null;}
 function ytMoveKey(k){const sg=curSong();if(!sg||!k)return;sg.key=k;setSPref(sg,'key',k===sg.origKey?null:k);state.key=sg.key;state.mode=sg.mode;resetAlt();save();EAR.tr=0;EAR.prev=null;render();ytStatus();}
 
@@ -3205,7 +3244,7 @@ function ytResults(items){const box=document.getElementById('ytResults');
 function ytFind(){const a=document.getElementById('ytFind');if(a)a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(ytQuery());}
 function ytOpen(on){YT_.open=on;const p=document.getElementById('ytPanel');p.hidden=!on;
   if(!on){if(YT_.ready)try{YT_.P.pauseVideo();}catch(e){}earStop();if(follow.on&&follow.yt)followStop();YT_.loop=null;clearInterval(YT_.loopTimer);render();return;}
-  YT_.songId=null;ytSong();p.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  YT_.songId=null;ytSong();earDbg();p.scrollIntoView({block:'nearest',behavior:'smooth'});}
 /* called by renderSong: a different song brings its own video and sync with it */
 function ytSong(){const b=document.querySelector('[data-ytopen]');const s=curSong(),r=s&&YSYNC[s.id];
   if(b)b.innerHTML=YT_.open?'Close play along':r&&r.m&&r.m.length?'\u25b6 Play along with the recording':'Play along with a recording';
@@ -3216,7 +3255,8 @@ function ytSong(){const b=document.querySelector('[data-ytopen]');const s=curSon
 function ytRate(r){if(YT_.ready)try{YT_.P.setPlaybackRate(r);}catch(e){}
   document.querySelectorAll('[data-ytrate]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ytrate===r));
   const rec=ytRec();if(rec){rec.rate=r;ytSave();}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ytopen],#ytClose,#ytPaste,#ytGo,#ytChange,#ytReset,#ytLoop,#ytQGo,#ytFind,[data-ytvid],[data-ytrate],[data-ytnudge],[data-ytkey]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ytopen],#ytClose,#ytPaste,#ytGo,#ytChange,#ytReset,#ytLoop,#ytQGo,#ytFind,#ytMeasure,[data-ytvid],[data-ytrate],[data-ytnudge],[data-ytkey]');if(!t)return;
+  if(t.id==='ytMeasure'){earMeasure();return;}
   if(t.dataset.ytopen)ytOpen(!YT_.open);else if(t.id==='ytClose')ytOpen(false);
   else if(t.dataset.ytvid)ytUse(t.dataset.ytvid);
   else if(t.id==='ytPaste')ytPaste();
@@ -3238,7 +3278,7 @@ document.addEventListener('paste',e=>{if(!YT_.open||state.view!=='song')return;c
 {const p=document.getElementById('ytPanel');p.addEventListener('dragover',e=>{e.preventDefault();});
   p.addEventListener('drop',e=>{const t=e.dataTransfer&&(e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text'));if(t&&ytId(t)){e.preventDefault();ytLoadText(t);}});}
 // tests open the page with ?debug to look inside
-if(/[?&]debug\b/.test(location.search))window.__yt={ytSeq,ytBeatAt,ytNow,ytRec,earTpl,EAR,bars:()=>ytSeq().map(e=>{const k=model.song[e.slots[0][0]];return {root:k.ti.rootPc,tones:k.color.tones.map(t=>t.s),beats:e.beats};}),bpm:()=>state.bpm};
+if(/[?&]debug\b/.test(location.search))window.__yt={ytSeq,ytBeatAt,ytNow,ytRec,earTpl,EAR,earLat,earMeasure,bars:()=>ytSeq().map(e=>{const k=model.song[e.slots[0][0]];return {root:k.ti.rootPc,tones:k.color.tones.map(t=>t.s),beats:e.beats};}),bpm:()=>state.bpm};
 /* back from YouTube with a copied link: point at the Paste button */
 window.addEventListener('focus',()=>{if(!YT_.finding||!YT_.open)return;YT_.finding=false;const b=document.getElementById('ytPaste');if(b){b.classList.add('pulse');b.focus({preventScroll:true});ytPickNote('Copied the link on YouTube? Press Paste the link.');}});
 
