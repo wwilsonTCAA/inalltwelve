@@ -3787,6 +3787,31 @@ if(window.ia12&&ia12.on){
   const _ps=photoSave;photoSave=function(){const r=_ps.apply(this,arguments);if(!document.getElementById('photoDlg').open)T('chart_photo',{step:'saved'});return r;};
 }
 
+/* ---------- practice history for a student's teacher (api/practice.php, students.php). Watches, never changes, what the app does.
+   Only runs when chord-map/index.php says a student is logged in (window.IA12_PRACTICE). Every 30 seconds of real use it sends
+   how long, which section, song (key, tempo, playing or not), instrument and the key the map is in. Never what anyone types or says.
+   Separate from usage analytics: nothing here goes to Google. ---------- */
+if(window.IA12_PRACTICE){
+  const PSEC={box:'Map',prog:'Custom charts',song:'Songs',lesson:'Lesson'};
+  let active=0,lastInput=Date.now(),lastTick=Date.now();
+  const touch=()=>{lastInput=Date.now();};
+  ['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,touch,{passive:true,capture:true}));
+  const playing=()=>{try{return !!(follow.on||follow.starting);}catch(e){return false;}};
+  const note=()=>{const v=state.view,sg=v==='prog'?progSong():v==='song'?curSong():null;
+    return {s:Math.round(active),sec:PSEC[v]||String(v),inst:INST,
+      song:sg?(sg.prog?(sg.title||'Custom chart'):(sg.title||'')):'',key:sg&&!sg.prog?(sg.key||state.key):state.key,
+      bpm:sg?state.bpm:0,play:playing()?1:0,focus:state.key+' '+state.mode+(v==='box'&&state.pos?', '+state.pos+(BASS||PIANO?'':' shape'):'')};};
+  const send=beacon=>{if(active<1)return;const body=JSON.stringify(note());active=0;
+    try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon('/api/practice.php',new Blob([body],{type:'application/json'}));return;}
+      fetch('/api/practice.php',{method:'POST',headers:{'Content-Type':'application/json'},body,credentials:'same-origin',keepalive:true}).catch(()=>{});}catch(e){}};
+  /* count a second only while the page is on screen and in use: a tap or key in the last 90 s, or the band or follow-along playing */
+  setInterval(()=>{const now=Date.now(),dt=Math.min(5,(now-lastTick)/1000);lastTick=now;
+    if(document.visibilityState==='visible'&&(now-lastInput<90000||playing()))active+=dt;},1000);
+  setInterval(()=>send(false),30000);
+  addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')send(true);});
+  addEventListener('pagehide',()=>send(true));
+}
+
 window.__caged={VOICE,cmdSay,cmdRun,cmdTokens,sound:()=>Object.fromEntries(Object.entries(SAMPLES).map(([k,v])=>[k,v.bufs?v.bufs.size:v.failed?'failed':'none'])),positions,voicings,boxVoicings,COLORS,funcsFor,spell,pcOf,MAJ,rnText,chordPick,state:()=>state,model:()=>model,follow,formSeq,SONGS};
 render();
 initStore();

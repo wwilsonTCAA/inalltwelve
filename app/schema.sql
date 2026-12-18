@@ -60,3 +60,30 @@ CREATE TABLE IF NOT EXISTS chart_reads (
   INDEX (user_id, created_at),
   INDEX (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Which students each teacher sees on /students.php. Set by an admin on /admin/teachers.php. Also created on first use.
+CREATE TABLE IF NOT EXISTS teacher_students (
+  teacher_id INT UNSIGNED NOT NULL,
+  student_id INT UNSIGNED NOT NULL,
+  last_lesson DATE NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (teacher_id, student_id),
+  INDEX (student_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Practice history: about one row per 30 seconds a logged-in student uses the fretboard map (api/practice.php).
+-- Read by a student's teacher on /students.php and by the student on /practice.php. Also created on first use.
+CREATE TABLE IF NOT EXISTS practice_beats (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  seconds SMALLINT UNSIGNED NOT NULL,
+  section VARCHAR(20) NOT NULL DEFAULT '',
+  instrument VARCHAR(10) NOT NULL DEFAULT '',
+  song VARCHAR(120) NOT NULL DEFAULT '',
+  song_key VARCHAR(8) NOT NULL DEFAULT '',
+  bpm SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  playing TINYINT(1) NOT NULL DEFAULT 0,
+  focus VARCHAR(60) NOT NULL DEFAULT '',
+  INDEX (user_id, at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

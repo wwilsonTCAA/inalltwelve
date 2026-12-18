@@ -44,6 +44,19 @@ page_top('Your account'); ?>
     <?php if ($u['stripe_customer_id']): ?><form method="post" action="/billing.php" class="inline"><?= csrf_field() ?><button class="btn ghost">Billing history</button></form><?php endif; ?>
   </div>
 <?php endif; ?>
+<?php if (is_approved($u) && !is_admin($u)): ?>
+  <div class="panel" style="margin-top:16px">
+  <?php if (($u['role'] ?? '') === 'teacher'): ?>
+    <h2>Your students</h2>
+    <p>See what each of your students practiced since their last lesson: time spent, songs played, and the keys and positions they worked on.</p>
+    <a class="btn ghost" href="/students.php">Open your students</a>
+  <?php else: ?>
+    <h2>My practice</h2>
+    <p>While you’re logged in, the fretboard map keeps a simple practice history: how long, which songs (key and tempo), and which keys and positions. You and your teacher can see it.</p>
+    <a class="btn ghost" href="/practice.php">See my practice</a>
+  <?php endif; ?>
+  </div>
+<?php endif; ?>
 <?php if (is_admin($u)):
   $waiting = (int)db()->query("SELECT COUNT(*) FROM users WHERE status = 'pending'")->fetchColumn(); ?>
   <p style="margin-top:20px"><a href="/admin/accounts.php">Approve logins<?= $waiting ? ' (' . $waiting . ' waiting)' : '' ?></a> · <a href="/admin/voice.php">Commands the fretboard map missed</a></p>

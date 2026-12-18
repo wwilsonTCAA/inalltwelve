@@ -58,7 +58,7 @@ main.narrow{max-width:1000px}
 @media (max-width:640px){.ac .when{display:none}.ac th.when{display:none}}
 </style>
 <h1>Approve logins</h1>
-<p class="muted">Everyone who signs up waits here until you approve them. Approving sends them an email. Admins (the emails in <code>admin_emails</code>) are always approved and aren’t listed.</p>
+<p class="muted">Everyone who signs up waits here until you approve them. Approving sends them an email. Admins (the emails in <code>admin_emails</code>) are always approved and aren’t listed. <b>View as</b> shows the site the way that teacher or student sees it, read-only, until you press Back to admin.</p>
 <?= notice($msg, 'ok') ?>
 <div class="ac-bar">
   <?php foreach ($tabs as $k => $l): ?>
@@ -86,6 +86,7 @@ main.narrow{max-width:1000px}
       <form method="post" action="?show=<?= $tab ?>" class="acts"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
         <?php if ($tab !== 'approved'): ?><button class="go" name="do" value="approve">Approve</button><?php endif; ?>
         <?php if ($tab !== 'declined'): ?><button name="do" value="decline"><?= $tab === 'approved' ? 'Remove access' : 'Decline' ?></button><?php endif; ?>
+        <?php if ($tab === 'approved'): ?><button formaction="/view-as.php" name="uid" value="<?= (int)$r['id'] ?>" title="See the site as <?= h($r['display_name'] ?: $r['email']) ?> sees it">View as</button><?php endif; ?>
       </form>
     </td>
   </tr>
