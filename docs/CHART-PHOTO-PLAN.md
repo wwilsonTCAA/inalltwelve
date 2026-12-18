@@ -1,6 +1,6 @@
 # Import a chart from a photo: plan
 
-Status: plan only, nothing built. Written Dec 18, 2026. Roadmap item 12 in `docs/SETUP.md`. Builds on `docs/SONG-LIBRARY-PLAN.md` (My songs, sync, sharing, members' public charts) and `docs/IREAL-PLAN.md` (the chart format and reader).
+Status: phases 1 and 2 built Dec 18, 2026 (Will picked option A, Claude Haiku). The reader stays off until `anthropic_api_key` is set in `app/config.local.php`. Phases 3 to 5 not started. Written Dec 18, 2026. Roadmap item 12 in `docs/SETUP.md`. Builds on `docs/SONG-LIBRARY-PLAN.md` (My songs, sync, sharing, members' public charts) and `docs/IREAL-PLAN.md` (the chart format and reader).
 
 ## Goal
 
@@ -68,8 +68,17 @@ Database (extends the song library plan's `songs` table): `visibility` (private 
 4. **Visibility and the community queue:** the toggle, the confirmation and license, the admin review page, report button, DMCA agent.
 5. **Phone app extras:** share an image from Photos straight into In All Twelve, and the camera with live page-edge detection.
 
+## What's built (Dec 18)
+
+- **Where:** "Add from photo" in the Song library drawer, "From a photo of a chart…" under More ways, dropping or pasting an image on the Songs tab, and voice ("scan a chart", "take a picture of a chart").
+- **On the device:** the photo is shrunk to 1600 px on its long side (JPEG, about 200-400 KB) and sent to `api/chart-photo.php`.
+- **Server:** needs an approved login. Reads with `claude-haiku-5-5` using structured output (a JSON schema: title, composer, key, time, style, bpm, printed_source, not_a_chart, notes, sections of bars with an `unsure` flag). "Try harder" reads again with `claude-sonnet-5-5` (server-side refusal fallback on). No photo is stored. Each read logs one row in `chart_reads` (user, model, ok, reason, tokens, ms).
+- **Limits:** `chart_photo_daily_limit` per member a day (default 30, admins unlimited) and `chart_photo_monthly_cap` for the whole site (default 3,000). Also set a monthly spend limit on the API key in the Claude Console.
+- **Review screen:** the photo (click to zoom) beside the title, composer, key, time, tempo and style, then the bars as editable cells. Unsure bars are tinted, bars that don't read as chords are outlined red and block Save. Common spellings (Cmaj7, Am7, Bm7b5, Bdim7, N.C., %) are turned into chart text. Printed-book photos get a note that they can't go to the community.
+- **Save:** builds iReal chart text, reads it with `ireal.js`, and saves it to My songs on the device with `source: 'photo'` and `visibility: 'private'`.
+
 ## Decisions for Will
 
-1. **How photos are read:** A (Claude Haiku, about $0.001 a photo, recommended), C (free on-device, weaker, more work), or wait.
+1. **How photos are read:** decided Dec 18: A, Claude Haiku.
 2. **Who approves community charts:** Will only, or Will plus trusted teachers.
 3. **Keep the photo with a private chart?** Default no (privacy and storage).

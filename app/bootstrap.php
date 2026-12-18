@@ -135,6 +135,26 @@ function voice_misses_table(): void {
   $done = true;
 }
 
+/* ---------- chart photos read by api/chart-photo.php: one line per read, no images ---------- */
+function chart_reads_table(): void {
+  static $done = false;
+  if ($done) return;
+  db()->exec("CREATE TABLE IF NOT EXISTS chart_reads (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    model VARCHAR(40) NOT NULL,
+    ok TINYINT(1) NOT NULL DEFAULT 1,
+    why VARCHAR(40) NULL,
+    in_tokens INT UNSIGNED NOT NULL DEFAULT 0,
+    out_tokens INT UNSIGNED NOT NULL DEFAULT 0,
+    ms INT UNSIGNED NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (user_id, created_at),
+    INDEX (created_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+  $done = true;
+}
+
 /* ---------- throttling: at most 8 failed logins per IP per 15 minutes ---------- */
 function too_many_attempts(): bool {
   $st = db()->prepare('SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND at > ?');

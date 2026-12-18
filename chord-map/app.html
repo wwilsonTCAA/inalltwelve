@@ -235,6 +235,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .nowsong{flex:1 1 200px;min-width:0;font:500 14px var(--f-body);color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nowsong b{font-family:var(--f-display);font-weight:700;color:var(--ink)}
 .sheet.libsheet{width:min(760px, calc(100vw - 24px));max-height:none;bottom:16px;gap:12px;padding:16px 16px 8px}
+.libsearch{display:flex;gap:8px}.libsearch #songSearch{flex:1;min-width:0}
 .sheet.libsheet #songSearch{font:400 15px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
 .libfilters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .libfilters select{font:500 13px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer;max-width:100%}
@@ -586,6 +587,40 @@ body{min-height:100dvh}
 .help .lede{margin:8px 0 16px;color:var(--ink-soft)}
 .help .notes{border-top:1px solid var(--line);padding-top:16px}
 .help form{margin:0}
+/* photo of a chart: pick, reading, review beside the photo */
+.photodlg{width:min(1100px, calc(100vw - 24px))}
+.photodlg .sheethead{margin-bottom:12px}
+.photodlg .lede{margin:0 0 16px;color:var(--ink-soft);max-width:62ch}
+.photodlg .pickrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.photodlg .drop{border:1.5px dashed var(--line);border-radius:var(--radius-card);padding:28px 16px;text-align:center;color:var(--muted);margin-top:12px}
+.photodlg .drop.on{border-color:var(--accent);color:var(--ink)}
+.photodlg .reading{display:flex;gap:16px;align-items:center}
+.photodlg .reading img{max-width:180px;max-height:180px;border-radius:8px;border:1px solid var(--line)}
+.photodlg .err{color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:0 0 12px}
+.prev{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.prev .shot{position:sticky;top:0;max-height:calc(100dvh - 160px);overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.prev .shot img{display:block;width:100%;height:auto;cursor:zoom-in}
+.prev .shot.zoom img{width:200%;cursor:zoom-out}
+.prev .fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 10px;margin-bottom:12px}
+.prev .fields label{display:flex;flex-direction:column;gap:3px;font:600 12px var(--f-body);color:var(--muted);grid-column:span 2}
+.prev .fields label.w3{grid-column:span 3}
+.prev .fields input,.prev .fields select{font:500 15px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.prev .notice{font-size:13.5px;color:var(--ink-soft);background:var(--bg);border-left:3px solid var(--root);border-radius:4px;padding:8px 10px;margin:0 0 10px}
+.prev .sec{margin:0 0 10px}
+.prev .sechead{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.prev .sechead input{width:72px;font:700 13px var(--f-body);color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:3px 6px}
+.prev .sechead input:hover,.prev .sechead input:focus{border-color:var(--line)}
+.prev .bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:2px solid var(--ink)}
+.prev .bars input{min-width:0;font:600 15px var(--f-body);color:var(--ink);background:transparent;border:none;border-right:1px solid var(--ink-soft);border-bottom:1px solid var(--line);padding:10px 8px;border-radius:0}
+.prev .bars input:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--bg)}
+.prev .bars input.unsure{background:color-mix(in srgb, var(--root) 16%, transparent);box-shadow:inset 0 0 0 1.5px var(--root)}
+.prev .bars input.bad{box-shadow:inset 0 0 0 2px #C4453A}
+.prev .addbar{appearance:none;border:1px dashed var(--line);background:none;color:var(--muted);font:600 13px var(--f-body);border-radius:6px;padding:3px 9px;cursor:pointer}
+.prev .key{font-size:12.5px;color:var(--muted);margin:6px 0 12px}
+.prev .key b{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px;box-shadow:inset 0 0 0 1.5px var(--root);background:color-mix(in srgb, var(--root) 16%, transparent)}
+.photodlg .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;position:sticky;bottom:-20px;background:var(--surface);padding:10px 0}
+.photodlg .actions .status{color:var(--muted);font-size:13.5px}
+@media (max-width:760px){.prev{grid-template-columns:1fr}.prev .shot{position:static;max-height:40dvh}.prev .fields label,.prev .fields label.w3{grid-column:span 3}}
 @media (pointer:coarse){.seg button,.tab,.btn{min-height:44px}.seg.fns .vpick button{min-width:36px;height:36px}}
 .cmdform{display:flex;gap:8px}
 .cmdform input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);font:500 16px var(--f-body);padding:0 12px}
@@ -648,7 +683,7 @@ body{min-height:100dvh}
 
 <div class="sheet libsheet" id="libSheet" role="dialog" aria-label="Song library" hidden>
   <div class="sheethead"><h2>Song library <span class="libcount" id="libCount"></span></h2><button type="button" class="iconbtn sm" id="libClose" aria-label="Close song library"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
-  <input type="search" id="songSearch" placeholder="Search title, composer, key or chord (e.g. Eb7)" aria-label="Search songs" autocomplete="off">
+  <div class="libsearch"><input type="search" id="songSearch" placeholder="Search title, composer, key or chord (e.g. Eb7)" aria-label="Search songs" autocomplete="off"><button type="button" class="btn ghost" data-photo="1" title="Take a photo of a chord chart and add it to My songs">Add from photo</button></div>
   <div class="libfilters" id="libFilters"></div>
   <div class="libtable" id="songList"></div>
 </div>
@@ -757,7 +792,7 @@ body{min-height:100dvh}
       <div class="panelhead"><h3>Import from iReal Pro</h3><button type="button" class="btn ghost" id="importClose">Close</button></div>
       <p class="songnote">In iReal Pro, share a song or a whole playlist and copy its link. Then press <b>Paste from iReal Pro</b>, or just press ⌘V (Ctrl+V) anywhere on this tab. You can also drop an iReal Pro HTML export onto this page, open it below, or paste links into the box. Songs are saved on this device under My songs.</p>
       <textarea id="importText" rows="3" placeholder="Paste irealb:// links here" aria-label="iReal Pro links"></textarea>
-      <div class="importrow"><button type="button" class="btn" id="importGo">Import</button><label class="btn ghost" for="importFile">Open a file…</label><input type="file" id="importFile" accept=".html,.htm,.txt,text/html,text/plain" hidden><span class="status" id="importNote" aria-live="polite"></span></div>
+      <div class="importrow"><button type="button" class="btn" id="importGo">Import</button><label class="btn ghost" for="importFile">Open a file…</label><button type="button" class="btn ghost" data-photo="1">From a photo of a chart…</button><input type="file" id="importFile" accept=".html,.htm,.txt,text/html,text/plain" hidden><span class="status" id="importNote" aria-live="polite"></span></div>
     </section>
     <section class="panel" id="songPanel" aria-live="polite"></section>
     <div class="ctl"><span class="lbl" id="scl">Chords in this song, voiced in the selected box</span></div>
@@ -791,9 +826,15 @@ body{min-height:100dvh}
     <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p></div>
     <div><h3>Import from iReal Pro</h3><p>Paste an iReal Pro song or playlist link (Share, then Copy link) or open an iReal Pro HTML export. Repeats, endings, D.C., D.S. and codas are written out for playback, and the songs are saved on this device under My songs. iReal Pro is a trademark of its owner; In All Twelve is not affiliated with it.</p></div>
     <div data-inst="guitar"><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
+    <div><h3>Add a chart from a photo</h3><p>Press Add from photo in the Song library (or say “scan a chart”) and take a photo of a chord chart, handwritten or printed. The chords are read for you and shown beside your photo; fix any bar, then save it to My songs, where only you can see it. Melody and lyrics are left out and the photo isn’t kept. Needs an approved login.</p></div>
     <div><h3>Play a chart with a band</h3><p>Play chart runs the progression with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The topline goes right on the chart, in the strip above each bar's chords (turn Topline off in the band to hide it). Open the Topline editor drawer above the chart for a big grid of the same notes, and pick the topline's sound there: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression. Cmd+Z (Ctrl+Z) undoes changes to the chart and the topline, Shift+Cmd+Z redoes, and the space bar starts and stops a song or the chart.</p></div>
     <div><h3>Progressions</h3><p>Progressions are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved progressions follow you to every device.</p></div>
   </section>
+</dialog>
+<dialog class="help photodlg" id="photoDlg" aria-labelledby="photoTitle">
+  <div class="sheethead"><h2 id="photoTitle">Add a chart from a photo</h2><button type="button" class="iconbtn sm" id="photoClose" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+  <div id="photoBody"></div>
+  <input type="file" id="photoFile" accept="image/*" hidden>
 </dialog>
 
 <script src="ireal.js?v=2"></script>
@@ -2703,10 +2744,169 @@ sv.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].
 sv.addEventListener('dragleave',e=>{if(e.target===sv)sv.classList.remove('drop');});
 sv.addEventListener('drop',e=>{sv.classList.remove('drop');const dt=e.dataTransfer;if(!dt)return;
   const f=dt.files&&dt.files[0];
+  if(f&&/^image\//.test(f.type||'')){e.preventDefault();photoRead(f);return;}
   if(f){e.preventDefault();const rd=new FileReader();rd.onload=()=>{importOpen(true);runImport(String(rd.result||''));};rd.readAsText(f);return;}
   const t=dt.getData('text/plain')||dt.getData('text/uri-list');if(hasIreal(t)){e.preventDefault();importOpen(true);runImport(t);}});
 document.getElementById('importClose').addEventListener('click',()=>importOpen(false));
 document.getElementById('importGo').addEventListener('click',()=>runImport(document.getElementById('importText').value));
+
+/* ---------- photo of a chart -> My songs (api/chart-photo.php reads it with Claude; the player checks it here) ----------
+   The photo is shrunk on the device, read on the server, shown beside the chords to check, then saved as a private song.
+   The server keeps no photo. Plan: docs/CHART-PHOTO-PLAN.md */
+const PHOTO={file:null,url:'',img:'',chart:null,busy:false,model:''};
+const PH_STYLES=['Medium Swing','Up Tempo Swing','Ballad','Jazz Waltz','Bossa Nova','Latin','Even 8ths','Funk','Rock','Pop','Soul','Medium Shuffle','Slow Blues','Reggae'];
+const PH_TIMES={'4/4':'44','3/4':'34','6/8':'68','5/4':'54','12/8':'12','2/4':'24'};
+const PH_ERR={login:'Reading chart photos needs an approved account. <a href="/login.php?next=%2Fchord-map%2F">Log in</a> or <a href="/signup.php">join</a>, then try again.',
+  off:'Reading chart photos isn\u2019t switched on yet. It will be soon.',
+  daily:'That\u2019s today\u2019s limit for chart photos. Try again tomorrow.',
+  monthly:'The site has read its chart photos for this month. Try again next month.',
+  busy:'The chart reader is busy right now. Try again in a minute.',
+  refusal:'The reader couldn\u2019t read this photo. Try another photo.',
+  max_tokens:'This chart is too long to read in one photo. Try one page at a time.',
+  image:'That file isn\u2019t a photo the reader can use. Try a JPEG or PNG.',
+  reader:'The reader had trouble with that photo. Try again, or retake it with the whole chart in frame and good light.',
+  net:'Couldn\u2019t reach the site. Check your connection and try again.'};
+/* one chord as the reader or the player wrote it -> iReal chord text (C^7, D-7, Bh7, Eo7, F/A, n, x) */
+function phChord(tok){
+  let t=String(tok).trim().replace(/\u266d/g,'b').replace(/\u266f/g,'#').replace(/[\u2013\u2212]/g,'-');
+  if(!t)return '';
+  if(/^(n\.?c\.?|nc)$/i.test(t))return 'n';
+  if(t==='%'||t==='x')return 'x';
+  if(t==='/')return '';
+  const m=/^([A-Ga-g][b#]?)(.*?)(?:\/([A-Ga-g][b#]?))?$/.exec(t);if(!m)return t;
+  let q=m[2];
+  q=q.replace(/^(maj|ma|M|\u0394|\u25b3)(?=7|9|11|13|$)/,'^').replace(/^\^$/,'^7')
+     .replace(/^(m7b5|min7b5|mi7b5|-7b5|\u00f87?|\u00d87?)$/,'h7')
+     .replace(/^(dim7|\u00b07)$/,'o7').replace(/^(dim|\u00b0)$/,'o')
+     .replace(/^(min|mi|m)(?!aj)/,'-').replace(/^-(maj|ma|M|\u0394)7/,'-^7').replace(/^aug/,'+').replace(/^6\/9/,'69').replace(/^sus4$/,'sus');
+  return m[1][0].toUpperCase()+m[1].slice(1)+q+(m[3]?'/'+m[3][0].toUpperCase()+m[3].slice(1):'');
+}
+const PH_OK=/^([A-G][b#]?)((?:sus|alt|add|[-+^ho0-9b#])*)(?:\/([A-G][b#]?))?$/;
+const phBar=s=>String(s).trim().split(/\s+/).filter(Boolean).map(phChord).filter(Boolean);
+const phBarOk=s=>{const c=phBar(s);return c.length>0&&c.length<=4&&c.every(x=>x==='n'||x==='x'||PH_OK.test(x));};
+const phMark=m=>{const t=String(m||'').trim();if(/^[A-D]$/i.test(t))return t.toUpperCase();if(/^intro/i.test(t))return 'i';if(/^verse/i.test(t))return 'V';if(/^chorus/i.test(t))return 'C';if(/^bridge/i.test(t))return 'B';return 'A';};
+function photoOpen(){
+  const dlg=document.getElementById('photoDlg');libOpen(false);
+  if(!PHOTO.chart&&!PHOTO.busy)photoPick();
+  if(!dlg.open){if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');}
+}
+function photoClose(){const dlg=document.getElementById('photoDlg');if(dlg.open)dlg.close();}
+function photoPick(msg){
+  PHOTO.chart=null;
+  document.getElementById('photoBody').innerHTML=(msg?`<p class="err" role="alert">${msg}</p>`:'')
+    +`<p class="lede">Take a photo of a chord chart, handwritten or printed, and we\u2019ll read the chords. You check them beside the photo, then it\u2019s saved to My songs, just for you. Melody and lyrics are left out, and the photo isn\u2019t kept.</p>`
+    +`<div class="pickrow"><label class="btn" for="photoFile">Take or choose a photo</label>${PHOTO.img&&msg?'<button type="button" class="btn ghost" data-ph="again">Try the same photo again</button>':''}</div>`
+    +(matchMedia('(pointer:fine)').matches?'<div class="drop" id="photoDrop">Or drop a photo here, or paste one with \u2318V (Ctrl+V)</div>':'');
+}
+/* shrink on the device: long side 1600 px, JPEG. Phone photos are 3-12 MB; this sends about 300 KB */
+function photoShrink(file){
+  return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();
+    im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
+      URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',0.85));};
+    im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'));};im.src=u;});
+}
+async function photoRead(file,strong){
+  if(PHOTO.busy)return;
+  if(file){if(!/^image\//.test(file.type||'')){photoOpen();photoPick(PH_ERR.image);return;}
+    try{PHOTO.img=await photoShrink(file);}catch(e){photoOpen();photoPick(PH_ERR.image);return;}}
+  if(!PHOTO.img)return;
+  PHOTO.busy=true;photoOpen();
+  const body=document.getElementById('photoBody');
+  const keep=strong&&PHOTO.chart?photoCollect():null;
+  if(!keep)body.innerHTML=`<div class="reading"><img src="${PHOTO.img}" alt="Your photo"><p class="status" aria-live="polite">${strong?'Taking a closer look\u2026':'Reading the chords\u2026'} This takes a few seconds.</p></div>`;
+  else{const st=body.querySelector('.actions .status');if(st)st.textContent='Taking a closer look\u2026';body.querySelectorAll('.actions button').forEach(b=>b.disabled=true);}
+  let j=null;
+  try{const r=await fetch('/api/chart-photo.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({image:PHOTO.img.replace(/^data:[^,]*,/,''),type:'image/jpeg',strong:!!strong})});
+    j=await r.json().catch(()=>null);if(!j)j={ok:false,error:r.status===404?'off':'reader'};}
+  catch(e){j={ok:false,error:'net'};}
+  PHOTO.busy=false;
+  if(!j.ok){photoPick(PH_ERR[j.error]||PH_ERR.reader);return;}
+  const c=j.chart;PHOTO.model=j.model||'';
+  if(c.not_a_chart||!c.sections||!c.sections.length){photoPick('We couldn\u2019t find a chord chart in that photo. Try again with the whole chart in frame.');return;}
+  PHOTO.chart=c;photoReview();
+}
+function photoReview(){
+  const c=PHOTO.chart;
+  const keyOpts=[...KEYS.major.map(k=>[k,pretty(k)]),...KEYS.minor.map(k=>[k+'-',pretty(k)+' minor'])];
+  let kv=String(c.key||'C').replace(/m$|min$/,'-');if(!keyOpts.some(o=>o[0]===kv)){const mn=/-$/.test(kv),r=kv.replace(/-$/,'');const f=(mn?KEYS.minor:KEYS.major).find(k=>/^[A-G][b#]?$/.test(r)&&pcOf(k)===pcOf(r));kv=f?f+(mn?'-':''):'C';}
+  const styles=PH_STYLES.includes(c.style)||!c.style?PH_STYLES:[c.style].concat(PH_STYLES);
+  const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([val,l])=>`<option value="${esc(val)}"${val===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const anyUnsure=c.sections.some(s=>s.bars.some(b=>b.unsure));
+  const notes=[c.printed_source?'This looks like a page from a published book. It\u2019s fine to keep it in My songs for your own practice, but it can\u2019t be shared with the community.':'',c.notes].filter(Boolean);
+  document.getElementById('photoBody').innerHTML=`<div class="prev">
+    <div class="shot" title="Click to zoom"><img src="${PHOTO.img}" alt="Your photo of the chart"></div>
+    <div class="form">
+      ${notes.map(n=>`<p class="notice">${esc(n)}</p>`).join('')}
+      <div class="fields">
+        <label class="w3">Title<input id="phTitle" value="${esc(c.title||'')}" placeholder="Untitled chart"></label>
+        <label class="w3">Composer<input id="phComp" value="${esc(c.composer||'')}"></label>
+        <label>Key${sel('phKey',keyOpts,kv)}</label>
+        <label>Time${sel('phTime',Object.keys(PH_TIMES).map(t=>[t,t]),PH_TIMES[c.time]?c.time:'4/4')}</label>
+        <label>Tempo<input id="phBpm" type="number" min="40" max="320" inputmode="numeric" value="${c.bpm||''}" placeholder="Auto"></label>
+        <label class="w3">Style${sel('phStyle',styles.map(x=>[x,x]),c.style||'Medium Swing')}</label>
+      </div>
+      <p class="key">Tap any bar to fix it. Put two chords in one bar with a space, like <i>D-7 G7</i>. Cmaj7, Am7, Bm7b5 and Bdim7 all work; they\u2019re shown as C^7, A-7, Bh7 and Bo7.${anyUnsure?' <b></b>Marked bars were hard to read, so check those first.':''}</p>
+      <div id="phSecs">${c.sections.map((s,si)=>`<div class="sec" data-sec="${si}"><div class="sechead"><input value="${esc(s.mark||'A')}" aria-label="Section name" data-phmark="${si}"><button type="button" class="addbar" data-ph="addbar" data-si="${si}">Add a bar</button></div>
+        <div class="bars">${s.bars.map((b,bi)=>`<input value="${esc(phBar(b.chords).join(' '))}" class="${b.unsure?'unsure':''}${phBarOk(b.chords)?'':' bad'}" aria-label="${esc(s.mark||'A')} bar ${bi+1}" spellcheck="false" autocapitalize="off" autocomplete="off">`).join('')}</div></div>`).join('')}</div>
+    </div></div>
+    <div class="actions"><button type="button" class="btn" data-ph="save">Save to My songs</button><button type="button" class="btn ghost" data-ph="strong" title="Read it again with a stronger reader">Try harder</button><label class="btn ghost" for="photoFile">Retake</label><span class="status" aria-live="polite"></span></div>`;
+}
+/* the review screen as it stands now, edits included */
+function photoCollect(){
+  const g=id=>document.getElementById(id);
+  return {title:g('phTitle').value.trim(),composer:g('phComp').value.trim(),key:g('phKey').value,time:g('phTime').value,style:g('phStyle').value,bpm:+g('phBpm').value||0,
+    sections:[...document.querySelectorAll('#phSecs .sec')].map(el=>({mark:el.querySelector('[data-phmark]').value,bars:[...el.querySelectorAll('.bars input')].map(i=>i.value)}))};
+}
+function photoSave(){
+  const v=photoCollect(),st=document.querySelector('#photoBody .actions .status');
+  const secs=v.sections.map(s=>({mark:s.mark,bars:s.bars.map(b=>b.trim()).filter(Boolean)})).filter(s=>s.bars.length);
+  const bad=document.querySelector('#phSecs .bars input.bad');
+  if(bad&&bad.value.trim()){bad.focus();st.textContent='One bar doesn\u2019t read as chords yet. Fix the outlined bar, or clear it to drop it.';return;}
+  if(!secs.length){st.textContent='There are no bars to save.';return;}
+  const chart=secs.map((s,i)=>`*${phMark(s.mark)}[${i===0?'T'+PH_TIMES[v.time]:''}${s.bars.map(b=>phBar(b).join(' ')).join(' |')} ]`).join('').replace(/ \]$/,' Z');
+  const title=v.title||'Untitled chart';
+  let sg;
+  try{const link='irealb://'+encodeURIComponent([title,v.composer,'',v.style,v.key,'','1r34LbKcu7'+IREAL.unscramble(chart),'',v.bpm||0,0].join('='));
+    sg=IREAL.toSong({title,composer:'',style:v.style,key:v.key,chart,comp:'',bpm:v.bpm||0},link,{pcOf,MAJ,LETTERS,KEYS});}
+  catch(e){st.textContent='Those chords couldn\u2019t be read. Check the outlined bars.';return;}
+  Object.assign(sg,{composer:v.composer,source:'photo',visibility:'private',note:'Added from a photo. Changes only, no melody. Only you can see it.'});
+  applyHome(sg);
+  const i=USER_SONGS.findIndex(x=>x.id===sg.id);if(i>=0)USER_SONGS[i]=sg;else USER_SONGS.unshift(sg);
+  if(!saveUserSongs()){st.textContent='This device is out of storage space, so the song wasn\u2019t saved.';return;}
+  PHOTO.chart=null;PHOTO.img='';photoClose();
+  if(follow.on)followStop(true);
+  goView('song');
+  state.song=sg.id;state.form='full';state.bpm=sg.bpm||state.bpm;state.key=sg.key;state.mode=sg.mode;state.selBar=null;resetAlt();state.focus={t:'s',i:0};save();render();
+}
+{
+  const dlg=document.getElementById('photoDlg'),body=document.getElementById('photoBody'),file=document.getElementById('photoFile');
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(b){e.preventDefault();photoOpen();}});
+  document.getElementById('photoClose').addEventListener('click',photoClose);
+  file.addEventListener('change',()=>{const f=file.files&&file.files[0];file.value='';if(f)photoRead(f);});
+  body.addEventListener('click',e=>{
+    const t=e.target.closest('[data-ph]');
+    if(!t){const sh=e.target.closest('.shot');if(sh)sh.classList.toggle('zoom');return;}
+    const a=t.dataset.ph;
+    if(a==='save')photoSave();
+    else if(a==='strong')photoRead(null,true);
+    else if(a==='again')photoRead(null,false);
+    else if(a==='addbar'){const bars=body.querySelector(`.sec[data-sec="${t.dataset.si}"] .bars`);const n=document.createElement('input');n.spellcheck=false;n.autocomplete='off';n.setAttribute('autocapitalize','off');n.setAttribute('aria-label','New bar');bars.appendChild(n);n.focus();}
+  });
+  // check a bar as it's typed; tidy its spelling when the player leaves it
+  body.addEventListener('input',e=>{const i=e.target;if(i.matches('.bars input')){i.classList.remove('unsure');i.classList.toggle('bad',!!i.value.trim()&&!phBarOk(i.value));}});
+  body.addEventListener('focusout',e=>{const i=e.target;if(i.matches('.bars input')&&i.value.trim()&&phBarOk(i.value))i.value=phBar(i.value).join(' ');});
+  body.addEventListener('keydown',e=>{const i=e.target;if(e.key==='Enter'&&i.matches('.bars input')){e.preventDefault();const all=[...body.querySelectorAll('.bars input')];const n=all[all.indexOf(i)+1];if(n)n.focus();}});
+  // drop or paste a photo while the dialog is open
+  dlg.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();const d=document.getElementById('photoDrop');if(d)d.classList.add('on');}});
+  dlg.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f){e.preventDefault();photoRead(f);}});
+  document.addEventListener('paste',e=>{
+    const it=e.clipboardData&&[...e.clipboardData.items].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;
+    if(!dlg.open&&state.view!=='song')return;
+    e.preventDefault();photoRead(it.getAsFile());
+  });
+}
 
 /* Fretboard sizing. The neck fits the screen on its own: as wide as the stage allows, and never so tall that the chord
    strip and the box buttons fall off the bottom of the window. The player can make it bigger or smaller with the
@@ -2901,6 +3101,7 @@ const CMD_RULES=[
   {id:'undo',test:t=>has(t,'undo','never mind','nevermind','go back','cancel that')&&t.length<=4,run:()=>cmdUndo()},
   {id:'whatcan',test:t=>has(t,'what can i say','what can i do','commands','what do i say'),run:()=>{cmdOpen(true,true);return 'Here\u2019s what you can say';}},
   {id:'help',test:t=>has(t,'help','how does this work','how do i'),run:()=>{document.getElementById('helpBtn').click();return 'Opened Help';}},
+  {id:'photo',test:t=>(has(t,'photo','picture','scan','camera')&&has(t,'chart','song','chords','tune'))||has(t,'scan a chart','scan chart'),run:()=>{goView('song');photoOpen();return 'Take a photo of the chart';}},
   {id:'library',test:t=>has(t,'song library','library','song list','all songs','all tunes'),run:()=>{goView('song');libOpen(true);return 'Opened the song library';}},
   {id:'settings',test:t=>has(t,'settings','preferences')&&!has(t,'close','hide'),run:()=>{openSheet('setSheet',true);return 'Opened Settings';}},
   {id:'close',test:t=>has(t,'close','dismiss','hide settings','done')&&t.length<=3,run:()=>{openSheet('setSheet',false);const d=document.getElementById('helpDlg');if(d.open)d.close();return 'Closed';}},
