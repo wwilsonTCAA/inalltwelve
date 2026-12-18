@@ -24,4 +24,7 @@ return [
   'anthropic_api_key' => '',
   'chart_photo_daily_limit' => 30,   // photos per member per day (admins aren't limited)
   'chart_photo_monthly_cap' => 3000, // photos for the whole site per month (about $3 with Claude Haiku)
+  // play along: a Google Cloud API key with the YouTube Data API v3 turned on, so students can pick a recording
+  // from a list (empty = they paste a link instead). Free: about 100 searches a day; answers are cached a week.
+  'youtube_api_key' => '',
 ];
