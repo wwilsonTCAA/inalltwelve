@@ -358,6 +358,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   linear-gradient(to bottom,rgba(243,241,234,.08) 1px,transparent 1px) 0 0/100% 12.5%,rgba(255,255,255,.04)}
 .rb-tn{position:absolute;height:12.5%;box-sizing:border-box;border-radius:2px;background:var(--dc);border:1px solid rgba(0,0,0,.35);pointer-events:none}
 .rb-tn.cut{border-top-left-radius:0;border-bottom-left-radius:0}
+.rb-box{font:700 10px var(--f-body);color:#111;background:var(--k);border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:.8em}
+.rbedit .mshapes{gap:4px}
+.rbedit .mshapes button{min-width:36px;height:34px;font-size:13px}
 .rb-secpen{color:#E8AE52;font-size:14px;margin-left:-2px;pointer-events:none}
 .rb-row .rb-bar:not(.gap):has(+ .rb-bar.gap){border-right:2px solid #f3f1ea}
 /* the band row on the Progression chart */
@@ -1137,7 +1140,7 @@ function progSong(){
   return {id:'__prog',prog:true,title:p.name||'',style:'',time:[4,4],groove:p.groove||'even8',chords:p.chords,
     melody:(p.melody||[]).map(n=>({b:n.b,l:n.l,m:melodyMidi(c,n)}))};
 }
-const sameChord=(a,b)=>a&&b&&a.deg===b.deg&&a.acc===b.acc&&a.q===b.q&&(a.sec||null)===(b.sec||null)&&a.color===b.color&&!!a.lv===!!b.lv&&(a.alt||0)===(b.alt||0);
+const sameChord=(a,b)=>a&&b&&a.deg===b.deg&&a.acc===b.acc&&a.q===b.q&&(a.sec||null)===(b.sec||null)&&a.color===b.color&&!!a.lv===!!b.lv&&(a.alt||0)===(b.alt||0)&&(a.box||'')===(b.box||'');
 function rbQual(name){
   if(name==='m7♭5')return 'ø7';
   let q=name.replace(/^maj/,'Δ').replace(/\(maj7\)/,'Δ7');
@@ -1196,7 +1199,7 @@ function chartHtml(c){
           const many=bar.slots.length>2;
           bar.slots.forEach(sl=>{const k=model.prog[sl.i];used+=sl.beats;
             const foc=f.t==='p'&&f.i===sl.i&&!sl.cont;
-            const body=sl.cont?'<div class="rb-cont">–</div>':rep?'<div class="rb-rep" aria-label="repeat previous bar">%</div>':`<div class="rb-sym">${rbSym(k)}</div>${many?'':`<div class="rb-dgw">${rbDiagram(c,k)}</div>`}`;
+            const body=sl.cont?'<div class="rb-cont">–</div>':rep?'<div class="rb-rep" aria-label="repeat previous bar">%</div>':`<div class="rb-sym">${rbSym(k)}${k.cc&&k.cc!==c?`<span class="rb-box" style="--k:var(--sh${k.cc.cur.id})" title="${k.cc.cur.label} shape">${k.cc.cur.label}</span>`:''}</div>${many?'':`<div class="rb-dgw">${rbDiagram(c,k)}</div>`}`;
             inner+=`<div class="rb-slot${foc?' focus':''}${many?' many':''}" ${sl.cont?'':`id="card-p${sl.i}"`} style="--b:${sl.beats}" data-pfocus="${sl.i}" role="button" tabindex="0" aria-label="${esc(k.name)}, ${sl.beats} beat${sl.beats>1?'s':''}">${body}</div>`;});
           prevSingle=single;
         }else prevSingle=null;
@@ -1223,6 +1226,7 @@ function editHtml(c){
     <div class="rbe-head"><span class="rn">${rnHtml(ch,k.color,c.mode)}</span><span class="cn">${esc(k.name)}</span></div>
     <label class="ctl"><span class="lbl">Type</span><select data-col="p:${i}" aria-label="Chord type">${opts}</select></label>
     <div class="ctl"><span class="lbl">Voicing</span><div class="seg">${vb||'<span class="none" style="padding:6px 10px">none in this box</span>'}</div></div>
+    <div class="ctl"><span class="lbl">Shape</span><div class="mshapes" role="group" aria-label="Shape for ${esc(k.name)}">${c.pos.map(p=>`<button type="button" data-pbox="${i}:${p.id}" aria-pressed="${p.id===k.cc.cur.id}" style="--k:var(--sh${p.id})" title="${p.label} shape, frets ${p.lo}\u2013${p.hi}">${p.label}</button>`).join('')}</div></div>
     <div class="ctl"><span class="lbl">Beats</span><div class="seg">${lb}</div></div>
     <div class="ctl"><span class="lbl">Section</span><div class="seg"><button type="button" data-psec="${i}" aria-pressed="${isPart(ch)}" title="${isPart(ch)?'Remove the section break here':'Start a new section with this chord'}">${isPart(ch)?'Starts '+esc(ch.part.trim()||'a section'):'Start one here'}</button></div></div>
     <div class="ctl"><span class="lbl">&nbsp;</span><div class="rbe-acts"><button type="button" data-play="p:${i}"${k.v?'':' disabled'}>▶</button><button type="button" data-move="${i}:-1"${i===0?' disabled':''} aria-label="Move earlier">‹</button><button type="button" data-move="${i}:1"${i===n-1?' disabled':''} aria-label="Move later">›</button><button type="button" class="danger" data-remove="${i}" aria-label="Remove chord">✕</button></div></div>
@@ -1564,7 +1568,7 @@ function render(){
   document.getElementById('tabs').innerHTML=c.pos.map(p=>`<button type="button" class="tab" data-pos="${p.id}" title="${p.label} shape, frets ${p.lo}–${p.hi}" aria-pressed="${p.id===c.cur.id}" style="--k:var(--sh${p.id})"><span class="sw">${p.label}</span>${p.label} shape <span class="fr">${p.lo}–${p.hi}</span></button>`).join('');
 
   model.box=c.funcs.map((fn,i)=>cardModel(c,{deg:fn.deg,acc:fn.acc,q:fn.q,sec:null},colorOf(fn.q,fnChoice(c,fn)),'f'+i));
-  model.prog=state.prog.chords.map((ch,i)=>cardModel(c,ch,colorOf(ch.q,ch.color),'p'+i));
+  model.prog=state.prog.chords.map((ch,i)=>{const bx=ch.box&&c.pos.find(p=>p.id===ch.box);const cc=bx&&bx.id!==c.cur.id?Object.assign({},c,{cur:bx}):c;const k=cardModel(cc,ch,colorOf(ch.q,ch.color),'p'+i);k.cc=cc;return k;});
   const song=curSong();
   const sb=(song&&state.sbox[song.id])||{};
   model.song=song?song.chords.map((ch,i)=>{const bx=c.pos.find(p=>p.id===sb[i]);const cc=bx&&bx.id!==c.cur.id?Object.assign({},c,{cur:bx}):c;const k=cardModel(cc,ch,colorOf(ch.q,songColor(song,i)),'s'+i);k.cc=cc;return k;}):[];
@@ -1794,7 +1798,7 @@ async function saveProg(asNew){
   if(asNew||!p.id)p.id=newId();
   const name=(p.name||'').trim()||state.prog.chords.map(ch=>rnText(ch,colorOf(ch.q,ch.color),c.mode)).join('–').slice(0,80);
   p.name=name;
-  const doc={name,mode:c.mode,harm:!!state.harm,chords:p.chords.map(ch=>Object.assign({deg:ch.deg,acc:ch.acc,q:ch.q,sec:ch.sec||null,color:ch.color,bq:ch.bq||null,beats:ch.beats||4,alt:ch.alt|0,lv:!!ch.lv},isPart(ch)?{part:ch.part}:{})),groove:p.groove||null,melody:(p.melody||[]).map(n=>({b:n.b,d:n.d,o:n.o|0,l:n.l})),updated:Date.now()};
+  const doc={name,mode:c.mode,harm:!!state.harm,chords:p.chords.map(ch=>Object.assign({deg:ch.deg,acc:ch.acc,q:ch.q,sec:ch.sec||null,color:ch.color,bq:ch.bq||null,beats:ch.beats||4,alt:ch.alt|0,lv:!!ch.lv},isPart(ch)?{part:ch.part}:{},ch.box?{box:ch.box}:{})),groove:p.groove||null,melody:(p.melody||[]).map(n=>({b:n.b,d:n.d,o:n.o|0,l:n.l})),updated:Date.now()};
   setStatus('Saving…');
   try{
     if(DB){await DB.collection('data/users/'+UID).doc(p.id).set(doc);setStatus('Saved to your account');}
@@ -1817,7 +1821,7 @@ function loadProg(id){
   const mode=MODE_NAME[p.mode]?p.mode:'major';
   if(mode!==state.mode){state.key=KEYS[mode][pcOf(state.key)];state.mode=mode;}
   state.harm=!!p.harm;
-  state.prog={id:p.id,name:p.name||'',groove:BAND.GROOVES.some(g=>g.id===p.groove)?p.groove:undefined,melody:cleanMelody(p.melody),chords:(p.chords||[]).map(ch=>Object.assign({deg:ch.deg|0,acc:ch.acc|0,q:COLORS[ch.q]?ch.q:'maj',sec:ch.sec||null,color:ch.color,bq:COLORS[ch.bq]?ch.bq:undefined,beats:Math.max(1,Math.min(4,ch.beats|0||4)),alt:ch.alt|0,lv:!!ch.lv},typeof ch.part==='string'?{part:ch.part.slice(0,40)}:{}))};
+  state.prog={id:p.id,name:p.name||'',groove:BAND.GROOVES.some(g=>g.id===p.groove)?p.groove:undefined,melody:cleanMelody(p.melody),chords:(p.chords||[]).map(ch=>Object.assign({deg:ch.deg|0,acc:ch.acc|0,q:COLORS[ch.q]?ch.q:'maj',sec:ch.sec||null,color:ch.color,bq:COLORS[ch.bq]?ch.bq:undefined,beats:Math.max(1,Math.min(4,ch.beats|0||4)),alt:ch.alt|0,lv:!!ch.lv},typeof ch.part==='string'?{part:ch.part.slice(0,40)}:{},/^[CAGED]$/.test(ch.box||'')?{box:ch.box}:{}))};
   state.alt={};state.focus={t:'p',i:0};state.view='prog';
   setStatus(`Loaded “${p.name||'Untitled progression'}”`);render();
 }
@@ -2155,6 +2159,7 @@ function act(d,b){
   else if(d.sboxreset){const sg=curSong();if(sg){delete state.sbox[sg.id];save();render();}}
   else if(d.groove){const sg=curSong();if(sg){state.band.groove[sg.id]=d.groove;save();document.querySelectorAll('#grooves button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.groove===d.groove));}}
   else if(d.mute){state.band.mute[d.mute]=!state.band.mute[d.mute];document.querySelectorAll(`[data-mute="${d.mute}"]`).forEach(x=>x.setAttribute('aria-pressed',!state.band.mute[d.mute]));BAND.applyMix();if(d.mute==='lead'&&state.view==='prog')render();else save();}
+  else if(d.pbox){const [i,id]=d.pbox.split(':');const ch=state.prog.chords[+i];if(!ch)return;if(id===C_.cur.id)delete ch.box;else ch.box=id;ch.alt=0;ch.lv=false;delete state.alt['p'+i];state.focus={t:'p',i:+i};render();const k=model.prog[+i];if(k&&k.v&&!follow.on)strum(k.v.fr);}
   else if(d.pgroove){state.prog.groove=d.pgroove;render();}
   else if(d.psec!==undefined){const a=state.prog.chords,ch=a[+d.psec];if(!ch)return;if(isPart(ch))delete ch.part;else{if(+d.psec>0&&!isPart(a[0]))a[0].part=nextPartName();ch.part=nextPartName();}render();}
   else if(d.unpart!==undefined){if(d.unpart==='next')delete state.prog.nextPart;else{const ch=state.prog.chords[+d.unpart];if(ch)delete ch.part;}render();}
