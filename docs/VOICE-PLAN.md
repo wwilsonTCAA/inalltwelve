@@ -1,0 +1,142 @@
+# Voice control: plan
+
+Status: plan only, nothing built yet. Written Dec 18, 2026. Roadmap item 10 in `docs/SETUP.md`.
+
+## Goal
+
+Voice becomes a main way to drive the app. A player with a guitar in their hands says what they want ("show me a B flat nine chord", "load up Autumn Leaves with the chart", "slower", "next voicing") and the app does it, without scrolling, tapping or clicking. Touch stays for anyone who prefers it, but every screen is designed so that the common actions can be spoken.
+
+## Principles
+
+1. **One command list for taps and voice.** Every action in the app (pick a chord, change key, switch neck view, start the band) becomes a named command with typed arguments, run through one dispatcher. Buttons call it, the voice layer calls it, and later lessons and an instructor's "open this for the student" links call it. Voice never reaches into the page by itself, so anything voice can do, a tap can do, and new features get voice for free once they are commands.
+2. **Fast path first, smart path second.** Most commands are short and predictable ("B flat nine", "key of G", "targets view"). A small grammar on the device handles those instantly, for free, offline. Only what the grammar can't read goes to Claude on our server.
+3. **Always show what was heard and what happened.** A short caption ("Heard: B flat nine. Showing B♭9") appears on every command, with an Undo. A wrong guess costs one word ("undo", "no, B flat minor nine").
+4. **Hands stay on the guitar.** Listening must start without touching the screen: a Bluetooth foot pedal, a wake phrase, or a keyboard key, not only a mic button.
+5. **Text, not audio, leaves the device** wherever we can manage it (see Privacy).
+
+## Starter command list
+
+Mapped to what the fretboard map (`chord-map/app.html`) does today. Examples are what a user might say; the grammar accepts the usual variations ("B flat", "B♭", "bee flat"; "nine", "9", "dominant nine").
+
+### Chords
+
+| Say | Does | Today's feature |
+| --- | --- | --- |
+| "Show me a B flat nine" / "B flat nine" | Shows B♭9 on the neck and in the chord card | Any chord picker (root, quality, color) |
+| "B flat minor seven flat five" / "half diminished on B" | Picks the chord, including every quality in `COLORS` | Same |
+| "Make it a thirteen" / "add the nine" | Changes the color of the current chord | Color select |
+| "Next voicing" / "previous voicing" / "voicing three" | Steps through the chord's grips | Voicing arrows |
+| "Show the A shape" / "E shape" | Focuses one of the five chord shapes | Chord shape picker |
+| "Play it" / "strum it" | Plays the chord | Play button and strum sound |
+| "What's in that chord?" / "spell it" | Reads out and highlights the tones (R, 3, ♭7, 9) | Tone labels |
+
+### Keys and scales
+
+| Say | Does | Today's feature |
+| --- | --- | --- |
+| "Key of E flat" / "E flat major" / "C minor" / "A blues" | Sets key and scale | Key and Scale selects |
+| "Up a half step" / "down a whole step" / "transpose to G" | Moves the key | Key select |
+| "Triads" / "sevenths" / "jazz color" | Sets the chord tier | Tier buttons |
+| "Show the two chord" / "the five" / "flat seven" | Picks a chord by numeral in the current key | Key chords and borrowed chords tabs |
+
+### Neck and view
+
+| Say | Does | Today's feature |
+| --- | --- | --- |
+| "Whole neck" / "box view" / "targets" / "side by side" | Switches the neck view | Neck view (whole, box, targets, multi) |
+| "Show target notes" / "show color notes" | Targets view with the current chord | Targets view |
+| "Bigger" / "smaller" / "fit the screen" | Resizes the fretboard | Fretboard size and Fit |
+| "Settings" / "help" / "close" | Opens and closes panels | Settings, Help |
+| "Dark mode" / "light mode" / "nylon guitar" / "jazz guitar" | Display and sound settings | Settings panel |
+
+### Progressions
+
+| Say | Does | Today's feature |
+| --- | --- | --- |
+| "Two five one in B flat" / "load a jazz blues" / "twelve bar blues in A" | Loads a preset progression in a key | Progression presets |
+| "Add a D minor seven" / "add the four chord" | Appends a chord to the progression | Next-chord slot |
+| "Remove that" / "move it earlier" / "make it two beats" | Edits the selected chord | Edit selected chord |
+| "Save it as Tuesday practice" | Saves the progression | Save, Save as new |
+
+### Songs and playback
+
+| Say | Does | Today's feature |
+| --- | --- | --- |
+| "Load up Reunion Blues with the chart" | Opens the song in the Songs view with the bar chart | Songs view, Search songs |
+| "Play" / "start" / "stop" / "pause" | Starts and stops follow-along | Follow along Start/Stop |
+| "Slower" / "faster" / "tempo one twenty" | Changes the tempo | Tempo, Slower, Faster |
+| "Loop the blues" / "full chart" | Chooses the song's form | Song forms |
+| "Go to bar seventeen" / "back to the top" / "take it from the bridge" | Jumps in the chart | Bar chart (new: needs a "go to bar" command) |
+| "Back to B flat blues" | Returns to the song's own key | "Back to key" button |
+
+### Coming with the other plans
+
+- **iReal band** (`docs/IREAL-PLAN.md`): "play it as a bossa", "drums only", "mute the piano", "count me in", "four times through", "import my iReal playlist" (import still needs a tap, since it opens a file or link).
+- **Lesson book** (`docs/INSTRUCTOR-PLAN.md`): "open my lesson book", "open this week's lesson", "next page", "play the tune my teacher assigned". For instructors: "open Sam's book", "add a note: work on the A shape in G", "assign Blue Bossa in C at ninety", with the lesson editor still showing the result before Save.
+- **Questions** (Claude path only): "what scale goes over a B flat nine?", "why does the four chord sound bluesy here?". Answers are short, shown on screen, and can light up the neck.
+
+## How it works
+
+```
+ mic ─► speech to text ─► text ─► 1. local grammar ── match ──► command ─► dispatcher ─► screen + caption
+                                      │ no match                     ▲
+                                      ▼                              │
+                               2. /api/voice.php ─► Claude ─► command JSON (validated)
+```
+
+1. **Listening.** Push to talk by default (mic button, space bar, or a Bluetooth page-turner foot pedal, which sends a key press). A wake phrase comes later (see Phases).
+2. **Speech to text.** See the options below. The result is plain text plus a few alternatives.
+3. **Local grammar.** A small parser in JavaScript that knows note names (including how speech engines spell them: "be flat", "B-flat", "b♭"), chord qualities, numbers, key and view words and the command verbs. It returns a command such as `{cmd:"showChord", root:"Bb", quality:"dom", color:"9"}`. It also matches song titles against the library with fuzzy search. This handles most commands in well under 50 ms.
+4. **Claude fallback.** If the grammar finds nothing, or the user asks a question, the text (never audio) goes to a new PHP endpoint, `api/voice.php`, which calls the Claude API with curl, the same way `app/bootstrap.php` calls Stripe. The request holds the command list as tools with strict schemas, the current state (key, chord, view, song) and the candidate song titles. Claude returns one or more commands, or a short answer. The server checks the result against the schema before the app runs it. The API key lives only in `app/config.local.php`.
+5. **Dispatcher.** Runs the command, updates the screen, shows the caption, and keeps an undo stack.
+6. **Talking back (optional).** The browser's built-in speech output (`speechSynthesis`) can read short answers, off by default and never over the band.
+
+## Speech to text options
+
+| Option | Where it runs | Cost | Privacy | Speed | Notes |
+| --- | --- | --- | --- | --- | --- |
+| **Browser Web Speech API** (`SpeechRecognition`) | Chrome sends audio to Google; Safari (Mac, iPhone, iPad) uses Apple's recognizer, on the device where it can; newer desktop Chrome can run it on the device (on-device mode, a one-time language download) | Free | Audio goes to Google or Apple unless on-device | Live partial results, about 0.3 to 1 s | Not in Firefox, and not dependable in Edge or some Android browsers ([support table](https://caniuse.com/web-speech)). We can't reliably teach it our vocabulary, so the grammar must cope with its spellings. Fine for a first version. |
+| **Native speech in the app** (iOS `SpeechAnalyzer` / `SFSpeechRecognizer`, Android `SpeechRecognizer`) through a Capacitor plugin | On the phone, on-device on recent phones | Free | Stays on the device | Fast | The best path once the app is wrapped. Same grammar and Claude fallback behind it. |
+| **Cloud speech service** (Deepgram, OpenAI transcribe, AssemblyAI, Google) | Their servers, through our PHP endpoint or a short-lived token | About $0.003 to $0.007 per minute of listening ([2026 price survey](https://awesomeagents.ai/pricing/transcription-api-pricing/)); push to talk keeps it to seconds per command | Audio leaves the device to a third party | Streaming, about 0.3 to 0.5 s | Works in every browser, and these services take custom vocabulary ("B flat nine", "Mixolydian", song titles). A fallback for Firefox or if browser accuracy disappoints. |
+| **Whisper in the browser** (WebGPU) | On the device | Free | Stays on the device | 1 to 3 s per phrase on good hardware, slow on older phones | A large download (tens to hundreds of MB). Worth testing later for a private, offline mode. |
+
+**Recommendation:** start with the browser's Web Speech API plus our grammar, move to native on-device speech when the app is wrapped, and keep a cloud service in reserve for browsers without speech or if music words come out badly.
+
+### The Claude part
+
+- **Model:** Claude Haiku 5.5 for turning a sentence into commands (fast and cheap: $0.10 per million input tokens and $0.50 per million output). A command request is about 2,000 input tokens (command list, mostly cached) and 50 output tokens, so roughly **$0.0002 per command**, about 20 cents per thousand. Questions about theory could go to a larger model if Haiku's answers fall short; even Claude Opus 5.5 is about a cent per answer.
+- **Latency:** about half a second to a second on top of speech, which is why the local grammar handles the everyday commands.
+- **Limits:** members only, with a per-member daily cap and logging of the text and chosen command (no audio) so we can grow the grammar from real phrases.
+- **Privacy:** only the transcribed sentence and the app state go to Anthropic. The privacy page says so.
+
+## Hard parts
+
+- **The guitar and the band are loud.** The mic hears the strings and, once the band exists, the backing track. Push to talk avoids most of it. With the band playing, we turn on the browser's echo cancellation, dip the band while listening, and prefer headphones.
+- **Music words.** Speech engines write "B flat nine" as "B flat 9", "be flat nine", "B9 flat" or "Bb9", and "A minor" as "a minor". The grammar normalizes all of these, and the caption shows what was understood so mistakes are obvious. Words like "sharp", "flat", "nine", "dim", "half diminished", "sus", "add" and roman numerals get test cases.
+- **Song titles.** "Load up X" only works if X is in the library: built-in songs today, imported iReal songs and the `songs` table later (iReal plan phase 4). Fuzzy matching handles near misses, and the app asks "Did you mean Blue Bossa or Blue Monk?" when two fit.
+- **Hands-free listening.** Always-on listening drains battery and raises privacy questions. A wake phrase needs a wake-word engine (open-source ones such as openWakeWord, or a paid one such as Picovoice). That waits until push to talk is proven.
+- **Discoverability.** A "What can I say?" sheet, listing commands for the current screen, opens from the mic button and by saying "what can I say".
+
+## Fit with the app and other plans
+
+- **App:** the same web code runs in the Capacitor wrap; only the speech to text step changes to native. The mic button sits in the app bar per `docs/STYLE-GUIDE.md` (app-first screens), and the caption appears as a short toast at the bottom of the stage, not a floating window.
+- **iReal band:** voice controls transport and band ("play", "slower", "drums only"). The band engine's audio clock means a spoken "stop" lands on the beat.
+- **Instructor module:** students open lessons by voice; teachers can dictate notes into a lesson. Assignments still need Save so a misheard word is never published.
+- **Piano and bass:** the commands name chords and keys, not strings, so the same commands work for the piano and bass modules with their own view words.
+
+## Build phases
+
+1. **Command dispatcher and a typed command box.** Turn the fretboard map's actions into named commands, and add a search-style box ("type a command") that uses the grammar. No mic yet, but this is most of the work, and it gives keyboard users a fast way around the app too.
+2. **Push to talk in the browser.** Mic button, space bar and foot pedal; Web Speech API; captions and undo; "What can I say?" sheet. Chords, keys, views, progressions and playback from the starter list.
+3. **Claude fallback.** `api/voice.php`, the command tools, caps and logging. Free phrasing, song search by voice, and short theory answers.
+4. **Hands-free while playing.** Echo cancellation and band dip, wake phrase trial, talking back.
+5. **App.** Native on-device speech in the Capacitor wrap; voice in the lesson book and band.
+
+## Open questions for Will
+
+1. **Your DAW voice commands.** How did you build them: which speech engine, push to talk or always listening, a fixed command list or free phrasing? Should we reuse that approach (or its command list format) here? Notes as a `.md` file in `docs/` would help, like the audio engine notes.
+2. **How should listening start by default:** mic button and foot pedal (recommended first), or a wake phrase such as "Hey Twelve"?
+3. **Is it OK to send the transcribed sentence (not audio) to Claude** for commands the app doesn't recognize, for members only?
+4. **Should the app talk back** with a voice, or only show captions?
+5. **English only at first?**
+6. **Is phase 1 (the command box) worth building now**, since it sets up voice and every later feature?
