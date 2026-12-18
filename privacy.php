@@ -2,7 +2,7 @@
 /* Privacy page. Keep it in step with what the site really does: docs/ANALYTICS.md (analytics), api/voice-miss.php
    (missed commands), api/chart-photo.php (chart photos), app/bootstrap.php (accounts, cookies). */
 require __DIR__ . '/app/bootstrap.php';
-$contact = '';   // the address people write to about their data; shown below when set
+$contact = 'support@inalltwelve.com';   // the address people write to about their data; shown below when set
 page_top('Privacy'); ?>
 <h1>Privacy</h1>
 <p class="muted">Last updated December 18, 2026</p>

@@ -78,6 +78,7 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 
 ### Will's to-do
 
+- **Create the support@inalltwelve.com mailbox** (or a forwarder) in cPanel > Email Accounts / Forwarders. The privacy page lists it as the contact for data requests.
 - **Finish Google Analytics setup**: custom dimensions, 14-month retention, user-provided data collection off. Steps: `docs/ANALYTICS.md`. Opening any `/admin/` page keeps that browser out of the numbers.
 - **Check the first 50 songbook tunes.** They're live in the Songs tab as drafts (Dec 18). Play each one through and tell Claude what to fix; checked tunes get `checked` set in `chord-map/songbook.js`.
 
