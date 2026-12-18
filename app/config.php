@@ -14,6 +14,8 @@ define('STRIPE_SECRET_KEY', $C['stripe_secret_key']);
 define('STRIPE_WEBHOOK_SECRET', $C['stripe_webhook_secret']);
 define('STRIPE_PRICE_ID', $C['stripe_price_id']);
 define('MAIL_FROM', $C['mail_from'] ?? 'no-reply@inalltwelve.com');
+// where the contact form and the privacy page send people (a cPanel forwarder to Will's inbox)
+define('SUPPORT_EMAIL', $C['support_email'] ?? 'support@inalltwelve.com');
 // accounts that can open the admin pages (e.g. /admin/voice.php)
 // photo-of-a-chart import (api/chart-photo.php): off until an Anthropic API key is set
 // a key written in brackets ['sk-ant-…'] still works: take the first piece of text

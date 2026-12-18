@@ -20,6 +20,9 @@ h1{font:700 clamp(30px,5vw,42px)/1.1 var(--f-display);letter-spacing:-.025em;mar
 h2{font:700 24px var(--f-display);letter-spacing:-.015em;margin:0 0 6px}
 .form{display:flex;flex-direction:column;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:24px}
 .form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.form textarea{font:400 16px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:160px;resize:vertical}
+.form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form select{font:400 16px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
 .form input{font:400 16px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
 .form .btn{align-self:flex-start}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}

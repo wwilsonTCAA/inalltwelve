@@ -2,7 +2,7 @@
 /* Privacy page. Keep it in step with what the site really does: docs/ANALYTICS.md (analytics), api/voice-miss.php
    (missed commands), api/chart-photo.php (chart photos), app/bootstrap.php (accounts, cookies). */
 require __DIR__ . '/app/bootstrap.php';
-$contact = 'support@inalltwelve.com';   // the address people write to about their data; shown below when set
+$contact = SUPPORT_EMAIL;   // the address people write to about their data
 page_top('Privacy'); ?>
 <h1>Privacy</h1>
 <p class="muted">Last updated December 18, 2026</p>
@@ -44,11 +44,14 @@ page_top('Privacy'); ?>
   <li><b>Google Analytics cookies</b> (<b>_ga</b> and <b>_ga_…</b>): tell repeat visits apart, unless you’ve turned statistics off.</li>
 </ul>
 
+<h2>Messages you send us</h2>
+<p>When you use the <a href="/contact.php">contact form</a>, your name, email and message come to us by email so we can reply. We keep the internet address of each message for a day, to stop spam.</p>
+
 <h2>Who runs the site for us</h2>
 <p>Bluehost hosts the site and its database in the United States. Cloudflare sits in front of it to keep it fast and block attacks. Google Analytics, Anthropic (chart photos) and, later, Stripe (payments) are used only as described above.</p>
 
 <h2>Your choices</h2>
-<p>You can ask us to show you, correct or delete what we keep about you, including your account.<?php if ($contact): ?> Write to <a href="mailto:<?= h($contact) ?>"><?= h($contact) ?></a>.<?php else: ?> Write to us from the email on your account.<?php endif; ?> The site is not meant for children under 13, and we don’t knowingly keep their details.</p>
+<p>You can ask us to show you, correct or delete what we keep about you, including your account.<?php if ($contact): ?> Write to <a href="mailto:<?= h($contact) ?>"><?= h($contact) ?></a> or use the <a href="/contact.php">contact form</a>.<?php else: ?> Write to us from the email on your account.<?php endif; ?> The site is not meant for children under 13, and we don’t knowingly keep their details.</p>
 
 <script>
 (function(){
