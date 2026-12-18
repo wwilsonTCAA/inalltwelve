@@ -34,8 +34,9 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-h
 .navlinks .btn{color:var(--on-accent)}
 .btn:hover{opacity:.88}
 .hero{padding:36px 0 8px;display:grid;gap:28px}
-/* headline on the left, intro and buttons on the right, centered on each other so the two columns balance */
-.herotext{display:grid;gap:16px 56px;align-items:center}
+/* headline on the left, intro and buttons on the right, both starting at the same top line */
+.herotext{display:grid;gap:16px 56px;align-items:start}
+.herotext h1{margin-top:-.12em}
 @media (min-width:960px){.herotext{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .eyebrow{font:700 14px var(--f-body);letter-spacing:.02em;color:var(--accent)}
 h1{font:800 clamp(36px,5.2vw,72px)/1.02 var(--f-display);margin:0;letter-spacing:-.035em;max-width:14ch;text-wrap:balance}
