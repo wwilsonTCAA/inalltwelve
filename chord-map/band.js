@@ -1,6 +1,8 @@
 /* In All Twelve: backing band.
    Drums, walking bass and piano comping, generated live from the song's chords and scheduled on the
    Web Audio clock a little ahead of time, so the sound and the neck stay together.
+   Guitar comping and the topline (the melody a member writes on the Progression chart) play through the same
+   bus; the main script supplies the guitar strum and the topline's notes.
    Sounds: drums from Big Rusty Drums by Karoryfer Samples (CC0); upright bass and piano from the
    FluidR3 GM SoundFont by Frank Wen (CC BY 3.0), as rendered by Benjamin Gleitzman's midi-js-soundfonts.
    The main script builds it with makeBand({...}), passing the audio context, state and helpers it needs. */
@@ -34,11 +36,12 @@ function ensureBus(){
   // a gentle limiter so a loud bar never clips
   try{const lim=E.AC().createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=0.003;lim.release.value=0.15;bus.connect(lim).connect(E.AC().destination);}catch(e){bus.connect(E.AC().destination);}
   let rev=null;try{rev=E.AC().createConvolver();rev.buffer=makeIR(1.6);const wet=E.AC().createGain();wet.gain.value=0.22;rev.connect(wet).connect(bus);}catch(e){rev=null;}
-  for(const k of ['drums','bass','piano']){const g=E.AC().createGain();g.connect(bus);inst[k]={g};
-    if(rev&&k!=='bass'){const s=E.AC().createGain();s.gain.value=k==='piano'?0.5:0.25;g.connect(s).connect(rev);}}
+  for(const k of CHANNELS){const g=E.AC().createGain();g.connect(bus);inst[k]={g};
+    if(rev&&k!=='bass'){const s=E.AC().createGain();s.gain.value=k==='drums'?0.25:k==='guitar'?0.35:0.5;g.connect(s).connect(rev);}}
   applyMix();
 }
-function mixState(){const b=E.state().band||(E.state().band={});b.mix=Object.assign({drums:0.8,bass:1,piano:0.8},b.mix||{});b.mute=b.mute||{};return b;}
+const CHANNELS=['drums','bass','piano','guitar','lead'];
+function mixState(){const b=E.state().band||(E.state().band={});b.mix=Object.assign({drums:0.8,bass:1,piano:0.8,guitar:0.8,lead:1},b.mix||{});b.mute=b.mute||{};return b;}
 function applyMix(){if(!bus)return;const b=mixState();for(const k in inst)inst[k].g.gain.setTargetAtTime(b.mute[k]?0:b.mix[k],E.AC().currentTime,0.03);}
 
 /* ---------- voices ---------- */
@@ -61,10 +64,10 @@ function drum(p,t,vel){
   const kit=(E.state().band&&E.state().band.kit)||{};const grp=KIT_GROUP[p]||p;
   play(layer[rr[k]],inst.drums.g,t,(0.25+0.75*vel)*(kit[grp]!=null?kit[grp]:1),0);
 }
-function pitched(k,midi,t,vel,dur){
+function pitched(k,midi,t,vel,dur,ch){
   const m=bank[k];if(!m)return;let n=midi,rate=1;
   if(!m.has(n)){const keys=[...m.keys()];const near=keys.reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a);rate=Math.pow(2,(n-near)/12);n=near;}
-  play(m.get(n),inst[k].g,t,(k==='piano'?0.6:1.1)*(0.35+0.65*vel),dur,rate);
+  play(m.get(n),inst[ch||k].g,t,(k==='piano'?0.6:1.1)*(0.35+0.65*vel),dur,rate);
 }
 
 /* ---------- harmony helpers ---------- */
@@ -219,6 +222,22 @@ const G={
   }
 };
 
+/* guitar comping: [beat, length, up-strum?] per groove; the grip is the one picked for the chord on the chart */
+const GTR={
+  swing:c=>[...Array(c.beats).keys()].map(i=>[i,0.3]),
+  swing2:c=>[...Array(c.beats).keys()].map(i=>[i,0.3]),
+  waltz:c=>[...Array(c.beats).keys()].map(i=>[i,i?0.25:0.5]),
+  ballad:c=>{const ch=chordChanges(c);return [[0,(ch[0]||c.beats)-0.1,0,1],...ch.map((i,j)=>[i,(ch[j+1]||c.beats)-i-0.1,0,1])];},
+  bossa:c=>c.n%2===0?[[0,0.4],[1,0.4],[1.5,0.4,1],[2.5,0.4,1],[3,0.4]]:[[0.5,0.4,1],[1.5,0.4,1],[2,0.4],[3,0.4],[3.5,0.4,1]],
+  even8:()=>[[0,0.9],[1,0.45],[1.5,0.45,1],[2.5,0.45,1],[3,0.45],[3.5,0.4,1]],
+  funk:()=>[[0,0.12],[1,0.12],[1.75,0.1,1],[2.5,0.1,1],[3,0.12],[3.75,0.1,1]]
+};
+function gtr(c,ev,groove){
+  (GTR[groove]||GTR.swing)(c).forEach(([t,d,up,slow])=>{
+    if(t>=c.beats)return;const i=Math.floor(t);if(c.rest[i])return;
+    ev.push({t,k:'g',ci:c.at[i],v:(t%1?0.5:t%2?0.62:0.7),d,up:!!up,slow:!!slow});});
+}
+
 /* ---------- scheduler ---------- */
 const B={on:false,queue:[],nextN:0,ready:false};
 function swingT(t,groove){if(!SWUNG[groove])return t;const f=t%1;if(Math.abs(f-0.5)<1e-6){const r=E.state().bpm>220?0.58:E.state().bpm>170?0.62:0.66;return Math.floor(t)+r;}return t;}
@@ -231,11 +250,14 @@ function barStartBeat(n){
 }
 function genBar(n){
   const song=curSong();if(!song)return;const groove=grooveOf(song);
-  const L=follow.seq.length;const start=barStartBeat(n);
+  const L=follow.seq.length;if(follow.noLoop&&n>=L)return;const start=barStartBeat(n);
   if(n<0){const b0=follow.seq[0].beats;for(let i=0;i<b0;i++)B.queue.push({at:start+i,k:'d',p:'side',v:i===0?0.75:0.55});return;}
   const e=follow.seq[n%L],nx=follow.seq[(n+1)%L];
   const c=barCtx(e,nx,song,n);
   const ev=[];(G[groove]||G.swing)(c,ev);
+  if(E.strum)gtr(c,ev,groove);
+  // the topline: notes that start inside this bar, in beats from the top of the chart
+  if(song.melody)song.melody.forEach(x=>{if(x.b>=e.start-1e-6&&x.b<e.start+e.beats-1e-6)ev.push({t:x.b-e.start,k:'l',m:x.m,v:0.8,d:x.l});});
   ev.forEach(x=>{if(x.t>=c.beats)return;x.at=start+swingT(x.t,groove);B.queue.push(x);});
 }
 function pump(){
@@ -252,9 +274,13 @@ function pump(){
     if(x.k==='d')drum(x.p,t,x.v);
     else if(x.k==='b')pitched('bass',x.m,t,x.v,x.d*spb);
     else if(x.k==='p')x.ns.forEach((m,i)=>pitched('piano',m,t+i*0.004,x.v,x.d*spb));
+    else if(x.k==='g')E.strum(x.ci,t,x.v,x.d*spb,inst.guitar.g,x.up,x.slow);
+    else if(x.k==='l')lead(x.m,t,x.v,x.d*spb*0.95);
   }
   B.queue=keep;
 }
+/* the topline plays on the piano samples, or a plucked guitar note if they haven't loaded */
+function lead(m,t,v,dur){if(bank.piano)pitched('piano',m,t,v,dur,'lead');else if(E.note)E.note(m,t,v,dur,inst.lead.g);}
 function silence(){for(const s of live){try{s.stop();}catch(e){}}live.clear();}
 function reset(n){B.queue=[];silence();B.nextN=n;bassPrev=40;voicePrev=null;}
 /* follow mode calls these */
@@ -264,7 +290,7 @@ const api={
   enabled:()=>!!(E.state().band&&E.state().band.on!==false),
   async start(){
     B.on=true;B.ready=false;ensureAC();ensureBus();reset(-(E.state().countIn||0));
-    const ok=await load();if(!ok||!B.on){B.on=ok&&B.on;return ok;}
+    const ok=await load();if(!B.on)return ok;
     B.ready=true;
     // skip bars that went by while the sounds loaded
     const now=follow.clock();const beat=(now-follow.t0)/follow.beatMs;
@@ -275,7 +301,10 @@ const api={
   jump(n){reset(n);pump();},
   retempo(){/* queued notes keep their beat positions; the new tempo applies as they are scheduled */},
   pump,
-  ready:()=>B.ready
+  ready:()=>B.ready,
+  loaded:()=>!!(bank.drums&&bank.bass&&bank.piano),
+  // one topline note now, for the grid editor
+  preview(m){if(!ensureAC())return;ensureBus();const t=E.AC().currentTime+0.02;lead(m,t,0.75,0.5);if(!bank.piano)load();}
 };
 return api;
 };
