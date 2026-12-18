@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       . ($u ? 'Logged in as: ' . $u['email'] . ' (' . role_label($u) . ")\n" : "Not logged in\n")
       . 'Sent: ' . (new DateTime('now', new DateTimeZone('America/New_York')))->format('M j, Y g:i A T') . "\n\n" . $message . "\n\n-- \nSent from the contact form at " . SITE_URL . "/contact.php. Reply to answer them.\n";
     $replyTo = mb_encode_mimeheader($name, 'UTF-8') . ' <' . $email . '>';
-    if (send_mail(SUPPORT_EMAIL, "Contact: $topic from $name", $body, $replyTo)) {
+    if (send_mail(SUPPORT_EMAIL, "Contact: $topic from $name", $body, $replyTo, 'contact')) {
       contact_record_send();
       $sent = true;
     } else {

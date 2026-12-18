@@ -55,6 +55,7 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/admin/`: the admin hub linking every admin page (with counts of logins waiting and commands to check). Admins see an "Admin" link in the header of every page and in the fretboard map's app bar; the static homepage asks `/api/me.php` whether to show it.
 - `/admin/voice.php`: the missed commands, for admins listed in `admin_emails`
 - `/admin/chart-reads.php`: chart photos read this month, cost so far, and why any failed, for admins
+- `/admin/mail.php`: every email the site sends (contact form, new-login alerts, approvals) with whether the mail server took it, plus test buttons. Mail is sent with `-f` + `mail_from` as the envelope sender. Delivery itself shows in cPanel > Email > Track Delivery
 - `/admin/accounts.php`: approve or decline new logins and switch them between teacher and student, for admins; **View as** shows the site as that person sees it, read-only
 - `/admin/teachers.php`: link students to teachers. Teachers then see those students' practice on `/students.php`; students see their own on `/practice.php` (`docs/INSTRUCTOR-PLAN.md`, "Practice history")
 - **Work as** (admins only; `/view-as.php` with `as=teacher|student|me`): switch to the admin test teacher or test student and use the site as them, with saving. In the map's Settings, on `/admin/`, and in the green bar at the top while switched

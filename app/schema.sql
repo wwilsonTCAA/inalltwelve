@@ -113,3 +113,8 @@ CREATE TABLE IF NOT EXISTS lesson_checks (
   PRIMARY KEY (lesson_id, module_id),
   INDEX (student_id, done_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- every email the site hands to the mail server (admin/mail.php); also created on first use by mail_log_table()
+CREATE TABLE IF NOT EXISTS mail_log (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  kind VARCHAR(30) NOT NULL DEFAULT '', to_addr VARCHAR(255) NOT NULL, subject VARCHAR(255) NOT NULL, ok TINYINT(1) NOT NULL, why VARCHAR(500) NOT NULL DEFAULT '')
+  ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

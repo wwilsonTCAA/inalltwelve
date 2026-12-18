@@ -166,10 +166,31 @@ function can_use_tools(?array $u): bool {
   if (!STRIPE_READY || is_admin($u) || ($u['role'] ?? '') === 'teacher') return true;
   return is_member($u);
 }
-function send_mail(string $to, string $subject, string $body, string $reply_to = ''): bool {
+function send_mail(string $to, string $subject, string $body, string $reply_to = '', string $kind = ''): bool {
   $headers = 'From: ' . SITE_NAME . ' <' . MAIL_FROM . '>' . ($reply_to ? "\r\nReply-To: " . $reply_to : '')
     . "\r\nContent-Type: text/plain; charset=UTF-8";
-  return @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $body, $headers);
+  $subj = mb_encode_mimeheader($subject, 'UTF-8');
+  // -f sets the envelope sender to our own address, so receiving servers (and the support@ forwarder) see mail from
+  // inalltwelve.com rather than the hosting account's internal name; without it Gmail can quietly drop the message
+  $ok = @mail($to, $subj, $body, $headers, '-f' . MAIL_FROM);
+  $why = $ok ? '' : (string)(error_get_last()['message'] ?? 'mail() returned false');
+  try { mail_log($to, $subject, $ok, $why, $kind); } catch (Throwable $e) {}
+  return $ok;
+}
+/* every email the site hands to the mail server, so admins can see what went out (admin/mail.php); kept 90 days */
+function mail_log_table(): void {
+  static $done = false;
+  if ($done) return;
+  db()->exec("CREATE TABLE IF NOT EXISTS mail_log (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    kind VARCHAR(30) NOT NULL DEFAULT '', to_addr VARCHAR(255) NOT NULL, subject VARCHAR(255) NOT NULL, ok TINYINT(1) NOT NULL, why VARCHAR(500) NOT NULL DEFAULT '')
+    ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+  $done = true;
+}
+function mail_log(string $to, string $subject, bool $ok, string $why, string $kind): void {
+  mail_log_table();
+  db()->prepare('INSERT INTO mail_log (kind, to_addr, subject, ok, why) VALUES (?, ?, ?, ?, ?)')
+    ->execute([$kind, mb_substr($to, 0, 255), mb_substr($subject, 0, 255), $ok ? 1 : 0, mb_substr($why, 0, 500)]);
+  db()->exec('DELETE FROM mail_log WHERE created_at < NOW() - INTERVAL 90 DAY');
 }
 function log_in(int $uid): void { session_regenerate_id(true); $_SESSION['uid'] = $uid; }
 function require_login(): array {
