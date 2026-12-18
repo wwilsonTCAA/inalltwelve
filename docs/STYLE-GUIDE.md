@@ -17,7 +17,7 @@ Warm and inviting, easy on the eyes, and obvious what to do next.
 | Theme | When | Feel |
 |---|---|---|
 | **Lead sheet** (light) | Default in light mode | Maple paper and rosewood ink |
-| **Night session** (dark) | Follows the device's dark mode | Deep rosewood, maple-cream text, honey highlights. Easy on the eyes |
+| **Night session** (dark) | Follows the device's dark mode | Deep midnight blue, warm cream text, honey highlights, a rosewood fretboard. Easy on the eyes |
 
 `<html data-theme="light">` or `data-theme="dark"` forces a theme. A theme switch for members is still to build; it should save the choice and set that attribute.
 
@@ -25,12 +25,12 @@ Warm and inviting, easy on the eyes, and obvious what to do next.
 
 | Token | Role | Lead sheet | Night session |
 |---|---|---|---|
-| `--bg` | Page background | `#F7F1E7` Maple paper | `#17120F` Rosewood |
-| `--surface` | Cards, panels | `#FFFCF6` | `#221A15` Ebony |
-| `--ink` | Main text | `#2A1E17` Rosewood ink | `#F4EADC` Maple cream |
-| `--ink-soft` | Body copy, secondary text | `#66564A` | `#C2B4A4` |
-| `--muted` | Captions, labels | `#6F5F52` | `#A89A8B` |
-| `--line` | Borders, dividers | `#E2D5C2` | `#3D3129` |
+| `--bg` | Page background | `#F7F1E7` Maple paper | `#11161E` Midnight |
+| `--surface` | Cards, panels | `#FFFCF6` | `#19202A` Night |
+| `--ink` | Main text | `#2A1E17` Rosewood ink | `#F1EADF` Maple cream |
+| `--ink-soft` | Body copy, secondary text | `#66564A` | `#B9BEC6` |
+| `--muted` | Captions, labels | `#6F5F52` | `#9AA1AB` |
+| `--line` | Borders, dividers | `#E2D5C2` | `#2E3744` |
 | `--accent` | Main button, root notes, links that matter | `#A9501F` Tobacco | `#E8A94A` Honey |
 | `--on-accent` | Text on the accent | `#FFFFFF` | `#1E1408` |
 | `--second` | Chord tones, success | `#2E6B5A` Deep seafoam | `#8DCBB0` Seafoam |
@@ -105,3 +105,7 @@ The app uses these same tokens, fonts and diagram rules. On the phone:
 - Retuning the five CAGED shape colors to the warm palette.
 - A logo. The "12" tile is a placeholder.
 - Real lifestyle photos.
+
+## Changes
+
+- Dec 18, 2026: Night session background changed from rosewood brown to midnight blue, because the brown didn't read well on the chord map (Will). The fretboard stays rosewood.
