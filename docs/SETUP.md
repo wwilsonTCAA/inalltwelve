@@ -40,6 +40,7 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 
 - `/`: homepage (`index.html`, static)
 - `/chord-map/`: the fretboard map (it was called the CAGED chord map; the address stays /chord-map/). `index.php` serves `app.html`; direct requests for `app.html` are blocked
+- `/chord-map/?i=bass` and `/chord-map/?i=piano`: the bass and piano versions of the same app (`docs/BASS-PIANO-PLAN.md`). The homepage is where you pick the instrument; the last one used is remembered
 - `/signup.php`, `/login.php`, `/logout.php`, `/forgot.php`, `/reset.php`, `/account.php`: accounts
 - `/subscribe.php`, `/billing.php`, `/stripe-webhook.php`: Stripe, inactive until it's configured
 - `/app/`: shared PHP, config, and schema; blocked from the web

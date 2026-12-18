@@ -6,7 +6,7 @@
 <title>In All Twelve · See every chord on the neck, in every key</title>
 <meta name="description" content="In All Twelve is an interactive music theory site for guitar. See every chord inside each of the five chord shapes, build progressions, and practice them in all twelve keys. Bass guitar coming soon.">
 <meta property="og:title" content="In All Twelve">
-<meta property="og:description" content="See every chord on the neck, in every key. Interactive music theory for guitar, with bass and piano coming soon.">
+<meta property="og:description" content="See every chord on the neck, in every key. Interactive music theory for guitar, with bass and piano too.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23A9501F'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-weight='800' font-size='15' text-anchor='middle' fill='%23FFFFFF'%3E12%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,10 +44,16 @@ h1{font:800 clamp(36px,5.2vw,72px)/1.02 var(--f-display);margin:0;letter-spacing
 /* the same chord on guitar, bass and piano */
 .insts{display:grid;gap:14px}
 @media (min-width:900px){.insts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.insts .guitar{grid-column:span 2}}
-.neckcard{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px 14px 10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.neckcard{position:relative;transition:border-color .15s,box-shadow .15s;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px 14px 10px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .insthead{display:flex;align-items:center;justify-content:space-between;gap:12px;font:800 16px var(--f-display);letter-spacing:-.01em}
 .insthead .pill{font:700 12px var(--f-body);border-radius:999px;padding:3px 10px;background:var(--accent);color:var(--on-accent);letter-spacing:0}
 .insthead .pill.soon{background:none;color:var(--muted);border:1px solid var(--line)}
+/* each instrument card opens that instrument's map; the link covers the whole card */
+.neckcard .go{text-decoration:none}
+.neckcard .go::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.neckcard:hover,.neckcard:focus-within{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.insthead .open{font:700 13px var(--f-body);color:var(--accent);letter-spacing:0;white-space:nowrap}
+.pickhint{margin:14px 0 0;font:600 14px var(--f-body);color:var(--ink-soft)}
 .vis{overflow-x:auto;flex:1;display:flex;align-items:center}
 .neck{display:block;width:100%;height:auto}
 .guitar .neck{min-width:640px}
@@ -102,25 +108,28 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 40px;colo
       <h1>See every chord in all 12 keys.</h1>
       <div><p class="lede">In All Twelve maps the harmony of any key onto the fretboard. Pick a key and one of the five chord shapes, and every chord in that key appears right where your hand already is. Build progressions, hear them, and move them anywhere on the neck.</p>
       <div class="ctas">
-        <a class="btn" href="/chord-map/?start">Try the fretboard map</a>
+        <a class="btn" href="/chord-map/?i=guitar&amp;start">Guitar</a>
+        <a class="btn" href="/chord-map/?i=bass&amp;start">Bass</a>
+        <a class="btn" href="/chord-map/?i=piano&amp;start">Piano</a>
         <a class="btn ghost" href="#pricing">See membership</a>
-      </div></div>
+      </div>
+      <p class="pickhint">Pick your instrument to open its map.</p></div>
     </div>
     <div class="insts">
       <figure class="neckcard guitar">
-        <div class="insthead">Guitar <span class="pill">Available now</span></div>
+        <div class="insthead"><a class="go" href="/chord-map/?i=guitar&amp;start">Guitar</a> <span class="open">Open the fretboard map →</span></div>
         <div class="vis"><svg class="neck" id="heroNeck" viewBox="0 0 900 190" role="img" aria-label="Guitar neck showing the C major chord in all five chord shapes"></svg></div>
         <figcaption class="neckcap">C major in the five chord shapes, named for the open chords they come from: C, A, G, E and D. Each one holds all seven chords of the key.</figcaption>
       </figure>
       <figure class="neckcard">
-        <div class="insthead">Bass guitar <span class="pill soon">Coming soon</span></div>
+        <div class="insthead"><span><a class="go" href="/chord-map/?i=bass&amp;start">Bass guitar</a> <span class="pill">New</span></span><span class="open">Open the bass map →</span></div>
         <div class="vis"><svg class="neck" id="bassNeck" viewBox="0 0 600 140" role="img" aria-label="Bass neck showing the notes of C major"></svg></div>
-        <figcaption class="neckcap">The same C chord's root, 3rd and 5th up a four-string neck.</figcaption>
+        <figcaption class="neckcap">Five one-finger-per-fret boxes, named by where the root sits (E2 is the root on the E string, 2nd finger), with every chord as an arpeggio you can walk.</figcaption>
       </figure>
       <figure class="neckcard">
-        <div class="insthead">Piano <span class="pill soon">Coming soon</span></div>
+        <div class="insthead"><span><a class="go" href="/chord-map/?i=piano&amp;start">Piano</a> <span class="pill">New</span></span><span class="open">Open the keyboard map →</span></div>
         <div class="vis"><svg class="neck" id="pianoKeys" viewBox="0 0 600 150" role="img" aria-label="Piano keyboard with C major played in two octaves"></svg></div>
-        <figcaption class="neckcap">The same C chord on the keys, in two octaves.</figcaption>
+        <figcaption class="neckcap">Every chord in the key as inversions that stay under one hand, in three zones around middle C.</figcaption>
       </figure>
     </div>
   </header>
@@ -149,13 +158,13 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 40px;colo
   <section>
     <div class="band">
       <div>
-        <h2>Guitar first. Bass and piano are next.</h2>
-        <p class="sub">The same map of every key, built for more instruments: root movement, arpeggios and walking lines on four-string bass, then chords, voicings and scales on the piano keyboard.</p>
+        <h2>Guitar, bass and piano.</h2>
+        <p class="sub">The same map of every key on each instrument: chord shapes on guitar, arpeggio boxes and target notes on four-string bass, and inversions that keep your hand in one place on the piano. Pick yours above.</p>
       </div>
       <div class="inst">
         <div>Guitar <span class="pill">Available now</span></div>
-        <div>Bass guitar <span class="pill soon">Coming soon</span></div>
-        <div>Piano <span class="pill soon">Coming soon</span></div>
+        <div>Bass guitar <span class="pill">Available now</span></div>
+        <div>Piano <span class="pill">Available now</span></div>
       </div>
     </div>
   </section>
@@ -170,7 +179,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 40px;colo
         <li>The full fretboard map in every key</li>
         <li>Saved progressions that follow you to every device</li>
         <li>Play-along song charts</li>
-        <li>Bass guitar and piano tools when they launch</li>
+        <li>Guitar, bass guitar and piano maps</li>
       </ul>
       <a class="btn" href="/signup.php">Create your account</a>
     </div>
