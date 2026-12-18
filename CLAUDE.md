@@ -8,4 +8,4 @@ Music theory site for guitar (bass later) at https://inalltwelve.com. Read `docs
 - The chord map is one large file, `chord-map/app.html` (originally a Claude artifact). Edit it surgically.
 - Lint PHP with `php -l` before pushing. A local test needs MariaDB and `php -S`; create `app/config.local.php` from the example for that and don't commit it.
 - Keep `docs/SETUP.md` up to date when hosting, domains or settings change.
-- Colors, fonts and the look of the site and app: `docs/STYLE-GUIDE.md`. Tokens live in `assets/tokens.css`, loaded by every page; change them there.
+- Colors, fonts and the look of the site and app: `docs/STYLE-GUIDE.md`. Tokens live in `assets/tokens.css`, loaded by every page; change them there. The site sits behind an edge cache, so when a stylesheet changes, bump the `?v=` on its links in `index.html`, `chord-map/app.html` and `app/bootstrap.php`.
