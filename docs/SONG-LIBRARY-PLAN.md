@@ -183,3 +183,7 @@ Will: songs shouldn't fall into whatever key the page is set to; the two should 
 - Tapping Major, Minor or Blues against the song's own mode is allowed for study, with a bold, underlined notice ("You're viewing it in C major. Back to C minor").
 - Leaving Songs for the Progression chart restores the progression's own key, as before.
 
+
+## Starred songs (Dec 18)
+
+Will asked for favorites. Each row in the Song library has a star; the "Starred" button filters to starred songs (with a count) and combines with the other filters. Stars are kept on the device with the per-song key and tempo (`iat-song-prefs-v1`), and Reset key and tempo keeps them. Voice: "star this song", "show my starred songs". Account sync later.
