@@ -49,7 +49,7 @@ page_top('Privacy'); ?>
 </ul>
 
 <h2>Messages you send us</h2>
-<p>When you use the <a href="/contact.php">contact form</a>, your name, email and message come to us by email so we can reply. We keep the internet address of each message for a day, to stop spam.</p>
+<p>When you use the <a href="/contact.php">contact form</a>, your name, email and message come to us by email so we can reply. The site also notes that an email was sent (to whom, the subject and when) for 90 days, so we can check it arrived. We keep the internet address of each message for a day, to stop spam.</p>
 
 <h2>Who runs the site for us</h2>
 <p>Bluehost hosts the site and its database in the United States. Cloudflare sits in front of it to keep it fast and block attacks. Google Analytics, Anthropic (chart photos) and, later, Stripe (payments) are used only as described above.</p>
