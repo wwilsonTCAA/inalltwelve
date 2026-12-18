@@ -371,7 +371,10 @@ body{min-height:100dvh}
 .zoomctl #zoomFit{font-size:13px}
 .multi{margin-top:2px}
 @media (max-width:1199px){.stagebar .neckview{margin-left:0}}
-@media (max-width:600px){.stagebar .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.stagebar .tab{flex:none}.neckview{margin-left:0;width:100%;justify-content:space-between}.seg.fns .fn-rn{font-size:19px}}
+@media (max-width:600px){.stagebar .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.stagebar .tab{flex:none}.neckview{margin-left:0;width:100%;justify-content:space-between}.seg.fns .fn-rn{font-size:19px}
+  /* phones: the chord-type and neck-view pickers fill the row, centered; zoom buttons go (the drag handle under the neck still resizes) */
+  .stagebar #presets,.stagebar #neckmode{display:flex;width:100%}.stagebar #presets button,.stagebar #neckmode button{flex:1 1 auto;text-align:center;padding-inline:6px}
+  .stagebar .zoomctl{display:none}}
 
 /* work area under the stage */
 /* Second card: the box's title, view switch and the chord cards (or progression / songs) under it, grouped like the stage */
