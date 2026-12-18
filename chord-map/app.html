@@ -1205,7 +1205,7 @@ function drawNeck(c,K,svgId,mini){
   g+=`<rect class="nk-hl" style="--k:var(--sh${cur.id})${TG?';opacity:.1':''}" x="${x0(cur.lo)}" y="${NT-14}" width="${x1(cur.hi)-x0(cur.lo)}" height="${neckH+28}" rx="6"/>`;
   if(!MINI)c.pos.forEach((p,i)=>{
     const sel=p.id===cur.id,y=(i%2)*LANE+2,x=x0(p.lo),w=x1(p.hi)-x,v0=Math.max(x,VX+34),v1=Math.min(x+w,VX+VW),vis=v1-v0,tx=Z?(v0+v1)/2:x+w/2,lab=!Z||vis>=190?`${p.label} shape · ${p.lo}–${p.hi}`:vis>=44?p.label:'';
-    g+=`<g class="band" data-pos="${p.id}" role="button" tabindex="0" aria-label="${p.label} shape, frets ${p.lo} to ${p.hi}" style="--k:var(--sh${p.id})"><rect x="${x+1}" y="${y}" width="${w-2}" height="${BH}" rx="${BH/2}" style="fill-opacity:${sel?1:TG?.1:.28}"/><text x="${tx}" y="${y+BH*0.69}" text-anchor="middle" style="fill:${sel?'var(--on-shape)':'var(--ink)'}${!sel&&TG?';opacity:.45':''}">${lab}</text></g>`;
+    g+=`<g class="band" data-pos="${p.id}" role="button" tabindex="0" aria-label="${p.label} shape, frets ${p.lo} to ${p.hi}" style="--k:var(--sh${p.id})"><rect x="${x+1}" y="${y}" width="${w-2}" height="${BH}" rx="${BH/2}" style="fill-opacity:${sel?1:.1}"/><text x="${tx}" y="${y+BH*0.69}" text-anchor="middle" style="fill:${sel?'var(--on-shape)':'var(--ink)'}${sel?'':';opacity:.45'}">${lab}</text></g>`;
   });
   g+=`<rect class="nk-board" x="${NX}" y="${NT-9}" width="${FN*FW}" height="${neckH+18}" rx="2"/>`;
   /* Targets view: the selected box gets a solid outline in its shape color over the board, so it reads across the whole neck */
