@@ -16,7 +16,7 @@ These apply to every feature below. They extend the "App-first screens" rules in
 4. **Drawers and sheets, not new pages.** A feature opens over the page (side panel on computers, bottom sheet on phones) and closes back to where you were, like the Song library and Your charts drawers.
 5. **Every feature has a voice command and a Help entry.** Voice phrases are listed per feature and get added to the command list in `docs/VOICE-PLAN.md` when built.
 6. **One mic at a time.** Listen mode, Sing it, the tuner and voice commands all use the microphone. Turning one on turns the others off, with a one-line caption saying so.
-7. **Free stays free.** Maps, tuner, metronome, a starter set of drills, and YouTube play-along (YouTube's terms forbid charging to watch embedded videos) stay open. Paid student features are marked "Members" below. The split follows the pricing proposal (students $5 a month or $40 a year, teachers free) and is not final until Will sets the price.
+7. **Free stays free.** Maps, tuner, metronome, a starter set of drills, and YouTube play-along (YouTube's terms forbid charging to watch embedded videos) stay open. Paid student features are marked "Members" below. The split follows the student price Will chose (Dec 18: $5 a month or $40 a year, teachers free). It's a beta price that may change, so no amounts are shown on the site.
 
 ## Where everything goes
 

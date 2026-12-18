@@ -279,6 +279,25 @@ function stripe_customer_for(array $u): string {
   db()->prepare('UPDATE users SET stripe_customer_id = ? WHERE id = ?')->execute([$c['id'], $u['id']]);
   return $c['id'];
 }
+// The Stripe price for a plan ('monthly' or 'yearly'); falls back to the other plan if one isn't set up.
+function stripe_price_for(string $plan): string {
+  $yearly = STRIPE_PRICE_YEARLY;
+  if (str_starts_with(STRIPE_PRICE_FOUNDING, 'price_') && FOUNDING_UNTIL !== '' && date('Y-m-d') <= FOUNDING_UNTIL) $yearly = STRIPE_PRICE_FOUNDING;
+  $want = $plan === 'monthly' ? STRIPE_PRICE_MONTHLY : $yearly;
+  $other = $plan === 'monthly' ? $yearly : STRIPE_PRICE_MONTHLY;
+  return str_starts_with($want, 'price_') ? $want : $other;
+}
+function has_both_plans(): bool {
+  return str_starts_with(STRIPE_PRICE_MONTHLY, 'price_') && str_starts_with(STRIPE_PRICE_YEARLY, 'price_');
+}
+// Students linked to a teacher get a free trial the first time they subscribe.
+function trial_days_for(array $u): int {
+  if (TRIAL_DAYS_WITH_TEACHER < 1 || !empty($u['sub_id'])) return 0;
+  teacher_students_table();
+  $st = db()->prepare('SELECT 1 FROM teacher_students WHERE student_id = ? LIMIT 1');
+  $st->execute([(int)$u['id']]);
+  return $st->fetchColumn() ? TRIAL_DAYS_WITH_TEACHER : 0;
+}
 function apply_subscription(array $sub): void {
   $end = $sub['current_period_end'] ?? ($sub['items']['data'][0]['current_period_end'] ?? null);
   db()->prepare('UPDATE users SET sub_id = ?, sub_status = ?, sub_period_end = ? WHERE stripe_customer_id = ?')
