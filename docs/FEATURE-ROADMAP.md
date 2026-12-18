@@ -68,11 +68,13 @@ Status for each: Planned, Building, or Live. Sizes are rough: S (a day or less),
 - Where: one **Hear me play** button (ear icon) at the end of the stage card's top row, so it acts on the neck you're looking at.
 - How: turn it on and each note you play lights on the neck where it sits in the current box, green if it's in the scale, red-outlined if it isn't. Reuses the pitch detection built for Sing it (PR 71). Single notes first; chords later.
 - Voice: "listen to me", "stop listening".
+- Status: Live (Dec 18). Guitar and bass maps; hidden on the piano map for now. Uses `micTake('listen',...)`, so it turns off Sing it, the tuner or voice commands and they turn it off. Open to everyone until Stripe is on; the members-only split and free try come with Stripe.
 
 **6. Fretboard and ear-training drills.** Starter drills free, the rest Members. Size M.
 - Where: the **Practice** tab, as a row of drill cards above This week. Each drill runs on the same stage and neck, so nothing new to learn.
 - How: drills are Find the note, Name the interval, Major or minor (by ear), Target notes over changes, and Same chord in all five shapes. Answer by tapping the neck, or by playing it with Hear me play on. Ten questions a round, a score at the end, and wrong answers come back next round.
 - Voice: "start a note drill", "quiz me on intervals".
+- Status: Live (Dec 18). All five drills, a score per round, misses kept on the device (`iat-drills-v1`) and asked first next round. Drills run on a bare neck (box outline only) and hide the chord row while they run. The tuner and metronome sit in a folded "Tuner and metronome" row at the top of the tab. On the piano map only the two ear drills run. This week (item 2) and the starter/member split are still to come.
 
 **7. Short concept clips, plus teacher clips.** Free. Size M (filming is Will's).
 - Where: a small **Watch, 1 min** link in Help for each view (Map, Targets, Custom charts, Songs, Band), and a **?** in the stage caption that opens the clip for the current view. Teachers add their own clips as a Video block in the lesson book.

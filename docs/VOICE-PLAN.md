@@ -81,6 +81,16 @@ Mapped to what the fretboard map (`chord-map/app.html`) does today. Examples are
 | "Three beats" / "six beats per bar" | Beats per bar (2 to 7) |
 | "Stop the click" / "stop" | Stops the metronome |
 
+### Hear me play and drills (built Dec 18)
+
+| Say | Does |
+| --- | --- |
+| "Listen to me" / "hear me play" | Turns on Hear me play (the mic hears your notes and lights them on the neck) |
+| "Stop listening" | Turns Hear me play off when it's on; otherwise turns off the "Hey 12" wake phrase, as before |
+| "Start a note drill" / "quiz me on intervals" / "major or minor drill" / "target notes drill" / "shapes drill" | Opens Practice and starts that drill |
+| "Practice" / "drills" | Opens the Practice tab |
+| "Stop the drill" | Ends the drill |
+
 ### App
 
 | Say | Does | Today's feature |
