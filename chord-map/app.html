@@ -413,7 +413,7 @@ body{min-height:100dvh}
     <label class="vol" for="vol"><span class="lbl">Volume</span><input type="range" id="vol" min="0" max="1" step="0.05"></label></div>
   <div class="ctl"><span class="lbl" id="thl">Theme</span><div class="seg" id="themes" role="group" aria-labelledby="thl"></div></div>
   <div class="ctl keyhelp"><span class="lbl">Keyboard</span>
-    <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>[</kbd> <kbd>]</kbd> CAGED box</span><span><kbd>Space</kbd> strum</span></div></div>
+    <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>C</kbd> <kbd>A</kbd> <kbd>G</kbd> <kbd>E</kbd> <kbd>D</kbd> jump to that shape</span><span><kbd>[</kbd> <kbd>]</kbd> previous / next shape</span><span><kbd>Space</kbd> strum</span></div></div>
 </div>
 
 <main class="wrap">
@@ -1645,7 +1645,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.band');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lessonAnchor='box';state.pos=b.dataset.pos;resetAlt();render();}});
 /* Keyboard control (also works with Bluetooth page-turner pedals, which send arrow keys):
-   left/right = previous/next chord, up/down = next/previous voicing, 1-7 = jump to a chord, [ ] = CAGED box, space = strum */
+   left/right = previous/next chord, up/down = next/previous voicing, 1-7 = jump to a chord, C A G E D = that shape, [ ] = previous/next shape, space = strum */
 function listFor(t){return t==='p'?model.prog:t==='s'?model.song:t==='l'?model.lesson:model.box;}
 function focusAndStrum(t,i){state.focus={t,i};render();const k=cardAt(t,i);if(k&&k.v&&!follow.on)strum(k.v.fr);}
 document.addEventListener('keydown',e=>{
@@ -1668,6 +1668,11 @@ document.addEventListener('keydown',e=>{
   }else if(e.key==='['||e.key===']'){
     e.preventDefault();const c=C_;const ix=c.pos.findIndex(p=>p.id===c.cur.id);
     const nx=c.pos[(ix+(e.key===']'?1:-1)+c.pos.length)%c.pos.length];lessonAnchor='box';state.mbox={};state.pos=nx.id;resetAlt();render();
+    const k=focusCard();if(k&&k.v&&!follow.on)strum(k.v.fr);
+  }else if(/^[cagedCAGED]$/.test(e.key)){
+    /* C, A, G, E, D jump straight to that CAGED shape; the view (whole neck, box or side by side) stays as it is */
+    const c=C_,K=e.key.toUpperCase(),nx=c.pos.find(p=>String(p.label)[0]===K)||c.pos.find(p=>p.id===K);if(!nx)return;e.preventDefault();
+    lessonAnchor='box';state.mbox={};state.pos=nx.id;resetAlt();render();
     const k=focusCard();if(k&&k.v&&!follow.on)strum(k.v.fr);
   }else if(e.key===' '){
     if(el&&el.closest&&el.closest('button'))return;
