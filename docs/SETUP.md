@@ -11,7 +11,7 @@ The record of what runs where, as set up on Dec 17, 2026. No passwords or keys b
 | Main address | https://inalltwelve.com | Served through Bluehost's security layer |
 | Second domain | inall12.com | cPanel alias of `public_html`; `.htaccess` sends it to https://inalltwelve.com |
 | Temporary address | https://qyb.sib.mybluehost.me | cPanel "Main Domain"; still serves the site, not redirected |
-| Database | MySQL `qybsibmy_inalltwelve`, user `qybsibmy_wilsonadmin` | Tables: `users`, `password_resets`, `login_attempts`, `voice_misses`, `chart_reads`, `teacher_students`, `practice_beats` (created on first use) |
+| Database | MySQL `qybsibmy_inalltwelve`, user `qybsibmy_wilsonadmin` | Tables: `users`, `password_resets`, `login_attempts`, `voice_misses`, `chart_reads`, `teacher_students`, `practice_beats`, `lessons`, `lesson_checks` (created on first use) |
 | Payments | Stripe, **not set up yet** | Until it is, the chord map is free and Subscribe is hidden |
 | Analytics | Google Analytics 4 property `G-GCTM14YGJW`, through its Google tag `GTM-55NTR43Q` (managed in GA, not Tag Manager) | `assets/analytics.js` on every page. Setup steps and events: `docs/ANALYTICS.md` |
 | Domains registered | inalltwelve.com, inall12.com at Bluehost | Both expire **Dec 17, 2028**, autorenew on |
@@ -43,6 +43,7 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/`: homepage (`index.html`, static)
 - `/chord-map/`: the fretboard map (it was called the CAGED chord map; the address stays /chord-map/). `index.php` serves `app.html`; direct requests for `app.html` are blocked
 - `/chord-map/?i=bass` and `/chord-map/?i=piano`: the bass and piano versions of the same app (`docs/BASS-PIANO-PLAN.md`). The homepage is where you pick the instrument; the last one used is remembered
+- `/manifest.webmanifest`, `/sw.js`, `/offline.html`, `/assets/install.js`, `/assets/icons/`: the installable app (`docs/FEATURE-ROADMAP.md` item 3). The manifest opens `/chord-map/` full screen (long-press shortcuts for guitar, bass, piano). `sw.js` only shows `offline.html` when there's no connection and never caches pages, logins, `/api/` or `/admin/`. `.htaccess` sends `sw.js` and the manifest with `no-cache`. Install button: map Settings > App; a one-time strip from the third visit. Bump `VERSION` in `sw.js` when the offline page changes, and `?v=` on `install.js` when it changes
 - `/privacy.php`: privacy page (analytics opt-out, cookies, what we keep); linked in every footer and the map's help. Update it when data handling changes
 - `/signup.php`, `/login.php`, `/logout.php`, `/forgot.php`, `/reset.php`, `/account.php`: accounts
 - `/subscribe.php`, `/billing.php`, `/stripe-webhook.php`: Stripe, inactive until it's configured
@@ -54,6 +55,7 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/admin/chart-reads.php`: chart photos read this month, cost so far, and why any failed, for admins
 - `/admin/accounts.php`: approve or decline new logins and switch them between teacher and student, for admins; **View as** shows the site as that person sees it, read-only
 - `/admin/teachers.php`: link students to teachers. Teachers then see those students' practice on `/students.php`; students see their own on `/practice.php` (`docs/INSTRUCTOR-PLAN.md`, "Practice history")
+- `/lesson.php?student=ID` and `/lesson.php?id=ID`: a teacher writes a page of a student's lesson book (linked from the student on `/students.php`). Students read it in the **Lesson book** tab of the fretboard map (`chord-map/book.js`, `api/lessons.php`), which shows only for a student linked to a teacher (`docs/INSTRUCTOR-PLAN.md`, "Lesson book")
 
 ## Logins and who can use the chord map
 
@@ -89,7 +91,7 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 2. **Student price.** Not decided yet. Teachers are free and students pay. Claude's competitor and pricing report (Dec 18) proposes $5 a month or $40 a year for students, with the maps kept free; Will hasn't chosen yet.
 3. **Email.** Password-reset mail is sent with PHP `mail()` from `no-reply@inalltwelve.com`. Test that it arrives, and consider creating that mailbox in Bluehost so replies don't bounce.
 4. **Design guide and redesign.** Will wants a new style guide; the current look is a placeholder. That work happens in its own thread.
-5. **Mobile app version.** An app alongside the website, sharing the same accounts and membership (Stripe).
+5. **Mobile app version.** An app alongside the website, sharing the same accounts and membership (Stripe). Installable web app live (Dec 18, `docs/FEATURE-ROADMAP.md` item 3); App Store and Google Play (Capacitor wrapper) next.
 6. **Lesson book and instructor module.** Instructors keep a list of students, open a student's profile, and write lessons (chords, voicings, changes, tunes, practice items, notes) into that student's lesson book, which shows up in the student's app as paper-style tabs within seconds of Save. Instructors can also share books of tunes. First step: Claude fills a lesson page on Will's request; then roles, invites and the instructor screens. Full plan: `docs/INSTRUCTOR-PLAN.md`.
 7. **iReal Pro import and playback.** Users load their own iReal Pro songs (the `irealb://` / `irealbook://` links and exported playlists) and play them with a full backing band: drums, bass, piano/comping and whatever other instruments iReal Pro's styles use, with the neck, chord grids and other visual tools following along bar by bar. Will has MIDI instrument sounds to use for mapping bass, drums and the rest. The chord map's existing Songs view (changes-only charts with iReal links and a beat clock) is the starting point. Full plan and status: `docs/IREAL-PLAN.md`. First version is live (Dec 18): import, My songs on the device, and a drums/bass/piano band in seven grooves. The Progression chart plays with the same band (plus guitar and a topline melody grid) and has named sections.
 8. **Bass guitar tools** (later).

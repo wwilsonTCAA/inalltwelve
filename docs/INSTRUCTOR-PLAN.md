@@ -1,6 +1,6 @@
 # Instructor module and lesson book: plan
 
-Status: phase 1 (teacher and student logins with approval) built Dec 18, 2026, plus practice history for teachers (below); the rest is plan only. Written Dec 18, 2026. This replaces roadmap item 6 ("Lesson plans") in `docs/SETUP.md` and leans on the iReal plan in `docs/IREAL-PLAN.md`.
+Status: phase 1 (teacher and student logins with approval) built Dec 18, 2026, plus practice history for teachers and the first lesson book (below); the rest is plan only. Written Dec 18, 2026. This replaces roadmap item 6 ("Lesson plans") in `docs/SETUP.md` and leans on the iReal plan in `docs/IREAL-PLAN.md`.
 
 ## Goal
 
@@ -62,6 +62,14 @@ Teachers see what each linked student did on the fretboard map since their last 
 - **Links:** an admin links students to teachers on `/admin/teachers.php` (`teacher_students`). Later: a join code the teacher makes and the student types into their account (Will's idea).
 - **Teacher pages:** `/students.php` (list, last 7 days) and `/students.php?id=` (one student; teacher sets the last lesson date; ranges since last lesson, 7, 14, 30 days). Report code: `app/practice-report.php`.
 - **Admin "View as":** the View as button on `/admin/accounts.php` (Approved tab) shows the site as that teacher or student sees it, read-only (`view-as.php`, `viewing_as()` and the POST guard in `app/bootstrap.php`). A bar on every page and in the map says who you're viewing as, with Back to admin.
+
+### Lesson book (built Dec 18, 2026)
+
+- **Teacher:** `/students.php?id=` > **Lesson book** > **+ New page** opens `/lesson.php`, a paper-style page in edit mode. Modules: Notes, Chords, Voicings, Changes, Tune, Practice item, Video or link (`LESSON_MODULES` in `app/lessons.php`). **Publish** shows it to the student; **Save draft** keeps it private; a published page can be updated or moved back to drafts. The teacher's list shows whether each page has been read.
+- **Student:** a **Lesson book** tab in the fretboard map's section switch, only for a student linked to a teacher (`chord-map/index.php` adds `chord-map/book.js`). Pages are tabs, oldest to newest left to right, newest open, a dot on new or updated pages. Chords and Changes open in Songs as a chart the band plays (built through the map's iReal reader); Tune opens a songbook tune or an iReal Pro link; grips draw as diagrams and play when tapped; practice items tick off. The book checks `api/lessons.php?v=1` every 30 seconds while visible, so a published page appears within about 30 seconds. Voice: "open my lesson book".
+- **Since last lesson:** ticked practice items show at the top of the teacher's student page, in the same date range as the practice report.
+- The map exposes `window.IA12_MAP` (end of the main script in `app.html`) for `book.js`.
+- Not yet: templates and send to several students, Scale or position module, private teacher notes, membership gate for students (with Stripe), instant push.
 
 ### Writing a lesson
 
