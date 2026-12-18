@@ -412,6 +412,14 @@ body{min-height:100dvh}
 .say:hover{color:var(--ink);border-color:var(--ink-soft)}
 .cmdnote{font-size:12.5px;color:var(--muted);margin:4px 0 0}
 .cmdcap{position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:max(16px, env(safe-area-inset-bottom, 0px));width:max-content;max-width:min(600px, calc(100vw - 24px));display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--surface);border-radius:var(--radius-card);padding:8px 8px 8px 16px;font:500 14px/1.4 var(--f-body);box-shadow:0 12px 36px rgba(0,0,0,.3)}
+.iconbtn.mic{position:relative}
+.iconbtn.mic .dot{display:none;position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.iconbtn.mic.wake .dot{display:block}
+.iconbtn.mic.live{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.iconbtn.mic.live .dot{background:var(--on-accent)}
+@media (prefers-reduced-motion:no-preference){.iconbtn.mic.live{animation:micpulse 1.4s ease-in-out infinite}@keyframes micpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent)}}}
+.cmdform .iconbtn.mic{height:44px;width:44px;flex:none}
+.cmdcap.listen{background:var(--surface);color:var(--ink);border:1px solid var(--accent)}
 .cmdcap .heard{opacity:.65;margin-right:4px}
 .cmdcap.bad{background:var(--borrow);color:#fff}
 .cmdcap .btn.ghost{color:inherit;border-color:color-mix(in srgb, currentColor 40%, transparent);min-height:36px;padding:6px 12px}
@@ -427,6 +435,7 @@ body{min-height:100dvh}
     </div>
     <div class="appacts">
       <span class="sndst" id="sndStatus" aria-live="polite"></span>
+      <button type="button" class="iconbtn mic" id="micBtn" aria-pressed="false" title="Say a command (press M)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="t">Voice</span><i class="dot" aria-hidden="true"></i></button>
       <button type="button" class="iconbtn" id="cmdBtn" aria-expanded="false" aria-controls="cmdSheet" title="Tell the app what to show (press /)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 12.5V6A1.5 1.5 0 0 1 4 4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 8.5h7M6.5 11h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="t">Ask</span></button>
       <button type="button" class="iconbtn" id="setBtn" aria-expanded="false" aria-controls="setSheet" title="Display and sound settings"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h8M15 5.5h2M3 14.5h2M9 14.5h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="13" cy="5.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="14.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="t">Settings</span></button>
       <button type="button" class="iconbtn" id="helpBtn" aria-haspopup="dialog" title="How the map works"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.9 7.8a2.2 2.2 0 1 1 3 2.1c-.6.3-.9.7-.9 1.4v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.1" fill="currentColor"/></svg><span class="t">Help</span></button>
@@ -445,12 +454,13 @@ body{min-height:100dvh}
     <label class="vol" for="vol"><span class="lbl">Volume</span><input type="range" id="vol" min="0" max="1" step="0.05"></label></div>
   <div class="ctl"><span class="lbl" id="thl">Theme</span><div class="seg" id="themes" role="group" aria-labelledby="thl"></div></div>
   <div class="ctl keyhelp"><span class="lbl">Keyboard</span>
-    <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>C</kbd> <kbd>A</kbd> <kbd>G</kbd> <kbd>E</kbd> <kbd>D</kbd> jump to that shape</span><span><kbd>[</kbd> <kbd>]</kbd> previous / next shape</span><span><kbd>Space</kbd> strum</span><span><kbd>/</kbd> tell the app</span></div></div>
+    <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>C</kbd> <kbd>A</kbd> <kbd>G</kbd> <kbd>E</kbd> <kbd>D</kbd> jump to that shape</span><span><kbd>[</kbd> <kbd>]</kbd> previous / next shape</span><span><kbd>Space</kbd> strum</span><span><kbd>/</kbd> tell the app</span><span><kbd>M</kbd> say a command</span></div></div>
 </div>
 
 <div class="sheet cmdsheet" id="cmdSheet" role="dialog" aria-label="Tell the app" hidden>
   <div class="sheethead"><h2>Tell the app</h2><button type="button" class="iconbtn sm" id="cmdClose" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
-  <form class="cmdform" id="cmdForm" autocomplete="off"><input id="cmdIn" type="text" enterkeyhint="go" spellcheck="false" autocapitalize="off" placeholder="Try “B flat nine” or “key of G”" aria-label="What do you want to see?"><button type="submit" class="btn">Go</button></form>
+  <form class="cmdform" id="cmdForm" autocomplete="off"><input id="cmdIn" type="text" enterkeyhint="go" spellcheck="false" autocapitalize="off" placeholder="Try “B flat nine” or “key of G”" aria-label="What do you want to see?"><button type="button" class="iconbtn mic" id="cmdMic" aria-pressed="false" aria-label="Say it instead" title="Say it instead"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="submit" class="btn">Go</button></form>
+  <label class="check" for="wakeChk"><input type="checkbox" id="wakeChk"> Listen for “Hey 12” (hands-free)</label>
   <p class="status" id="cmdStatus" aria-live="polite"></p>
   <div class="cmdhelp" id="cmdHelp"></div>
 </div>
@@ -550,7 +560,7 @@ body{min-height:100dvh}
   <section class="notes">
     <div><h3>The five boxes</h3><p>Each box is named for the open-chord grip the tonic chord takes inside it. In major the order cycles C, A, G, E, D up the neck. In minor the same five boxes hold the Am, Gm, Em, Dm and Cm shapes, the relative major's boxes seen from the minor tonic.</p></div>
     <div><h3>Reading the numerals</h3><p>Uppercase is major, lowercase is minor, ° is diminished, + is augmented. Major keys run <span class="mono">I ii iii IV V vi vii°</span>; Blues uses the three dominant chords <span class="mono">I7 IV7 V7</span> with the blues scale (1 ♭3 4 ♭5 5 ♭7) on the neck; natural minor runs <span class="mono">i ii° III iv v VI VII</span>. The harmonic minor switch raises the 7th, giving the major V and the leading-tone vii°.</p></div>
-    <div><h3>Tell the app</h3><p>Press Ask (or the <kbd>/</kbd> key) and type what you want: “B flat nine”, “key of E flat”, “two five one in B flat”, “load up Reunion Blues”, “slower”, “next voicing”. Join several with “and”. Each one shows what it did, with Undo. Speaking the same commands comes next.</p></div>
+    <div><h3>Tell the app</h3><p>Press Ask (or the <kbd>/</kbd> key) and type what you want: “B flat nine”, “key of E flat”, “two five one in B flat”, “load up Reunion Blues”, “slower”, “next voicing”. Join several with “and”. Each one shows what it did, with Undo. To say it instead, tap the mic (or press <kbd>M</kbd>), or turn on “Listen for Hey 12” and start each command with “Hey 12”.</p></div>
     <div><h3>Target notes</h3><p>Pick Targets under the neck to see the whole fretboard for the chord you've picked in the chord row. Target notes are that chord's own tones, the safe landing spots when you solo over it: filled dots, with the root in honey. Color notes are the other notes of the scale that sit well over it, usually the 9, 11 and 13, and the blue notes in Blues: rings. A 7th the chord leaves out stays faint. In Intervals mode every label reads against the chord, not the key. Switch Triads, 7ths or Jazz color to move notes between the two groups, and press Play on a progression or song to watch them follow the changes.</p></div>
     <div><h3>Color tones</h3><p>Each card's menu lists extensions that suit that chord. Rose dots mark notes from outside the key: V7♭9 and V7♯9, borrowed chords like ♭VII or iv in a major key, and secondary dominants. IVmaj7♯11 in major and VImaj7♯11 in minor stay in the key.</p></div>
     <div><h3>Sound</h3><p>Jazz guitar and Nylon are recorded notes from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM SoundFont</a> by Frank Wen, as rendered by Benjamin Gleitzman, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and trimmed to the guitar's range. They load the first time you play. Built-in is the synthesized string that works with no download.</p></div>
@@ -2105,14 +2115,15 @@ function cmdRun(raw){
     if(!rule){if(c.every(w=>CMD_FILL.has(w)))continue;fail=true;break;}
     let m;try{m=rule.run(c,raw);}catch(e){console.error(e);m=false;}
     if(m===false){fail=true;break;}
-    did.push(rule.id);if(m)msgs.push(m);
+    did.push(rule.id);if(m)msgs.push(m);else msgs.push('');
   }
+  if(did.includes('starter'))did.forEach((id,k)=>{if(id==='key')msgs[k]='';});
   const ok=did.length>0&&!fail;
   if(did.length&&!did.includes('undo'))CMD.undo=snap;
   cmdLog(raw,did,ok);
   if(!did.length)return {ok:false,msg:'I didn\u2019t catch that. Try \u201cB flat nine\u201d, \u201ckey of G\u201d or \u201cnext voicing\u201d.'};
   if(fail)msgs.push('I didn\u2019t catch the rest.');
-  return {ok,msg:msgs.join('. ')};
+  return {ok,msg:msgs.filter(Boolean).join('. ')};
 }
 const CMD={undo:null,hist:[],hi:-1};
 function cmdUndo(){if(!CMD.undo)return 'Nothing to undo';const s=CMD.undo;CMD.undo=null;stopAll();
@@ -2125,11 +2136,11 @@ const CMD_SAY=[['Chords',['B flat nine','C sharp minor seven','G thirteen','the 
   ['Neck and view',['whole neck','targets','side by side','jazz color','show note names','bigger']],
   ['Progressions',['two five one in B flat','twelve bar blues in A','add D minor seven','remove that','play the chart']],
   ['Songs',['load up Reunion Blues','play','slower','tempo one twenty','go to bar 17','stop']],
-  ['Anytime',['undo','dark mode','settings','what can I say']]];
+  ['Anytime',['undo','dark mode','settings','what can I say','stop listening']]];
 let capTimer=null;
 function cmdCaption(raw,msg,ok){const cap=document.getElementById('cmdCap');
   document.getElementById('cmdCapText').innerHTML=`<span class="heard">\u201c${esc(raw)}\u201d</span> ${esc(msg)}`;
-  document.getElementById('cmdUndo').hidden=!ok||!CMD.undo;cap.hidden=false;cap.classList.toggle('bad',!ok);
+  document.getElementById('cmdUndo').hidden=!ok||!CMD.undo;cap.hidden=false;cap.classList.toggle('bad',!ok);cap.classList.remove('listen');
   clearTimeout(capTimer);capTimer=setTimeout(()=>{cap.hidden=true;},ok?6000:8000);}
 function cmdOpen(on,showList){const sh=document.getElementById('cmdSheet'),btn=document.getElementById('cmdBtn');
   sh.hidden=!on;btn.setAttribute('aria-expanded',String(on));
@@ -2137,7 +2148,7 @@ function cmdOpen(on,showList){const sh=document.getElementById('cmdSheet'),btn=d
     if(showList)document.getElementById('cmdHelp').scrollIntoView({block:'nearest'});else{const i=document.getElementById('cmdIn');i.focus({preventScroll:true});i.select();}}}
 {
   document.getElementById('cmdHelp').innerHTML='<h3>What can I say?</h3>'+CMD_SAY.map(([h,xs])=>`<div class="cmdgroup"><span class="lbl">${h}</span><div>${xs.map(x=>`<button type="button" class="say" data-say="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')+
-    '<p class="cmdnote">Voice is next: the same commands, spoken. Nothing you type leaves this device.</p>';
+    '<p class="cmdnote">Tap the mic (or press M) and say any of these, or turn on “Hey 12” and start with “Hey 12”. Your browser turns speech into text: Chrome uses Google’s servers and Safari uses Apple’s, unless it can do it on your device. Nothing you say or type is sent to In All Twelve.</p>';
   const sh=document.getElementById('cmdSheet'),btn=document.getElementById('cmdBtn'),inp=document.getElementById('cmdIn'),st=document.getElementById('cmdStatus');
   const go=text=>{const r=cmdRun(text);if(!text.trim())return;CMD.hist.push(text);CMD.hi=-1;
     if(r.ok){st.textContent='';st.classList.remove('err');inp.value='';cmdOpen(false);cmdCaption(text,r.msg,true);}
@@ -2156,7 +2167,96 @@ function cmdOpen(on,showList){const sh=document.getElementById('cmdSheet'),btn=d
   document.getElementById('cmdUndo').addEventListener('click',()=>{const m=cmdUndo();cmdCaption('undo',m,true);});
 }
 
-window.__caged={cmdRun,cmdTokens,sound:()=>Object.fromEntries(Object.entries(SAMPLES).map(([k,v])=>[k,v.bufs?v.bufs.size:v.failed?'failed':'none'])),positions,voicings,boxVoicings,COLORS,funcsFor,spell,pcOf,MAJ,rnText,chordPick,state:()=>state,model:()=>model,follow,formSeq,SONGS};
+/* ---------- voice: the mic button and "Hey 12" (docs/VOICE-PLAN.md, phase 2) ----------
+   The browser turns speech into text (Chrome sends the audio to Google, Safari to Apple, unless the browser can do it
+   on the device); the text then runs through cmdRun, exactly like a typed command. Two ways to talk:
+   - the mic button (or the M key): listens for one command, then stops;
+   - "Listen for Hey 12": keeps listening, but acts only on speech that starts with "Hey 12", or that comes within
+     a few seconds of a bare "Hey 12". Lessons from Will's DAW: most of what an always-on mic hears isn't for the app,
+     so nothing else is acted on, and there is a short cooldown after each command. */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const WAKE_RE=/\b(?:hey|hay|hi|okay|ok)[\s,]*(?:12|twelve|twelfth|12th)\b[\s,.!?]*/i;
+const VOICE={rec:null,mode:'off',wake:false,armed:0,busyUntil:0,running:false,want:false,timer:null};
+try{VOICE.wake=localStorage.getItem('iat-wake')==='1';}catch(e){}
+function cmdCan(text){const t=cmdTokens(text);if(!t.length)return false;
+  return cmdClauses(t).every(c=>CMD_RULES.some(r=>{try{return r.test(c);}catch(e){return false;}})||c.every(w=>CMD_FILL.has(w)));}
+function cmdSay(text,alts){
+  /* speech engines give a few guesses; use the first one the rules can read */
+  const pick=(alts||[text]).find(cmdCan)||text;
+  const r=cmdRun(pick);cmdCaption(pick,r.msg||'I didn\u2019t catch that.',r.ok);
+  VOICE.busyUntil=Date.now()+1000;return r;
+}
+function micUi(){
+  const live=VOICE.mode==='once'||VOICE.armed>Date.now();
+  for(const id of ['micBtn','cmdMic']){const b=document.getElementById(id);if(!b)continue;b.classList.toggle('live',live&&VOICE.running);
+    b.classList.toggle('wake',VOICE.wake);b.setAttribute('aria-pressed',String(live&&VOICE.running));}
+  const w=document.getElementById('wakeChk');if(w)w.checked=VOICE.wake;
+}
+function voiceNote(msg,bad){const cap=document.getElementById('cmdCap');document.getElementById('cmdCapText').textContent=msg;
+  document.getElementById('cmdUndo').hidden=true;cap.hidden=false;cap.classList.toggle('bad',!!bad);cap.classList.toggle('listen',!bad);
+  clearTimeout(capTimer);capTimer=setTimeout(()=>{cap.hidden=true;cap.classList.remove('listen');},bad?8000:6000);}
+function voiceHide(){const cap=document.getElementById('cmdCap');if(cap.classList.contains('listen')){cap.hidden=true;cap.classList.remove('listen');}}
+function voiceStart(){
+  if(!SR){voiceNote('This browser can\u2019t turn speech into text yet. Try Chrome or Safari, or type your command.',true);VOICE.mode='off';VOICE.wake=false;micUi();return false;}
+  VOICE.want=true;if(VOICE.running)return true;
+  const rec=VOICE.rec=new SR();
+  rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=4;rec.continuous=VOICE.wake;
+  rec.onstart=()=>{VOICE.running=true;micUi();};
+  rec.onresult=e=>{
+    for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];const alts=[...res].map(a=>a.transcript.trim()).filter(Boolean);if(!alts.length)continue;
+      const text=alts[0];const armed=VOICE.mode==='once'||VOICE.armed>Date.now();const w=WAKE_RE.exec(text);
+      if(!res.isFinal){if(armed||w)voiceNote('\u201c'+text+'\u201d');continue;}
+      if(VOICE.mode!=='once'&&Date.now()<VOICE.busyUntil)continue;
+      if(w){const rest=alts.map(a=>a.replace(WAKE_RE,'').trim()).filter(Boolean);
+        if(rest.length&&cmdTokens(rest[0]).length){VOICE.armed=0;cmdSay(rest[0],rest);}
+        else{VOICE.armed=Date.now()+6000;voiceNote('Yes? Listening\u2026');setTimeout(micUi,6100);}
+        micUi();continue;}
+      if(armed){VOICE.armed=0;cmdSay(text,alts);if(VOICE.mode==='once'){VOICE.mode='off';VOICE.want=VOICE.wake;try{rec.stop();}catch(_){}}micUi();}
+    }};
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){VOICE.want=false;VOICE.wake=false;VOICE.mode='off';saveWake();
+      voiceNote('The browser blocked the microphone. Allow it for this site in the address bar, then try again.',true);}
+    else if(e.error==='no-speech'&&VOICE.mode==='once'){VOICE.mode='off';VOICE.want=VOICE.wake;voiceNote('I didn\u2019t hear anything. Tap the mic and try again.',true);}
+    else if(e.error==='network'){voiceNote('Speech recognition needs a connection in this browser.',true);VOICE.want=false;VOICE.mode='off';}
+    micUi();};
+  rec.onend=()=>{VOICE.running=false;VOICE.rec=null;
+    if(VOICE.mode==='once'){VOICE.mode='off';VOICE.want=VOICE.wake;}
+    micUi();
+    /* browsers end a session after a pause or a minute; start again while "Hey 12" is on */
+    if(VOICE.want&&VOICE.wake){clearTimeout(VOICE.timer);VOICE.timer=setTimeout(()=>{if(VOICE.wake&&!VOICE.running)voiceStart();},300);}
+    else if(!VOICE.wake)voiceHide();};
+  try{rec.start();}catch(e){VOICE.running=false;return false;}
+  return true;
+}
+function voiceStop(){VOICE.want=false;VOICE.mode='off';VOICE.armed=0;clearTimeout(VOICE.timer);if(VOICE.rec){try{VOICE.rec.abort();}catch(e){}}VOICE.running=false;micUi();}
+function saveWake(){try{localStorage.setItem('iat-wake',VOICE.wake?'1':'0');}catch(e){}micUi();}
+/* listen for one command; while "Hey 12" is on, the mic button just opens the command window */
+function listenOnce(){
+  if(VOICE.wake&&VOICE.running){VOICE.armed=Date.now()+6000;voiceNote('Listening\u2026');micUi();setTimeout(micUi,6100);return;}
+  if(VOICE.mode==='once'&&VOICE.running){voiceStop();voiceHide();return;}
+  if(VOICE.running)voiceStop();
+  VOICE.mode='once';if(voiceStart())voiceNote('Listening\u2026 say a command, like \u201cB flat nine\u201d');
+}
+function setWake(on){VOICE.wake=!!on;saveWake();
+  if(on){VOICE.mode='off';if(VOICE.running)voiceStop();if(voiceStart())voiceNote('Listening for \u201cHey 12\u201d. Say \u201cHey 12, B flat nine\u201d.');return 'Listening for \u201cHey 12\u201d';}
+  voiceStop();voiceNote('Stopped listening for \u201cHey 12\u201d');return 'Stopped listening for \u201cHey 12\u201d';}
+CMD_RULES.unshift({id:'wake',test:t=>has(t,'stop listening','dont listen','hands free','hey 12 mode','listen for','start listening','mic off','microphone off'),
+  run:t=>setWake(!has(t,'stop listening','dont listen','mic off','microphone off','off'))});
+{
+  const mb=document.getElementById('micBtn'),cm=document.getElementById('cmdMic'),wk=document.getElementById('wakeChk');
+  if(!SR){[mb,cm].forEach(b=>{if(b)b.title='Voice needs Chrome or Safari';});}
+  mb.addEventListener('click',e=>{e.stopPropagation();listenOnce();});
+  cm.addEventListener('click',e=>{e.stopPropagation();cmdOpen(false);listenOnce();});
+  wk.addEventListener('change',()=>{setWake(wk.checked);});
+  document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey)return;const el=e.target;
+    if(el&&el.closest&&el.closest('input,select,textarea,[contenteditable]'))return;
+    if(e.key==='m'||e.key==='M'){e.preventDefault();listenOnce();}});
+  /* "Hey 12" stays on between visits, but only starts by itself if the mic is already allowed (no surprise prompt) */
+  if(VOICE.wake&&SR){try{navigator.permissions.query({name:'microphone'}).then(p=>{if(p.state==='granted')voiceStart();else{VOICE.wake=false;micUi();}},()=>{VOICE.wake=false;micUi();});}catch(e){VOICE.wake=false;}}
+  micUi();
+}
+
+window.__caged={VOICE,cmdSay,cmdRun,cmdTokens,sound:()=>Object.fromEntries(Object.entries(SAMPLES).map(([k,v])=>[k,v.bufs?v.bufs.size:v.failed?'failed':'none'])),positions,voicings,boxVoicings,COLORS,funcsFor,spell,pcOf,MAJ,rnText,chordPick,state:()=>state,model:()=>model,follow,formSeq,SONGS};
 render();
 initStore();
 })();

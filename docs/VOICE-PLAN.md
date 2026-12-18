@@ -1,6 +1,6 @@
 # Voice control: plan
 
-Status: phase 1 (the typed command box) built Dec 18, 2026. Written Dec 18, 2026. Roadmap item 10 in `docs/SETUP.md`.
+Status: phase 1 (typed command box) and phase 2 (mic and "Hey 12") built Dec 18, 2026. Written Dec 18, 2026. Roadmap item 10 in `docs/SETUP.md`.
 
 ## Goal
 
@@ -144,6 +144,13 @@ In `chord-map/app.html`:
 - **Log.** The last 300 commands (text, rules used, success) are kept on the device in `localStorage` under `iat-cmd-log-v1`, to grow the rules from real phrasing. Nothing leaves the device.
 - **Testing.** `window.__caged.cmdRun(text)` runs a command from the console and returns `{ok, msg}`.
 
+## Phase 2 as built
+
+- **Voice button** in the app bar (or the <kbd>M</kbd> key, or the mic beside the Ask box): listens for one command with the browser's speech recognition (`SpeechRecognition`), shows the words as they come in, runs them through `cmdRun`, then stops. The speech engine's alternatives are tried in order and the first one the rules can read is used.
+- **"Hey 12" (hands-free):** a checkbox in the Ask sheet, or say "hands free" / "listen for Hey 12"; "stop listening" turns it off. The mic stays on but acts only on speech containing "Hey 12" ("hey twelve", "hi 12" and "okay 12" count too). "Hey 12, B flat nine" runs at once; a bare "Hey 12" opens a 6-second window for the next sentence (the mic button does the same while hands-free is on). Everything else is ignored, with a 1-second cooldown after each command. The browser ends sessions after a pause, so the app restarts listening while hands-free is on. The setting is kept, but on the next visit the mic restarts by itself only if the browser already allows it, so there is never a surprise permission prompt.
+- **Where speech goes:** Chrome sends the audio to Google and Safari to Apple to turn it into text; In All Twelve receives nothing. Firefox has no speech recognition, so the app says so and the typed box still works.
+- **Testing:** a fake `SpeechRecognition` (injected before the page loads) feeds transcripts; covered listen-once, interim captions, alternatives, the M key, ignored chatter, "Hey 12" with and without a command, restart after the browser ends a session, "stop listening", and a browser without speech.
+
 ## What MPA+ (Will's DAW) teaches
 
 Will's notes on the voice commands in his own DAW, MPA+ (Dec 18): everything runs on the Mac (Silero VAD, Whisper large-v3-turbo on MLX, MiniLM sentence embeddings, and a local Qwen3-30B with a LoRA adapter for hard phrases), with push to talk on a held key and an always-listening toggle. What carries over:
@@ -163,7 +170,15 @@ Will's notes on the voice commands in his own DAW, MPA+ (Dec 18): everything run
 - **Language:** English only.
 - **Phase 1:** built now (above).
 
+## Why not "claude -p"
+
+Will uses `claude -p` (Claude Code's non-interactive mode, signed in with his Claude subscription) on other projects and asked whether members' commands could go through it instead of the API. It can't, for two reasons:
+
+- **Terms.** Claude Code's [legal and compliance page](https://code.claude.com/docs/en/legal-and-compliance) says subscription (OAuth) sign-in is for the subscriber's own ordinary use, and that developers building products must use API keys; Anthropic does not permit routing requests through Free, Pro, Max or Ultra plan credentials on behalf of their users. Running `claude -p` on our server, under Will's plan, to answer members would be exactly that.
+- **Hosting.** Bluehost shared hosting can't keep a Node-based CLI and its sign-in running for web requests, and each call would take seconds.
+
+So any AI step for members would use the Claude API with our own key, billed to us, members only. For now there is none: phases 1 and 2 run on rules, and the command log decides whether a later step is needed (an on-device embedding match comes before any AI, per the MPA+ ladder).
+
 ## Open questions for Will
 
-1. What did "Claude P" mean: members using their own Claude Pro plans? A website can't run on a visitor's Claude subscription, so that path would mean the Claude API (our key, our bill, members only) or no AI step at all.
-2. The wake phrase: "Hey Twelve", or something else?
+1. None right now. Next: try it on a phone and in Chrome and Safari, and send phrases that didn't work.
