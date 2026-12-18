@@ -374,7 +374,11 @@ body{min-height:100dvh}
 @media (max-width:600px){.stagebar .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.stagebar .tab{flex:none}.neckview{margin-left:0;width:100%;justify-content:space-between}.seg.fns .fn-rn{font-size:19px}}
 
 /* work area under the stage */
-.work{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+/* Second card: the box's title, view switch and the chord cards (or progression / songs) under it, grouped like the stage */
+.workcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.workcard .card,.workcard .panel{background:var(--bg)}
+@media (max-width:600px){.workcard{padding:12px}}
+.work{display:flex;flex-direction:column;gap:6px}
 .workhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .workhead h2{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em;font-size:22px;line-height:1.15;margin:0 auto 0 0}
 .workhead h2 .fr{font:500 14px var(--f-mono);color:var(--muted);margin-left:6px}
@@ -475,6 +479,7 @@ body{min-height:100dvh}
     <p class="neckcap" id="neckCap"></p>
   </section>
 
+  <div class="workcard">
   <section class="work" aria-live="polite">
     <div class="workhead">
       <h2 id="posTitle"></h2>
@@ -536,6 +541,7 @@ body{min-height:100dvh}
     <div class="grid" id="sgrid"></div>
   </div>
 
+  </div>
 </main>
 
 <dialog class="help" id="helpDlg" aria-labelledby="helpTitle">
