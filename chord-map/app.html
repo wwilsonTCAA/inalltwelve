@@ -666,6 +666,29 @@ body{min-height:100dvh}
 .cmdcap .heard{opacity:.65;margin-right:4px}
 .cmdcap.bad{background:var(--borrow);color:#fff}
 .cmdcap .btn.ghost{color:inherit;border-color:color-mix(in srgb, currentColor 40%, transparent);min-height:36px;padding:6px 12px}
+/* fretboard above or below the chart / song: a handle on the fretboard card, shown only in Custom charts and Songs */
+.stage{position:relative}
+.stagemove{display:none}
+body[data-view="prog"] .stage,body[data-view="song"] .stage{padding-top:22px}
+body[data-view="prog"] .stagemove,body[data-view="song"] .stagemove{display:block;position:absolute;top:0;left:50%;transform:translateX(-50%);width:88px;height:22px;padding:0;border:0;background:none;cursor:grab;touch-action:none}
+.stagemove::before{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:var(--line);transition:background .15s,width .15s}
+.stagemove:hover::before,.stagemove:focus-visible::before,body.fbdrag .stagemove::before{background:var(--muted);width:56px}
+body.fbdrag,body.fbdrag *{cursor:grabbing!important;user-select:none}
+body.fbdrag .stage{box-shadow:0 10px 32px rgba(0,0,0,.18)}
+body[data-fb="below"] .stage{order:3}
+body[data-fb="below"] .workcard{order:2}
+/* section switch: Map (fretboard + chords in this shape), Custom charts, Songs. A bottom tab bar on phones */
+.modenav{display:flex;gap:4px;align-self:flex-start;padding:4px;border:1px solid var(--line);border-radius:calc(var(--radius-card) - 2px);background:var(--surface)}
+.modenav button{appearance:none;border:0;border-radius:8px;background:none;color:var(--ink-soft);font:600 15px var(--f-body);padding:9px 18px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.modenav button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.modenav .n{font:600 11px var(--f-mono);min-width:20px;padding:2px 5px;border-radius:999px;background:color-mix(in srgb, currentColor 16%, transparent)}
+@media (hover:hover) and (pointer:fine){.modenav button:not([aria-pressed="true"]):hover{color:var(--ink);background:color-mix(in srgb, var(--ink) 6%, transparent)}}
+@media (max-width:600px){
+  .modenav{position:fixed;z-index:40;left:0;right:0;bottom:0;border-radius:0;border-width:1px 0 0;padding:6px max(8px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  .modenav button{flex:1;justify-content:center;padding:10px 6px;font-size:14px;min-height:44px}
+  .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
+  .cmdcap{bottom:calc(72px + env(safe-area-inset-bottom, 0px))}
+}
 </style>
 
 <header class="appbar">
@@ -719,7 +742,9 @@ body{min-height:100dvh}
 <div class="cmdcap" id="cmdCap" role="status" aria-live="polite" hidden><span id="cmdCapText"></span><button type="button" class="btn ghost" id="cmdUndo">Undo</button></div>
 
 <main class="wrap">
+  <nav class="modenav" id="views" role="group" aria-label="Section"></nav>
   <section class="stage" aria-label="Chords and fretboard">
+    <button type="button" class="stagemove" id="stageMove" aria-label="Move the fretboard below the chart" title="Drag the fretboard above or below. Tap to swap."></button>
     <div class="stagebar">
       <div class="seg" id="presets" role="group" aria-label="Chord type"></div>
       <div class="tabs" id="tabs" role="group" aria-label="Chord shape"></div>
@@ -747,7 +772,6 @@ body{min-height:100dvh}
   <section class="work" aria-live="polite">
     <div class="workhead">
       <h2 id="posTitle"></h2>
-      <div class="seg" id="views" role="group" aria-label="View"></div>
       <button class="btn" id="playAll" type="button"></button>
     </div>
     <div class="worksub">
@@ -765,7 +789,7 @@ body{min-height:100dvh}
 
   <div id="progView" class="prog" hidden>
     <div class="progbar">
-      <input type="text" id="pname" placeholder="Untitled progression" aria-label="Progression name" maxlength="80">
+      <input type="text" id="pname" placeholder="Untitled chart" aria-label="Chart name" maxlength="80">
       <div class="acts">
         <button class="btn" type="button" id="psave">Save</button>
         <button class="btn ghost" type="button" id="psaveas">Save as new</button>
@@ -775,7 +799,7 @@ body{min-height:100dvh}
       </div>
     </div>
     <div class="panelhead">
-      <div class="ctl"><span class="lbl" id="ptl">Make the progression</span><div class="seg" id="ptiers" role="group" aria-labelledby="ptl"></div></div>
+      <div class="ctl"><span class="lbl" id="ptl">Build the chart</span><div class="seg" id="ptiers" role="group" aria-labelledby="ptl"></div></div>
       <span class="status" id="pstatus"></span>
     </div>
     <div class="chartbar"><div class="tempo"><span class="lbl" style="margin-right:6px">Tempo</span><button type="button" data-bpm="-4" aria-label="Slower">−</button><input id="pbpm" type="number" inputmode="numeric" min="40" max="260" aria-label="Chart tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button><span class="lbl" style="margin-left:6px">bpm</span></div><label class="check" for="ploop"><input type="checkbox" id="ploop"> Loop</label><button type="button" class="btn ghost" id="addsec" title="The next chord you add starts a new section">+ Section</button></div>
@@ -802,7 +826,7 @@ body{min-height:100dvh}
     </section>
 
     <section class="panel" aria-labelledby="savedh">
-      <div class="panelhead"><h3 id="savedh">Your progressions</h3><span class="status" id="syncNote"></span></div>
+      <div class="panelhead"><h3 id="savedh">Your charts</h3><span class="status" id="syncNote"></span></div>
       <div class="saved" id="saved"></div>
     </section>
   </div>
@@ -844,12 +868,12 @@ body{min-height:100dvh}
     <div><h3>Target notes</h3><p>Pick Targets under the neck to see the whole fretboard for the chord you've picked in the chord row. Target notes are that chord's own tones, the safe landing spots when you solo over it: filled dots, with the root in honey. Color notes are the other notes of the scale that sit well over it, usually the 9, 11 and 13, and the blue notes in Blues: rings. A 7th the chord leaves out stays faint. In Intervals mode every label reads against the chord, not the key. Switch Triads, 7ths or Jazz color to move notes between the two groups, and press Play on a progression or song to watch them follow the changes.</p></div>
     <div><h3>Color tones</h3><p>Each card's menu lists extensions that suit that chord. Rose dots mark notes from outside the key: V7♭9 and V7♯9, borrowed chords like ♭VII or iv in a major key, and secondary dominants. IVmaj7♯11 in major and VImaj7♯11 in minor stay in the key.</p></div>
     <div><h3>Sound</h3><p>Jazz guitar and Nylon are recorded notes from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM SoundFont</a> by Frank Wen, as rendered by Benjamin Gleitzman, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and trimmed to the guitar's range. They load the first time you play. Built-in is the synthesized string that works with no download. The backing band's drums are <a href="https://github.com/sfzinstruments/karoryfer.big-rusty-drums">Big Rusty Drums</a> by Karoryfer Samples (CC0); its upright bass and piano are from the same FluidR3 GM SoundFont (CC BY 3.0).</p></div>
-    <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p></div>
+    <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p><p>In Custom charts and Songs, drag the handle at the top of the fretboard card down or up to put the fretboard below or above the chart, or tap it to swap. Each section remembers where you left it.</p></div>
     <div><h3>Import from iReal Pro</h3><p>Paste an iReal Pro song or playlist link (Share, then Copy link) or open an iReal Pro HTML export. Repeats, endings, D.C., D.S. and codas are written out for playback, and the songs are saved on this device under My songs. iReal Pro is a trademark of its owner; In All Twelve is not affiliated with it.</p></div>
     <div data-inst="guitar"><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
     <div><h3>Add a chart from a photo</h3><p>Press Add from photo in the Song library (or say “scan a chart”) and take a photo of a chord chart, handwritten or printed. The chords are read for you and shown beside your photo; fix any bar, then save it to My songs, where only you can see it. Melody and lyrics are left out and the photo isn’t kept. Needs an approved login.</p></div>
-    <div><h3>Play a chart with a band</h3><p>Play chart runs the progression with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The topline goes right on the chart, in the strip above each bar's chords (turn Topline off in the band to hide it). Open the Topline editor drawer above the chart for a big grid of the same notes, and pick the topline's sound there: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression. Cmd+Z (Ctrl+Z) undoes changes to the chart and the topline, Shift+Cmd+Z redoes, and the space bar starts and stops a song or the chart.</p></div>
-    <div><h3>Progressions</h3><p>Progressions are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved progressions follow you to every device.</p></div>
+    <div><h3>Play a chart with a band</h3><p>Play chart runs your custom chart with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The topline goes right on the chart, in the strip above each bar's chords (turn Topline off in the band to hide it). Open the Topline editor drawer above the chart for a big grid of the same notes, and pick the topline's sound there: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression. Cmd+Z (Ctrl+Z) undoes changes to the chart and the topline, Shift+Cmd+Z redoes, and the space bar starts and stops a song or the chart.</p></div>
+    <div><h3>Custom charts</h3><p>Custom charts are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved charts follow you to every device.</p></div>
   </section>
 </dialog>
 <dialog class="help photodlg" id="photoDlg" aria-labelledby="photoTitle">
@@ -1441,7 +1465,7 @@ function chartHtml(c){
       rows+=`<div class="rb-row">${cells}</div>`;
     }
   });
-  const title=(state.prog.name||'').trim()||(chords.length?'Untitled progression':'New progression');
+  const title=(state.prog.name||'').trim()||(chords.length?'Untitled chart':'New chart');
   return `<div class="rb" id="rbChart"><div class="rb-title">${esc(title)}</div>
     <div class="rb-sub"><span>(${esc(pretty(c.key))} ${esc(MODE_NAME[c.mode])})</span><span>${esc(c.cur.label)} ${SHW}</span></div>
     <div class="rb-rows">${rows}</div>
@@ -1861,6 +1885,22 @@ function inKey(c,ch){if(ch.sec)return false;const q=QFAM[ch.bq||ch.q];return fun
 const outCount=c=>state.prog.chords.filter(ch=>!inKey(c,ch)).length;
 function keyNotice(){const c=ctx(),n=outCount(c),kl=pretty(state.key)+' '+MODE_NAME[state.mode];return n?`Key is now ${kl}. ${n===1?'One chord isn’t':n+' chords aren’t'} in this key: look for the small ring.`:`Key is now ${kl}. Every chord in the progression is in this key.`;}
 function restoreProgKey(){const p=state.prog;if(p.chords.length&&KEYS[p.mode]&&KEYS[p.mode].includes(p.key)&&(p.key!==state.key||p.mode!==state.mode)){state.key=p.key;state.mode=p.mode;state.alt={};setStatus(`Back in ${pretty(p.key)} ${MODE_NAME[p.mode]}, the key this progression was built in. Songs use their own key.`);return true;}return false;}
+/* the fretboard card sits above or below the chart (Custom charts) or song (Songs): drag its handle, or tap it to swap. Kept per section on this device. */
+const FBKEY='iat-fbpos';let FBPOS={};try{FBPOS=JSON.parse(localStorage.getItem(FBKEY)||'{}')||{};}catch(e){FBPOS={};}
+const fbBelow=()=>state.view!=='box'&&FBPOS[state.view]==='below';
+function fbApply(){const b=fbBelow();document.body.dataset.fb=b?'below':'above';const h=document.getElementById('stageMove');if(h){const w=state.view==='song'?'song':'chart';h.setAttribute('aria-label',b?`Move the fretboard above the ${w}`:`Move the fretboard below the ${w}`);}}
+function fbSet(below){if(state.view==='box')return;if(below)FBPOS[state.view]='below';else delete FBPOS[state.view];try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
+(function(){const h=document.getElementById('stageMove');if(!h)return;let drag=null;
+  h.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={y:e.clientY,moved:false};h.setPointerCapture(e.pointerId);});
+  h.addEventListener('pointermove',e=>{if(!drag)return;if(Math.abs(e.clientY-drag.y)>8){drag.moved=true;document.body.classList.add('fbdrag');}
+    if(!drag.moved||drag.done)return;const below=fbBelow(),dy=e.clientY-drag.y;
+    /* a short pull is enough: the other card is often off screen */
+    if(!below&&dy>70){drag.done=true;fbSet(true);h.scrollIntoView({block:'start',behavior:'smooth'});}
+    else if(below&&dy<-70){drag.done=true;fbSet(false);h.scrollIntoView({block:'start',behavior:'smooth'});}});
+  const end=e=>{if(!drag)return;const tap=!drag.moved;drag=null;document.body.classList.remove('fbdrag');if(tap&&e.type==='pointerup'){fbSet(!fbBelow());document.getElementById('stageMove').scrollIntoView({block:'nearest',behavior:'smooth'});}};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+  h.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();fbSet(true);h.focus();}else if(e.key==='ArrowUp'){e.preventDefault();fbSet(false);h.focus();}});
+  h.addEventListener('click',e=>{if(e.detail===0){fbSet(!fbBelow());h.focus();}});})();
 function render(){
   if(state.view!=='song'){state.prog.key=state.key;state.prog.mode=state.mode;}
   if(!state.lesson&&state.focus.t==='l')state.focus={t:'f',i:0};
@@ -1907,7 +1947,11 @@ function render(){
   if(PIANO)document.getElementById('posSub').textContent=`${c.cur.long}, around middle C. Each chord takes the inversion that sits closest in this zone, so your hand barely moves between chords. Each card's other voicings are its other inversions.`;
   if(state.lesson){const lk=focusCard(),lf=lk&&lk.lesson?fitsBox(lk.place,c.cur):2,lb=lk&&lk.lesson?c.pos.find(p=>p.id===lk.place.box):null;document.getElementById('posSub').textContent=`Lesson voicings from ${LESSON.date}: pick I, IV or V above the neck, then 7, 9 or 13. The neck moves to the box each grip sits in, with the ${pretty(c.key)} ${c.mode==='blues'?'blues scale':MODE_NAME[c.mode]+' scale'} all around it. A grip may reach one fret past the box.${lf===0&&lb?` This grip sits in the ${lb.label} ${SHW}, outside the box you picked.`:lf===1?' This one reaches one fret past the box.':''}`;}
 
-  seg(document.getElementById('views'),[{id:'box',name:'Chords in this '+SHW},{id:'prog',name:`Progression chart${state.prog.chords.length?` (${state.prog.chords.length})`:''}`},{id:'song',name:'Songs'}],state.view,'view');
+  seg(document.getElementById('views'),[{id:'box',name:'Map'},{id:'prog',name:`Custom charts${state.prog.chords.length?` <span class="n">${state.prog.chords.length}</span>`:''}`},{id:'song',name:'Songs'}],state.view,'view');
+  document.body.dataset.view=state.view;
+  fbApply();
+  if(state.view==='prog'){document.getElementById('posTitle').textContent='Custom charts';document.getElementById('posSub').textContent=`Build your own chart from the key's chords, then play it with the band. Every chord is voiced in the ${c.cur.label} ${SHW} you picked ${fbBelow()?'below':'above'}.`;}
+  else if(state.view==='song'){document.getElementById('posTitle').textContent='Songs';document.getElementById('posSub').textContent=`Pick a tune from the song library and press Start. The band plays the changes and the neck ${fbBelow()?'below':'above'} follows every chord in the ${c.cur.label} ${SHW}.`;}
   document.getElementById('boxView').hidden=state.view!=='box';
   document.getElementById('progView').hidden=state.view!=='prog';
   document.getElementById('songView').hidden=state.view!=='song';
@@ -2087,12 +2131,12 @@ function renderSaved(){
   const list=DB?saved:localList();
   document.getElementById('syncNote').textContent=DB?'Synced to your Claude account':syncReady?'Saved on this device only. Sign in to Claude to sync across devices.':'Saved on this device';
   const box=document.getElementById('saved');
-  if(!list.length){box.innerHTML=`<p class="none" style="padding:10px 0;text-align:left">Nothing saved yet. Build a progression above and press Save.</p>`;return;}
+  if(!list.length){box.innerHTML=`<p class="none" style="padding:10px 0;text-align:left">Nothing saved yet. Build a chart above and press Save.</p>`;return;}
   box.innerHTML=list.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>{
     const mode=MODE_NAME[p.mode]?p.mode:'major';
     const sm=(p.chords||[]).map(ch=>rnText(ch,colorOf(ch.q,ch.color),mode)).join(' – ');
     const del=pendingDel===p.id;
-    return `<div class="item"><div class="meta"><div class="nm">${esc(p.name||'Untitled progression')}<span class="tag">${mode}</span></div><div class="sm">${esc(sm)}</div></div>
+    return `<div class="item"><div class="meta"><div class="nm">${esc(p.name||'Untitled chart')}<span class="tag">${mode}</span></div><div class="sm">${esc(sm)}</div></div>
       <div class="acts"><button type="button" data-pload="${esc(p.id)}">Load</button><button type="button" class="${del?'danger':''}" data-pdel="${esc(p.id)}">${del?'Confirm delete':'Delete'}</button></div></div>`;
   }).join('');
 }
@@ -2121,7 +2165,7 @@ async function saveProg(asNew){
   try{
     if(DB){await DB.collection('data/users/'+UID).doc(p.id).set(doc);setStatus('Saved to your account');}
     else{const a=localList().filter(x=>x.id!==p.id);a.push(Object.assign({id:p.id},doc));if(!localWrite(a))throw new Error('local');setStatus('Saved on this device');}
-  }catch(e){setStatus(e&&e.code==='quota_exceeded'?'Storage is full. Delete an old progression, then save again.':'Couldn’t save. Check your connection and try again.',true);}
+  }catch(e){setStatus(e&&e.code==='quota_exceeded'?'Storage is full. Delete an old chart, then save again.':'Couldn’t save. Check your connection and try again.',true);}
   render();
 }
 async function deleteProg(id){
@@ -2141,7 +2185,7 @@ function loadProg(id){
   state.harm=!!p.harm;
   state.prog={id:p.id,name:p.name||'',groove:BAND.GROOVES.some(g=>g.id===p.groove)?p.groove:undefined,melody:cleanMelody(p.melody),chords:(p.chords||[]).map(ch=>Object.assign({deg:ch.deg|0,acc:ch.acc|0,q:COLORS[ch.q]?ch.q:'maj',sec:ch.sec||null,color:ch.color,bq:COLORS[ch.bq]?ch.bq:undefined,beats:Math.max(1,Math.min(4,ch.beats|0||4)),alt:ch.alt|0,lv:!!ch.lv},typeof ch.part==='string'?{part:ch.part.slice(0,40)}:{},/^[CAGED]$/.test(ch.box||'')?{box:ch.box}:{}))};
   state.alt={};state.focus={t:'p',i:0};state.view='prog';
-  setStatus(`Loaded “${p.name||'Untitled progression'}”`);render();
+  setStatus(`Loaded “${p.name||'Untitled chart'}”`);render();
 }
 
 /* ---------- songs view ---------- */
@@ -3197,8 +3241,8 @@ const CMD_RULES=[
   {id:'neck',test:t=>has(t,'whole neck','full neck','entire neck','whole fretboard','full fretboard','side by side','compare','target','targets','color notes','colour notes','box view','just the box','one box'),run:t=>{
     const m=has(t,'side by side','compare')?'multi':has(t,'target','targets','color notes','colour notes')?'targets':has(t,'whole','full','entire')?'whole':'box';
     act({nmode:m});return {multi:'Side by side',targets:'Target and color notes',whole:'Whole neck',box:'Box view'}[m];}},
-  {id:'view',test:t=>has(t,'progression','chart','songs','song list','chord in this box','chord row','chord view','the box')&&!has(t,'play','start','strum'),run:t=>{
-    const v=has(t,'song','songs')?'song':has(t,'progression','chart')?'prog':'box';goView(v);return {song:'Songs',prog:'Progression chart',box:'Chords in this box'}[v];}},
+  {id:'view',test:t=>has(t,'progression','chart','charts','custom chart','map','songs','song list','chord in this box','chord row','chord view','the box')&&!has(t,'play','start','strum'),run:t=>{
+    const v=has(t,'song','songs')?'song':has(t,'progression','chart','charts')?'prog':'box';goView(v);return {song:'Songs',prog:'Custom charts',box:'Map'}[v];}},
   {id:'spell',test:t=>!t.includes('scale')&&has(t,'spell','whats in','what notes','which notes','notes in','tones'),run:()=>{const k=cardNow();if(!k)return false;
     const tones=[...k.ti.map.values()].sort((a,b)=>a.t.d-b.t.d).map(x=>`${pretty(x.note)} (${x.t.l})`);return `${k.name}: ${tones.join(', ')}`;}},
   {id:'labels',test:t=>has(t,'intervals','note names','notes','key degrees','degrees','scale degrees','labels'),run:t=>{
@@ -3293,7 +3337,7 @@ function cmdLog(text,did,ok){try{const a=JSON.parse(localStorage.getItem('iat-cm
 const CMD_SAY=[['Chords',['B flat nine','C sharp minor seven','G thirteen','the four chord','next voicing','spell it']],
   ['Keys and shapes',['key of E flat','A blues','C minor key','up a half step','A shape','next shape']],
   ['Neck and view',['whole neck','targets','side by side','jazz color','show note names','bigger']],
-  ['Progressions',['two five one in B flat','twelve bar blues in A','add D minor seven','remove that','play the chart']],
+  ['Custom charts',['two five one in B flat','twelve bar blues in A','add D minor seven','remove that','play the chart']],
   ['Songs',['load up Reunion Blues','play','slower','tempo one twenty','go to bar 17','stop']],
   ['Anytime',['undo','dark mode','settings','what can I say','stop listening']]];
 let capTimer=null;
