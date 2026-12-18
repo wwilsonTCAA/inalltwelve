@@ -11,7 +11,7 @@ The record of what runs where, as set up on Dec 17, 2026. No passwords or keys b
 | Main address | https://inalltwelve.com | Served through Bluehost's security layer |
 | Second domain | inall12.com | cPanel alias of `public_html`; `.htaccess` sends it to https://inalltwelve.com |
 | Temporary address | https://qyb.sib.mybluehost.me | cPanel "Main Domain"; still serves the site, not redirected |
-| Database | MySQL `qybsibmy_inalltwelve`, user `qybsibmy_wilsonadmin` | Tables: `users`, `password_resets`, `login_attempts`, `voice_misses` (created on first use) |
+| Database | MySQL `qybsibmy_inalltwelve`, user `qybsibmy_wilsonadmin` | Tables: `users`, `password_resets`, `login_attempts`, `voice_misses`, `chart_reads`, `teacher_students`, `practice_beats` (created on first use) |
 | Payments | Stripe, **not set up yet** | Until it is, the chord map is free and Subscribe is hidden |
 | Analytics | Google Analytics 4 property `G-GCTM14YGJW`, through its Google tag `GTM-55NTR43Q` (managed in GA, not Tag Manager) | `assets/analytics.js` on every page. Setup steps and events: `docs/ANALYTICS.md` |
 | Domains registered | inalltwelve.com, inall12.com at Bluehost | Both expire **Dec 17, 2028**, autorenew on |
@@ -52,7 +52,8 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/admin/`: the admin hub linking every admin page (with counts of logins waiting and commands to check). Admins see an "Admin" link in the header of every page and in the fretboard map's app bar; the static homepage asks `/api/me.php` whether to show it.
 - `/admin/voice.php`: the missed commands, for admins listed in `admin_emails`
 - `/admin/chart-reads.php`: chart photos read this month, cost so far, and why any failed, for admins
-- `/admin/accounts.php`: approve or decline new logins and switch them between teacher and student, for admins
+- `/admin/accounts.php`: approve or decline new logins and switch them between teacher and student, for admins; **View as** shows the site as that person sees it, read-only
+- `/admin/teachers.php`: link students to teachers. Teachers then see those students' practice on `/students.php`; students see their own on `/practice.php` (`docs/INSTRUCTOR-PLAN.md`, "Practice history")
 
 ## Logins and who can use the chord map
 
@@ -85,7 +86,7 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 ### Roadmap
 
 1. **Stripe.** Create the account, a Product with a monthly Price, a webhook to `https://inalltwelve.com/stripe-webhook.php` (events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`), and turn on the customer portal. Then put the three values in `config.local.php`. Start in test mode.
-2. **Monthly price.** Not decided yet.
+2. **Student price.** Not decided yet. Teachers are free and students pay. Claude's competitor and pricing report (Dec 18) proposes $5 a month or $40 a year for students, with the maps kept free; Will hasn't chosen yet.
 3. **Email.** Password-reset mail is sent with PHP `mail()` from `no-reply@inalltwelve.com`. Test that it arrives, and consider creating that mailbox in Bluehost so replies don't bounce.
 4. **Design guide and redesign.** Will wants a new style guide; the current look is a placeholder. That work happens in its own thread.
 5. **Mobile app version.** An app alongside the website, sharing the same accounts and membership (Stripe).
@@ -97,3 +98,4 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 11. **Song library and sharing.** One search box over My songs, tunes from a teacher, and our own In All Twelve songbook of changes-only charts we write and check; tap a tune and it opens ready to play, kept in the member's account (synced across devices). Share any tune or list in two taps (link, phone share sheet, or straight to a student), with a preview page for visitors and Open in iReal Pro; voice commands "add Autumn Leaves" and "share this with Sam". We don't copy the iReal Pro forum's charts (posters own them); members bring forum songs in with one paste or the app's share target. Plan: `docs/SONG-LIBRARY-PLAN.md`. First step live (Dec 18): 50 draft tunes in `chord-map/songbook.js`, browsable in the Songs tab with counts, filters (style, key, form, level) and sort.
 12. **Import a chart from a photo.** A member photographs a chord chart (handwritten or printed) and it becomes a playable changes-only chart in My songs after a quick review screen; melody and lyrics are dropped. Every chart is Private, Shared or Community; Community charts need the member's confirmation and license, can't come from photos of printed books, and wait for admin approval. Will picked Claude Haiku (about $0.001 a photo). Photo reader and review screen built Dec 18; off until `anthropic_api_key` is set. Saved charts are private and device-only until account sync. Plan and status: `docs/CHART-PHOTO-PLAN.md`.
 13. **Play along with real recordings.** A student pastes a YouTube link, picks the matching chart, taps a few downbeats to sync, and the chords, neck and grids follow the recording, with slow-down and looping. Spotify and Apple Music are ruled out by their own terms (no syncing visuals to their songs, no use inside a paid product); their links only find the tune. The student's own audio files come later, with automatic beat finding and a first guess at the chords. Plan and status: `docs/PLAY-ALONG-PLAN.md`. Phase 1 (YouTube play-along on the Songs tab) built Dec 18.
+14. **Features to match competitors.** Will approved them all (Dec 18): lesson book, practice reports, installable app, tuner and metronome, listen mode, drills, concept clips, YouTube play-along, more grooves and sounds, community charts, progress map, PDF and MIDI export, and offline use. Each one has a set place in the app and a voice command. Item 13 is play-along (PR 79). Placement rules and build order: `docs/FEATURE-ROADMAP.md`.
