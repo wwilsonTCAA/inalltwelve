@@ -137,6 +137,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .bn text{fill:var(--on-accent);font:800 10px var(--f-mono);text-anchor:middle;dominant-baseline:central}
 .basscap{font-family:var(--f-mono);color:var(--ink);min-height:1.2em;margin-top:-6px}
 .basscap:empty{display:none}
+.idea{display:flex;flex-direction:column;gap:2px;margin-top:-6px;color:var(--ink-soft)} .idea b{color:var(--ink)} .idea:empty{display:none}
+.basscap b{font-weight:700}
 /* piano keyboard */
 .pk-w{fill:#FBF7EF;stroke:#B9AE9C;stroke-width:1}
 .pk-b{fill:#23262D;stroke:#0E1013;stroke-width:1}
@@ -670,6 +672,7 @@ body{min-height:100dvh}
     </div>
     <section class="multi" id="multi" hidden aria-label="Selected chords side by side"></section>
     <p class="neckcap" id="neckCap"></p>
+    <p class="neckcap idea" id="bandIdea" aria-live="polite"></p>
     <p class="neckcap basscap" id="bassCap"></p>
   </section>
 
@@ -784,7 +787,7 @@ body{min-height:100dvh}
 
 <script src="ireal.js?v=2"></script>
 <script src="songbook.js?v=1"></script>
-<script src="band.js?v=6"></script>
+<script src="band.js?v=7"></script>
 <script>
 (function(){
 /* ---------- music theory ---------- */
@@ -1550,6 +1553,8 @@ function drawNeck(c,K,svgId,mini){
   let zlo=MINI&&cur.lo>0?cur.lo-1:cur.lo,zhi=MINI?cur.hi+1:cur.hi;
   if(LS&&!MINI){zlo=Math.min(zlo,LK.win.lo);zhi=Math.max(zhi,LK.win.hi);}
   if(LK&&LK.oct){zlo=Math.min(zlo,LK.vs.octave.lo);zhi=Math.max(zhi,LK.vs.octave.hi);}
+  /* bass map while the band plays: the line can reach a fret either side of the box, so show those frets too */
+  if(BASS&&!MINI&&follow.on){zlo=Math.max(0,zlo-1);zhi=zhi+1;}
   const zn=zhi-Math.max(zlo,1)+1+(zlo===0?0.6:0);
   const FW=Z?Math.round(470/(zn+0.6)):48,NX=46,FN=16,SS=Z?28:19,LANE=MINI?0:Z?30:22,BH=Z?24:18,NT=MINI?20:LANE*2+22,neckH=SS*(NS-1),OW=Z?Math.round(FW*0.6):32,RZ=Z?1.5:1;
   const W=NX+FN*FW+14,H=NT+neckH+(Z?44:36);
@@ -1703,7 +1708,7 @@ function drawKeys(c,K,svgId,mini){
   }
   if(!MINI)for(let m=lo;m<=hi;m++)if(m%12===0)g+=`<text class="nk-num" x="${G.x(m)}" y="${top+KH+22}">C${m/12-1}</text>`;
   const svg=document.getElementById(svgId||'neck');
-  svg.setAttribute('viewBox',`-4 0 ${G.W+8} ${H}`);svg.classList.remove('zoom');svg.classList.add('keys');svg.innerHTML=g;if(!MINI)fitNeck();
+  svg.setAttribute('viewBox',`-4 0 ${G.W+8} ${H}`);svg.classList.remove('zoom');svg.classList.add('keys');svg.innerHTML=g;if(!MINI){fitNeck();paintIdea();}
   if(k)svg.setAttribute('aria-label',TG?`Keyboard: target notes and color notes for ${k.name} in ${pretty(c.key)} ${MODE_NAME[c.mode]}`:`Keyboard showing ${k.name} in the ${cur.label} zone: ${v?tabText(v,k.ti):'no voicing'}`);
 }
 /* the card's small keyboard: the octaves the voicing covers, its keys marked like the map */
@@ -2357,12 +2362,36 @@ function bassSpot(m,box){let best=null;const mid=(box.lo+box.hi)/2;
 function bassLab(n){const k=bassCard(n.ci),pc=n.m%12;if(!k)return MIDI_NAME(n.m).replace(/-?\d+$/,'');const info=k.ti.map.get(pc);
   if(info)return labelFor(k.cc||C_,info);return state.labels==='note'?MIDI_NAME(n.m).replace(/-?\d+$/,''):INTV[((pc-k.ti.rootPc)%12+12)%12];}
 function bassNote(n){const k=bassCard(n.ci),info=k&&k.ti.map.get(n.m%12);return info?pretty(info.note):MIDI_NAME(n.m).replace(/-?\d+$/,'');}
-function onBass(m,t,dur,ci){if(!BASS||!AC)return;const ms=Math.max(0,(t-AC.currentTime)*1000);
+function onBass(m,t,dur,ci,x){if(!BASS||!AC)return;const ms=Math.max(0,(t-AC.currentTime)*1000);
   bassTimers.push(setTimeout(()=>{if(!follow.on)return;const box=bassBoxFor(ci),sp=box&&bassSpot(m,box);if(!sp)return;
-    bassTrail.unshift({m,s:sp.s,f:sp.f,ci});bassTrail=bassTrail.slice(0,4);paintBassNow();},ms));
+    bassTrail.unshift({m,s:sp.s,f:sp.f,ci,why:x&&x.why,beat:x&&x.t,nci:x&&x.nci});bassTrail=bassTrail.slice(0,4);paintBassNow();},ms));
   if(bassTimers.length>64)bassTimers=bassTimers.slice(-32);}
+/* each bass note says why it's there, so the idea has a name you can spot again */
+function beatName(t){if(t==null)return '';const b=Math.floor(t+1e-6)+1,f=t-Math.floor(t+1e-6);return f<0.01?'Beat '+b:Math.abs(f-0.5)<0.01?'And of '+b:'Just before '+(b+1);}
+function whyText(n){const k=bassCard(n.ci),nk=n.nci!=null?bassCard(n.nci):null,nx=nk?nk.name:'the next chord';
+  switch(n.why){
+    case 'root':return 'Root: lands on the chord\u2019s root as the chord arrives';
+    case 'rootAgain':return 'Root again: keeps the chord grounded';
+    case 'five':return '5th: the root\u2019s strongest partner';
+    case 'oct':return 'Octave: the root, an octave up';
+    case 'octBox':return 'Octave spot: this box has no higher root, so the root repeats here';
+    case 'b7':return '\u266d7: the bluesy chord tone that pulls toward the next chord';
+    case 'ct':return 'Chord tone: outlines '+(k?k.name:'the chord')+' between roots';
+    case 'step':return 'Passing tone: a scale step connecting chord tones';
+    case 'appBelow':return 'Chromatic approach: a half step below '+nx+'\u2019s root';
+    case 'appAbove':return 'Chromatic approach: a half step above '+nx+'\u2019s root';
+    case 'appFifth':return 'Dominant approach: the 5th of '+nx+', falling into its root';
+    case 'pickup':return 'Pickup: a half-step skip into '+nx;
+  }return '';}
+/* the idea behind the band's parts for the groove that's playing: the bass line on the bass map, your instrument's comping elsewhere */
+function paintIdea(){const el=document.getElementById('bandIdea');if(!el)return;
+  if(!follow.on||!follow.song||!state.band||state.band.on===false){el.innerHTML='';return;}
+  let I;try{I=BAND.idea(BAND.grooveOf(follow.song));}catch(e){el.innerHTML='';return;}
+  const part=(who,[name,how])=>`<span><b>${esc(who)}: ${esc(name)}.</b> ${esc(how.charAt(0).toUpperCase()+how.slice(1))}.</span>`;
+  el.innerHTML=BASS?part('Bass idea',I.bass):part(PIANO?'Your piano':'Your guitar',I.comp)+part('Band bass',[I.bass[0],I.bass[1].split(':')[0]]);}
 function clearBass(){bassTimers.forEach(clearTimeout);bassTimers=[];bassTrail=[];paintBassNow();}
 function paintBassNow(){
+  paintIdea();
   const svg=document.getElementById('neck'),cap=document.getElementById('bassCap');if(!svg)return;
   const old=svg.querySelector('#bassNow');if(old)old.remove();
   if(!BASS||!NECK_GEO||!bassTrail.length||!follow.on){if(cap)cap.textContent='';return;}
@@ -2371,8 +2400,7 @@ function paintBassNow(){
     g+=`<g class="bn${age?'':' now'}" style="opacity:${[1,.5,.3,.18][age]}"><circle cx="${x}" cy="${y}" r="${G.rr(age?8:11.5)}"/>${age?'':`<text x="${x}" y="${y}">${esc(bassLab(n))}</text>`}</g>`;});
   const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.id='bassNow';el.innerHTML=g;svg.appendChild(el);
   const n=bassTrail[0],k=bassCard(n.ci);
-  const ct=k&&k.ti.map.has(n.m%12);
-  if(cap)cap.textContent=`Bass now: ${bassNote(n)} (${k?ct?bassLab(n)+' of '+k.name:'passing or approach note, '+bassLab(n)+' against '+k.name:bassLab(n)}) · ${STR[n.s]} string, fret ${n.f}`;
+  if(cap)cap.innerHTML=`<b>${esc(beatName(n.beat))}</b> · ${esc(bassNote(n))} (${esc(bassLab(n))}${k?' against '+esc(k.name):''}), ${STR[n.s]} string fret ${n.f} · ${esc(whyText(n))}`;
 }
 
 /* ---------- audio (plucked string) ---------- */
