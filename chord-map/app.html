@@ -135,10 +135,21 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .bn circle{fill:var(--accent);stroke:var(--on-accent);stroke-width:2}
 .bn.now circle{filter:drop-shadow(0 0 6px var(--accent))}
 .bn text{fill:var(--on-accent);font:800 10px var(--f-mono);text-anchor:middle;dominant-baseline:central}
-.basscap{font-family:var(--f-mono);color:var(--ink);min-height:1.2em;margin-top:-6px}
-.basscap:empty{display:none}
-.idea{display:flex;flex-direction:column;gap:2px;margin-top:-6px;color:var(--ink-soft)} .idea b{color:var(--ink)} .idea:empty{display:none}
-.basscap b{font-weight:700}
+.stage>.idea{display:flex;flex-direction:column;gap:4px;margin:-4px 0 0;text-align:left;font-size:15px;line-height:1.45;color:var(--ink-soft);padding:0 4px} .idea b{color:var(--ink);font-family:var(--f-body);font-weight:800} .idea:empty{display:none}
+/* the bar strip under the neck: one card per bass note in the bar, the sounding one lit */
+.bassbar{display:flex;flex-direction:column;gap:8px} .bassbar:empty{display:none}
+.bbhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:15px;color:var(--ink-soft);padding:0 4px}
+.bbhead b{font-family:var(--f-display);font-weight:800;color:var(--ink)}
+.bbhint{margin-left:auto;font-size:13px;color:var(--muted)}
+.bbrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.bbc{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);transition:background .12s,border-color .12s,opacity .2s}
+.bbc.past{opacity:.62}
+.bbc.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb, var(--accent) 12%, var(--surface));opacity:1}
+.bbt{font:600 12.5px var(--f-mono);color:var(--muted)}
+.bbn{display:flex;align-items:baseline;gap:8px}.bbn b{font:800 24px/1.1 var(--f-display);color:var(--ink)}.bbn i{font:700 15px var(--f-mono);font-style:normal;color:var(--accent)}
+.bbw{font:700 15px var(--f-body);color:var(--ink)}
+.bbd{font-size:13.5px;line-height:1.35;color:var(--ink-soft)}
+.bbp{font:500 12.5px var(--f-mono);color:var(--muted);margin-top:2px}
 /* piano keyboard */
 .pk-w{fill:#FBF7EF;stroke:#B9AE9C;stroke-width:1}
 .pk-b{fill:#23262D;stroke:#0E1013;stroke-width:1}
@@ -673,7 +684,7 @@ body{min-height:100dvh}
     <section class="multi" id="multi" hidden aria-label="Selected chords side by side"></section>
     <p class="neckcap" id="neckCap"></p>
     <p class="neckcap idea" id="bandIdea" aria-live="polite"></p>
-    <p class="neckcap basscap" id="bassCap"></p>
+    <div class="bassbar" id="bassBar" aria-live="off"></div>
   </section>
 
   <div class="workcard">
@@ -766,7 +777,7 @@ body{min-height:100dvh}
     <div data-inst="bass"><h3>Five boxes, named by the root</h3><p>Bass players learn the neck in one-finger-per-fret positions, and name each one by where the root sits. <span class="mono">E2</span> means the key's root is on the E string under your 2nd finger; <span class="mono">A4</span> means the A string under your 4th. They're the same five regions guitarists call C, A, G, E and D, cut down to the four low strings, so a guitarist's map and yours line up.</p></div>
     <div data-inst="bass"><h3>One shape per interval</h3><p>Every string is a 4th above the last, so an interval looks the same anywhere on the neck: the octave is two strings up and two frets up, the 5th one string up and two frets up, the major 3rd one string up and one fret down, the 4th straight across. Learn the shape once and it works in every key.</p></div>
     <div data-inst="bass"><h3>Cards are arpeggios</h3><p>Each card shows the chord one note per string, root lowest when the box allows, and Play walks it up a note at a time. Turn on “Fill in the chord's other tones” in Settings to see every chord tone in the box. When the root can't be lowest in the box, the card says so: the chord becomes an inversion (a slash chord like C/E), which on bass changes how the whole band sounds.</p></div>
-    <div data-inst="bass"><h3>Songs: the band plays in your box</h3><p>On the bass map the band's bass line is yours: press Start in Songs (or Play chart) and it plays inside the box you picked, and each note lights up on the neck as it sounds, with its name, its interval against the chord and where it sits. Pick another box while it plays, or another box for one chord on its card, and the line moves there from the next bar. Passing and approach notes are named as such.</p></div>
+    <div data-inst="bass"><h3>Songs: the band plays in your box</h3><p>On the bass map the band's bass line is yours: press Start in Songs (or Play chart) and it plays inside the box you picked, and each note lights up on the neck as it sounds. Under the neck, the groove's bass idea is named, and each bar's line is laid out note by note: the beat, the note and its interval, its job (root, chord tone, passing tone, approach) and where it sits. The strip changes once a bar and the sounding note lights up. Pick another box while it plays, or another box for one chord on its card, and the line moves there from the next bar. Passing and approach notes are named as such.</p></div>
     <div data-inst="bass"><h3>Target notes on bass</h3><p>Targets shows the whole neck for the chord you picked. Chord tones are where a bass line lands on strong beats (the root on beat 1 most of the time, the 3rd or 5th on beat 3). Color notes (9, 11, 13) work as passing notes in between. A walking line usually reaches the next chord's root from a half step above or below, or from that chord's 5th.</p></div>
     <div data-inst="piano"><h3>Zones instead of boxes</h3><p>The keyboard has three hand zones around middle C, named for how the key's I chord sits in each: root position, 1st inversion or 2nd inversion. Every other chord takes the inversion nearest your hand, so the chords move by the smallest steps. That's voice leading, the keyboard's version of staying in one box.</p></div>
     <div data-inst="piano"><h3>Voicings are inversions</h3><p>Each card's voicings are the chord's inversions, closest to the zone first: a triad has three, a 7th chord four. Bigger chords drop the 5th first, then other optional notes, so every voicing fits under one hand. The card names the inversion and lists the notes.</p></div>
@@ -787,7 +798,7 @@ body{min-height:100dvh}
 
 <script src="ireal.js?v=2"></script>
 <script src="songbook.js?v=1"></script>
-<script src="band.js?v=7"></script>
+<script src="band.js?v=8"></script>
 <script>
 (function(){
 /* ---------- music theory ---------- */
@@ -2230,7 +2241,7 @@ function renderSong(c){
 /* follow mode: a beat clock that walks the bars and moves the neck. With the backing band on it runs on the
    audio clock, so the band (band.js) and the neck stay together; without it, it keeps pace with iReal Pro. */
 const follow={src:'song',song:null,noLoop:false,on:false,starting:false,t0:0,beatMs:600,seq:[],total:0,countBeats:4,lastBeat:-2,lastIdx:'',timer:null,lock:null,band:false,clock:()=>performance.now()};
-const BAND=makeBand({AC:()=>AC,ctx:()=>C_,state:()=>state,ensureAC,makeIR,follow,curSong:()=>follow.song,songColor,colorOf,rootName,pcOf,strum:BASS?null:bandStrum,note:bandNote,bassBox,onBass});
+const BAND=makeBand({AC:()=>AC,ctx:()=>C_,state:()=>state,ensureAC,makeIR,follow,curSong:()=>follow.song,songColor,colorOf,rootName,pcOf,strum:BASS?null:bandStrum,note:bandNote,bassBox,onBass,onBassBar});
 const followSong=src=>src==='prog'?progSong():curSong();
 async function followStart(src){
   src=src==='prog'?'prog':'song';
@@ -2364,7 +2375,7 @@ function bassLab(n){const k=bassCard(n.ci),pc=n.m%12;if(!k)return MIDI_NAME(n.m)
 function bassNote(n){const k=bassCard(n.ci),info=k&&k.ti.map.get(n.m%12);return info?pretty(info.note):MIDI_NAME(n.m).replace(/-?\d+$/,'');}
 function onBass(m,t,dur,ci,x){if(!BASS||!AC)return;const ms=Math.max(0,(t-AC.currentTime)*1000);
   bassTimers.push(setTimeout(()=>{if(!follow.on)return;const box=bassBoxFor(ci),sp=box&&bassSpot(m,box);if(!sp)return;
-    bassTrail.unshift({m,s:sp.s,f:sp.f,ci,why:x&&x.why,beat:x&&x.t,nci:x&&x.nci});bassTrail=bassTrail.slice(0,4);paintBassNow();},ms));
+    bassTrail.unshift({m,s:sp.s,f:sp.f,ci,why:x&&x.why,beat:x&&x.t,nci:x&&x.nci});bassTrail=bassTrail.slice(0,4);stripNow(x);paintBassNow();},ms));
   if(bassTimers.length>64)bassTimers=bassTimers.slice(-32);}
 /* each bass note says why it's there, so the idea has a name you can spot again */
 function beatName(t){if(t==null)return '';const b=Math.floor(t+1e-6)+1,f=t-Math.floor(t+1e-6);return f<0.01?'Beat '+b:Math.abs(f-0.5)<0.01?'And of '+b:'Just before '+(b+1);}
@@ -2389,18 +2400,29 @@ function paintIdea(){const el=document.getElementById('bandIdea');if(!el)return;
   let I;try{I=BAND.idea(BAND.grooveOf(follow.song));}catch(e){el.innerHTML='';return;}
   const part=(who,[name,how])=>`<span><b>${esc(who)}: ${esc(name)}.</b> ${esc(how.charAt(0).toUpperCase()+how.slice(1))}.</span>`;
   el.innerHTML=BASS?part('Bass idea',I.bass):part(PIANO?'Your piano':'Your guitar',I.comp)+part('Band bass',[I.bass[0],I.bass[1].split(':')[0]]);}
-function clearBass(){bassTimers.forEach(clearTimeout);bassTimers=[];bassTrail=[];paintBassNow();}
+/* The bar strip: the whole bar's bass line laid out under the neck as soon as the bar starts, one card per note
+   (beat, note and interval, its job, where it sits). It changes once a bar, and the note that's sounding lights up,
+   so there's time to read it. */
+const bassBars=new Map();let stripBar=null;
+function onBassBar(n,list,e){if(!BASS)return;bassBars.set(n,{list,e});if(bassBars.size>8)bassBars.delete(bassBars.keys().next().value);}
+function stripNow(x){const el=document.getElementById('bassBar');if(!el||!x||x.bar==null)return;
+  const B=bassBars.get(x.bar);if(!B)return;
+  if(stripBar!==x.bar){stripBar=x.bar;
+    const names=[...new Set(B.list.map(y=>{const k=bassCard(y.ci);return k?k.name:'';}).filter(Boolean))];
+    el.innerHTML=`<div class="bbhead"><b>Bar ${esc(String(B.e.num!=null?B.e.num:x.bar+1))}</b>${names.length?' · '+names.map(esc).join(' \u2192 '):''}<span class="bbhint">the bass line in this bar, note by note</span></div><div class="bbrow">${B.list.map((y,i)=>{
+      const box=bassBoxFor(y.ci),sp=box&&bassSpot(y.m,box),n={m:y.m,ci:y.ci,why:y.why,nci:y.nci},w=whyText(n),ci=w.indexOf(': ');
+      return `<div class="bbc" data-bi="${i}"><span class="bbt">${esc(beatName(y.t))}</span><span class="bbn"><b>${esc(bassNote(n))}</b><i>${esc(bassLab(n))}</i></span><span class="bbw">${esc(ci>0?w.slice(0,ci):w)}</span>${ci>0?`<span class="bbd">${esc(w.slice(ci+2))}</span>`:''}${sp?`<span class="bbp">${STR[sp.s]} string \u00b7 fret ${sp.f}</span>`:''}</div>`;}).join('')}</div>`;}
+  const i=B.list.indexOf(x);el.querySelectorAll('.bbc').forEach((c,j)=>{c.classList.toggle('now',j===i);c.classList.toggle('past',j<i);});}
+function clearBass(){bassTimers.forEach(clearTimeout);bassTimers=[];bassTrail=[];bassBars.clear();stripBar=null;const el=document.getElementById('bassBar');if(el)el.innerHTML='';paintBassNow();}
 function paintBassNow(){
   paintIdea();
-  const svg=document.getElementById('neck'),cap=document.getElementById('bassCap');if(!svg)return;
+  const svg=document.getElementById('neck');if(!svg)return;
   const old=svg.querySelector('#bassNow');if(old)old.remove();
-  if(!BASS||!NECK_GEO||!bassTrail.length||!follow.on){if(cap)cap.textContent='';return;}
+  if(!BASS||!NECK_GEO||!bassTrail.length||!follow.on)return;
   const G=NECK_GEO;let g='';
   bassTrail.slice().reverse().forEach((n,i,arr)=>{const age=arr.length-1-i,x=G.cx(n.f),y=G.sy(n.s);
     g+=`<g class="bn${age?'':' now'}" style="opacity:${[1,.5,.3,.18][age]}"><circle cx="${x}" cy="${y}" r="${G.rr(age?8:11.5)}"/>${age?'':`<text x="${x}" y="${y}">${esc(bassLab(n))}</text>`}</g>`;});
   const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.id='bassNow';el.innerHTML=g;svg.appendChild(el);
-  const n=bassTrail[0],k=bassCard(n.ci);
-  if(cap)cap.innerHTML=`<b>${esc(beatName(n.beat))}</b> · ${esc(bassNote(n))} (${esc(bassLab(n))}${k?' against '+esc(k.name):''}), ${STR[n.s]} string fret ${n.f} · ${esc(whyText(n))}`;
 }
 
 /* ---------- audio (plucked string) ---------- */
