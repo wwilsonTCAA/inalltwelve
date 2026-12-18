@@ -271,6 +271,25 @@ function practice_table(): void {
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
+/* ---------- shared play-along timings (api/play-sync.php) ---------- */
+// Where bar 1 of a songbook tune falls in a YouTube recording, set once by a teacher or admin and used by everyone.
+function play_syncs_table(): void {
+  static $done = false;
+  if ($done) return;
+  $done = true;
+  // created on first use; the same statement is in app/schema.sql
+  db()->exec("CREATE TABLE IF NOT EXISTS play_syncs (
+    song_id VARCHAR(80) NOT NULL,
+    video_id CHAR(11) NOT NULL,
+    map MEDIUMTEXT NOT NULL,
+    off_s FLOAT NOT NULL DEFAULT 0,
+    title VARCHAR(160) NOT NULL DEFAULT '',
+    set_by INT UNSIGNED NOT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (song_id, video_id)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+
 /* ---------- missed voice and typed commands (api/voice-miss.php, admin/voice.php) ---------- */
 function voice_misses_table(): void {
   static $done = false;

@@ -1125,6 +1125,7 @@ body[data-boxless] .stagebar .tabs{display:none}
       <div class="panelhead"><h3>Play along with a recording</h3><button type="button" class="btn ghost" id="ytClose">Close</button></div>
       <div id="ytPick">
         <p class="songnote">Pick a recording of this song. The app listens to it and the chart follows along.</p>
+        <div id="ytReady" hidden></div>
         <div class="ytresults" id="ytResults"></div>
         <div class="importrow ytrow" id="ytQRow"><input id="ytQ" type="search" placeholder="Search YouTube" aria-label="Search YouTube for a recording"><button type="button" class="btn ghost" id="ytQGo">Search</button></div>
         <div class="importrow" id="ytFindRow"><button type="button" class="btn" id="ytPaste">Paste the link</button><a class="btn ghost" id="ytFind" target="_blank" rel="noopener">Find it on YouTube ↗</a></div>
@@ -1140,6 +1141,8 @@ body[data-boxless] .stagebar .tabs{display:none}
             <div class="ctl"><span class="lbl">Chords</span><div class="seg"><button type="button" data-ytnudge="0.05" title="Light each chord a little sooner">Earlier</button><button type="button" data-ytnudge="-0.05" title="Light each chord a little later">Later</button></div></div>
             <button type="button" class="btn ghost" id="ytLoop" aria-pressed="false" disabled title="Loop the section that’s playing">Loop this section</button>
           </div>
+          <div class="ytteach" id="ytTeach" hidden><p class="songnote">For teachers: press <b>Bar 1 is now</b> as the band starts a chorus. The app snaps it to the beat it hears and follows from there. Then share it, and students who pick this recording get it with no listening.</p>
+            <div class="ytopts"><button type="button" class="btn" id="ytBar1">Bar 1 is now</button><button type="button" class="btn ghost" id="ytShare" disabled>Share this timing</button><button type="button" class="lnk" id="ytUnshare" hidden>Stop sharing</button></div></div>
           <div class="ytopts"><button type="button" class="lnk" id="ytChange">Pick another recording</button><button type="button" class="lnk" id="ytReset" hidden>Listen again from here</button></div>
         </div>
       </div>
@@ -3035,7 +3038,7 @@ function paintFollow(fromRender){
    need no microphone. */
 const YKEY='iat-playalong-v1';
 let YSYNC={};try{const o=JSON.parse(localStorage.getItem(YKEY)||'{}');if(o&&typeof o==='object')YSYNC=o;}catch(e){}
-const YT_={open:false,P:null,ready:false,songId:null,vid:null,lv:-1,lp:0,loop:null,loopTimer:null,api:null,found:{},finding:false};
+const YT_={open:false,P:null,ready:false,songId:null,vid:null,lv:-1,lp:0,loop:null,loopTimer:null,api:null,found:{},finding:false,me:null,shared:{}};
 function ytSave(){try{localStorage.setItem(YKEY,JSON.stringify(YSYNC));}catch(e){}}
 function ytRec(song){song=song||curSong();if(!song)return null;const r=YSYNC[song.id];return r&&(!YT_.vid||r.v===YT_.vid)?r:null;}
 function ytId(u){u=(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;
@@ -3157,6 +3160,14 @@ function earTick(){
   if(YT_DBG){const r1=ytRec();try{navigator.sendBeacon('/api/play-debug.php',new Blob([JSON.stringify({song:curSong()&&curSong().id,vid:YT_.vid,vt:+ytNow().toFixed(2),bpm:a.bpm,step:a.st,tr:a.tr,margin:a.margin,score:a.score,err:EAR.err,lat:Math.round(earLat()*1000),how:EAR_LAT?'measured':'estimated',locked:EAR.locked,skip:!!(EAR.locked&&EAR.lockBpm&&Math.abs(a.bpm/EAR.lockBpm-1)>0.06),pins:r1?r1.m.length:0,rate:ytRateNow()})],{type:'application/json'}));}catch(e){}}
   if(window.__yt)console.log('ear',JSON.stringify({k:a.k,tr:a.tr,m:+a.margin.toFixed(3),s:+a.score.toFixed(3),bpm:Math.round(a.bpm),first:+a.beats[0].toFixed(2),locked:EAR.locked}));
   const r=ytRec(),have=r&&r.m.length;
+  if(!EAR.locked&&EAR.anchor!=null){
+    // a teacher said where bar 1 is: count beats from there. Wait for two looks that agree on the tempo first.
+    const ok=EAR.anchorBpm&&Math.abs(a.bpm/EAR.anchorBpm-1)<0.03;EAR.anchorBpm=a.bpm;if(!ok){ytStatus();return;}
+    const per=60/a.bpm;let i0=0;a.beats.forEach((t,i)=>{if(Math.abs(t-EAR.anchor)<Math.abs(a.beats[i0]-EAR.anchor))i0=i;});
+    const near=Math.abs(a.beats[i0]-EAR.anchor)<per*0.5;
+    const ap=a.beats.map((t,i)=>[t,near?i-i0:Math.round((t-EAR.anchor)/per)]);
+    EAR.locked=true;EAR.lockBpm=a.bpm;EAR.anchor=null;EAR.tr=0;earPin(ap,X);EAR.prev=ap;EAR.prevM=a.margin;ytFollow();ytStatus();
+    const el=document.getElementById('ytStat');if(el)el.innerHTML+=' Bar 1 is set. If the chords follow the band, press <b>Share this timing</b>.';return;}
   if(!EAR.locked){
     // lock when looks in a row agree: two clear ones, or three fairly clear ones
     EAR.run=EAR.prev&&a.margin>0.04&&earAgree(EAR.prev,pairs,X.T)?(EAR.run||1)+1:1;
@@ -3168,12 +3179,15 @@ function earTick(){
     if(lockBpm&&Math.abs(a.bpm/lockBpm-1)>0.06){EAR.skip=(EAR.skip||0)+1;ytStatus();return;}   // heard a different tempo: don't trust this look
     EAR.skip=0;
     const pred=pairs.map(([t])=>[t,Math.round(ytRaw(t))]);
+    // the beats it hears that land where the chart expects a beat: keep counting from those (the chords don't need to agree)
+    const onGrid=pred.filter(([t,b])=>Math.abs(ytRaw(t)-b)<0.3);
     if(earAgree(pred,pairs,X.T)){EAR.bad=0;earPin(pairs.slice(-6),X);EAR.lockBpm=0.8*EAR.lockBpm+0.2*a.bpm;}
-    else if(a.margin>0.08&&EAR.prev&&earAgree(EAR.prev,pairs,X.T)&&++EAR.bad>=2){
+    else if(!EAR.human&&a.margin>0.08&&EAR.prev&&earAgree(EAR.prev,pairs,X.T)&&++EAR.bad>=2){
       // the recording went somewhere the chart didn't (a skipped or extra section): follow the recording
       const cut=pairs[0][0];r.m=r.m.filter(x=>x[0]<cut);earPin(pairs,X);EAR.bad=0;}
+    else if(onGrid.length>=0.7*pred.length){earPin(onGrid.slice(-6),X);EAR.lockBpm=0.8*EAR.lockBpm+0.2*a.bpm;}
     EAR.prev=pairs;EAR.prevM=a.margin;
-    if(a.tr!==EAR.tr){if(++EAR.trSeen>=2){EAR.tr=a.tr;EAR.trSeen=0;}}else EAR.trSeen=0;
+    if(!EAR.human&&a.tr!==EAR.tr){if(++EAR.trSeen>=2){EAR.tr=a.tr;EAR.trSeen=0;}}else EAR.trSeen=0;
   }
   ytStatus();}
 /* the debug panel (open the page with ?debug): what the listener thinks, and how far the chords are from the beat */
@@ -3191,13 +3205,17 @@ function ytStatus(msg){const el=document.getElementById('ytStat');if(!el)return;
   const lp=document.getElementById('ytLoop'),r=ytRec(),n=r?r.m.length:0;
   if(lp){lp.disabled=n<2;lp.setAttribute('aria-pressed',!!YT_.loop);lp.textContent=YT_.loop?'Stop looping':'Loop this section';}
   const rs=document.getElementById('ytReset');if(rs)rs.hidden=!n;
+  const tc=document.getElementById('ytTeach');if(tc){const can=ytCanShare()&&!!YT_.vid;tc.hidden=!can;
+    if(can){const sh=(YT_.shared[curSong().id]||[]).some(x=>x.v===YT_.vid);document.getElementById('ytShare').disabled=n<2;document.getElementById('ytUnshare').hidden=!sh;}}
   if(msg){el.textContent=msg;return;}
   const mic=EAR.stream?'<span class="ytmic" aria-hidden="true"></span>':'';
   let h;
   if(EAR.state==='denied')h='To follow the recording, the app needs to hear it. Allow the microphone for this site (in the address bar) and press play again. The sound never leaves this device.';
   else if(EAR.state==='asking')h='Your browser is asking to use the microphone. Allow it so the app can hear the song. Nothing is recorded or sent.';
   else if(EAR.state==='quiet')h=mic+'I can\u2019t hear the song. Turn the volume up and play it through the speakers (headphones keep it from the microphone).';
-  else if(EAR.stream&&!EAR.locked)h=mic+`Listening for the beat and the chords\u2026 ${EAR.heard>1?Math.round(EAR.heard)+' s':''}`;
+  else if(EAR.stream&&!EAR.locked&&EAR.anchor!=null)h=mic+'Got bar 1. Finding the beat so the chart can follow\u2026';
+  else if(EAR.stream&&!EAR.locked)h=mic+`Listening for the beat and the chords\u2026 ${EAR.heard>1?Math.round(EAR.heard)+' s':''}`+(EAR.heard>=25?' Busy or fast recordings can take a while. If you\u2019re on headphones, the microphone can\u2019t hear the song.':'');
+  else if(n&&r.shared&&!EAR.stream){const bpm=ytBpm();h=`Following the recording${bpm?` at about <b>${bpm} BPM</b>`:''}, with timing a teacher set up.`;}
   else if(n){const bpm=ytBpm();h=mic+`Following the recording${bpm?` at about <b>${bpm} BPM</b>`:''}.${EAR.stream?' Still listening to stay in step.':''}`;}
   else if(YT_.vid)h='Press play. The app listens for about 15 seconds to find the beat and where the chords are, then the chart follows along. Allow the microphone when asked; nothing is recorded.';
   else h='';
@@ -3217,7 +3235,7 @@ function ytLoopToggle(){
 /* ---- choosing the recording: pick from a search, paste a link, or drop one ---- */
 function ytShowPick(on){document.getElementById('ytPick').hidden=!on;document.getElementById('ytHave').hidden=on;}
 async function ytCue(vid){
-  YT_.vid=vid;YT_.loop=null;clearInterval(YT_.loopTimer);earStop();EAR.locked=false;EAR.lockBpm=null;EAR.prev=null;EAR.tr=0;EAR.state='';
+  YT_.vid=vid;YT_.loop=null;clearInterval(YT_.loopTimer);earStop();Object.assign(EAR,{locked:false,lockBpm:null,prev:null,tr:0,state:'',anchor:null,human:!!(ytRec()&&ytRec().shared)});
   if(!vid){if(YT_.P&&YT_.ready)try{YT_.P.stopVideo();}catch(e){}ytShowPick(true);ytSearch();ytStatus();return;}
   ytShowPick(false);
   try{await ytLoadApi();}catch(e){ytStatus('Couldn\u2019t reach YouTube. Check your connection and try again.');return;}
@@ -3233,7 +3251,36 @@ async function ytCue(vid){
   ytStatus();}
 function ytUse(vid){const song=curSong();if(!song||!vid)return;
   const old=YSYNC[song.id];if(!old||old.v!==vid){YSYNC[song.id]={v:vid,m:[],off:0};ytSave();}
+  ytAdopt(song,vid);
   if(follow.on&&follow.yt)followStop(true);ytCue(vid);render();}
+/* ---- shared timings: a teacher sets bar 1 for a songbook recording once, and everyone who picks it gets it ---- */
+const ytCanShare=()=>!!(YT_.me&&(YT_.me.admin||YT_.me.teacher)&&curSong()&&/^bk-/.test(curSong().id));
+function ytMe(){if(YT_.meP)return YT_.meP;
+  YT_.meP=fetch('/api/me.php',{credentials:'same-origin'}).then(r=>r.json()).then(j=>{YT_.me=j||{};ytStatus();}).catch(()=>{YT_.me={};});return YT_.meP;}
+async function ytShared(song,fresh){if(!song||!/^bk-/.test(song.id))return [];
+  if(!fresh&&YT_.shared[song.id])return YT_.shared[song.id];
+  let j=null;try{j=await (await fetch('/api/play-sync.php?song='+encodeURIComponent(song.id),{credentials:'same-origin'})).json();}catch(e){}
+  return YT_.shared[song.id]=(j&&j.ok&&Array.isArray(j.items))?j.items:[];}
+/* use a shared timing for this recording, unless this device already has its own */
+function ytAdopt(song,vid){const it=(YT_.shared[song.id]||[]).find(x=>x.v===vid);if(!it||!it.m||it.m.length<2)return false;
+  const r=YSYNC[song.id];if(r&&r.v===vid&&r.m.length&&!r.shared)return false;
+  YSYNC[song.id]={v:vid,m:it.m.map(p=>[+p[0],+p[1]]),off:+it.off||0,done:true,shared:true};ytSave();return true;}
+function ytReady(song){const box=document.getElementById('ytReady');if(!box)return;const L=YT_.shared[song.id]||[];box.hidden=!L.length;
+  box.innerHTML=L.length?`<p class="songnote"><b>Ready to play along</b> (set up by a teacher; no listening needed)</p><div class="ytresults">${L.map(v=>`<button type="button" class="ytres" data-ytvid="${esc(v.v)}"><img src="https://i.ytimg.com/vi/${esc(v.v)}/mqdefault.jpg" alt="" loading="lazy"><span class="t">${esc(v.title||'Recording')}</span><span class="c">Ready</span></button>`).join('')}</div>`:'';}
+function ytVideoTitle(){const s=curSong();try{const d=YT_.P.getVideoData();if(d&&d.title)return d.title;}catch(e){}
+  for(const q in YT_.found){const v=YT_.found[q].find(x=>x.id===YT_.vid);if(v)return v.title;}return s?s.title:'';}
+async function ytShareNow(remove){const s=curSong(),r=ytRec();if(!s||!YT_.vid)return;
+  const body=remove?{do:'remove',song:s.id,v:YT_.vid}:{song:s.id,v:YT_.vid,m:(r&&r.m||[]).map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),off:r&&r.off||0,title:ytVideoTitle()};
+  let ok=false;try{const res=await fetch('/api/play-sync.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});ok=res.ok;}catch(e){}
+  await ytShared(s,true);ytReady(s);ytStatus();
+  const el=document.getElementById('ytStat');if(el)el.textContent=!ok?'Couldn\u2019t share it. Check you\u2019re logged in and try again.':remove?'This recording\u2019s timing is no longer shared.':'Shared. Everyone who picks this recording for this song now gets this timing.';}
+/* "Bar 1 is now": remember the moment (as sound, so minus the trip to the ear); the next look at the beats pins the chart to it */
+function ytBar1(){if(!ytPlaying()){ytStatus('Play the video first, then press Bar 1 is now just as the band starts a chorus.');return;}
+  const s=curSong();if(!s)return;let r=ytRec();if(!r)r=YSYNC[s.id]={v:YT_.vid,m:[],off:0};
+  r.m=[];r.done=false;r.shared=false;ytSave();if(follow.on&&follow.yt){follow.yt=false;followStop(true);}   // stop the chart, keep the video playing
+  
+  Object.assign(EAR,{locked:false,lockBpm:null,prev:null,tr:0,human:true,anchorBpm:null,anchor:ytNow()-(EAR.stream?earLat():0.06)*ytRateNow()});
+  if(!EAR.stream)earStart();ytStatus();render();}
 function ytLoadText(u){u=(u||'').trim();if(!u)return false;
   if(/spotify\.com|^spotify:|music\.apple\.com|itunes\.apple\.com/i.test(u)){
     ytPickNote('Spotify and Apple Music don\u2019t let other apps play their songs alongside chords. Pick a YouTube recording above instead.');return true;}
@@ -3266,12 +3313,16 @@ function ytSong(){const b=document.querySelector('[data-ytopen]');const s=curSon
   if(!YT_.open||!s||s.id===YT_.songId)return;YT_.songId=s.id;
   if(follow.on&&follow.yt)followStop(true);
   document.getElementById('ytQ').value='';document.getElementById('ytUrl').value='';document.getElementById('ytUrlRow').hidden=true;ytPickNote('');
-  document.getElementById('ytFindRow').classList.remove('big');ytFind();YT_.vid=null;ytCue(r&&r.v||null);}
+  document.getElementById('ytFindRow').classList.remove('big');ytFind();YT_.vid=null;ytMe();
+  const box=document.getElementById('ytReady');if(box){box.hidden=true;box.innerHTML='';}
+  ytShared(s).then(()=>{if(curSong()!==s)return;ytReady(s);if(r&&r.v&&ytAdopt(s,r.v)){ytStatus();render();}});
+  ytCue(r&&r.v||null);}
 function ytRate(r){if(YT_.ready)try{YT_.P.setPlaybackRate(r);}catch(e){}
   document.querySelectorAll('[data-ytrate]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ytrate===r));
   const rec=ytRec();if(rec){rec.rate=r;ytSave();}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ytopen],#ytClose,#ytPaste,#ytGo,#ytChange,#ytReset,#ytLoop,#ytQGo,#ytFind,#ytMeasure,[data-ytvid],[data-ytrate],[data-ytnudge],[data-ytkey]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ytopen],#ytBar1,#ytShare,#ytUnshare,#ytClose,#ytPaste,#ytGo,#ytChange,#ytReset,#ytLoop,#ytQGo,#ytFind,#ytMeasure,[data-ytvid],[data-ytrate],[data-ytnudge],[data-ytkey]');if(!t)return;
   if(t.id==='ytMeasure'){earMeasure();return;}
+  if(t.id==='ytBar1'){ytBar1();return;}if(t.id==='ytShare'||t.id==='ytUnshare'){ytShareNow(t.id==='ytUnshare');return;}
   if(t.dataset.ytopen)ytOpen(!YT_.open);else if(t.id==='ytClose')ytOpen(false);
   else if(t.dataset.ytvid)ytUse(t.dataset.ytvid);
   else if(t.id==='ytPaste')ytPaste();
@@ -3281,7 +3332,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   else if(t.id==='ytChange'){if(YT_.ready)try{YT_.P.pauseVideo();}catch(e){}earStop();if(follow.on&&follow.yt)followStop(true);ytShowPick(true);ytSearch();}
   else if(t.id==='ytLoop')ytLoopToggle();
   else if(t.dataset.ytkey)ytMoveKey(t.dataset.ytkey);
-  else if(t.id==='ytReset'){const r=ytRec();if(r){r.m=[];r.off=0;r.done=false;ytSave();}EAR.locked=false;EAR.lockBpm=null;EAR.prev=null;EAR.tr=0;if(follow.on&&follow.yt)followStop(true);
+  else if(t.id==='ytReset'){const r=ytRec();if(r){r.m=[];r.off=0;r.done=false;r.shared=false;ytSave();}EAR.human=false;EAR.anchor=null;EAR.locked=false;EAR.lockBpm=null;EAR.prev=null;EAR.tr=0;if(follow.on&&follow.yt)followStop(true);
     YT_.loop=null;clearInterval(YT_.loopTimer);if(ytPlaying())earStart();ytStatus();render();}
   else if(t.dataset.ytrate)ytRate(+t.dataset.ytrate);
   else if(t.dataset.ytnudge){const r=ytRec();if(!r)return;r.off=+((r.off||0)+(+t.dataset.ytnudge)).toFixed(3);ytSave();follow.lastBeat=-2;follow.lastIdx='';

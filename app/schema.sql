@@ -118,3 +118,10 @@ CREATE TABLE IF NOT EXISTS lesson_checks (
 CREATE TABLE IF NOT EXISTS mail_log (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   kind VARCHAR(30) NOT NULL DEFAULT '', to_addr VARCHAR(255) NOT NULL, subject VARCHAR(255) NOT NULL, ok TINYINT(1) NOT NULL, why VARCHAR(500) NOT NULL DEFAULT '')
   ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- shared play-along timings: where bar 1 of a songbook tune falls in a YouTube recording (api/play-sync.php);
+-- also created on first use by play_syncs_table()
+CREATE TABLE IF NOT EXISTS play_syncs (song_id VARCHAR(80) NOT NULL, video_id CHAR(11) NOT NULL, map MEDIUMTEXT NOT NULL,
+  off_s FLOAT NOT NULL DEFAULT 0, title VARCHAR(160) NOT NULL DEFAULT '', set_by INT UNSIGNED NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY (song_id, video_id))
+  ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
