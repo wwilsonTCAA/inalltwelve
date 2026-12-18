@@ -671,7 +671,14 @@ body{min-height:100dvh}
 .stage,.workcard{position:relative}
 .cardmove{display:none}
 body[data-view="prog"] .stage,body[data-view="song"] .stage,body[data-view="prog"] .workcard,body[data-view="song"] .workcard{padding-top:22px}
-body[data-view="prog"] .cardmove,body[data-view="song"] .cardmove{display:block;position:absolute;z-index:2;top:0;left:50%;transform:translateX(-50%);width:96px;height:22px;padding:0;border:0;background:none;cursor:grab;touch-action:none}
+.cardmove{position:absolute;z-index:2;top:0;left:50%;transform:translateX(-50%);width:96px;height:22px;padding:0;border:0;background:none;cursor:grab;touch-action:none}
+body[data-view="prog"] .cardmove,body[data-view="song"] .cardmove{display:block}
+/* inside Songs: the chord cards and the chart swap the same way */
+.songpart{position:relative;padding-top:22px;margin-top:-10px;display:flex;flex-direction:column;gap:12px;border-radius:var(--radius-card)}
+.songpart.lifted{background:var(--surface)}
+body[data-sc="below"] #songChartWrap{order:1}
+body[data-sc="below"] #songChords{order:2}
+.grid.fill{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
 .cardmove::before{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:var(--line);transition:background .15s,width .15s}
 .cardmove:hover::before,.cardmove:focus-visible::before,.lifted .cardmove::before,.cardgrab .cardmove::before{background:var(--muted);width:56px}
 body[data-view="prog"] .cardgrab,body[data-view="song"] .cardgrab{cursor:grab}
@@ -846,9 +853,11 @@ body[data-fb="below"] .workcard{order:2}
       <div class="importrow"><button type="button" class="btn" id="importGo">Import</button><label class="btn ghost" for="importFile">Open a file…</label><button type="button" class="btn ghost" data-photo="1">From a photo of a chart…</button><input type="file" id="importFile" accept=".html,.htm,.txt,text/html,text/plain" hidden><span class="status" id="importNote" aria-live="polite"></span></div>
     </section>
     <section class="panel" id="songPanel" aria-live="polite"></section>
+    <div class="songpart" id="songChords"><button type="button" class="cardmove" id="chordsMove" aria-label="Move the chords below the chart" title="Drag to move the chords. Tap to swap them with the chart."></button>
     <div class="ctl"><span class="lbl" id="scl">Chords in this song, voiced in the selected box</span></div>
-    <div class="grid" id="sgrid"></div>
-    <section class="panel songchart" id="songChart" aria-label="Chart"></section>
+    <div class="grid fill" id="sgrid"></div></div>
+    <div class="songpart" id="songChartWrap"><button type="button" class="cardmove" id="chartMove" aria-label="Move the chart above the chords" title="Drag to move the chart. Tap to swap it with the chords."></button>
+    <section class="panel songchart" id="songChart" aria-label="Chart"></section></div>
   </div>
 
   </div>
@@ -874,7 +883,7 @@ body[data-fb="below"] .workcard{order:2}
     <div><h3>Target notes</h3><p>Pick Targets under the neck to see the whole fretboard for the chord you've picked in the chord row. Target notes are that chord's own tones, the safe landing spots when you solo over it: filled dots, with the root in honey. Color notes are the other notes of the scale that sit well over it, usually the 9, 11 and 13, and the blue notes in Blues: rings. A 7th the chord leaves out stays faint. In Intervals mode every label reads against the chord, not the key. Switch Triads, 7ths or Jazz color to move notes between the two groups, and press Play on a progression or song to watch them follow the changes.</p></div>
     <div><h3>Color tones</h3><p>Each card's menu lists extensions that suit that chord. Rose dots mark notes from outside the key: V7♭9 and V7♯9, borrowed chords like ♭VII or iv in a major key, and secondary dominants. IVmaj7♯11 in major and VImaj7♯11 in minor stay in the key.</p></div>
     <div><h3>Sound</h3><p>Jazz guitar and Nylon are recorded notes from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM SoundFont</a> by Frank Wen, as rendered by Benjamin Gleitzman, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and trimmed to the guitar's range. They load the first time you play. Built-in is the synthesized string that works with no download. The backing band's drums are <a href="https://github.com/sfzinstruments/karoryfer.big-rusty-drums">Big Rusty Drums</a> by Karoryfer Samples (CC0); its upright bass and piano are from the same FluidR3 GM SoundFont (CC BY 3.0).</p></div>
-    <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p><p>In Custom charts and Songs, grab the fretboard card or the chart card (its handle, or any empty spot; press and hold on a phone) and drag it up or down to swap them, or tap a handle. Each section remembers where you left it.</p></div>
+    <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p><p>In Custom charts and Songs, grab the fretboard card or the chart card (its handle, or any empty spot; press and hold on a phone) and drag it up or down to swap them, or tap a handle. In Songs, the chord cards and the chart swap the same way. Each section remembers where you left it.</p></div>
     <div><h3>Import from iReal Pro</h3><p>Paste an iReal Pro song or playlist link (Share, then Copy link) or open an iReal Pro HTML export. Repeats, endings, D.C., D.S. and codas are written out for playback, and the songs are saved on this device under My songs. iReal Pro is a trademark of its owner; In All Twelve is not affiliated with it.</p></div>
     <div data-inst="guitar"><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
     <div><h3>Add a chart from a photo</h3><p>Press Add from photo in the Song library (or say “scan a chart”) and take a photo of a chord chart, handwritten or printed. The chords are read for you and shown beside your photo; fix any bar, then save it to My songs, where only you can see it. Melody and lyrics are left out and the photo isn’t kept. Needs an approved login.</p></div>
@@ -1894,13 +1903,15 @@ function restoreProgKey(){const p=state.prog;if(p.chords.length&&KEYS[p.mode]&&K
 /* the fretboard card sits above or below the chart (Custom charts) or song (Songs): drag its handle, or tap it to swap. Kept per section on this device. */
 const FBKEY='iat-fbpos';let FBPOS={};try{FBPOS=JSON.parse(localStorage.getItem(FBKEY)||'{}')||{};}catch(e){FBPOS={};}
 const fbBelow=()=>state.view!=='box'&&FBPOS[state.view]==='below';
-function fbApply(){const b=fbBelow();document.body.dataset.fb=b?'below':'above';const h=document.getElementById('stageMove'),h2=document.getElementById('workMove'),w=state.view==='song'?'song':'chart';if(h)h.setAttribute('aria-label',b?`Move the fretboard above the ${w}`:`Move the fretboard below the ${w}`);if(h2)h2.setAttribute('aria-label',b?`Move the ${w} below the fretboard`:`Move the ${w} above the fretboard`);}
+function fbApply(){const b=fbBelow(),sb=scBelow();document.body.dataset.fb=b?'below':'above';document.body.dataset.sc=sb?'below':'above';{const h3=document.getElementById('chordsMove'),h4=document.getElementById('chartMove');if(h3)h3.setAttribute('aria-label',sb?'Move the chords above the chart':'Move the chords below the chart');if(h4)h4.setAttribute('aria-label',sb?'Move the chart below the chords':'Move the chart above the chords');}const h=document.getElementById('stageMove'),h2=document.getElementById('workMove'),w=state.view==='song'?'song':'chart';if(h)h.setAttribute('aria-label',b?`Move the fretboard above the ${w}`:`Move the fretboard below the ${w}`);if(h2)h2.setAttribute('aria-label',b?`Move the ${w} below the fretboard`:`Move the ${w} above the fretboard`);}
+const scBelow=()=>FBPOS.songChords==='below';
+function scSet(below){if(below)FBPOS.songChords='below';else delete FBPOS.songChords;try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
 function fbSet(below){if(state.view==='box')return;if(below)FBPOS[state.view]='below';else delete FBPOS[state.view];try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
-(function(){
-  const cards=()=>[document.querySelector('main .stage'),document.querySelector('main .workcard')];
+/* swap two stacked blocks by dragging either one: cfg.pair() gives them in page order when not swapped, cfg.below() says if they are swapped */
+function makeSwap(cfg){
+  const cards=cfg.pair,fbBelow=cfg.below,fbSet=cfg.set;
   /* things that keep their own taps and drags: never start a card move from these */
-  const OWN='button:not(.cardmove),a,input,select,textarea,label,summary,details[open] *,[role="slider"],[contenteditable],svg,.neckscroll,.grip,.bar,.card,.chord,.tl,#tl,#pgrid,#sgrid,#songChart,.libtable';
-  const movable=()=>state.view==='prog'||state.view==='song';
+  const OWN=cfg.own,movable=cfg.movable;
   let d=null;const SWAP=70;
   const isTop=el=>{const [st,wc]=cards();return fbBelow()?el===wc:el===st;};
   function lift(){if(!d||d.lifted)return;d.lifted=true;d.el.classList.remove('holding');d.el.classList.add('lifted');document.body.classList.add('fbdrag');try{getSelection().removeAllRanges();}catch(e){}
@@ -1931,7 +1942,7 @@ function fbSet(below){if(state.view==='box')return;if(below)FBPOS[state.view]='b
     d.dy=dy;d.el.style.transform=`translateY(${dy}px)`;
     const ready=isTop(d.el)?dy>SWAP:dy<-SWAP;if(d.other)d.other.classList.toggle('dropline',ready);return true;}
   cards().forEach(el=>{
-    el.addEventListener('pointerdown',e=>{const h=e.target.closest('.cardmove');start(e,el,!!h);});
+    el.addEventListener('pointerdown',e=>{if(e.__swap)return;e.__swap=true;const h=e.target.closest('.cardmove');start(e,el,!!h&&el.contains(h)&&cfg.handles().includes(h));});
     el.addEventListener('pointerover',e=>{el.classList.toggle('cardgrab',movable()&&!e.target.closest(OWN));});
     el.addEventListener('pointerleave',()=>el.classList.remove('cardgrab'));});
   document.addEventListener('pointermove',move,{passive:false});
@@ -1942,10 +1953,15 @@ function fbSet(below){if(state.view==='box')return;if(below)FBPOS[state.view]='b
   document.addEventListener('touchend',()=>{if(d&&d.lifted&&d.touch)finish(true);});
   document.addEventListener('contextmenu',e=>{if(d&&d.touch)e.preventDefault();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&d){if(d.lifted){d.dy=0;}finish(false);}});
-  document.querySelectorAll('.cardmove').forEach(h=>{
-    h.addEventListener('keydown',e=>{const st=h.id==='stageMove';if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const wantBelow=st?e.key==='ArrowDown':e.key==='ArrowUp';if(wantBelow!==fbBelow())swapAnimated();h.focus();}});
+  cfg.handles().forEach(h=>{
+    h.addEventListener('keydown',e=>{const st=h===cfg.handles()[0];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const wantBelow=st?e.key==='ArrowDown':e.key==='ArrowUp';if(wantBelow!==fbBelow())swapAnimated();h.focus();}});
     h.addEventListener('click',e=>{if(e.detail===0){swapAnimated();h.focus();}});});
-})();
+}
+const OWN_BASE='button:not(.cardmove),a,input,select,textarea,label,summary,details[open] *,[role="slider"],[contenteditable],svg,.neckscroll,.grip,.bar,.card,.chord,.tl,#tl,#pgrid,.libtable';
+makeSwap({pair:()=>[document.querySelector('main .stage'),document.querySelector('main .workcard')],below:fbBelow,set:fbSet,
+  handles:()=>[document.getElementById('stageMove'),document.getElementById('workMove')],movable:()=>state.view==='prog'||state.view==='song',own:OWN_BASE+',.songpart'});
+makeSwap({pair:()=>[document.getElementById('songChords'),document.getElementById('songChartWrap')],below:scBelow,set:scSet,
+  handles:()=>[document.getElementById('chordsMove'),document.getElementById('chartMove')],movable:()=>state.view==='song',own:OWN_BASE});
 function render(){
   if(state.view!=='song'){state.prog.key=state.key;state.prog.mode=state.mode;}
   if(!state.lesson&&state.focus.t==='l')state.focus={t:'f',i:0};
@@ -2394,7 +2410,7 @@ function renderSong(c){
   const shapeRow=(k,i)=>`<div class="mshapes" role="group" aria-label="Shape for ${esc(k.name)}">${c.pos.map(p=>`<button type="button" data-sbox="${i}:${p.id}" aria-pressed="${p.id===k.cc.cur.id}" style="--k:var(--sh${p.id})" title="${p.label} ${SHW}, ${FRW}${rng(p)}">${p.label}</button>`).join('')}</div>`;
   document.getElementById('sgrid').innerHTML=model.song.map((k,i)=>{const cc=k.cc||c;return cardHtml(cc,k,'card-s'+i,'s:'+i,'s:'+i,cc===c?sr:rowsFor(cc,[k])).replace('<div class="chips">',shapeRow(k,i)+'<div class="chips">');}).join('');
   const own=Object.keys(state.sbox[song.id]||{}).length;
-  document.getElementById('scl').innerHTML=`Chords in this song. Pick each chord's type, voicing and shape; the chart below shows the grip you pick.${own?' <button type="button" class="btn ghost" data-sboxreset="1" style="padding:3px 9px;font-size:12px;margin-left:6px">Put every chord back in the '+esc(c.cur.label)+' shape</button>':''}`;
+  document.getElementById('scl').innerHTML=`Chords in this song. Pick each chord's type, voicing and shape; the chart ${scBelow()?'above':'below'} shows the grip you pick.${own?' <button type="button" class="btn ghost" data-sboxreset="1" style="padding:3px 9px;font-size:12px;margin-left:6px">Put every chord back in the '+esc(c.cur.label)+' shape</button>':''}`;
   if(follow.on)paintFollow(true);
 }
 
