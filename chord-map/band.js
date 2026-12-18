@@ -116,35 +116,36 @@ function walk(c,ev,opts){
     const nxtBeat=si+1<steps.length?steps[si+1]:c.beats;
     const tgtCi=nxtBeat<c.beats?c.at[nxtBeat]:c.nextCi;const tgt=c.info(tgtCi).root;
     const changing=tgtCi!==ci||nxtBeat>=c.beats;
-    let pc;
+    let pc,why;
     const first=i===0||c.at[i-1]!==ci;
-    if(first)pc=inf.root;
-    else if(opts&&opts.two)pc=(inf.fifth||inf.tones[0]).pc;
+    if(first){pc=inf.root;why='root';}
+    else if(opts&&opts.two){pc=(inf.fifth||inf.tones[0]).pc;why='five';}
     else if(changing&&nxtBeat===i+1){
       // approach the next root: half step above or below, or its fifth
-      pc=rnd([(tgt+1)%12,(tgt+11)%12,(tgt+11)%12,(tgt+7)%12]);
+      pc=rnd([(tgt+1)%12,(tgt+11)%12,(tgt+11)%12,(tgt+7)%12]);why=pc===(tgt+1)%12?'appAbove':pc===(tgt+11)%12?'appBelow':'appFifth';
     }else{
       const pool=Math.random()<0.65?inf.tones.filter(t=>t.d!==1&&t.d<=7).map(t=>t.pc):scalePcs(inf);
       const tgtM=nb(tgt,bassPrev,28,52);const dir=Math.sign(tgtM-bassPrev)||rnd([1,-1]);
       const cands=pool.map(p=>nb(p,bassPrev+dir*3,28,52)).filter(m=>m!==bassPrev);
       cands.sort((a,b)=>Math.abs(a-(bassPrev+dir*3))-Math.abs(b-(bassPrev+dir*3)));
       const m=cands[0]!=null?cands[0]:bassPrev;bassPrev=m;
-      ev.push({t:i,k:'b',m,ci,v:0.6+Math.random()*0.15,d:(nxtBeat-i)*0.92});return;
+      ev.push({t:i,k:'b',m,ci,nci:tgtCi,why:inf.tones.some(t=>t.pc===((m%12)+12)%12)?'ct':'step',v:0.6+Math.random()*0.15,d:(nxtBeat-i)*0.92});return;
     }
     const m=nb(pc,first?bassPrev-2:bassPrev,28,52);bassPrev=m;
-    ev.push({t:i,k:'b',m,ci,v:first?0.8:0.65+Math.random()*0.1,d:(nxtBeat-i)*0.92});
+    ev.push({t:i,k:'b',m,ci,nci:tgtCi,why,v:first?0.8:0.65+Math.random()*0.1,d:(nxtBeat-i)*0.92});
     // two-feel pickup: a skip note into the next chord now and then
-    if(opts&&opts.two&&si===steps.length-1&&Math.random()<0.3){const pm=nb((tgt+rnd([1,11]))%12,bassPrev,28,52);ev.push({t:3.5,k:'b',m:pm,ci,v:0.5,d:0.4});}
+    if(opts&&opts.two&&si===steps.length-1&&Math.random()<0.3){const pm=nb((tgt+rnd([1,11]))%12,bassPrev,28,52);ev.push({t:3.5,k:'b',m:pm,ci,nci:c.nextCi,why:'pickup',v:0.5,d:0.4});}
   });
 }
 function pattBass(c,ev,hits){
   // hits: [beat, 'r'|'5'|'8'|'b7'|'a' (approach), length]
   hits.forEach(([t,w,d])=>{
     const i=Math.floor(t);if(i>=c.beats)return;const ci=c.at[i];if(c.rest[i])return;const inf=c.info(ci);
-    const tgt=c.info(i+1<c.beats?c.at[i+1]:c.nextCi).root;
+    const nci=i+1<c.beats?c.at[i+1]:c.nextCi,tgt=c.info(nci).root;
     const pc=w==='r'||w==='8'?inf.root:w==='5'?(inf.fifth||inf.tones[0]).pc:w==='b7'?(inf.seventh||inf.fifth||inf.tones[0]).pc:(tgt+rnd([1,11]))%12;
     let m=nb(pc,bassPrev,28,50);let up=false;if(w==='8'&&(!bassOK||bassOK.includes(m+12))){m=Math.min(m+12,bassOK?99:55);up=true;}if(w==='r'&&(t===0||c.at[i-1]!==ci))m=nb(pc,36,28,47);
-    bassPrev=up?m-12:m;ev.push({t,k:'b',m,ci,v:t===0?0.8:0.65,d});
+    const why=w==='r'?(t===0||(t%1===0&&i>0&&c.at[i-1]!==ci)?'root':'rootAgain'):w==='5'?'five':w==='8'?(up?'oct':'octBox'):w==='b7'?'b7':pc===(tgt+1)%12?'appAbove':'appBelow';
+    bassPrev=up?m-12:m;ev.push({t,k:'b',m,ci,nci,why,v:t===0?0.8:0.65,d});
   });
 }
 function voicing(inf){
@@ -260,6 +261,27 @@ function gtr(c,ev,groove){
     ev.push({t,k:'g',ci:c.at[i],v:(t%1?0.5:t%2?0.62:0.7),d,up:!!up,slow:!!slow});});
 }
 
+/* What each groove's parts are doing, in words a player can file away and spot again: the bass line's idea and the
+   comping rhythm that the player's own instrument (guitar strum, or the piano on the keyboard map) plays. */
+const IDEAS={
+  swing:{bass:['Walking bass','one note per beat: the root on beat 1, chord tones and scale steps in between, and an approach note on the last beat that leads into the next chord\u2019s root'],
+         comp:['Four to the bar','a short chord on every beat, the big-band rhythm-guitar feel']},
+  swing2:{bass:['Two-feel','half notes: the root on 1 and the 5th on 3, with a pickup into the next chord now and then. It leaves room before a walk takes over'],
+          comp:['Four to the bar','a short chord on every beat over the two-feel bass']},
+  ballad:{bass:['Two-feel','half notes: the root on 1 and the 5th on 3, slow and open'],
+          comp:['Pads','one long chord for each change, letting it ring']},
+  waltz:{bass:['Walking in 3','the root on beat 1, then chord tones or an approach note into the next root'],
+         comp:['Waltz comping','a chord on every beat, the first one longer']},
+  bossa:{bass:['Bossa root\u2013fifth','the root on 1 and the and of 2, the 5th on 3 and the and of 4: the dotted bossa rhythm, same on every chord'],
+         comp:['Bossa comping','a syncopated two-bar pattern, with up-strums on the offbeats']},
+  even8:{bass:['Root\u2013fifth\u2013octave','the root on 1 and around 2, the 5th on 3, the octave on 4, then a half-step approach on the and of 4 into the next bar. The same shape on every chord (an ostinato)'],
+         comp:['Eighth-note strumming','down on the beats, up-strums on the ands']},
+  funk:{bass:['Funk riff (ostinato)','a syncopated riff repeated on every chord: the root on 1 and just before 2, the octave on the and of 2, the root on the and of 3, then the \u266d7 and 5th to close the bar'],
+        comp:['Funk chops','short muted stabs on the beat with sixteenth-note up-strums']},
+  reggae:{bass:['One-drop bass','beat 1 left empty, the root on the and of 1, then the 5th and octave around beat 3 with the kick and rim'],
+          comp:['Skank','short chords on beats 2 and 4 only']}
+};
+
 /* ---------- scheduler ---------- */
 const B={on:false,queue:[],nextN:0,ready:false};
 function swingT(t,groove){if(!SWUNG[groove])return t;const f=t%1;if(Math.abs(f-0.5)<1e-6){const r=E.state().bpm>220?0.58:E.state().bpm>170?0.62:0.66;return Math.floor(t)+r;}return t;}
@@ -295,7 +317,7 @@ function pump(){
     if(tMs<now-30)continue;
     const t=Math.max(E.AC().currentTime,tMs/1000+(E.AC().outputLatency||0));
     if(x.k==='d')drum(x.p,t,x.v);
-    else if(x.k==='b'){pitched('bass',x.m,t,x.v,x.d*spb);if(E.onBass)E.onBass(x.m,t,x.d*spb,x.ci);}
+    else if(x.k==='b'){pitched('bass',x.m,t,x.v,x.d*spb);if(E.onBass)E.onBass(x.m,t,x.d*spb,x.ci,x);}
     else if(x.k==='p')x.ns.forEach((m,i)=>pitched('piano',m,t+i*0.004,x.v,x.d*spb));
     else if(x.k==='g')E.strum(x.ci,t,x.v,x.d*spb,inst.guitar.g,x.up,x.slow);
     else if(x.k==='l')lead(x.m,t,x.v,x.d*spb*0.95);
@@ -335,7 +357,7 @@ function silence(){for(const s of live){try{s.stop();}catch(e){}}live.clear();}
 function reset(n){B.queue=[];silence();B.nextN=n;bassPrev=40;voicePrev=null;}
 /* follow mode calls these */
 const api={
-  GROOVES,grooveOf,load,applyMix,
+  GROOVES,grooveOf,load,applyMix,idea:g=>IDEAS[g]||IDEAS.swing,
   get failed(){return failed;},
   enabled:()=>!!(E.state().band&&E.state().band.on!==false),
   async start(){
