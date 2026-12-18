@@ -66,6 +66,8 @@ Songs tab, song card: **Play along with a recording** opens a panel under the so
 
 **While it plays** (unchanged): the chart, chord cards and neck follow the video through follow mode (`follow.yt`, with `follow.clock` reading the video's position through the pins); space bar and Start / Stop play and pause the video; tapping a bar jumps there; speed 0.5× / 0.75× / 1×; Loop this section.
 
+**Timing and debugging.** Heard sound is stamped with the speaker-to-mic delay: measured once per device (debug panel, 8 clicks, `localStorage` `iat-ear-lat-v1`) or estimated from the browser's reported latencies. Chords light 80 ms early (`YT_LEAD`). Tempos from 45 to 320 BPM (Will's first real test, Mr. P.C. at about 260, was heard at half tempo before Dec 18's fix). Opening the map with `?debug` shows a panel (delay used, last analysis, beat error in ms) and posts each analysis's numbers to `api/play-debug.php`; admins read them at `/admin/play-debug.php` (last 400 lines in `app/cache/play-debug.log`).
+
 Saved per song on the device in `localStorage` key `iat-playalong-v1`: `{songId: {v: videoId, m: [[seconds, beat], ...], off, rate, done}}`. Opening the page with `?debug` exposes `window.__yt` and logs each analysis, for tests.
 
 ## Phases

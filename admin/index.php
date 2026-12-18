@@ -12,6 +12,7 @@ $tools = [
   ['/admin/teachers.php', 'Teachers and students', 'Choose which students each teacher sees, with their practice, on the teacher\'s Students page.', ''],
   ['/admin/voice.php', 'Missed commands', 'Voice and typed commands the fretboard map didn\'t understand, most common first.', $missed ? $missed . ' to check' : ''],
   ['/admin/chart-reads.php', 'Chart photo reads', 'Chart photos read this month: how many worked, why some failed, and what they cost.', ''],
+  ['/admin/play-debug.php', 'Play along debug', 'What the play-along listener measured on recordings played with ?debug: tempo, how sure it was, beat error, speaker delay.', ''],
   ['/admin/mail.php', 'Email', 'Every email the site sends (contact form, new logins, approvals), with a button to send a test.', ''],
 ];
 page_top('Admin');
