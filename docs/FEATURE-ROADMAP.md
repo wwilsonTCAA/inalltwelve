@@ -57,7 +57,7 @@ Status for each: Planned, Building, or Live. Sizes are rough: S (a day or less),
 - Voice: "install the app" (opens Settings at the Install button, or the steps for this browser).
 - As built: Chrome, Edge and Android get one Install button. iPhone and iPad (Share > Add to Home Screen) and Safari on a Mac (File > Add to Dock) get the steps instead, since those browsers have no button a page can press. The app opens on the fretboard map with the last instrument; long-press the icon for Guitar, Bass or Piano. The title bar follows the light or dark theme. With no connection it shows a "You're offline" page; real offline use is item 13. On iPhone the installed app has its own storage, so people sign in again there.
 
-**4. Tuner and metronome.** Free. Size S each.
+**4. Tuner and metronome.** Free. Size S each. **Live (Dec 18).** Practice tab copy waits for that tab; the band row already had a Click checkbox, which plays the click alone when the band is off.
 - Where: the **Tools** icon in the app bar opens a small sheet with two tabs, Tuner and Metronome. The Practice tab has the same two at its top. The band row also gets a **Click** chip, so a chart can play with just the click.
 - How: the tuner shows the note and a needle (standard tuning first, then drop D, DADGAD and bass). The metronome has tempo, tap tempo and beats per bar, and it shares the tempo with the band.
 - Voice: "tune up", "click at 90", "stop the click".
