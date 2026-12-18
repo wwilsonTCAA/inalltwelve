@@ -36,6 +36,8 @@ Pianists don't have positions on a neck. Their equivalents are **inversions** (w
 - In the band, "Your bass" plays the shape's lowest note in the comping rhythm.
 - Lesson voicings are guitar-only and hidden.
 
+**Songs on bass (Dec 18, second pass).** Will: "on the songs section select the box from the fretboard and have the instrument in the song play in that box… show what notes are being played when they are being played, see and hear them, and change where they are played." On the bass map the band's bass line is written only from notes inside the chord's box (one fret either side, so chromatic approaches fit; open strings in a box at the nut). Each note lights up on the neck when it sounds (newest big, last three fading) with a caption: note, interval against the chord (or "passing or approach note") and string/fret. Switching the box, or one chord's box on its card, moves the line from the next bar. The "Your bass" strum channel is hidden on the bass map since the band's bass is the player's part. Guitar and piano already play the grip or inversion picked in the selected shape or zone through the "Guitar" / "Your piano" channel.
+
 ### Piano
 
 - **A keyboard** (C2 to C6) instead of a neck, in every view: zone, whole keyboard, side by side, Targets, cards, progression and song charts.
