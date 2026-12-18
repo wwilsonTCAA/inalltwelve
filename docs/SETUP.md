@@ -30,7 +30,7 @@ The record of what runs where, as set up on Dec 17, 2026. No passwords or keys b
 
 - `site_url`, which should be `https://inalltwelve.com`
 - the database name, user, and password
-- the Stripe secret key, webhook secret, and price id (all `not-set-yet` for now)
+- the Stripe secret key, webhook secret, and price id (all `not-set-yet` for now). Once Stripe is set up, the price id is replaced by `stripe_price_monthly` and `stripe_price_yearly`, with optional `stripe_price_founding_yearly`, `founding_until` and `trial_days_with_teacher` (see the template)
 - `mail_from`
 - `chord_map_free`
 - `admin_emails`: the log-in emails that can open admin pages such as `/admin/voice.php`
@@ -87,8 +87,8 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 
 ### Roadmap
 
-1. **Stripe.** Create the account, a Product with a monthly Price, a webhook to `https://inalltwelve.com/stripe-webhook.php` (events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`), and turn on the customer portal. Then put the three values in `config.local.php`. Start in test mode.
-2. **Student price.** Not decided yet. Teachers are free and students pay. Claude's competitor and pricing report (Dec 18) proposes $5 a month or $40 a year for students, with the maps kept free; Will hasn't chosen yet.
+1. **Stripe.** Create the account, a Product "Student membership" with two Prices ($5 a month, $40 a year) and, for the founding offer, a third ($30 a year), a webhook to `https://inalltwelve.com/stripe-webhook.php` (events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`), and turn on the customer portal. Then put the secret key, webhook secret and price ids in `config.local.php` (`stripe_price_monthly`, `stripe_price_yearly`, and optionally `stripe_price_founding_yearly` with `founding_until`). Start in test mode. Students then pick Join yearly or Join monthly on their account page; students linked to a teacher get `trial_days_with_teacher` free days (30) on their first subscription. Teachers and admins never pay.
+2. **Student price.** Will (Dec 18): go with $5 a month or $40 a year, a $30-a-year founding price, and a 30-day trial for students with a teacher. Teachers are free. It's a beta price and may change, so **no amounts appear anywhere on the site**: they live only in Stripe and show on Stripe's checkout page. The homepage plan card stays "Opening soon". Reasoning: Claude's competitor and pricing report (Dec 18).
 3. **Email.** Password-reset mail is sent with PHP `mail()` from `no-reply@inalltwelve.com`. Test that it arrives, and consider creating that mailbox in Bluehost so replies don't bounce.
 4. **Design guide and redesign.** Will wants a new style guide; the current look is a placeholder. That work happens in its own thread.
 5. **Mobile app version.** An app alongside the website, sharing the same accounts and membership (Stripe). Installable web app live (Dec 18, `docs/FEATURE-ROADMAP.md` item 3); App Store and Google Play (Capacitor wrapper) next.
