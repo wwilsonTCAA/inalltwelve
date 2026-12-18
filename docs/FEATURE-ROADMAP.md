@@ -16,7 +16,7 @@ These apply to every feature below. They extend the "App-first screens" rules in
 4. **Drawers and sheets, not new pages.** A feature opens over the page (side panel on computers, bottom sheet on phones) and closes back to where you were, like the Song library and Your charts drawers.
 5. **Every feature has a voice command and a Help entry.** Voice phrases are listed per feature and get added to the command list in `docs/VOICE-PLAN.md` when built.
 6. **One mic at a time.** Listen mode, Sing it, the tuner and voice commands all use the microphone. Turning one on turns the others off, with a one-line caption saying so.
-7. **Free stays free.** Maps, tuner, metronome, a starter set of drills, and YouTube play-along (YouTube's terms forbid charging to watch embedded videos) stay open. Paid student features are marked "Members" below. The split follows the pricing proposal (students $5 a month or $40 a year, teachers free) and is not final until Will sets the price.
+7. **Free stays free.** Maps, tuner, metronome, a starter set of drills, and YouTube play-along (YouTube's terms forbid charging to watch embedded videos) stay open. Paid student features are marked "Members" below. The split follows the student price Will chose (Dec 18: $5 a month or $40 a year, teachers free). It's a beta price that may change, so no amounts are shown on the site.
 
 ## Where everything goes
 
@@ -32,7 +32,7 @@ Stage card top row:  chord type | shape | neck view (+ Progress*) | size | Hear 
 Songs tab:      Song library drawer (+ Community filter*) | Import (+ photo*) | Play along*
 Chart "..." menu:  Share | Print or PDF* | MIDI* | Send to a student
 Settings:       Install the app* | Offline status* | Sounds and grooves
-Teacher pages:  /teach/  students list > student > Lesson book editor + Since last lesson*
+Teacher pages:  /students.php  students list > student > Since last lesson + Lesson book (> /lesson.php editor)
 ```
 
 ## The features
@@ -41,21 +41,23 @@ Status for each: Planned, Building, or Live. Sizes are rough: S (a day or less),
 
 ### Now: ships with Stripe
 
-**1. Lesson book and assignments.** Members. Size L. Plan: `docs/INSTRUCTOR-PLAN.md`.
+**1. Lesson book and assignments.** Members. Size L. Plan: `docs/INSTRUCTOR-PLAN.md`. **Status: Live (first version, Dec 18).**
 - Where: a **Lesson book** tab, shown only to students who have a teacher. Teachers write it at `/teach/` > student > Lesson book.
 - How: the student opens the tab and sees paper-style tabbed pages; each block (chord, voicing, chart, tune, note, video) opens on the map with one tap, already set up. New pages show a dot on the tab.
 - Voice: "open my lesson book", "next page", "play this tune".
 
-**2. Practice reports for teachers.** Members. Size M. Plan: `docs/INSTRUCTOR-PLAN.md` (practice logging, Dec 18 decision).
+**2. Practice reports for teachers.** Members. Size M. Plan: `docs/INSTRUCTOR-PLAN.md` (practice logging, Dec 18 decision). **Status: Live** (practice history on the student page, plus ticked lesson-book practice items); the student's This week waits for the Practice tab.
 - Where: teacher's `/teach/` > student > **Since last lesson** panel, at the top. The student sees the same summary as **This week** at the top of the Practice tab, so nothing is hidden from them.
 - How: time practised by day, tunes played, keys and shapes used, drills done and their scores. Logged only for signed-in students, in our own database (never Google Analytics). Students are told in sign-up and in Settings.
 - Voice: "how much did I practise this week".
 
-**3. Installable app, then store apps.** Free. Size M (installable), L (store apps). Roadmap item 5.
+**3. Installable app, then store apps.** Free. Size M (installable), L (store apps). Roadmap item 5. Status: installable app **Live** (Dec 18); store apps Planned.
 - Where: Settings > **Install the app**, plus one dismissible banner after a player's third visit. Never a pop-up on the first visit.
 - How: a web app manifest and service worker so it installs to the home screen and opens full screen. Then Capacitor wraps the same pages for the App Store and Google Play. Payments stay on the website through Stripe.
+- Voice: "install the app" (opens Settings at the Install button, or the steps for this browser).
+- As built: Chrome, Edge and Android get one Install button. iPhone and iPad (Share > Add to Home Screen) and Safari on a Mac (File > Add to Dock) get the steps instead, since those browsers have no button a page can press. The app opens on the fretboard map with the last instrument; long-press the icon for Guitar, Bass or Piano. The title bar follows the light or dark theme. With no connection it shows a "You're offline" page; real offline use is item 13. On iPhone the installed app has its own storage, so people sign in again there.
 
-**4. Tuner and metronome.** Free. Size S each.
+**4. Tuner and metronome.** Free. Size S each. **Live (Dec 18).** Practice tab copy waits for that tab; the band row already had a Click checkbox, which plays the click alone when the band is off.
 - Where: the **Tools** icon in the app bar opens a small sheet with two tabs, Tuner and Metronome. The Practice tab has the same two at its top. The band row also gets a **Click** chip, so a chart can play with just the click.
 - How: the tuner shows the note and a needle (standard tuning first, then drop D, DADGAD and bass). The metronome has tempo, tap tempo and beats per bar, and it shares the tempo with the band.
 - Voice: "tune up", "click at 90", "stop the click".
@@ -66,11 +68,13 @@ Status for each: Planned, Building, or Live. Sizes are rough: S (a day or less),
 - Where: one **Hear me play** button (ear icon) at the end of the stage card's top row, so it acts on the neck you're looking at.
 - How: turn it on and each note you play lights on the neck where it sits in the current box, green if it's in the scale, red-outlined if it isn't. Reuses the pitch detection built for Sing it (PR 71). Single notes first; chords later.
 - Voice: "listen to me", "stop listening".
+- Status: Live (Dec 18). Guitar and bass maps; hidden on the piano map for now. Uses `micTake('listen',...)`, so it turns off Sing it, the tuner or voice commands and they turn it off. Open to everyone until Stripe is on; the members-only split and free try come with Stripe.
 
 **6. Fretboard and ear-training drills.** Starter drills free, the rest Members. Size M.
 - Where: the **Practice** tab, as a row of drill cards above This week. Each drill runs on the same stage and neck, so nothing new to learn.
 - How: drills are Find the note, Name the interval, Major or minor (by ear), Target notes over changes, and Same chord in all five shapes. Answer by tapping the neck, or by playing it with Hear me play on. Ten questions a round, a score at the end, and wrong answers come back next round.
 - Voice: "start a note drill", "quiz me on intervals".
+- Status: Live (Dec 18). All five drills, a score per round, misses kept on the device (`iat-drills-v1`) and asked first next round. Drills run on a bare neck (box outline only) and hide the chord row while they run. The tuner and metronome sit in a folded "Tuner and metronome" row at the top of the tab. On the piano map only the two ear drills run. Dec 18 (Will's feedback): "Major or minor" became **Hear the chord** (major, minor, dominant 7, augmented), with an "Include inversions" option; the answer shows the voicing on the neck with root position and inversion buttons. Find the note and Hear the chord hide the shapes, since they don't use the box. This week (item 2) and the starter/member split are still to come.
 
 **7. Short concept clips, plus teacher clips.** Free. Size M (filming is Will's).
 - Where: a small **Watch, 1 min** link in Help for each view (Map, Targets, Custom charts, Songs, Band), and a **?** in the stage caption that opens the clip for the current view. Teachers add their own clips as a Video block in the lesson book.

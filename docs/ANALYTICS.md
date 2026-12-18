@@ -30,7 +30,7 @@ Every event also carries `site_area` (home, fretboard_map, account, …), `instr
 | Event | When | Parameters |
 |---|---|---|
 | `page_view` | each page (automatic) | |
-| `section_view` | the map opens, and each switch between Map, Custom charts, Songs | `section`, `from`, `how` = start on the first one |
+| `section_view` | the map opens, and each switch between Map, Custom charts, Songs, Practice | `section`, `from`, `how` = start on the first one |
 | `song_open` | a song is opened in Songs (tap, library or voice) | `song_title`, `song_source` (songbook, starter, my_songs), `song_style`, `song_key` |
 | `song_play` | Start is pressed on a song or a custom chart | the song fields, `play_from`, `bpm` |
 | `ui_click` | every button, link, checkbox and menu, on every page | `control` (its label), `place` (the sheet, section or header it sits in), `action` (what it does, e.g. `view:song`, `song:bk-all-of-me`, `#followGo`), `value` for menus and checkboxes |
@@ -39,6 +39,9 @@ Every event also carries `site_area` (home, fretboard_map, account, …), `instr
 | `import_songs` | iReal Pro links are imported | `found`, `added`, `updated`, `errors`, `saved` |
 | `chart_photo` | a chart photo is read or saved | `step` (read, read_failed, saved), `closer_look` |
 | `undo`, `redo` | the chart's undo and redo | `section` |
+| `app_install` | the install offer (`assets/install.js`) | `step` (offered, accepted, dismissed, installed, banner_closed), `where` (settings, banner) |
+| `drill_done` | a Practice drill round finishes | `drill` (note, interval, majmin, targets, shapes), `score` (0 to 10) |
+| `app_launch` | once a session, when the site runs as the installed app | |
 
 ### Friction events (possible GUI traps)
 

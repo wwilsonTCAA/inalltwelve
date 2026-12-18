@@ -279,6 +279,25 @@ function stripe_customer_for(array $u): string {
   db()->prepare('UPDATE users SET stripe_customer_id = ? WHERE id = ?')->execute([$c['id'], $u['id']]);
   return $c['id'];
 }
+// The Stripe price for a plan ('monthly' or 'yearly'); falls back to the other plan if one isn't set up.
+function stripe_price_for(string $plan): string {
+  $yearly = STRIPE_PRICE_YEARLY;
+  if (str_starts_with(STRIPE_PRICE_FOUNDING, 'price_') && FOUNDING_UNTIL !== '' && date('Y-m-d') <= FOUNDING_UNTIL) $yearly = STRIPE_PRICE_FOUNDING;
+  $want = $plan === 'monthly' ? STRIPE_PRICE_MONTHLY : $yearly;
+  $other = $plan === 'monthly' ? $yearly : STRIPE_PRICE_MONTHLY;
+  return str_starts_with($want, 'price_') ? $want : $other;
+}
+function has_both_plans(): bool {
+  return str_starts_with(STRIPE_PRICE_MONTHLY, 'price_') && str_starts_with(STRIPE_PRICE_YEARLY, 'price_');
+}
+// Students linked to a teacher get a free trial the first time they subscribe.
+function trial_days_for(array $u): int {
+  if (TRIAL_DAYS_WITH_TEACHER < 1 || !empty($u['sub_id'])) return 0;
+  teacher_students_table();
+  $st = db()->prepare('SELECT 1 FROM teacher_students WHERE student_id = ? LIMIT 1');
+  $st->execute([(int)$u['id']]);
+  return $st->fetchColumn() ? TRIAL_DAYS_WITH_TEACHER : 0;
+}
 function apply_subscription(array $sub): void {
   $end = $sub['current_period_end'] ?? ($sub['items']['data'][0]['current_period_end'] ?? null);
   db()->prepare('UPDATE users SET sub_id = ?, sub_status = ?, sub_period_end = ? WHERE stripe_customer_id = ?')
@@ -293,7 +312,7 @@ function page_top(string $title): void {
     . '<title>' . h($title) . ' · ' . SITE_NAME . '</title>'
     . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     . '<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">'
-    . '<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"><link rel="stylesheet" href="/assets/tokens.css?v=20261218g"><script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script><link rel="stylesheet" href="/assets/site.css?v=20261218h"></head><body>' . view_bar() . '<div class="wrap">'
+    . '<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#F5F5F7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="In All 12"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="/assets/tokens.css?v=20261218g"><script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script><script src="/assets/install.js?v=1"></script><link rel="stylesheet" href="/assets/site.css?v=20261218h"></head><body>' . view_bar() . '<div class="wrap">'
     . '<nav><a class="brand" href="/"><i>12</i>In All Twelve</a><div class="navlinks">'
     . '<a href="/chord-map/">Fretboard map</a>' . ($u && (is_admin($u) || ($u['role'] ?? '') === 'teacher') ? '<a href="/students.php">Students</a>' : '') . (is_admin($u) ? '<a href="/admin/">Admin</a>' : '') . '<button type="button" class="link" data-theme-toggle>Light mode</button>'
     . ($u ? '<a href="/account.php">Account</a><form method="post" action="/logout.php" class="inline">' . csrf_field() . '<button class="link">Log out</button></form>'
