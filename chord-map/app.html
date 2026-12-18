@@ -394,6 +394,21 @@ body{min-height:100dvh}
 .help .notes{border-top:1px solid var(--line);padding-top:16px}
 .help form{margin:0}
 @media (pointer:coarse){.seg button,.tab,.btn{min-height:44px}.seg.fns .vpick button{min-width:36px;height:36px}}
+.cmdform{display:flex;gap:8px}
+.cmdform input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);font:500 16px var(--f-body);padding:0 12px}
+.cmdform input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.cmdsheet .status{margin:-8px 0 0}
+.cmdsheet .status:empty{display:none}
+.cmdhelp h3{font:700 15px var(--f-body);margin:0 0 10px}
+.cmdgroup{margin-bottom:10px}.cmdgroup .lbl{display:block;margin-bottom:4px}
+.cmdgroup div{display:flex;flex-wrap:wrap;gap:6px}
+.say{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);font:500 13px var(--f-body);border-radius:999px;padding:6px 11px;cursor:pointer}
+.say:hover{color:var(--ink);border-color:var(--ink-soft)}
+.cmdnote{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.cmdcap{position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:max(16px, env(safe-area-inset-bottom, 0px));width:max-content;max-width:min(600px, calc(100vw - 24px));display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--surface);border-radius:var(--radius-card);padding:8px 8px 8px 16px;font:500 14px/1.4 var(--f-body);box-shadow:0 12px 36px rgba(0,0,0,.3)}
+.cmdcap .heard{opacity:.65;margin-right:4px}
+.cmdcap.bad{background:var(--borrow);color:#fff}
+.cmdcap .btn.ghost{color:inherit;border-color:color-mix(in srgb, currentColor 40%, transparent);min-height:36px;padding:6px 12px}
 </style>
 
 <header class="appbar">
@@ -406,6 +421,7 @@ body{min-height:100dvh}
     </div>
     <div class="appacts">
       <span class="sndst" id="sndStatus" aria-live="polite"></span>
+      <button type="button" class="iconbtn" id="cmdBtn" aria-expanded="false" aria-controls="cmdSheet" title="Tell the app what to show (press /)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 12.5V6A1.5 1.5 0 0 1 4 4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 8.5h7M6.5 11h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="t">Ask</span></button>
       <button type="button" class="iconbtn" id="setBtn" aria-expanded="false" aria-controls="setSheet" title="Display and sound settings"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h8M15 5.5h2M3 14.5h2M9 14.5h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="13" cy="5.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="14.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="t">Settings</span></button>
       <button type="button" class="iconbtn" id="helpBtn" aria-haspopup="dialog" title="How the map works"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.9 7.8a2.2 2.2 0 1 1 3 2.1c-.6.3-.9.7-.9 1.4v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.1" fill="currentColor"/></svg><span class="t">Help</span></button>
     </div>
@@ -423,8 +439,16 @@ body{min-height:100dvh}
     <label class="vol" for="vol"><span class="lbl">Volume</span><input type="range" id="vol" min="0" max="1" step="0.05"></label></div>
   <div class="ctl"><span class="lbl" id="thl">Theme</span><div class="seg" id="themes" role="group" aria-labelledby="thl"></div></div>
   <div class="ctl keyhelp"><span class="lbl">Keyboard</span>
-    <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>C</kbd> <kbd>A</kbd> <kbd>G</kbd> <kbd>E</kbd> <kbd>D</kbd> jump to that shape</span><span><kbd>[</kbd> <kbd>]</kbd> previous / next shape</span><span><kbd>Space</kbd> strum</span></div></div>
+    <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>C</kbd> <kbd>A</kbd> <kbd>G</kbd> <kbd>E</kbd> <kbd>D</kbd> jump to that shape</span><span><kbd>[</kbd> <kbd>]</kbd> previous / next shape</span><span><kbd>Space</kbd> strum</span><span><kbd>/</kbd> tell the app</span></div></div>
 </div>
+
+<div class="sheet cmdsheet" id="cmdSheet" role="dialog" aria-label="Tell the app" hidden>
+  <div class="sheethead"><h2>Tell the app</h2><button type="button" class="iconbtn sm" id="cmdClose" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+  <form class="cmdform" id="cmdForm" autocomplete="off"><input id="cmdIn" type="text" enterkeyhint="go" spellcheck="false" autocapitalize="off" placeholder="Try “B flat nine” or “key of G”" aria-label="What do you want to see?"><button type="submit" class="btn">Go</button></form>
+  <p class="status" id="cmdStatus" aria-live="polite"></p>
+  <div class="cmdhelp" id="cmdHelp"></div>
+</div>
+<div class="cmdcap" id="cmdCap" role="status" aria-live="polite" hidden><span id="cmdCapText"></span><button type="button" class="btn ghost" id="cmdUndo">Undo</button></div>
 
 <main class="wrap">
   <section class="stage" aria-label="Chords and fretboard">
@@ -520,6 +544,7 @@ body{min-height:100dvh}
   <section class="notes">
     <div><h3>The five boxes</h3><p>Each box is named for the open-chord grip the tonic chord takes inside it. In major the order cycles C, A, G, E, D up the neck. In minor the same five boxes hold the Am, Gm, Em, Dm and Cm shapes, the relative major's boxes seen from the minor tonic.</p></div>
     <div><h3>Reading the numerals</h3><p>Uppercase is major, lowercase is minor, ° is diminished, + is augmented. Major keys run <span class="mono">I ii iii IV V vi vii°</span>; Blues uses the three dominant chords <span class="mono">I7 IV7 V7</span> with the blues scale (1 ♭3 4 ♭5 5 ♭7) on the neck; natural minor runs <span class="mono">i ii° III iv v VI VII</span>. The harmonic minor switch raises the 7th, giving the major V and the leading-tone vii°.</p></div>
+    <div><h3>Tell the app</h3><p>Press Ask (or the <kbd>/</kbd> key) and type what you want: “B flat nine”, “key of E flat”, “two five one in B flat”, “load up Reunion Blues”, “slower”, “next voicing”. Join several with “and”. Each one shows what it did, with Undo. Speaking the same commands comes next.</p></div>
     <div><h3>Target notes</h3><p>Pick Targets under the neck to see the whole fretboard for the chord you've picked in the chord row. Target notes are that chord's own tones, the safe landing spots when you solo over it: filled dots, with the root in honey. Color notes are the other notes of the scale that sit well over it, usually the 9, 11 and 13, and the blue notes in Blues: rings. A 7th the chord leaves out stays faint. In Intervals mode every label reads against the chord, not the key. Switch Triads, 7ths or Jazz color to move notes between the two groups, and press Play on a progression or song to watch them follow the changes.</p></div>
     <div><h3>Color tones</h3><p>Each card's menu lists extensions that suit that chord. Rose dots mark notes from outside the key: V7♭9 and V7♯9, borrowed chords like ♭VII or iv in a major key, and secondary dominants. IVmaj7♯11 in major and VImaj7♯11 in minor stay in the key.</p></div>
     <div><h3>Sound</h3><p>Jazz guitar and Nylon are recorded notes from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM SoundFont</a> by Frank Wen, as rendered by Benjamin Gleitzman, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and trimmed to the guitar's range. They load the first time you play. Built-in is the synthesized string that works with no download.</p></div>
@@ -1633,8 +1658,12 @@ function addChord(ch){
   const c=C_;
   insertChord(applyTier(state.ptier,{deg:ch.deg,acc:ch.acc,q:ch.q,sec:ch.sec||null},c.mode));
 }
+/* Every tap goes through act(): the same actions that buttons take, by their data-* names. Typed and spoken commands
+   call act() too, so anything a command can do, a tap can do. */
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button,[data-pos],[data-focus],[data-pfocus]');if(!b||b.disabled)return;const d=b.dataset;
+  const b=e.target.closest('button,[data-pos],[data-focus],[data-pfocus]');if(!b||b.disabled)return;act(b.dataset,b);});
+function act(d,b){
+  b=b||{id:''};
   if(d.nmode){state.multi=d.nmode==='multi';state.targets=d.nmode==='targets';if(d.nmode==='whole'){state.wholeScale=true;state.scaleOn=true;}else if(d.nmode==='box')state.wholeScale=false;render();}
   else if(d.theme){setTheme(d.theme);render();}
   else if(d.mbox){const [key,id]=d.mbox.split(':');state.mbox[key]=id;render();const it=lastMulti.find(x=>x.key===key);if(it&&it.k&&it.k.v)strum(it.k.v.fr);}
@@ -1688,7 +1717,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='pnew'){state.prog={id:null,name:'',chords:[]};resetAlt();state.focus={t:'f',i:0};setStatus('');render();}
   else if(b.id==='playAll'){if(state.view==='box'&&state.lesson){seqTimers.forEach(clearTimeout);seqTimers=[];[0,1,2].map(lIdx).forEach((i,n)=>{const k=model.lesson[i];strum(k.v.fr,n*0.9);seqTimers.push(setTimeout(()=>{setFocus('l',i);const el=document.getElementById('card-l'+i);if(el){el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),800);}},n*900));});}
     else if(state.view==='box')playSeq('f',model.box,0.9);else playChart();}
-});
+}
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.band');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lessonAnchor='box';state.pos=b.dataset.pos;resetAlt();render();}});
 /* Keyboard control (also works with Bluetooth page-turner pedals, which send arrow keys):
    left/right = previous/next chord, up/down = next/previous voicing, 1-7 = jump to a chord, C A G E D = that shape, [ ] = previous/next shape, space = strum */
@@ -1806,7 +1835,320 @@ function themeNow(){try{return localStorage.getItem('iat-theme')||'auto';}catch(
 function setTheme(t){try{if(t==='auto')localStorage.removeItem('iat-theme');else localStorage.setItem('iat-theme',t);}catch(e){}
   if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;}
 
-window.__caged={sound:()=>Object.fromEntries(Object.entries(SAMPLES).map(([k,v])=>[k,v.bufs?v.bufs.size:v.failed?'failed':'none'])),positions,voicings,boxVoicings,COLORS,funcsFor,spell,pcOf,MAJ,rnText,chordPick,state:()=>state,model:()=>model,follow,formSeq,SONGS};
+/* ---------- commands: tell the app what you want (docs/VOICE-PLAN.md) ----------
+   Typed today, spoken next. Text is cleaned into tokens, split into clauses ("B flat nine in the A shape" = two),
+   and each clause is matched by small rules, cheapest first. Every match runs through act() or the keyboard path,
+   so a command does exactly what the matching tap or key does. Each run shows what was understood, with Undo. */
+const CMD_NUM={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,
+  twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10,eleventh:11,twelfth:12,thirteenth:13};
+const CMD_WORD={major:'maj',ma:'maj',minor:'min',mi:'min',m:'min',dominant:'dom',diminished:'dim',diminish:'dim',augmented:'aug',suspended:'sus',added:'add',
+  flats:'flat',flatted:'flat',sharps:'sharp','#':'sharp','°':'dim','+':'aug',ø:'half dim',bars:'bar',measure:'bar',measures:'bar',frets:'fret',chords:'chord',voicings:'voicing',
+  sevenths:'7',sixths:'6',ninths:'9',thirteenths:'13',hundred:'hundred'};
+function cmdTokens(raw){
+  const s=String(raw).toLowerCase().replace(/\u266d/g,'b').replace(/\u266f/g,'#').replace(/[\u2019']/g,'')
+    .replace(/(\d)(st|nd|rd|th)\b/g,'$1').replace(/(\d)\s*bpm\b/g,'$1 bpm').replace(/[^a-z0-9#+\u00b0\u00f8\s]/g,' ');
+  return s.split(/\s+/).filter(Boolean).flatMap(w=>{
+    if(w in CMD_NUM)return [String(CMD_NUM[w])];
+    if(w in CMD_WORD)return CMD_WORD[w].split(' ');
+    return [w];});
+}
+const isNum=w=>/^\d+$/.test(w);
+/* "120", "one twenty", "one hundred twenty", "ninety two", "one oh five" */
+function numAt(t,i){
+  const v=[];let j=i;while(j<t.length&&(isNum(t[j])||t[j]==='hundred')){v.push(t[j]);j++;}
+  if(!v.length)return null;
+  const n=v.filter(isNum).map(Number);let r;
+  if(v.includes('hundred')){const h=v.indexOf('hundred');r=(h?+v[h-1]:1)*100+v.slice(h+1).filter(isNum).reduce((a,b)=>a+(+b),0);}
+  else if(n.length===1)r=n[0];
+  else if(n[0]<10&&n.length>=2)r=n[0]*100+(n.length>2?n[1]+n[2]:n[1]);
+  else if(n[0]>=20&&n[0]%10===0&&n[1]<10)r=n[0]+n[1];
+  else r=n[0];
+  return {n:r,len:j-i};
+}
+/* note names, as speech engines write them */
+const CMD_ROOT={a:'A',b:'B',c:'C',d:'D',e:'E',f:'F',g:'G',bee:'B',be:'B',cee:'C',see:'C',sea:'C',dee:'D',ee:'E',eff:'F',ef:'F',gee:'G'};
+const CMD_WEAK=new Set(['a','be','see','sea','ee']);
+/* chord-symbol endings: Bb9, C#m7, Ebmaj7, F#m7b5, B°7 */
+const CMD_SYM={'':['maj','maj'],m:['min','min'],min:['min','min'],mi:['min','min'],m7:['min','m7'],min7:['min','m7'],mi7:['min','m7'],m9:['min','m9'],m11:['min','m11'],m6:['min','m6'],
+  madd9:['min','madd9'],mmaj7:['min','mM7'],m7b9:['min','m7b9'],m7b5:['dim','m7b5'],'\u00f8':['dim','m7b5'],'\u00f87':['dim','m7b5'],dim:['dim','dim'],'\u00b0':['dim','dim'],dim7:['dim','dim7'],'\u00b07':['dim','dim7'],
+  aug:['aug','aug'],'+':['aug','aug'],'+7':['aug','aug7'],aug7:['aug','aug7'],maj7:['maj','maj7'],ma7:['maj','maj7'],maj9:['maj','maj9'],6:['maj','6'],69:['maj','69'],add9:['maj','add9'],
+  sus2:['maj','sus2'],sus4:['maj','sus4'],sus:['maj','sus4'],'maj7#11':['maj','maj7s11'],'maj7#5':['aug','maj7s5'],7:['dom','7'],9:['dom','9'],13:['dom','13'],'7b9':['dom','7b9'],'7#9':['dom','7s9'],
+  '7b13':['dom','7b13'],'7sus4':['dom','7sus4'],'7sus':['dom','7sus4']};
+/* spoken qualities, longest first */
+const CMD_Q=[['min 7 flat 5','dim','m7b5'],['half dim 7','dim','m7b5'],['half dim','dim','m7b5'],['dim 7','dim','dim7'],['dim','dim','dim'],
+  ['maj 7 sharp 5','aug','maj7s5'],['aug 7','aug','aug7'],['aug','aug','aug'],
+  ['min maj 7','min','mM7'],['min 7 flat 9','min','m7b9'],['min 11','min','m11'],['min 9','min','m9'],['min add 9','min','madd9'],['min 6','min','m6'],['min 7','min','m7'],['min','min','min'],
+  ['maj 7 sharp 11','maj','maj7s11'],['maj 6 9','maj','69'],['6 9','maj','69'],['6 add 9','maj','69'],['maj 9','maj','maj9'],['maj 7','maj','maj7'],['maj add 9','maj','add9'],['add 9','maj','add9'],['maj 6','maj','6'],
+  ['7 sus 4','dom','7sus4'],['7 sus','dom','7sus4'],['sus 2','maj','sus2'],['sus 4','maj','sus4'],['sus','maj','sus4'],
+  ['dom 7 flat 9','dom','7b9'],['dom 7 sharp 9','dom','7s9'],['7 flat 9','dom','7b9'],['7 sharp 9','dom','7s9'],['7 flat 13','dom','7b13'],['dom 13','dom','13'],['dom 9','dom','9'],['dom 7','dom','7'],
+  ['13','dom','13'],['9','dom','9'],['7','dom','7'],['6','maj','6'],['dom','dom','7'],['maj','maj','maj']].map(([p,q,c])=>[p.split(' '),q,c]);
+const cmdPrefix=(t,j,p)=>p.every((w,k)=>t[j+k]===w);
+/* a root at t[i]: "b flat", "bb", "b-flat", "bee flat", "c sharp" */
+function rootAt(t,i){
+  const w=t[i];if(w==null)return null;
+  let L=null,acc=0,len=1,weak=false,rest='';
+  if(CMD_ROOT[w]){L=CMD_ROOT[w];weak=CMD_WEAK.has(w);}
+  else{const m=/^([a-g])(b|#|sharp|flat)?(.*)$/.exec(w);if(!m||!(m[3] in CMD_SYM))return null;
+    L=m[1].toUpperCase();acc=m[2]==='b'||m[2]==='flat'?-1:m[2]?1:0;rest=m[3];}
+  if(!rest&&!acc&&(t[i+1]==='flat'||t[i+1]==='sharp')){acc=t[i+1]==='flat'?-1:1;len=2;weak=false;}
+  const name=L+(acc<0?'b':acc>0?'#':'');
+  return {L,acc,name,pc:pcOf(name),len,weak,rest};
+}
+/* a chord at t[i]: a root, then a quality. Returns how many tokens it used. */
+function chordAt(t,i){
+  const r=rootAt(t,i);if(!r)return null;
+  let q='maj',color='maj',j=i+r.len,said=!!r.rest;
+  if(r.rest){[q,color]=CMD_SYM[r.rest];}
+  else{if(t[j]==='dom'&&!(t[j+1]&&/^\d/.test(t[j+1])))j++;
+    const hit=CMD_Q.find(([p])=>cmdPrefix(t,j,p));if(hit){q=hit[1];color=hit[2];j+=hit[0].length;said=true;}}
+  if(t[j]==='chord')j++;
+  return {pc:r.pc,name:r.name,q,color,len:j-i,weak:r.weak&&!said&&r.len===1,said};
+}
+function bestChord(t){let best=null;
+  for(let i=0;i<t.length;i++){const c=chordAt(t,i);if(!c)continue;const sc=c.len+(c.weak?-0.5:0)+(c.said?0.5:0);if(!best||sc>best.sc)best=Object.assign(c,{i,sc});}
+  return best;}
+const CMD_MODE={maj:'major',min:'minor',blues:'blues'};
+const chordLabel=(name,q,color)=>pretty(name)+colorOf(q,color).name;
+const has=(t,...ws)=>ws.some(w=>w.includes(' ')?t.join(' ').includes(w):t.includes(w));
+
+/* ---------- actions the rules call ---------- */
+function setKeyPc(pc,mode){
+  mode=mode||state.mode;
+  if(mode!==state.mode)act({mode});
+  act({key:KEYS[mode][((pc%12)+12)%12]});
+}
+function goView(v){if(state.view!==v)act({view:v});}
+function showChord(ch){
+  if(state.lesson){state.lesson=false;if(state.focus.t==='l')state.focus={t:'f',i:0};}
+  const find=()=>{const c=C_;for(let i=0;i<c.funcs.length;i++){const fn=c.funcs[i];if((c.tonic+MAJ[fn.deg]+fn.acc)%12!==ch.pc)continue;
+    let q=ch.q,col=ch.color;if(fn.q==='dom'&&q==='maj'&&col==='maj'){q='dom';col='dom';}
+    if(fn.q===q&&colorOf(q,col).id===col)return {i,fn,col};}return null;};
+  render();let hit=find(),moved=false;
+  if(!hit&&ch.q==='aug'){goView('prog');const [dg,a]=ANY_MAP[(ch.pc-C_.tonic+12)%12];insertChord({deg:dg,acc:a,q:'aug',sec:null,color:ch.color});
+    return `${chordLabel(ch.name,ch.q,ch.color)} added to your progression (augmented chords aren\u2019t in the key\u2019s chord row)`;}
+  if(!hit){
+    const [mode,pc]=ch.q==='dom'?['blues',ch.pc]:ch.q==='min'?['minor',ch.pc]:ch.q==='dim'?['minor',(ch.pc+1)%12]:['major',ch.pc];
+    if(ch.q==='dim')state.harm=true;
+    setKeyPc(pc,mode);render();hit=find();moved=true;}
+  if(!hit)return false;
+  state.choice[C_.mode][hit.fn.rn]=hit.col;state.alt['f'+hit.i]=0;
+  if(state.view!=='box'&&state.view!=='song')goView('box');
+  render();act({focus:'f:'+hit.i});
+  const k=model.box[hit.i];
+  return `Showing ${k.name}, the ${rnText(k.ch,k.color,C_.mode)} chord in ${keyLabel(C_)}${moved?' (key changed)':''}`;
+}
+function cardNow(){return focusCard();}
+function voicingTo(n){const f=state.focus,k=cardAt(f.t,f.i);if(!k)return false;const N=k.vs.list.length;
+  if(N<2)return `${k.name} has only one voicing in this shape. Try another shape.`;
+  const na=((n%N)+N)%N;state.alt[k.altKey]=na;if(f.t==='p'&&state.prog.chords[f.i]){state.prog.chords[f.i].alt=na;state.prog.chords[f.i].lv=false;}
+  focusAndStrum(f.t,f.i);return `${k.name}, voicing ${na+1} of ${N}`;}
+const pressKey=k=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));};
+function stopAll(){let did=false;if(follow.on){followStop();did=true;}if(chartPlaying){stopChart();did=true;}if(seqTimers.length){seqTimers.forEach(clearTimeout);seqTimers=[];did=true;}return did;}
+function songTitleHit(t){
+  const STOP=new Set(['the','a','of','in','on','and','song','tune','blues','up','with','chart']);
+  let best=null;
+  for(const sg of SONGS){const words=cmdTokens(sg.title).filter(w=>!STOP.has(w));if(!words.length)continue;
+    const n=words.filter(w=>t.includes(w)).length;const sc=n/words.length;if(n&&sc>=0.5&&(!best||sc>best.sc))best={sg,sc};}
+  return best&&best.sg;
+}
+function starterHit(t){
+  const R={i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7};
+  const romanRun=t.filter(w=>R[w]).length>=2;const tt=romanRun?t.map(w=>R[w]?String(R[w]):w):t;
+  const canon=name=>cmdTokens(name.replace(/[\u2013\u2014-]/g,' ').replace(/\u266d/g,' flat ').replace(/\//g,' of ').replace(/[\u00b0\u00f8()]/g,' ')
+    .replace(/\b(vii|vi|iv|v|iii|ii|i)\b/gi,m=>' '+R[m.toLowerCase()]+' '));
+  const modes=[state.mode].concat(['major','minor','blues'].filter(m=>m!==state.mode));
+  let best=null;
+  for(const mode of modes)STARTERS[mode].forEach((p,idx)=>{const c=canon(p.name);
+    for(let j=0;j+c.length<=tt.length;j++)if(cmdPrefix(tt,j,c)&&(!best||c.length>best.len))best={mode,idx,len:c.length,at:j,name:p.name};});
+  return best;
+}
+function barId(song,n){for(const sec of song.sections)if(n>=sec.start&&n<sec.start+sec.bars.length)return sec.id+':'+(n-sec.start);return null;}
+function setVol(v){state.vol=Math.max(0,Math.min(1,v));const el=document.getElementById('vol');if(el)el.value=state.vol;if(master&&AC)master.gain.setTargetAtTime(state.vol,AC.currentTime,0.03);save();return `Volume ${Math.round(state.vol*100)}%`;}
+function openSheet(id,on){const sh=document.getElementById(id);if(!sh)return;const isOpen=!sh.hidden;if(on===isOpen)return;
+  if(id==='setSheet')document.getElementById('setBtn').click();else cmdOpen(on);}
+
+/* ---------- the rules, cheapest and most specific first ---------- */
+const CMD_RULES=[
+  {id:'undo',test:t=>has(t,'undo','never mind','nevermind','go back','cancel that')&&t.length<=4,run:()=>cmdUndo()},
+  {id:'whatcan',test:t=>has(t,'what can i say','what can i do','commands','what do i say'),run:()=>{cmdOpen(true,true);return 'Here\u2019s what you can say';}},
+  {id:'help',test:t=>has(t,'help','how does this work','how do i'),run:()=>{document.getElementById('helpBtn').click();return 'Opened Help';}},
+  {id:'settings',test:t=>has(t,'settings','preferences')&&!has(t,'close','hide'),run:()=>{openSheet('setSheet',true);return 'Opened Settings';}},
+  {id:'close',test:t=>has(t,'close','dismiss','hide settings','done')&&t.length<=3,run:()=>{openSheet('setSheet',false);const d=document.getElementById('helpDlg');if(d.open)d.close();return 'Closed';}},
+  {id:'stop',test:t=>has(t,'stop','pause','halt')&&t.length<=4,run:()=>stopAll()?'Stopped':'Nothing was playing'},
+  {id:'tempo',test:t=>has(t,'slower','faster','tempo','bpm','speed up','slow down'),run:t=>{
+    const i=t.findIndex(isNum);let msg;
+    if(i>=0&&!has(t,'slower','faster','speed up','slow down')){const n=numAt(t,i).n;if(n<40||n>260)return `Tempo has to be between 40 and 260, not ${n}`;act({bpm:String(n-state.bpm)});}
+    else{const big=has(t,'much','a lot','way'),small=has(t,'little','bit','touch','slightly');const step=big?20:small?4:8;
+      act({bpm:String(has(t,'slower','slow down')?-step:step)});}
+    msg=`Tempo ${state.bpm} bpm`;return msg;}},
+  {id:'bar',test:t=>(t.includes('bar')&&t.some(isNum)&&!has(t,'12 bar','8 bar','bar blues'))||has(t,'from the top','to the top','the top','beginning','start over'),run:t=>{
+    const song=curSong();if(!song)return 'Pick a song first';goView('song');
+    if(!t.includes('bar')||!t.some(isNum)){if(follow.on){followStart();return 'Back to the top';}const f=formSeq(song,state.form)[0];act({bar:f.sec+':'+f.b});return 'Bar '+f.num;}
+    const n=numAt(t,t.findIndex(isNum)).n,id=barId(song,n);if(!id)return `${song.title} has no bar ${n}`;act({bar:id});return `Bar ${n}`;}},
+  {id:'song',test:t=>!!songTitleHit(t)&&!has(t,'key'),run:t=>{const sg=songTitleHit(t);goView('song');act({song:sg.id});
+    return `Loaded ${sg.title} (${pretty(sg.key)} ${sg.mode}) with the chart. Say \u201cplay\u201d to start.`;}},
+  {id:'form',test:t=>{const sg=curSong();return state.view==='song'&&sg&&has(t,'loop','full chart','whole chart','whole song','full song','form');},run:t=>{const sg=curSong();
+    const f=has(t,'loop')?sg.forms.find(x=>/loop/i.test(x.name)):sg.forms.find(x=>/full/i.test(x.name))||sg.forms[0];if(!f)return false;act({form:f.id});return `Playing the ${f.name.toLowerCase()}`;}},
+  {id:'songkey',test:t=>has(t,'original key','songs key','song key','back to the key','the right key'),run:()=>{const sg=curSong();if(!sg)return false;act({songkey:1});return `Back to ${pretty(sg.key)} ${sg.mode}`;}},
+  {id:'starter',test:t=>!!starterHit(t),run:t=>{const s=starterHit(t);
+    const rest=t.slice(0,s.at).concat(t.slice(s.at+s.len)),r=bestChord(rest);
+    if(s.mode!==state.mode)act({mode:s.mode});
+    if(r&&(!r.weak||rest.length<=2))setKeyPc(r.pc,s.mode);
+    goView('prog');act({starter:String(s.idx)});return `Loaded ${s.name} in ${keyLabel(C_)}`;}},
+  {id:'newprog',test:t=>has(t,'new progression','clear the progression','clear progression','start a new progression','clear the chart','empty the progression'),run:()=>{goView('prog');act({},{id:'pnew'});return 'New, empty progression';}},
+  {id:'remove',test:t=>has(t,'remove','delete','take out','get rid of')&&!has(t,'progression'),run:()=>{const f=state.focus;
+    if(f.t!=='p'||!model.prog[f.i])return 'Pick a chord in the progression first';const nm=model.prog[f.i].name;act({remove:String(f.i)});return `Removed ${nm}`;}},
+  {id:'save',test:t=>t[0]==='save'||has(t,'save it','save this','save the progression','save progression'),run:(t,raw)=>{
+    if(!state.prog.chords.length)return 'The progression is empty';const m=/\b(?:as|called|named)\s+(.+)$/i.exec(raw);
+    if(m){state.prog.name=m[1].trim().replace(/[.!?]+$/,'');const el=document.getElementById('pname');if(el)el.value=state.prog.name;}
+    goView('prog');saveProg(false);return `Saving ${state.prog.name||'the progression'}`;}},
+  {id:'add',test:t=>t[0]==='add'||has(t,'add a','add an','add the','put in'),run:t=>{
+    const deg=degreeIn(t);if(deg&&deg.i<0){goView('prog');addChord({deg:deg.n-1,acc:deg.acc||0,q:deg.acc<0?'maj':funcsFor('major',false)[deg.n-1].q});const k=model.prog[state.focus.i];return `Added ${k?k.name:'the chord'} to the progression`;}
+    if(deg&&deg.i>=0){goView('prog');act({addkey:String(deg.i)});const k=model.prog[state.focus.i];return `Added ${k?k.name:'the chord'} to the progression`;}
+    const ch=bestChord(t.slice(1));if(!ch)return false;goView('prog');const [dg,a]=ANY_MAP[(ch.pc-C_.tonic+12)%12];
+    insertChord({deg:dg,acc:a,q:ch.q,sec:null,color:ch.color});return `Added ${chordLabel(ch.name,ch.q,ch.color)} to the progression`;}},
+  {id:'transpose',test:t=>has(t,'up','down','higher','lower')&&has(t,'half','whole','step','semitone','tone','fret','3','4','5','transpose','key'),run:(t,raw)=>{
+    const dir=has(t,'down','lower')?-1:1;let n=1;const i=t.findIndex(isNum),ord=/\b(third|3rd|fourth|4th|fifth|5th)\b/i.exec(raw);
+    if(has(t,'half','semitone','fret')&&i>=0)n=numAt(t,i).n;
+    else if(has(t,'whole','tone')&&!has(t,'semitone'))n=i>=0?numAt(t,i).n*2:2;
+    else if(ord){const o=ord[1].toLowerCase();n=/^(third|3rd)$/.test(o)?(t.includes('min')?3:4):/^(fourth|4th)$/.test(o)?5:7;}
+    else if(i>=0)n=numAt(t,i).n;
+    setKeyPc(C_.tonic+dir*n);return `Key of ${keyLabel(C_)}`;}},
+  {id:'key',test:t=>!t.includes('shape')&&(has(t,'key','transpose to','change to','move to')||(t.includes('in')&&!!bestChord(t.slice(t.indexOf('in')+1)))||(t.includes('blues')&&t.length<=4&&!!rootAt(t,t.indexOf('blues')-1))),run:t=>{
+    let from=Math.max(t.indexOf('key'),t.indexOf('to'),t.indexOf('in'));
+    let r=from>=0?bestChord(t.slice(from+1)):null;if(!r)r=bestChord(t);if(!r)return false;
+    const mode=has(t,'blues')?'blues':r.q==='min'||t.includes('min')?'minor':t.includes('maj')?'major':state.mode;
+    setKeyPc(r.pc,mode);return `Key of ${keyLabel(C_)}`;}},
+  {id:'tier',test:t=>has(t,'triads','triad','7s','7 chords','jazz color','jazz colors','jazz chords','extensions','lesson voicings','lesson grips','my lesson','lesson'),run:t=>{
+    const p=has(t,'lesson')?'lesson':has(t,'jazz','extensions')?'jazz':has(t,'triad','triads')?'triads':'sevenths';
+    if(state.view!=='box')goView('box');act({preset:p});return {lesson:'Lesson voicings',jazz:'Jazz color chords',triads:'Triads',sevenths:'7th chords'}[p];}},
+  {id:'neck',test:t=>has(t,'whole neck','full neck','entire neck','whole fretboard','full fretboard','side by side','compare','target','targets','color notes','colour notes','box view','just the box','one box'),run:t=>{
+    const m=has(t,'side by side','compare')?'multi':has(t,'target','targets','color notes','colour notes')?'targets':has(t,'whole','full','entire')?'whole':'box';
+    act({nmode:m});return {multi:'Side by side',targets:'Target and color notes',whole:'Whole neck',box:'Box view'}[m];}},
+  {id:'view',test:t=>has(t,'progression','chart','songs','song list','chord in this box','chord row','chord view','the box')&&!has(t,'play','start','strum'),run:t=>{
+    const v=has(t,'song','songs')?'song':has(t,'progression','chart')?'prog':'box';goView(v);return {song:'Songs',prog:'Progression chart',box:'Chords in this box'}[v];}},
+  {id:'spell',test:t=>!t.includes('scale')&&has(t,'spell','whats in','what notes','which notes','notes in','tones'),run:()=>{const k=cardNow();if(!k)return false;
+    const tones=[...k.ti.map.values()].sort((a,b)=>a.t.d-b.t.d).map(x=>`${pretty(x.note)} (${x.t.l})`);return `${k.name}: ${tones.join(', ')}`;}},
+  {id:'labels',test:t=>has(t,'intervals','note names','notes','key degrees','degrees','scale degrees','labels'),run:t=>{
+    const l=has(t,'degrees')?'degree':has(t,'note names','notes')?'note':'interval';act({labels:l});return {degree:'Dots show key degrees',note:'Dots show note names',interval:'Dots show intervals'}[l];}},
+  {id:'scale',test:t=>has(t,'scale tones','scale notes','the scale'),run:t=>{state.scaleOn=!has(t,'hide','off','no','without');render();return state.scaleOn?'Showing scale tones':'Hiding scale tones';}},
+  {id:'sound',test:t=>has(t,'jazz guitar','nylon','classical','built in sound','synth'),run:t=>{const id=has(t,'nylon','classical')?'nylon':has(t,'synth','built')?'synth':'jazz';act({tone:id});return 'Sound: '+SOUNDS.find(s=>s.id===id).name;}},
+  {id:'theme',test:t=>has(t,'dark','night session','light mode','lead sheet','light theme','device theme'),run:t=>{
+    const th=has(t,'dark','night')?'dark':has(t,'device','auto')?'auto':'light';act({theme:th});return {dark:'Night session (dark)',light:'Lead sheet (light)',auto:'Theme follows your device'}[th];}},
+  {id:'volume',test:t=>has(t,'louder','quieter','softer','volume','mute','unmute'),run:t=>{
+    if(has(t,'unmute'))return setVol(0.8);if(has(t,'mute'))return setVol(0);const i=t.findIndex(isNum);
+    if(i>=0){const n=numAt(t,i).n;return setVol(n<=10?n/10:n/100);}return setVol(state.vol+(has(t,'louder','up')?0.15:-0.15));}},
+  {id:'size',test:t=>has(t,'bigger','larger','smaller','zoom','fit'),run:t=>{
+    if(has(t,'fit','reset'))setNeckScale(1);else if(has(t,'bigger','larger','zoom in'))setNeckScale(neckScale*1.15);else setNeckScale(neckScale/1.15);
+    return `Fretboard ${Math.round(neckScale*100)}%`;}},
+  {id:'shape',test:t=>t.includes('shape')||t.includes('position')||t.includes('box')&&has(t,'next','previous','last'),run:t=>{
+    if(has(t,'next','up'))pressKey(']');else if(has(t,'previous','last','back','down'))pressKey('[');
+    else{const i=t.indexOf('shape')>=0?t.indexOf('shape'):t.indexOf('position');const w=t[i-1]||t[i+1];const r=w&&CMD_ROOT[w];if(!r||!'CAGED'.includes(r))return 'Say C, A, G, E or D shape';pressKey(r.toLowerCase());}
+    return `${C_.cur.label} shape, frets ${C_.cur.lo}\u2013${C_.cur.hi}`;}},
+  {id:'voicing',test:t=>has(t,'voicing','grip','inversion','another way','other way'),run:t=>{const f=state.focus,k=cardAt(f.t,f.i);if(!k)return false;
+    const i=t.findIndex(isNum);if(i>=0)return voicingTo(numAt(t,i).n-1);return voicingTo(k.alt+(has(t,'previous','last','back')?-1:1));}},
+  {id:'nextchord',test:t=>has(t,'next chord','previous chord','last chord','next one','previous one'),run:t=>{pressKey(has(t,'next')?'ArrowRight':'ArrowLeft');const k=focusCard();return k?`Showing ${k.name}`:false;}},
+  {id:'play',test:t=>has(t,'play','strum','start','go','count me in','count off','hit it','again'),run:t=>{
+    const all=has(t,'all','through','the chords','chart','progression','song','along','start','count');
+    if(state.view==='song'&&(all||has(t,'play')&&t.length<=2)){if(!follow.on)followStart();return `Playing along at ${state.bpm} bpm`;}
+    if(state.view==='prog'&&all){if(!chartPlaying)act({},{id:'playAll'});return `Playing the chart at ${state.bpm} bpm`;}
+    if(state.view==='box'&&all){act({},{id:'playAll'});return 'Playing the chord row';}
+    const k=focusCard();if(!k||!k.v)return false;strum(k.v.fr);return `Strummed ${k.name}`;}},
+  {id:'degree',test:t=>!!degreeIn(t),run:t=>{const d=degreeIn(t);
+    if(d.i<0)return `${keyLabel(C_)} has no ${d.acc<0?'\u266d':d.acc>0?'\u266f':''}${ROMAN[d.n-1]} in its chord row (${C_.funcs.map(f=>f.rn).join(' ')}). Try \u201cadd\u201d it to a progression, or change the key.`;
+    if(state.lesson){const col=[0,3,4].indexOf(C_.funcs[d.i].deg);if(col<0)return 'Lesson voicings have only I, IV and V';lessonFocus(lIdx(col));const k=focusCard();return `Showing ${k.name}`;}
+    if(state.view!=='box'&&state.view!=='song')goView('box');act({focus:'f:'+d.i});const k=model.box[d.i];return `Showing ${k.name}, the ${rnText(k.ch,k.color,C_.mode)} chord`;}},
+  {id:'chord',test:t=>{const c=bestChord(t);return !!c&&(!c.weak||t.length===1||t[c.i-1]==='an');},run:t=>showChord(bestChord(t))}
+];
+/* "the four chord", "chord 5", "the five", "two chord", "flat three" (minor) */
+function degreeIn(t){
+  const c=C_;const R={i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7};
+  for(let j=0;j<t.length;j++){
+    let n=isNum(t[j])?+t[j]:R[t[j]]&&(t[j]!=='i'&&t[j]!=='v'||t[j+1]==='chord'||t[j-1]==='the')?R[t[j]]:0;if(!n||n>7)continue;
+    if(rootAt(t,j-1)||((t[j-1]==='flat'||t[j-1]==='sharp')&&rootAt(t,j-2)))continue;
+    const named=t[j+1]==='chord'||t[j-1]==='chord'||t[j-1]==='the'||t[j-1]==='flat'||t[j-1]==='sharp';if(!named)continue;
+    const acc=t[j-1]==='flat'?-1:t[j-1]==='sharp'?1:null;
+    const i=c.funcs.findIndex(fn=>fn.deg===n-1&&(acc===null||fn.acc===acc));return {i,n,acc};
+  }
+  return null;
+}
+/* split "B flat nine in the A shape and slower" into clauses; key changes ("in E flat") run first */
+function cmdClauses(t){
+  const out=[];let cur=[];
+  for(const w of t){if(w==='and'||w==='then'||w==='also'){if(cur.length)out.push(cur);cur=[];}else cur.push(w);}
+  if(cur.length)out.push(cur);
+  const res=[];
+  for(let c of out){
+    const si=c.indexOf('shape');
+    if(si>0&&CMD_ROOT[c[si-1]]&&'CAGED'.includes(CMD_ROOT[c[si-1]])){let st=si-1;if(c[st-1]==='the')st--;if(c[st-1]==='in')st--;if(st>0){res.push(c.slice(0,st).concat(c.slice(si+1)));res.push(c.slice(st,si+1));continue;}}
+    const ii=c.lastIndexOf('in');
+    if(ii>0&&ii<c.length-1&&!has(c,'key')&&!c.includes('shape')){const tail=c.slice(ii+1);const r=rootAt(tail,0);
+      if(r&&tail.length<=r.len+2&&tail.slice(r.len).every(w=>['maj','min','blues','key'].includes(w))){res.push(['key'].concat(tail));res.push(c.slice(0,ii));continue;}}
+    res.push(c);
+  }
+  return res.filter(c=>c.length);
+}
+const CMD_FILL=new Set(['please','can','you','could','would','i','want','to','let','lets','me','us','show','give','pull','bring','open','load','up','put','on','now','ok','okay','hey','um','uh','so','just','like','id','see','some','the','a','an','that','this','it','for','go','switch','set','make','change','what','whats','about','how','with']);
+function cmdRun(raw){
+  const t=cmdTokens(raw);if(!t.length)return {ok:false,msg:''};
+  const snap=JSON.parse(JSON.stringify(state)),did=[],msgs=[];let fail=false;
+  for(const c of cmdClauses(t)){
+    const rule=CMD_RULES.find(r=>{try{return r.test(c);}catch(e){return false;}});
+    if(!rule){if(c.every(w=>CMD_FILL.has(w)))continue;fail=true;break;}
+    let m;try{m=rule.run(c,raw);}catch(e){console.error(e);m=false;}
+    if(m===false){fail=true;break;}
+    did.push(rule.id);if(m)msgs.push(m);
+  }
+  const ok=did.length>0&&!fail;
+  if(did.length&&!did.includes('undo'))CMD.undo=snap;
+  cmdLog(raw,did,ok);
+  if(!did.length)return {ok:false,msg:'I didn\u2019t catch that. Try \u201cB flat nine\u201d, \u201ckey of G\u201d or \u201cnext voicing\u201d.'};
+  if(fail)msgs.push('I didn\u2019t catch the rest.');
+  return {ok,msg:msgs.join('. ')};
+}
+const CMD={undo:null,hist:[],hi:-1};
+function cmdUndo(){if(!CMD.undo)return 'Nothing to undo';const s=CMD.undo;CMD.undo=null;stopAll();
+  for(const k of Object.keys(state))if(!(k in s))delete state[k];Object.assign(state,s);render();return 'Undone';}
+function cmdLog(text,did,ok){try{const a=JSON.parse(localStorage.getItem('iat-cmd-log-v1')||'[]');a.push({at:Date.now(),text,did,ok});localStorage.setItem('iat-cmd-log-v1',JSON.stringify(a.slice(-300)));}catch(e){}}
+
+/* ---------- the command sheet and the caption ---------- */
+const CMD_SAY=[['Chords',['B flat nine','C sharp minor seven','G thirteen','the four chord','next voicing','spell it']],
+  ['Keys and shapes',['key of E flat','A blues','C minor key','up a half step','A shape','next shape']],
+  ['Neck and view',['whole neck','targets','side by side','jazz color','show note names','bigger']],
+  ['Progressions',['two five one in B flat','twelve bar blues in A','add D minor seven','remove that','play the chart']],
+  ['Songs',['load up Reunion Blues','play','slower','tempo one twenty','go to bar 17','stop']],
+  ['Anytime',['undo','dark mode','settings','what can I say']]];
+let capTimer=null;
+function cmdCaption(raw,msg,ok){const cap=document.getElementById('cmdCap');
+  document.getElementById('cmdCapText').innerHTML=`<span class="heard">\u201c${esc(raw)}\u201d</span> ${esc(msg)}`;
+  document.getElementById('cmdUndo').hidden=!ok||!CMD.undo;cap.hidden=false;cap.classList.toggle('bad',!ok);
+  clearTimeout(capTimer);capTimer=setTimeout(()=>{cap.hidden=true;},ok?6000:8000);}
+function cmdOpen(on,showList){const sh=document.getElementById('cmdSheet'),btn=document.getElementById('cmdBtn');
+  sh.hidden=!on;btn.setAttribute('aria-expanded',String(on));
+  if(on){const r=document.querySelector('.appbar').getBoundingClientRect();sh.style.top=Math.max(8,r.bottom+8)+'px';
+    if(showList)document.getElementById('cmdHelp').scrollIntoView({block:'nearest'});else{const i=document.getElementById('cmdIn');i.focus({preventScroll:true});i.select();}}}
+{
+  document.getElementById('cmdHelp').innerHTML='<h3>What can I say?</h3>'+CMD_SAY.map(([h,xs])=>`<div class="cmdgroup"><span class="lbl">${h}</span><div>${xs.map(x=>`<button type="button" class="say" data-say="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')+
+    '<p class="cmdnote">Voice is next: the same commands, spoken. Nothing you type leaves this device.</p>';
+  const sh=document.getElementById('cmdSheet'),btn=document.getElementById('cmdBtn'),inp=document.getElementById('cmdIn'),st=document.getElementById('cmdStatus');
+  const go=text=>{const r=cmdRun(text);if(!text.trim())return;CMD.hist.push(text);CMD.hi=-1;
+    if(r.ok){st.textContent='';st.classList.remove('err');inp.value='';cmdOpen(false);cmdCaption(text,r.msg,true);}
+    else{st.textContent=r.msg;st.classList.add('err');inp.select();if(r.msg&&CMD.undo)cmdCaption(text,r.msg,false);}};
+  btn.addEventListener('click',e=>{e.stopPropagation();cmdOpen(sh.hidden);});
+  document.getElementById('cmdClose').addEventListener('click',()=>{cmdOpen(false);btn.focus();});
+  document.getElementById('cmdForm').addEventListener('submit',e=>{e.preventDefault();go(inp.value);});
+  inp.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&CMD.hist.length){e.preventDefault();CMD.hi=CMD.hi<0?CMD.hist.length-1:Math.max(0,CMD.hi-1);inp.value=CMD.hist[CMD.hi];}
+    else if(e.key==='ArrowDown'&&CMD.hi>=0){e.preventDefault();CMD.hi++;if(CMD.hi>=CMD.hist.length){CMD.hi=-1;inp.value='';}else inp.value=CMD.hist[CMD.hi];}});
+  sh.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){inp.value=b.dataset.say;go(b.dataset.say);}});
+  document.addEventListener('pointerdown',e=>{if(!sh.hidden&&!sh.contains(e.target)&&!btn.contains(e.target))cmdOpen(false);});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!sh.hidden){cmdOpen(false);btn.focus();return;}
+    const el=e.target;if(el&&el.closest&&el.closest('input,select,textarea,[contenteditable]'))return;
+    if((e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey)||(e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey))){e.preventDefault();cmdOpen(true);}},true);
+  document.getElementById('cmdUndo').addEventListener('click',()=>{const m=cmdUndo();cmdCaption('undo',m,true);});
+}
+
+window.__caged={cmdRun,cmdTokens,sound:()=>Object.fromEntries(Object.entries(SAMPLES).map(([k,v])=>[k,v.bufs?v.bufs.size:v.failed?'failed':'none'])),positions,voicings,boxVoicings,COLORS,funcsFor,spell,pcOf,MAJ,rnText,chordPick,state:()=>state,model:()=>model,follow,formSeq,SONGS};
 render();
 initStore();
 })();
