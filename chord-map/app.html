@@ -331,6 +331,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .rb-slot.many .rb-sym{font-size:clamp(15px,2.2vw,22px)}
 .rb-sym .ac{font-size:.62em;vertical-align:.5em;margin-left:1px}
 .rb-sym .q{font-size:.6em;margin-left:1px}
+.rb-ok{display:inline-block;width:.32em;height:.32em;border:2px solid var(--borrow);border-radius:50%;margin-left:4px;vertical-align:.95em}
+.rb-oknote{margin:10px 0 0;text-align:center;color:#bbb;font:400 12.5px var(--f-body)}
+.rbe-head .ok{font-size:12px;color:var(--borrow);margin-left:8px}
 .rb-sym .lt{font:600 9px var(--f-body);border:1px solid #4EC2B1;color:#4EC2B1;border-radius:3px;padding:0 3px;margin-left:4px;vertical-align:.9em}
 .rb-dgw{display:flex;justify-content:center;flex:1;align-items:flex-start}
 .rb-dg{width:100%;max-width:150px;height:auto;display:block}
@@ -1207,8 +1210,8 @@ function chartHtml(c){
           const many=bar.slots.length>2;
           bar.slots.forEach(sl=>{const k=model.prog[sl.i];used+=sl.beats;
             const foc=f.t==='p'&&f.i===sl.i&&!sl.cont;
-            const body=sl.cont?'<div class="rb-cont">–</div>':rep?'<div class="rb-rep" aria-label="repeat previous bar">%</div>':`<div class="rb-sym">${rbSym(k)}${k.cc&&k.cc!==c?`<span class="rb-box" style="--k:var(--sh${k.cc.cur.id})" title="${k.cc.cur.label} shape">${k.cc.cur.label}</span>`:''}</div>${many?'':`<div class="rb-dgw">${rbDiagram(c,k)}</div>`}`;
-            inner+=`<div class="rb-slot${foc?' focus':''}${many?' many':''}" ${sl.cont?'':`id="card-p${sl.i}"`} style="--b:${sl.beats}" data-pfocus="${sl.i}" role="button" tabindex="0" aria-label="${esc(k.name)}, ${sl.beats} beat${sl.beats>1?'s':''}">${body}</div>`;});
+            const body=sl.cont?'<div class="rb-cont">–</div>':rep?'<div class="rb-rep" aria-label="repeat previous bar">%</div>':`<div class="rb-sym">${rbSym(k)}${inKey(c,chords[sl.i])?'':`<span class="rb-ok" title="Not in ${esc(pretty(c.key)+' '+MODE_NAME[c.mode])}"></span>`}${k.cc&&k.cc!==c?`<span class="rb-box" style="--k:var(--sh${k.cc.cur.id})" title="${k.cc.cur.label} shape">${k.cc.cur.label}</span>`:''}</div>${many?'':`<div class="rb-dgw">${rbDiagram(c,k)}</div>`}`;
+            inner+=`<div class="rb-slot${foc?' focus':''}${many?' many':''}" ${sl.cont?'':`id="card-p${sl.i}"`} style="--b:${sl.beats}" data-pfocus="${sl.i}" role="button" tabindex="0" aria-label="${esc(k.name)}${sl.cont||inKey(c,chords[sl.i])?'':', not in key'}, ${sl.beats} beat${sl.beats>1?'s':''}">${body}</div>`;});
           prevSingle=single;
         }else prevSingle=null;
         if(used<4){const at=bi*4+used===ins;inner+=`<div class="rb-slot rb-open" style="--b:${4-used}">${at?'<div class="rb-next" title="Next chord goes here">+</div>':''}</div>`;}
@@ -1221,6 +1224,7 @@ function chartHtml(c){
   return `<div class="rb" id="rbChart"><div class="rb-title">${esc(title)}</div>
     <div class="rb-sub"><span>(${esc(pretty(c.key))} ${esc(MODE_NAME[c.mode])})</span><span>${esc(c.cur.label)} shape</span></div>
     <div class="rb-rows">${rows}</div>
+    ${outCount(c)?`<p class="rb-oknote"><span class="rb-ok" style="vertical-align:.1em;margin:0 6px 0 0"></span>Not one of the chords of ${esc(pretty(c.key)+' '+MODE_NAME[c.mode])}: borrowed, secondary, or from another key.</p>`:''}
     ${chords.length?'':'<p class="rb-hint">Pick a length, then tap chords below. Each tap fills the next space in the chart.</p>'}</div>
     <datalist id="partNames">${PART_NAMES.map(x=>`<option value="${x}">`).join('')}</datalist>`;
 }
@@ -1231,7 +1235,7 @@ function editHtml(c){
   const vb=k.vs.list.map((_,j)=>`<button type="button" data-pvo="${i}:${j}" aria-pressed="${!k.lv&&j===k.alt}">${j+1}</button>`).join('')+(k.canL?`<button type="button" data-pvo="${i}:L" aria-pressed="${!!k.lv}" title="Your lesson shape">L</button>`:'');
   const lb=PLENS.map(p=>`<button type="button" data-pbeats="${i}:${p.n}" aria-pressed="${(ch.beats||4)===p.n}">${p.n}</button>`).join('');
   return `<div class="rbedit" aria-label="Edit selected chord">
-    <div class="rbe-head"><span class="rn">${rnHtml(ch,k.color,c.mode)}</span><span class="cn">${esc(k.name)}</span></div>
+    <div class="rbe-head"><span class="rn">${rnHtml(ch,k.color,c.mode)}</span><span class="cn">${esc(k.name)}</span>${inKey(c,ch)?'':`<span class="ok">Not in ${esc(pretty(c.key)+' '+MODE_NAME[c.mode])}</span>`}</div>
     <label class="ctl"><span class="lbl">Type</span><select data-col="p:${i}" aria-label="Chord type">${opts}</select></label>
     <div class="ctl"><span class="lbl">Voicing</span><div class="seg">${vb||'<span class="none" style="padding:6px 10px">none in this box</span>'}</div></div>
     <div class="ctl"><span class="lbl">Shape</span><div class="mshapes" role="group" aria-label="Shape for ${esc(k.name)}">${c.pos.map(p=>`<button type="button" data-pbox="${i}:${p.id}" aria-pressed="${p.id===k.cc.cur.id}" style="--k:var(--sh${p.id})" title="${p.label} shape, frets ${p.lo}\u2013${p.hi}">${p.label}</button>`).join('')}</div></div>
@@ -1556,7 +1560,12 @@ function cardHtml(c,k,id,focusAttr,colAttr,rows,extraFoot){
 function seg(el,items,cur,attr){el.innerHTML=items.map(it=>`<button type="button" data-${attr}="${it.id}" aria-pressed="${it.id===cur}">${it.name}</button>`).join('');}
 /* The progression keeps its own key and mode. Picking a song moves the whole app to that song's key (say B♭ blues);
    coming back to the progression chart puts it back in the key it was built in, instead of relabeling its chords. */
-function restoreProgKey(){const p=state.prog;if(p.chords.length&&KEYS[p.mode]&&KEYS[p.mode].includes(p.key)&&(p.key!==state.key||p.mode!==state.mode)){state.key=p.key;state.mode=p.mode;state.alt={};return true;}return false;}
+/* Is a progression chord one of the key's own chords? Borrowed and secondary chords, and anything left over from another key, are not. */
+const QFAM={maj:'M',dom:'M',min:'m',dim:'d',aug:'a'};
+function inKey(c,ch){if(ch.sec)return false;const q=QFAM[ch.bq||ch.q];return funcsFor(c.mode,true).concat(funcsFor(c.mode,false)).some(fn=>fn.deg===ch.deg&&fn.acc===ch.acc&&QFAM[fn.q]===q);}
+const outCount=c=>state.prog.chords.filter(ch=>!inKey(c,ch)).length;
+function keyNotice(){const c=ctx(),n=outCount(c),kl=pretty(state.key)+' '+MODE_NAME[state.mode];return n?`Key is now ${kl}. ${n===1?'One chord isn’t':n+' chords aren’t'} in this key: look for the small ring.`:`Key is now ${kl}. Every chord in the progression is in this key.`;}
+function restoreProgKey(){const p=state.prog;if(p.chords.length&&KEYS[p.mode]&&KEYS[p.mode].includes(p.key)&&(p.key!==state.key||p.mode!==state.mode)){state.key=p.key;state.mode=p.mode;state.alt={};setStatus(`Back in ${pretty(p.key)} ${MODE_NAME[p.mode]}, the key this progression was built in. Songs use their own key.`);return true;}return false;}
 function render(){
   if(state.view!=='song'){state.prog.key=state.key;state.prog.mode=state.mode;}
   if(!state.lesson&&state.focus.t==='l')state.focus={t:'f',i:0};
@@ -2191,8 +2200,8 @@ function act(d,b){
   else if(d.focus&&state.multi&&unhideFocus(d.focus)){}
   else if(d.focus&&d.focus[0]==='l'){lessonFocus(+d.focus.split(':')[1]);}
   else if(d.preset==='lesson'){state.lesson=true;resetAlt();lessonFocus(lIdx(0));}
-  else if(d.mode){lessonAnchor='auto';if(d.mode!==state.mode){state.key=KEYS[d.mode][pcOf(state.key)];state.mode=d.mode;state.focus={t:'f',i:0};resetAlt();render();}}
-  else if(d.key){lessonAnchor='auto';state.key=d.key;resetAlt();render();}
+  else if(d.mode){lessonAnchor='auto';if(d.mode!==state.mode){state.key=KEYS[d.mode][pcOf(state.key)];state.mode=d.mode;state.focus={t:'f',i:0};resetAlt();if(state.view==='prog'&&state.prog.chords.length)setStatus(keyNotice());render();}}
+  else if(d.key){lessonAnchor='auto';const ch=d.key!==state.key;state.key=d.key;resetAlt();if(ch&&state.view==='prog'&&state.prog.chords.length)setStatus(keyNotice());render();}
   else if(d.preset&&d.preset!=='custom'){state.lesson=false;if(state.focus.t==='l')state.focus={t:'f',i:0};const c=C_;c.funcs.forEach(fn=>{state.choice[c.mode][fn.rn]=fnPick(d.preset,fn,c.mode);});resetAlt();render();}
   else if(d.labels){state.labels=d.labels;render();}
   else if(d.pos){lessonAnchor='box';state.mbox={};state.pos=d.pos;resetAlt();render();}
