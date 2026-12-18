@@ -106,7 +106,7 @@ function page_top(string $title): void {
     . '<title>' . h($title) . ' · ' . SITE_NAME . '</title>'
     . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     . '<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">'
-    . '<link rel="stylesheet" href="/assets/tokens.css?v=20261218a"><link rel="stylesheet" href="/assets/site.css?v=20261218a"></head><body><div class="wrap">'
+    . '<link rel="stylesheet" href="/assets/tokens.css?v=20261218b"><link rel="stylesheet" href="/assets/site.css?v=20261218a"></head><body><div class="wrap">'
     . '<nav><a class="brand" href="/"><i>12</i>In All Twelve</a><div class="navlinks">'
     . '<a href="/chord-map/">Chord map</a>'
     . ($u ? '<a href="/account.php">Account</a><form method="post" action="/logout.php" class="inline">' . csrf_field() . '<button class="link">Log out</button></form>'
