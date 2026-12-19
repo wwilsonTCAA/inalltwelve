@@ -1,6 +1,6 @@
 # Voice control: plan
 
-Status: phase 1 (typed command box) and phase 2 (mic and "Hey 12") built Dec 18, 2026. Written Dec 18, 2026. Roadmap item 10 in `docs/SETUP.md`.
+Status: phase 1 (typed command box) and phase 2 (mic and "Hey 12") built Dec 18, 2026. Written Dec 18, 2026. Roadmap item 10 in `docs/ROADMAP.md`.
 
 ## Goal
 

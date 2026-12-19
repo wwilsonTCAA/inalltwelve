@@ -2,7 +2,7 @@
 
 Written Dec 19, 2026, from Will's ask: a better voice-notes app inside In All Twelve. Record an idea, stack more tracks on top like a little four-track, and later push iPhone voice memos straight in. Teachers should be able to make audio notes (a part played through, a spoken comment, two parts together) and attach them to a lesson. He sees it as a prominent feature and as a free way into the app. The competitor he named, Tape Notes, does the same kind of thing.
 
-Roadmap item 16 in `docs/SETUP.md`. **Status: phase 1 built (Dec 19), open to everyone.**
+Roadmap item 16 in `docs/ROADMAP.md`. **Status: phase 1 built (Dec 19), open to everyone.**
 
 ## Direction: 12 Tracks (Will, Dec 19)
 
