@@ -25,7 +25,7 @@ require_once __DIR__ . '/../app/lessons.php';
 $cu = current_user();
 if (has_lessons($cu)) {
   $html = preg_replace('/<body>/', '<body><script>window.IA12_BOOK=1</script>', $html, 1);
-  $html = preg_replace('#</body>#', '<script src="book.js?v=5"></script></body>', $html, 1);
+  $html = preg_replace('#</body>#', '<script src="book.js?v=6"></script></body>', $html, 1);
 }
 // the Dec 16 lesson grips built into the map ("Lesson" chord type) now show for admins only (OLD_LESSON in app.html)
 if (is_admin($cu)) $html = preg_replace('/<body>/', '<body><script>window.IA12_ADMIN=1</script>', $html, 1);

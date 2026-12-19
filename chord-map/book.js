@@ -301,21 +301,25 @@ function modHtml(m,p){
         +(t?`<p style="margin:12px 0 0"><button type="button" class="lb-btn" data-lb="tune" data-m="${esc(m.id)}">\u25b6 Open in Songs${gs.length?' with these grips':''}${m.bpm?' at '+m.bpm+' bpm':''}</button></p>`:'');}
     case 'practice':{const done=!!p.done[m.id];
       return h+`<label class="lb-task${done?' done':''}"><input type="checkbox" data-lb="check" data-m="${esc(m.id)}" ${done?'checked':''}><span><span class="t">${esc(m.task||'Practice item')}</span>${bpmLine(m)?`<span class="sub">${esc(bpmLine(m))}</span>`:''}</span></label>`;}
+    case 'lick':{const t=M.lickTitle?M.lickTitle(m.lick):'';if(!t)return h+(m.text?`<p class="lb-text">${esc(m.text)}</p>`:'');
+      return h+`<div class="lb-syms" style="font-size:22px">${esc(t)}</div>`+(m.key||m.bpm?`<p class="k">${esc([m.key?'Key of '+m.key.replace(/m$/,' minor'):'',m.bpm?m.bpm+' bpm':''].filter(Boolean).join(' \u00b7 '))}</p>`:'')+(m.text?`<p class="lb-text">${esc(m.text)}</p>`:'')
+        +`<p style="margin:12px 0 0"><button type="button" class="lb-btn" data-lb="lick" data-m="${esc(m.id)}">\u25b6 Open in Songs</button></p>`;}
     case 'video':return h+(m.text?`<p class="lb-text">${esc(m.text)}</p>`:'')+(m.url?`<p style="margin:10px 0 0"><a class="lb-btn ghost" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${/youtu\.?be/.test(m.url)?'\u25b6 Watch on YouTube':'Open the link'}</a></p>`:'');
   }
   return '';
 }
 /* the line under a lesson's title in the list: what's in it, at a glance */
 function overview(p){
-  let grips=0,tunes=[],tasks=0,done=0,note='';
+  let grips=0,tunes=[],tasks=0,done=0,note='';const chipsL=[];
   p.modules.forEach(m=>{
     if(m.type==='voicings')grips+=gripsOf(m).length;
     if(m.type==='chords')grips+=splitSyms(m.chords).length;
     if(m.type==='tune')tunes.push(m.title||(m.song&&B.songs[m.song])||'a tune');
     if(m.type==='changes')tunes.push(m.heading||'changes');
+    if(m.type==='lick'&&M.lickTitle&&M.lickTitle(m.lick))chipsL.push('Lick: '+M.lickTitle(m.lick));
     if(m.type==='practice'){tasks++;if(p.done[m.id])done++;}
     if(m.type==='note'&&!note)note=String(m.text||'').replace(/\s+/g,' ').trim();});
-  const chips=[grips?`${grips} chord${grips>1?'s':''} to learn`:'',...tunes.map(t=>'Play along: '+t),tasks?`${done} of ${tasks} practice done`:''].filter(Boolean);
+  const chips=[grips?`${grips} chord${grips>1?'s':''} to learn`:'',...tunes.map(t=>'Play along: '+t),...chipsL,tasks?`${done} of ${tasks} practice done`:''].filter(Boolean);
   return {note:note.length>150?note.slice(0,147).replace(/\s\S*$/,'')+'\u2026':note,chips,allDone:tasks&&done===tasks};
 }
 function draw(){
@@ -361,6 +365,7 @@ view.addEventListener('click',e=>{
     case 'tune':{let id=null;
       if(m.song)id=openSong(m.song,m.bpm);else if(m.link)id=openLink(m.link,m.bpm);
       if(id&&m.grips)applyGrips(id,m,cur);break;}
+    case 'lick':if(m&&M.openLick){setOpen(false);M.openLick(m.lick,m.key,m.bpm);}break;
     case 'delete':if(cur&&cur.own&&confirm('Delete \u201c'+cur.title+'\u201d? This can\u2019t be undone.'))post({do:'delete',id:cur.id}).then(()=>{B.page=null;load();});break;
   }
 });

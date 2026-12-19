@@ -95,7 +95,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .mone{font-size:12px;color:var(--muted)}
 .mtag{font:600 10px var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--ext);border:1px solid var(--ext);border-radius:999px;padding:0 6px;margin-left:4px}
 .lvo{flex-wrap:wrap}
-.neck.zoom .band text{font-size:14px}
+.neck.zoom .band text{font-size:11.5px}
 .neck.zoom .nk-dt{font-size:12.5px}
 .neck.zoom .nk-gt,.neck.zoom .nk-lgt{font-size:11.5px}
 .neck.zoom .nk-num{font-size:14px}
@@ -960,6 +960,55 @@ body[data-boxless] .stagebar .tabs{display:none}
 .ptools-hint{font-weight:500;font-size:13px;color:var(--muted)}
 #practiceToolsBody{padding:0 16px 16px}
 @media (max-width:600px){.ptools-hint{display:none}}
+/* Licks and arpeggios (Songs): while open, the song's own panels step aside; the neck shows the lick */
+body[data-lick] #songPanel,body[data-lick] #songChords,body[data-lick] #songChartWrap,body[data-lick] #ytPanel,body[data-lick] #importPanel,body[data-lick] .work,body[data-lick] .stagebar #presets,body[data-lick] .stagebar #neckmode,body[data-lick] .seg.fns,body[data-lick] #multi,body[data-lick] #multiGrip,body[data-lick] #bandIdea,body[data-lick] #importPaste,body[data-lick] #importOpen,body[data-lick] #nowSong{display:none!important}
+#lickBtn[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.lickpanel{display:flex;flex-direction:column;gap:12px}
+.lk-head{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.lk-head h3{margin:0;font:700 18px var(--f-display);color:var(--ink)}
+.lk-head .btn:last-child{margin-left:auto}
+.lk-n0{font-size:13.5px;color:var(--muted)}
+.lk-how{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink-soft);max-width:70ch}
+.lk-filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.lk-filters input[type=search]{font:400 15px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-width:200px}
+.lk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lk-chip{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:6px 12px;font:600 13px var(--f-body);cursor:pointer;min-height:34px}
+.lk-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lk-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.lk-row{appearance:none;width:100%;text-align:left;display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:12px 16px;cursor:pointer;font:inherit}
+.lk-row:hover{border-color:var(--accent)}
+.lk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lk-title{font:700 15.5px/1.3 var(--f-body)}
+.lk-meta{font-size:13px;color:var(--muted)}
+.lk-last{font:600 11.5px var(--f-body);color:var(--accent);margin-left:6px}
+.lk-go{font-size:24px;color:var(--muted)}
+.lk-none{color:var(--muted);padding:8px 2px}
+.lk-ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.lk-opt{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--f-body);color:var(--ink-soft)}
+.lk-tempo input{width:130px}
+.lk-tempo b{font:600 13px var(--f-mono);min-width:3ch}
+.lk-tabwrap{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 4px}
+.lk-tab{display:block}
+.lk-line{stroke:var(--muted);stroke-width:1;opacity:.55}
+.lk-bar{stroke:var(--ink-soft);stroke-width:1.2}
+.lk-tabw{font:800 11px var(--f-mono);fill:var(--muted)}
+.lk-ch{font:700 13px var(--f-body);fill:var(--ink)}
+.lk-n rect{fill:var(--bg)}
+.lk-fr{font:700 12.5px var(--f-mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.lk-stem,.lk-beam,.lk-flag{stroke:var(--ink);stroke-width:1.4;fill:none}
+.lk-beam{stroke-width:3}
+.lk-trip{font:700 10px var(--f-mono);fill:var(--ink-soft);text-anchor:middle}
+.lk-deg{font:700 11.5px var(--f-mono);fill:var(--accent);text-anchor:middle}
+.lk-rest{font:16px var(--f-body);fill:var(--muted);text-anchor:middle}
+.lk-n.now rect{fill:var(--accent)}.lk-n.now .lk-fr{fill:var(--on-accent)}
+.lk-foot{margin:0;font-size:13px;color:var(--muted)}
+.lk-path{fill:none;stroke:var(--inlay);stroke-width:2;opacity:.45;stroke-linejoin:round}
+.lk-dot circle{fill:var(--inlay);stroke:var(--neck);stroke-width:1.2}
+.lk-dot text{font:800 10px var(--f-mono);text-anchor:middle;dominant-baseline:central;fill:var(--neck)}
+.lk-dot.root circle{fill:var(--root)}.lk-dot.root text{fill:var(--on-root)}
+.lk-dot.first circle{stroke:var(--ok);stroke-width:3.2}
+.lk-dot.now circle{fill:var(--ok);stroke:var(--inlay);stroke-width:2}.lk-dot.now text{fill:#fff}
+@media (max-width:600px){.lk-list{grid-template-columns:1fr}.lk-head .btn:last-child{margin-left:0}.lk-filters input[type=search]{flex:1}}
 .drills{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .drillcard{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface)}
 .drillcard h3{margin:0;font:700 16px var(--f-display);color:var(--ink)}
@@ -1207,13 +1256,14 @@ body[data-boxless] .stagebar .tabs{display:none}
   </div>
 
   <div id="songView" class="prog" hidden>
-    <div class="songtop"><button type="button" class="btn libbtn" id="libBtn" aria-expanded="false" aria-controls="libSheet"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>Song library <span class="libn" id="libN"></span></button><span class="nowsong" id="nowSong"></span><button type="button" class="btn" id="importPaste" title="Copy a song or playlist link in iReal Pro first">Paste from iReal Pro</button><button type="button" class="btn ghost" id="importOpen" aria-expanded="false" aria-controls="importPanel">More ways</button></div>
+    <div class="songtop"><button type="button" class="btn libbtn" id="libBtn" aria-expanded="false" aria-controls="libSheet"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>Song library <span class="libn" id="libN"></span></button><button type="button" class="btn libbtn" id="lickBtn" data-lk="toggle" aria-expanded="false" aria-controls="lickPanel" title="Jazz phrases and arpeggios, in any key and shape"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14c2-5 4-5 5-2s3 3 5-2 3-4 4-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>Licks</button><span class="nowsong" id="nowSong"></span><button type="button" class="btn" id="importPaste" title="Copy a song or playlist link in iReal Pro first">Paste from iReal Pro</button><button type="button" class="btn ghost" id="importOpen" aria-expanded="false" aria-controls="importPanel">More ways</button></div>
     <section class="panel" id="importPanel" hidden>
       <div class="panelhead"><h3>Import from iReal Pro</h3><button type="button" class="btn ghost" id="importClose">Close</button></div>
       <p class="songnote">In iReal Pro, share a song or a whole playlist and copy its link. Then press <b>Paste from iReal Pro</b>, or just press ⌘V (Ctrl+V) anywhere on this tab. You can also drop an iReal Pro HTML export onto this page, open it below, or paste links into the box. Songs are saved on this device under My songs.</p>
       <textarea id="importText" rows="3" placeholder="Paste irealb:// links here" aria-label="iReal Pro links"></textarea>
       <div class="importrow"><button type="button" class="btn" id="importGo">Import</button><label class="btn ghost" for="importFile">Open a file…</label><button type="button" class="btn ghost" data-photo="1">From a photo of a chart…</button><input type="file" id="importFile" accept=".html,.htm,.txt,text/html,text/plain" hidden><span class="status" id="importNote" aria-live="polite"></span></div>
     </section>
+    <section class="panel lickpanel" id="lickPanel" hidden aria-label="Licks and arpeggios"></section>
     <section class="panel" id="songPanel" aria-live="polite"></section>
     <section class="panel" id="ytPanel" hidden aria-label="Play along with a recording">
       <div class="panelhead"><h3>Play along with a recording</h3><button type="button" class="btn ghost" id="ytClose">Close</button></div>
@@ -1294,6 +1344,7 @@ body[data-boxless] .stagebar .tabs{display:none}
     <div><h3>Custom charts</h3><p>Custom charts are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved charts follow you to every device. To start from what you see on the Map, press <b>Move chords to custom backing track</b> there: Custom charts opens with those chords (the lesson I, IV and V, the Side by side panels you kept, or the chord row) under Add chords &gt; From the map, each in the shape and voicing you had. Tap them in one at a time in any order, or Add all in order, then Play chart for the band.</p></div>
     <div><h3>Install the app</h3><p>In All Twelve installs like an app: it gets its own icon and opens full screen, without the browser around it. Open Settings and press Install the app (or say “install the app”). On iPhone and iPad, tap Share, then Add to Home Screen; in Safari on a Mac, choose File, then Add to Dock. Long-press the icon to jump straight to the guitar, bass or piano map. It is the same site, so it updates by itself. On iPhone and iPad the installed app keeps its own storage, so sign in again there, and songs and charts saved only on this device stay in Safari.</p></div>
     <div data-inst="guitar bass"><h3>Hear me play</h3><p>Press <b>Hear me play</b> (the ear, at the end of the row above the neck) and play single notes. Each one lights up on the neck where it sits in the box you picked: filled in green when it is in the key's scale, with a rose ring when it isn't, and the line under the neck names it. It shares the mic with Sing it, the tuner and voice commands, one at a time. Nothing is recorded or sent anywhere. Say “listen to me” or “stop listening”.</p></div>
+    <div data-inst="guitar"><h3>Licks and arpeggios</h3><p>In Songs, press <b>Licks</b> for jazz phrases and arpeggios. Pick one and it shows on the neck as numbered steps in the shape you picked (the ringed note comes first), and below as tab with its rhythm and the scale degree of each note over its chord. Press Play (or the space bar) to hear it over the band, slow it down with Tempo, and press Next key to take it around all twelve keys. Pick another shape and the lick moves into it. Say “show me a lick” or “next key”.</p></div>
     <div><h3>Practice drills</h3><p>The Practice tab has five drills that run on the same neck: Find the note, Name the interval, Hear the chord (major, minor, dominant 7 or augmented, by ear, with inversions if you want them), Target notes over changes, and Same chord in all five shapes. Answer by tapping the neck or a button, or turn on Hear me play and play the answer. Ten questions a round, a score at the end, and the ones you miss come back first next round (kept on this device). The tuner and metronome open from the top of the tab. Say “start a note drill”, “quiz me on intervals” or “stop the drill”.</p></div>
     <div><h3>Privacy</h3><p>Your songs, charts and settings stay on this device. Usage statistics (Google Analytics) never include what you type or say. What we keep, and how to switch it off: <a href="/privacy.php">Privacy</a>. Questions or ideas: <a href="/contact.php">Contact us</a>.</p></div>
   </section>
@@ -1306,7 +1357,8 @@ body[data-boxless] .stagebar .tabs{display:none}
 
 <script src="ireal.js?v=2"></script>
 <script src="songbook.js?v=1"></script>
-<script src="band.js?v=9"></script>
+<script src="band.js?v=10"></script>
+<script src="licks.js?v=1"></script>
 <script src="listen.js?v=4"></script>
 <script src="/assets/take-player.js?v=2"></script>
 <script src="record.js?v=1"></script>
@@ -1985,6 +2037,31 @@ if(!state.tray||!Array.isArray(state.tray.chords)||!state.tray.chords.length)sta
 if(!Array.isArray(state.prog.melody))state.prog.melody=[];if(state.tlres!==1&&state.tlres!==2)state.tlres=2;state.tldrawer=!!state.tldrawer;if(!state.band.lead)state.band.lead='piano';
 state.band.mix=Object.assign({guitar:0.8,lead:1},state.band.mix);
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({progSaved:state.progSaved||null,tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,tray:state.tray,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,sgrip:state.sgrip,sgripOff:state.sgripOff,tlres:state.tlres,tlsnap:state.tlsnap!==false,tldrawer:state.tldrawer,ghost:!!state.ghost,songQ:state.songQ,lib:state.lib,anyRoot:state.anyRoot,anyQ:state.anyQ,anyColor:state.anyColor,alt:state.alt,focus:state.focus,pd:state.pd,chartsOpen:!!state.chartsOpen,shapes:Array.isArray(state.shapes)?state.shapes:[]}));try{histTrack();}catch(e){}}catch(e){}};
+/* Licks and arpeggios (chord-map/licks.js, docs/LICKS-PLAN.md): kept here, ahead of the first render. Site rule: the open lick,
+   the list or player, its tempo, loop, labels and the list's filters come back as left (Settings > Reset settings forgets them). */
+const LKS_KEY='iat-licks-v1',LICK_OK=!PIANO&&!BASS;
+const LKS={on:false,lib:false,open:null,show:'deg',loop:true,bpm:{},f:{kind:'',style:'',q:''}};
+try{const k=JSON.parse(localStorage.getItem(LKS_KEY)||'{}')||{};LKS.on=!!k.on;LKS.lib=!!k.lib;if(typeof k.open==='string')LKS.open=k.open;if(['deg','note','order'].includes(k.show))LKS.show=k.show;LKS.loop=k.loop!==false;
+  if(k.bpm&&typeof k.bpm==='object')LKS.bpm=k.bpm;if(k.f&&typeof k.f==='object')LKS.f=Object.assign(LKS.f,k.f);}catch(e){}
+const lksave=()=>{try{localStorage.setItem(LKS_KEY,JSON.stringify({on:LKS.on,lib:LKS.lib,open:LKS.open,show:LKS.show,loop:LKS.loop,bpm:LKS.bpm,f:LKS.f}));}catch(e){}};
+const LK_DUR={w:4,h:2,q:1,e:0.5,s:0.25,t:1/3},LK_PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},LK_RN=['I','II','III','IV','V','VI','VII'];
+function lickNotes(str){let b=0;const out=[];
+  for(const tok of String(str||'').trim().split(/\s+/)){const m=/^(?:(r)|([A-G])(#|b)?(\d))([whqest])(\.)?$/.exec(tok);if(!m)continue;
+    const d=LK_DUR[m[5]]*(m[6]?1.5:1);if(m[1])out.push({b,d,rest:true});else out.push({b,d,m:(+m[4]+1)*12+LK_PC[m[2]]+(m[3]==='#'?1:m[3]==='b'?-1:0)});b+=d;}
+  out.forEach(n=>{n.b=Math.round(n.b*12)/12;n.d=Math.round(n.d*12)/12;});out.end=Math.round(b*12)/12;return out;}
+function lickChords(str){let b=0;const out=[];
+  for(const tok of String(str||'').trim().split(/\s+/)){const [nm,len]=tok.split(':');const m=/^(b|#)?(VII|VI|V|IV|III|II|I|vii|vi|v|iv|iii|ii|i)(.*)$/.exec(nm||'');if(!m)continue;
+    const up=m[2]===m[2].toUpperCase(),suf=m[3];let q,color;
+    if(suf==='ø7'||suf==='m7b5'){q='dim';color='m7b5';}else if(suf==='°7'||suf==='dim7'){q='dim';color='dim7';}
+    else if(up)[q,color]=suf==='maj7'?['maj','maj7']:suf==='6'?['maj','6']:suf==='7'?['dom','7']:suf==='7b9'?['dom','7b9']:['maj','maj'];
+    else [q,color]=suf==='7'?['min','m7']:['min','min'];
+    const beats=Math.max(1,+len||4);out.push({deg:LK_RN.indexOf(m[2].toUpperCase()),acc:m[1]==='b'?-1:m[1]==='#'?1:0,q,color,beats,b});b+=beats;}
+  out.total=b;return out;}
+const LICKS=(window.IA12_LICKS||[]).map(r=>Object.assign({},r,{n:lickNotes(r.notes),ch:lickChords(r.chords)})).filter(L=>L.n.some(x=>!x.rest)&&L.ch.length);
+const LICK_BY=Object.fromEntries(LICKS.map(L=>[L.id,L]));
+if(LKS.open&&!LICK_BY[LKS.open])LKS.open=null;
+const lickOn=()=>LICK_OK&&state.view==='song'&&LKS.on;
+const lickNeck=()=>lickOn()&&!LKS.lib&&!!LICK_BY[LKS.open];
 /* the instrument's names on the page: title, heading, help, and the instrument switch in Settings */
 (function(){document.title=MAP_NAME+' · In All Twelve';const h=document.getElementById('mapTitle');if(h)h.textContent=MAP_NAME;
   const ht=document.getElementById('helpTitle');if(ht)ht.textContent='How the '+MAP_NAME.toLowerCase()+' works';
@@ -2109,11 +2186,12 @@ function drawNeck(c,K,svgId,mini){
   const MINI=!!mini;K=K||focusCard();if(!MINI&&K&&K.cc&&K.cc!==c)c=K.cc;
   /* With the whole-neck scale off, the neck zooms in on the selected box (plus any grip that reaches outside it): wider frets, bigger dots */
   /* a drill running in Practice: a bare neck (box outline only) that the drill marks itself, whole or zoomed as the drill asks */
-  const DR=!MINI&&drillNeck();
+  /* a lick open in Songs (licks below) draws on the same bare neck, with its own marks and window */
+  const LKN=!MINI&&lickNeck()&&lickPrep(c),DR=!MINI&&(drillNeck()||LKN),DN=LKN?LKNECK:DRILL;
   const TG=!DR&&!MINI&&!!state.targets&&!!K;
   /* drills that don't use the box (Find the note, Hear the chord) hide the shapes: no box bands, no box shading */
-  const DRB=DR&&!!DRILL.boxless;
-  const cur=c.cur,LK=DR?null:K,LS=!!(LK&&LK.lesson),Z=MINI||(DR?!!DRILL.win||!DRILL.whole:!TG&&!(state.scaleOn&&state.wholeScale));
+  const DRB=DR&&!!DN.boxless;
+  const cur=c.cur,LK=DR?null:K,LS=!!(LK&&LK.lesson),Z=MINI||(DR?!!DN.win||!DN.whole:!TG&&!(state.scaleOn&&state.wholeScale));
   /* the picked shapes (see toggleShape). A chord pinned to its own shape in a song or chart keeps that shape among them.
      The neck spans from the lowest picked shape to the highest; frets between them that no picked shape covers stay, faded. */
   const SEL=(()=>{if(MINI||DR||TG||LS||!multiShapes())return [cur];const ids=pickedShapes(c);if(ids.length<2)return [cur];if(!ids.includes(cur.id))ids.push(cur.id);return c.pos.filter(p=>ids.includes(p.id));})();
@@ -2124,11 +2202,20 @@ function drawNeck(c,K,svgId,mini){
   if(LK&&LK.oct){zlo=Math.min(zlo,LK.vs.octave.lo);zhi=Math.max(zhi,LK.vs.octave.hi);}
   /* bass map while the band plays: the line can reach a fret either side of the box, so show those frets too */
   if(BASS&&!MINI&&follow.on){zlo=Math.max(0,zlo-1);zhi=zhi+1;}
-  if(DR&&DRILL.win){zlo=DRILL.win.lo;zhi=DRILL.win.hi;}
-  const inGap=f=>MS&&f>=zlo&&f<=zhi&&f>0&&!inSel(f);
-  const zn=zhi-Math.max(zlo,1)+1+(zlo===0?0.6:0);
-  const FW=Z?Math.round(470/(zn+0.6)):48,NX=46,FN=16,SS=Z?28:19,LANE=MINI||DRB?0:Z?30:22,BH=Z?24:18,NT=MINI?20:DRB?18:LANE*2+22,neckH=SS*(NS-1),OW=Z?Math.round(FW*0.6):32,RZ=Z?1.5:1;
-  const W=NX+FN*FW+14,H=NT+neckH+(Z?44:36);
+  if(DR&&DN.win){zlo=DN.win.lo;zhi=DN.win.hi;}
+  /* Zoomed, the neck fills the card's width (Will, Dec 19: the fretboard is the most important thing on screen). Frets widen
+     to fit the width at the height fitNeck() asks for. When that would stretch them past FW_EXT, the neck shows a fret more on
+     each side instead (faded, like the frets between picked shapes); past FW_MAX it grows taller. Never narrower than before. */
+  const SS=Z?28:19,LANE=MINI||DRB?0:Z?21:22,BH=Z?17:18,NT=MINI?20:DRB?18:LANE*2+22,neckH=SS*(NS-1),H=NT+neckH+(Z?44:36);
+  const FW_EXT=100,FW_MAX=130,want=Z&&!MINI?neckWantAR():0;
+  const znOf=()=>zhi-Math.max(zlo,1)+1+(zlo===0?0.6:0),fwFor=n=>Math.round((want*H-34)/(n+0.6));
+  let EXT=false;
+  if(want&&!DR&&!LS&&!(LK&&LK.oct)){let side=0;while(fwFor(znOf())>FW_EXT&&(zlo>0||zhi<15)){if((side++%2===0&&zhi<15)||zlo===0)zhi++;else zlo--;EXT=true;}}
+  const inGap=f=>(MS||EXT)&&f>=zlo&&f<=zhi&&f>0&&!inSel(f);
+  const zn=znOf(),FWnat=Math.round(470/(zn+0.6));
+  const FW=Z?(want?Math.max(FWnat,Math.min(FW_MAX,fwFor(zn))):FWnat):48,NX=46,FN=16,OW=Z?Math.round(FW*0.6):32,RZ=Z?1.5:1;
+  if(Z&&!MINI){NECK_WANT=want;NECK_LOW=FW<=FWnat;NECK_HIGH=!!want&&FW>=FW_MAX;}
+  const W=NX+FN*FW+14;
   const x0=f=>f<=0?NX-OW:NX+(f-1)*FW,x1=f=>f<=0?NX:NX+f*FW,cx=f=>f===0?NX-OW/2:NX+(f-0.5)*FW,sy=s=>NT+(NS-1-s)*SS,rr=n=>(n*RZ).toFixed(1);
   const VX=Z?(zlo===0?NX-OW-34:x0(zlo)-0.3*FW-34):0,VW=Z?x1(zhi)+0.3*FW-VX:W;
   let g='';
@@ -2148,7 +2235,7 @@ function drawNeck(c,K,svgId,mini){
   for(let s=0;s<NS;s++){g+=`<line class="nk-str" x1="${NX-32}" x2="${NX+FN*FW}" y1="${sy(s)}" y2="${sy(s)}" style="stroke-width:${(NS===4?3.4-s*0.5:2.3-s*0.32).toFixed(2)}"/>`;if(!Z)g+=`<text class="nk-sn" x="10" y="${sy(s)}">${STR[s]}</text>`;}
   for(let f=0;f<=FN;f++)g+=`<text class="nk-num" x="${cx(f)}" y="${NT+neckH+(Z?34:28)}" style="${[3,5,7,9,12,15].includes(f)?'fill:var(--ink);font-weight:600':''}">${f}</text>`;
   const k=K;
-  if(DR)g+=drillDots(c,cx,sy,rr);
+  if(DR)g+=LKN?lickDots(c,cx,sy,rr):drillDots(c,cx,sy,rr);
   else if(TG)g+=targetDots(c,k,cx,sy,rr,FN);
   else{
   if(state.wholeScale&&state.scaleOn){
@@ -2170,7 +2257,7 @@ function drawNeck(c,K,svgId,mini){
     for(let s=0;s<NS;s++){
       const frets=[];if(cur.lo===0)frets.push(0);for(let f=Math.max(1,cur.lo);f<=cur.hi;f++)frets.push(f);if(LS)for(let f=k.win.lo;f<=k.win.hi;f++)if(!frets.includes(f))frets.push(f);
       if(k.oct)for(let f=k.vs.octave.lo;f<=k.vs.octave.hi;f++)frets.push(f);
-      if(MS)for(let f=zlo;f<=zhi;f++)if(!frets.includes(f)&&(inSel(f)||inGap(f)))frets.push(f);
+      if(MS||EXT)for(let f=zlo;f<=zhi;f++)if(!frets.includes(f)&&(inSel(f)||inGap(f)))frets.push(f);
       for(const f of frets){const pc=(TUNING[s]+f)%12;if(played(s,f))continue;const gap=inGap(f),dim=gap?';opacity:.3':'';if(LS&&k.ghost&&k.ghost[0]===s&&k.ghost[1]===f)continue;
         const ct=state.alsoCT?k.ti.map.get(pc):null;
         if(!ct&&(!state.scaleOn||!c.members.has(pc)))continue;
@@ -2203,7 +2290,7 @@ function drawNeck(c,K,svgId,mini){
   g=g.replace('<!--INLAYS-->',inl);
   const svg=document.getElementById(svgId||'neck');
   svg.setAttribute('viewBox',`${VX.toFixed(1)} 0 ${VW.toFixed(1)} ${H}`);svg.classList.toggle('zoom',Z);svg.innerHTML=g;if(!MINI){fitNeck();NECK_GEO={cx,sy,rr,NX,FW,OW,NT,SS,FN};paintBassNow();paintHearNow();}
-  if(DR)svg.setAttribute('aria-label',DRILL.aria||'Fretboard for the drill');
+  if(DR)svg.setAttribute('aria-label',LKN?LKNECK.aria:DRILL.aria||'Fretboard for the drill');
   else if(k)svg.setAttribute('aria-label',TG?`Whole fretboard: target notes and color notes for ${k.name} in ${pretty(c.key)} ${MODE_NAME[c.mode]}`:`Fretboard showing ${k.name} in the ${cur.label} ${SHW}`);
 }
 /* Side-by-side view: one zoomed neck per chord in the 'Show on the neck' row. Each panel has its own shape (defaults to
@@ -2618,6 +2705,7 @@ function render(){
   document.getElementById('grid').innerHTML=state.lesson?[0,1,2].map(col=>lessonCardHtml(c,model.lesson[lIdx(col)],lIdx(col))).join(''):model.box.map((k,i)=>cardHtml(c,k,'card-f'+i,'f:'+i,'f:'+i,br)).join('');
   renderProg(c);
   renderSong(c);
+  renderLicks(c);
   renderPractice(c);
   save();
 }
@@ -2646,7 +2734,7 @@ document.addEventListener('keydown',e=>{
   // space bar: start or stop the song or the progression
   if(e.key===' '&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!typingIn(e.target)&&!(e.target.closest&&e.target.closest('dialog,[role=dialog]'))){
     if(state.view==='prog'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)playChart();}
-    else if(state.view==='song'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){if(follow.on||follow.starting)followStop();else followStart('song');}}
+    else if(state.view==='song'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){if(follow.on||follow.starting)followStop();else followStart(lickNeck()?'lick':'song');}}
   }
 },true);
 document.addEventListener('keyup',e=>{if(e.key===' '&&(state.view==='prog'||state.view==='song')&&!typingIn(e.target))e.preventDefault();},true);
@@ -3051,7 +3139,7 @@ allSongs().forEach(applyHome);
 let songMsg='';
 function songKeyIn(why){const sg=curSong();if(!sg||sg.key===state.key&&sg.mode===state.mode)return false;state.key=sg.key;state.mode=sg.mode;state.alt={};
   if(why)songMsg=`Switched to ${pretty(sg.key)} ${MODE_NAME[sg.mode]}, the key of ${sg.title.replace(/\.$/,'')}.`;return true;}
-if(state.view==='song')songKeyIn();
+if(state.view==='song'&&!lickOn())songKeyIn();
 const songBpm=sg=>(SPREF[sg.id]&&SPREF[sg.id].bpm)||sg.bpm||0;
 function setSPref(sg,k,v){const p=SPREF[sg.id]||(SPREF[sg.id]={});if(v==null)delete p[k];else p[k]=v;if(!Object.keys(p).length)delete SPREF[sg.id];saveSPref();}
 function rememberBpm(){if(state.view!=='song')return;const sg=curSong();if(sg)setSPref(sg,'bpm',state.bpm===sg.bpm?null:state.bpm);}
@@ -3192,32 +3280,32 @@ function renderSong(c){
    audio clock, so the band (band.js) and the neck stay together; without it, it keeps pace with iReal Pro. */
 const follow={src:'song',song:null,noLoop:false,on:false,starting:false,t0:0,beatMs:600,seq:[],total:0,countBeats:4,lastBeat:-2,lastIdx:'',timer:null,lock:null,band:false,clock:()=>performance.now()};
 const BAND=makeBand({AC:()=>AC,ctx:()=>C_,state:()=>state,ensureAC,makeIR,follow,curSong:()=>follow.song,songColor,colorOf,rootName,pcOf,strum:BASS?null:bandStrum,note:bandNote,bassBox,onBass,onBassBar});
-const followSong=src=>src==='prog'?progSong():curSong();
+const followSong=src=>src==='prog'?progSong():src==='lick'?lickSong():curSong();
 /* record yourself over the band (chord-map/record.js, docs/RECORDING-PLAN.md) */
 const REC=makeRecorder({esc,AC:()=>AC,ensureAC,curSong,micTake,micDrop,ytActive:()=>ytActive(),
   bandOn:on=>{if(on){state.band.on=true;save();}return BAND.enabled();},tap:(n,on)=>BAND.tap(n,on),
   keyName:()=>{const s=curSong();return s?pretty(s.key)+(s.mode==='minor'?'m':''):'';},bpm:()=>state.bpm,
   followStart:()=>followStart('song'),followOn:()=>follow.on||follow.starting,followStop:()=>followStop()});
 async function followStart(src){
-  src=src==='prog'?'prog':'song';
+  src=src==='prog'||src==='lick'?src:'song';
   if(src==='song'&&ytActive()){ytToggle();return;}
   const song=followSong(src);if(!song||follow.starting)return;
   if(follow.on)followStop(true);
   if(METRO.on)metroStop();
-  follow.src=src;follow.song=song;follow.noLoop=src==='prog'&&!state.ploop;
-  follow.seq=src==='prog'?progSeq():formSeq(song,state.form);if(!follow.seq.length)return;
-  follow.total=follow.seq.total;follow.beatMs=60000/state.bpm;follow.countBeats=state.countIn*follow.seq[0].beats;
+  follow.src=src;follow.song=song;follow.noLoop=src==='prog'?!state.ploop:src==='lick'?!LKS.loop:false;
+  follow.seq=src==='prog'?progSeq():src==='lick'?lickSeq(song):formSeq(song,state.form);if(!follow.seq.length)return;
+  follow.total=follow.seq.total;follow.beatMs=60000/(src==='lick'?lickBpm():state.bpm);follow.countBeats=state.countIn*follow.seq[0].beats;
   // the Progression chart always plays through the band (each of its instruments can be switched off)
-  follow.band=(src==='prog'||BAND.enabled())&&ensureAC();
+  follow.band=(src!=='song'||BAND.enabled())&&ensureAC();const PL=src!=='song';
   if(state.click)ensureAC();
   const S=SAMPLES[state.tone];
-  if(follow.band&&(!BAND.loaded()&&!BAND.failed||src==='prog'&&S&&!S.bufs&&!S.failed)){
-    follow.starting=true;const st=document.getElementById(src==='prog'?'pstatus':'fstatus');if(st)st.textContent='Loading the band\u2026';
-    if(src==='prog')render();
-    const [ok]=await Promise.all([BAND.load(),src==='prog'?loadTone(state.tone):null,src==='prog'&&SAMPLES[state.band.lead]?loadTone(state.band.lead):null]);
+  if(follow.band&&(!BAND.loaded()&&!BAND.failed||PL&&S&&!S.bufs&&!S.failed)){
+    follow.starting=true;const st=document.getElementById(src==='prog'?'pstatus':src==='lick'?'lkstatus':'fstatus');if(st)st.textContent='Loading the band\u2026';
+    if(PL)render();
+    const [ok]=await Promise.all([BAND.load(),PL?loadTone(state.tone):null,src==='prog'&&SAMPLES[state.band.lead]?loadTone(state.band.lead):null]);
     if(!follow.starting)return;follow.starting=false;if(st)st.textContent='';
-    if(!ok){if(src==='song')follow.band=false;if(st)st.textContent=src==='prog'?'Couldn\u2019t load the drums, bass and piano. Check your connection; the guitar still plays.':'Couldn\u2019t load the band\u2019s sounds. Check your connection; the neck will still follow along.';}
-    if(src==='song'&&curSong()!==song||state.view!==src){render();return;}
+    if(!ok){if(src==='song')follow.band=false;if(st)st.textContent=PL?'Couldn\u2019t load the drums, bass and piano. Check your connection; the guitar still plays.':'Couldn\u2019t load the band\u2019s sounds. Check your connection; the neck will still follow along.';}
+    if(src==='song'&&curSong()!==song||state.view!==(src==='lick'?'song':src)||src==='lick'&&!lickNeck()){render();return;}
   }
   follow.clock=follow.band?()=>(AC.currentTime-(AC.outputLatency||0))*1000:()=>performance.now();
   follow.t0=follow.clock()+(follow.band?200:0);follow.lastBeat=-2;follow.lastIdx='';follow.on=true;
@@ -3232,6 +3320,7 @@ function followStop(quiet){
   if(follow.src==='song')REC.followStopped();
   try{if(follow.lock)follow.lock.release();}catch(e){}follow.lock=null;
   document.querySelectorAll('.bar.now,.rb-slot.playing').forEach(el=>el.classList.remove('now','playing'));
+  paintLick(-1);
   const ph=document.getElementById('tlHead');if(ph)ph.hidden=true;const ps=document.getElementById('pstatus');if(ps&&/^Count-in/.test(ps.textContent))ps.textContent='';
   if(!quiet)render();
 }
@@ -3255,6 +3344,11 @@ function slotAt(e,bib){let t=0;for(const sl of e.slots){if(bib<t+sl[1])return sl
 function followTick(){
   if(!follow.on)return;
   const pos=(follow.clock()-follow.t0)/follow.beatMs;
+  if(follow.src==='lick'){
+    follow.noLoop=!LKS.loop;
+    if(follow.noLoop&&pos>=follow.countBeats+follow.total+0.5){followStop();return;}
+    paintLick(pos-follow.countBeats);
+  }
   if(follow.src==='prog'){
     follow.noLoop=!state.ploop;
     if(follow.noLoop&&pos>=follow.countBeats+follow.total+0.5){followStop();return;}
@@ -3266,9 +3360,10 @@ function followTick(){
   const inCount=beat<follow.countBeats;let idx=-1,bib,ci,bpb;
   if(inCount){bpb=follow.seq[0].beats;bib=beat%bpb;ci=follow.seq[0].slots[0][0];}
   else{const off=(beat-follow.countBeats)%follow.total;idx=seqAt(off);const e=follow.seq[idx];bib=off-e.start;bpb=e.beats;ci=slotAt(e,bib);}
-  if(follow.src==='prog'&&follow.noLoop&&beat>=follow.countBeats+follow.total)return;
+  if(follow.src!=='song'&&follow.noLoop&&beat>=follow.countBeats+follow.total)return;
   tick1(bib===0);
   follow.cur={beat:bib,bpb,idx,inCount,count:inCount?beat+1:0,ci};
+  if(follow.src==='lick'){lickCount();return;}
   if(follow.src==='prog'){paintProgFollow();return;}
   const key=idx+':'+ci;
   if(key!==follow.lastIdx||inCount){follow.lastIdx=key;paintFollow(false);}else paintBeats();
@@ -3761,6 +3856,7 @@ function strum(fr,delay){if(!ensureAC())return;
     src.connect(g).connect(master._in);src.start(st);ringing.push({src,g});n++;});}
 /* the band's guitar: strums the grip picked for each chord (Progression chart or Songs cards) at an exact audio time */
 function bandStrum(ci,t,vel,dur,dest,up,slow){
+  if(follow.src==='lick')return;
   const k=(follow.src==='prog'?model.prog:model.song)[ci];if(!k||!k.v)return;
   const S=SAMPLES[state.tone],smp=S&&S.bufs;let strs=[];k.v.fr.forEach((f,s)=>{if(f>=0)strs.push(TUNING[s]+f);});
   /* on bass the band part plays the shape's lowest note in the comping rhythm, not a strum */
@@ -3808,6 +3904,7 @@ let lastShapeTap={id:null,t:0};
 function act(d,b){
   b=b||{id:''};songMsg='';
   if(d.px!==undefined){pxAct(d,b);return;}
+  if(d.lk!==undefined){lickAct(d,b);return;}
   if(d.nmode){if(state.view!=='prog')state.multi=d.nmode==='multi';state.targets=d.nmode==='targets';if(d.nmode==='whole'){state.wholeScale=true;state.scaleOn=true;}else if(d.nmode==='box')state.wholeScale=false;render();}
   else if(d.theme){setTheme(d.theme);render();}
   else if(d.mbox){const [key,id]=d.mbox.split(':');state.mbox[key]=id;render();const it=lastMulti.find(x=>x.key===key);if(it&&it.k&&it.k.v)strum(it.k.v.fr);}
@@ -3834,7 +3931,7 @@ function act(d,b){
   else if(d.focus&&d.focus[0]==='l'){lessonFocus(+d.focus.split(':')[1]);}
   else if(d.preset==='lesson'){if(!OLD_LESSON)return;state.lesson=true;resetAlt();lessonFocus(lIdx(0));}
   else if(d.mode){lessonAnchor='auto';if(d.mode!==state.mode){state.key=KEYS[d.mode][pcOf(state.key)];state.mode=d.mode;state.focus={t:'f',i:0};resetAlt();if(state.view==='prog'&&state.prog.chords.length)setStatus(keyNotice());render();}}
-  else if(d.key&&state.view==='song'&&curSong()&&curSong().mode===state.mode&&(KEYS[state.mode]||[]).includes(d.key)){const sg=curSong();lessonAnchor='auto';
+  else if(d.key&&state.view==='song'&&!lickOn()&&curSong()&&curSong().mode===state.mode&&(KEYS[state.mode]||[]).includes(d.key)){const sg=curSong();lessonAnchor='auto';
     if(d.key!==sg.key){sg.key=d.key;setSPref(sg,'key',d.key===sg.origKey?null:d.key);songMsg=`${sg.title} is now in ${pretty(d.key)} ${MODE_NAME[sg.mode]}${d.key===sg.origKey?' (its original key)':''}. Saved for this song.`;}
     state.key=d.key;resetAlt();save();render();}
   else if(d.key){lessonAnchor='auto';const ch=d.key!==state.key;state.key=d.key;resetAlt();if(ch&&state.view==='prog'&&state.prog.chords.length)setStatus(keyNotice());render();}
@@ -3842,7 +3939,7 @@ function act(d,b){
   else if(d.labels){state.labels=d.labels;render();}
   else if(d.pos){lessonAnchor='box';state.mbox={};const was=state.pos,now=Date.now(),dbl=lastShapeTap.id===d.pos&&now-lastShapeTap.t<400;lastShapeTap={id:dbl?null:d.pos,t:now};
     if(multiShapes()){if(dbl){state.pos=d.pos;state.shapes=[d.pos];}else toggleShape(d.pos);}else state.pos=d.pos;if(state.pos!==was)resetAlt();render();}
-  else if(d.view){if((follow.on||follow.starting)&&follow.src!==d.view)followStop(true);if(d.view!=='practice'&&DRILL.id)drillEnd(true);if(d.view==='prog'&&state.view==='song')restoreProgKey();if(d.view==='song'&&state.view!=='song'){state.view=d.view;if(songKeyIn(true))resetAlt();}state.view=d.view;if(d.view==='prog'&&state.prog.chords.length&&state.focus.t!=='p')state.focus={t:'p',i:0};if(d.view==='song'&&state.focus.t!=='s')state.focus={t:'s',i:0};if(d.view!=='song'&&state.focus.t==='s')state.focus={t:'f',i:0};render();}
+  else if(d.view){if((follow.on||follow.starting)&&follow.src!==d.view)followStop(true);if(d.view!=='practice'&&DRILL.id)drillEnd(true);if(d.view==='prog'&&state.view==='song')restoreProgKey();if(d.view==='song'&&state.view!=='song'){state.view=d.view;if(!lickOn()&&songKeyIn(true))resetAlt();}state.view=d.view;if(d.view==='prog'&&state.prog.chords.length&&state.focus.t!=='p')state.focus={t:'p',i:0};if(d.view==='song'&&state.focus.t!=='s')state.focus={t:'s',i:0};if(d.view!=='song'&&state.focus.t==='s')state.focus={t:'f',i:0};render();}
   else if(d.valt){const [t,i,j]=d.valt.split(':');const k=cardAt(t,+i);if(k){state.alt[k.altKey]=+j;state.focus={t,i:+i};render();const nk=cardAt(t,+i);if(nk&&nk.v&&!follow.on)strum(nk.v.fr);}}
   else if(d.focus){const [t,i]=d.focus.split(':');setFocus(t,+i);const k=cardAt(t,+i);if(k&&k.v)strum(k.v.fr);}
   else if(d.play){const [t,i]=d.play.split(':');const k=cardAt(t,+i);if(k&&k.v){setFocus(t,+i);strum(k.v.fr);}}
@@ -4204,25 +4301,37 @@ function photoSave(){
    strip and the box buttons fall off the bottom of the window. The player can make it bigger or smaller with the
    + and - buttons or by dragging the handle under it; the size is kept as a multiple of the fitted size. */
 const NKEY='caged-neck-size-v1';
+var NECK_WANT=0,NECK_LOW=false,NECK_HIGH=false;  // var: drawNeck can run before this line
 let neckScale=1;try{const v=+localStorage.getItem(NKEY);if(v>=0.5&&v<=2.5)neckScale=v;}catch(e){}
 let neckFitW=0;
-function fitNeck(){
-  const svg=document.getElementById('neck'),box=document.querySelector('.neckbox');if(!svg||!box||box.hidden)return;
-  const vb=svg.viewBox.baseVal;if(!vb||!vb.width||!vb.height)return;
-  const ar=vb.width/vb.height,scroll=svg.parentNode,cw=scroll.clientWidth;if(!cw)return;
+/* the room the neck has: the card's width, and the height that keeps the chord strip and box buttons on screen */
+function neckRoom(){
+  const svg=document.getElementById('neck'),box=document.querySelector('.neckbox');if(!svg||!box||box.hidden)return null;
+  const cw=svg.parentNode.clientWidth;if(!cw)return null;
   const stage=document.querySelector('.stage'),bar=document.querySelector('.appbar');
   const barH=bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0;
   const chrome=stage.offsetHeight-svg.getBoundingClientRect().height;
   const availH=Math.max(170,state.view==='prog'&&FBPOS.prog!=='below'?Math.min(innerHeight*0.42,innerHeight-barH-chrome-28):innerHeight-barH-chrome-28);
+  return {svg,cw,availH};
+}
+/* the shape (width / height) the zoomed neck should take: full width, at a height the - and + buttons scale */
+function neckWantAR(){try{const r=neckRoom();if(!r)return 0;return r.cw/(Math.min(r.availH,420)*neckScale);}catch(e){return 0;}}
+function fitNeck(){
+  const r=neckRoom();if(!r)return;const {svg,cw}=r;
+  const vb=svg.viewBox.baseVal;if(!vb||!vb.width||!vb.height)return;
   const whole=!svg.classList.contains('zoom');
-  let w=Math.min(cw,Math.min(availH,whole?availH:460)*ar);
+  /* zoomed: redraw when the room changed enough that the frets should be wider or narrower */
+  if(!whole&&!drillNeck()){const want=neckWantAR();if(want&&(!NECK_WANT||Math.abs(want-NECK_WANT)/NECK_WANT>0.03)&&C_){drawNeck(C_);return;}}
+  let w=cw;
   if(whole&&w<640)w=640;  // the whole neck stays readable on a phone; it scrolls sideways
   neckFitW=w;
-  const fw=Math.round(w*neckScale);
+  /* zoomed, - and + change the height and the frets fill the width; only when the frets are already at their narrowest
+     (a phone) do they scale the width */
+  const fw=Math.round(whole||NECK_LOW?w*neckScale:w);
   svg.style.width=fw+'px';
   const grip=document.getElementById('neckGrip');if(grip)grip.setAttribute('aria-valuenow',Math.round(neckScale*100));
   const fit=document.getElementById('zoomFit');if(fit)fit.setAttribute('aria-pressed',String(Math.abs(neckScale-1)<0.01));
-  const zi=document.getElementById('zoomIn'),zo=document.getElementById('zoomOut');if(zi)zi.disabled=neckScale>=2.49;if(zo)zo.disabled=neckScale<=0.51;
+  const zi=document.getElementById('zoomIn'),zo=document.getElementById('zoomOut');if(zi)zi.disabled=neckScale>=2.49||(!whole&&NECK_HIGH);if(zo)zo.disabled=neckScale<=0.51;
 }
 function setNeckScale(s){neckScale=Math.max(0.5,Math.min(2.5,s));try{localStorage.setItem(NKEY,String(neckScale));}catch(e){}fitNeck();}
 /* Side by side sizing: the panels' fitted width (what the grid gives them) times multiScale. Bigger panels wrap onto
@@ -4714,7 +4823,7 @@ document.getElementById('hotSet').addEventListener('click',e=>{e.stopPropagation
   rb.addEventListener('click',e=>{e.stopPropagation();
     if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset settings to default';rb.classList.remove('danger');},4000);rb.textContent='Press again to reset';rb.classList.add('danger');return;}
     clearTimeout(armed);
-    try{['caged-chord-map-v2','caged-chord-map-v2-bass','caged-chord-map-v2-piano','caged-chord-map-v1',FOLDKEY,FBKEY,NKEY,MKEY,'iat-tools-v1','ia12-book-v1','iat-rec-v1'].forEach(k=>localStorage.removeItem(k));
+    try{['caged-chord-map-v2','caged-chord-map-v2-bass','caged-chord-map-v2-piano','caged-chord-map-v1',FOLDKEY,FBKEY,NKEY,MKEY,'iat-tools-v1','ia12-book-v1','iat-rec-v1',LKS_KEY].forEach(k=>localStorage.removeItem(k));
       if(DSTORE.opts){delete DSTORE.opts;localStorage.setItem(DKEY,JSON.stringify(DSTORE));}}catch(err){}
     rn.textContent='Settings reset. Reloading\u2026';location.reload();});}
 document.getElementById('hotReset').addEventListener('click',e=>{e.stopPropagation();HOT.capturing=false;hotSave({...HOT_DEF});hotUi('Voice hot key is back to M.');});
@@ -5326,6 +5435,18 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dat
 hearUi();
 {const pt=document.getElementById('practiceTools');if(pt)pt.addEventListener('toggle',()=>{if(!pt.open&&TUNER.on&&pt.contains(document.getElementById('toolsBody')))tunerStop();});}
 /* voice: "listen to me", "stop listening" (while listening), "start a note drill", "quiz me on intervals", "stop the drill" */
+/* "show me a lick", "licks", "open the bebop scale lick", "play the lick", "next key" (with a lick open) */
+CMD_RULES.unshift({id:'lick',test:t=>has(t,'lick','licks','arpeggio','arpeggios','phrase','phrases')||(lickNeck()&&has(t,'next key')),run:t=>{
+  if(!LICK_OK)return 'Licks are on the guitar map for now';
+  if(lickNeck()&&has(t,'next key')){lickAct({lk:'nextkey'});return 'Next key: '+pretty(state.key);}
+  if(lickNeck()&&has(t,'stop')){if(follow.src==='lick'&&follow.on)followStop();return 'Stopped';}
+  if(lickNeck()&&has(t,'play','start')){if(!(follow.src==='lick'&&follow.on))lickPlay();return 'Playing '+LICK_BY[LKS.open].title;}
+  if(has(t,'close','hide')){if(lickOn()){LKS.on=false;lickClose();lksave();render();}return 'Back to songs';}
+  const words=t.filter(w=>w.length>2&&!['lick','licks','arpeggio','arpeggios','show','open','the','with','phrase','load'].includes(w));
+  const hit=words.length?LICKS.map(L=>({L,n:words.filter(w=>L.title.toLowerCase().includes(w)).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n)[0]:null;
+  if(state.view!=='song')act({view:'song'});
+  if(hit){lickAct({lk:'open',id:hit.L.id});return 'Opened '+hit.L.title;}
+  LKS.on=true;LKS.lib=true;lksave();render();return 'Opened licks and arpeggios';}});
 CMD_RULES.unshift({id:'drill',test:t=>has(t,'drill','drills','quiz','practice','practise'),run:t=>{
   if(has(t,'stop','end','quit','finish','done')){if(!DRILL.id)return 'No drill is running';drillEnd();return 'Stopped the drill';}
   const id=has(t,'interval','intervals')?'interval':has(t,'target','targets')?'targets':has(t,'shape','shapes','box','boxes','zone','zones')?'shapes':has(t,'major','minor','maj','min','by ear','ear','ears','chord quality','chord','chords','hear the chord')?'majmin':has(t,'note','notes','find')?'note':null;
@@ -5337,8 +5458,155 @@ CMD_RULES.unshift({id:'hear',test:t=>has(t,'listen to me','hear me','listen mode
   if(PIANO)return 'Hear me play works on the guitar and bass maps for now';
   hearStart();return 'Listening. Play a note';}});
 
+/* ---------- Licks and arpeggios (docs/LICKS-PLAN.md): a Licks button in Songs opens the list; a lick opens a player that
+   draws it on the neck as numbered steps in the shape you pick, as tab with rhythm and degrees, and plays it over the band.
+   Each lick is written in C (chord-map/licks.js) and moves to the key in the app bar. Guitar map only for now. ---------- */
+const LKNECK={marks:[],win:null,whole:false,boxless:false,aria:'',M:null};
+const LK_DEG={maj:['R','\u266d9','9','\u266d3','3','4','\u266f4','5','\u266f5','6','\u266d7','7'],dom:['R','\u266d9','9','\u266f9','3','11','\u266f11','5','\u266d13','13','\u266d7','7'],
+  min:['R','\u266d9','9','\u266d3','3','11','\u266d5','5','\u266d6','6','\u266d7','7'],dim:['R','\u266d9','9','\u266d3','3','11','\u266d5','5','\u266d6','\u00b07','\u266d7','7']};
+LK_DEG.aug=LK_DEG.maj;
+const lickBpm=()=>{const L=LICK_BY[LKS.open];return Math.max(40,Math.min(260,+(LKS.bpm[LKS.open])||(L&&L.bpm)||100));};
+const lickChName=(c,ch)=>pretty(rootName(c,ch))+colorOf(ch.q,ch.color).name;
+/* where each note goes: every way to play the lick in this shape (its frets, a fret either side at a cost), the cheapest path
+   from note to note, in whichever octave fits the shape best */
+function lickSpotCost(f,box){if(f===0)return box.lo<=1?0.3:6;if(f>=box.lo&&f<=box.hi)return 0;const d=f<box.lo?box.lo-f:f-box.hi;return d===1?1.2:2+d*2.5;}
+function lickMove(a,b){const df=Math.abs(a.f-b.f),ds=Math.abs(a.s-b.s);return (df>3?(df-3)*1.5:0)+df*0.1+(ds>1?(ds-1)*0.6:0);}
+function lickPath(ms,box){
+  const cand=ms.map(m=>{const a=[];for(let s=0;s<NS;s++){const f=m-TUNING[s];if(f>=0&&f<=17)a.push({s,f,c:lickSpotCost(f,box)});}return a;});
+  if(cand.some(a=>!a.length))return null;
+  let prev=cand[0].map(x=>({cost:x.c,back:-1}));const steps=[prev];
+  for(let i=1;i<ms.length;i++){const cur=cand[i].map(x=>{let bc=Infinity,bj=0;cand[i-1].forEach((p,j)=>{const t=prev[j].cost+lickMove(p,x);if(t<bc){bc=t;bj=j;}});return {cost:bc+x.c,back:bj};});steps.push(cur);prev=cur;}
+  let bj=0;prev.forEach((p,j)=>{if(p.cost<prev[bj].cost)bj=j;});const cost=prev[bj].cost,spots=[];
+  for(let i=ms.length-1;i>=0;i--){const x=cand[i][bj];spots.unshift({s:x.s,f:x.f});bj=steps[i][bj].back;}
+  return {cost,spots};}
+let LK_CACHE={k:'',M:null};
+function lickModel(c){
+  const L=LICK_BY[LKS.open];if(!L||!c)return null;const key=L.id+'|'+c.key+'|'+c.cur.id+'|'+c.cur.lo;if(LK_CACHE.k===key)return LK_CACHE.M;
+  const pn=L.n.filter(n=>!n.rest);let best=null;
+  for(const o of [-24,-12,0,12]){const ms=pn.map(n=>n.m+c.tonic+o);if(Math.min(...ms)<TUNING[0]||Math.max(...ms)>TUNING[NS-1]+17)continue;
+    const r=lickPath(ms,c.cur);if(r&&(!best||r.cost+Math.abs(o)*0.02<best.cost)){best=r;best.o=o;}}
+  if(!best){LK_CACHE={k:key,M:null};return null;}
+  const chordAt=b=>{let j=0;L.ch.forEach((ch,i)=>{if(ch.b<=b+1e-6)j=i;});return j;};
+  let pi=0;const notes=L.n.map(n=>{const x=Object.assign({},n,{ci:chordAt(n.b)});if(!n.rest){x.m=n.m+c.tonic+best.o;Object.assign(x,best.spots[pi]);x.k=pi++;
+      const ch=L.ch[x.ci],r=pcOf(rootName(c,ch));x.deg=(LK_DEG[ch.q]||LK_DEG.maj)[((x.m-r)%12+12)%12];x.name=nameOf(c,x.m%12);}return x;});
+  const end=Math.max(L.ch.total,L.n.end),bars=Math.ceil(end/4-1e-6);
+  const fr=best.spots.map(p=>p.f),lo=Math.min(...fr),hi=Math.max(...fr);
+  const M={L,notes,bars,total:bars*4,lo,hi,names:L.ch.map(ch=>lickChName(c,ch)),minor:(ch=>ch.deg===0&&ch.acc===0&&ch.q==='min')(L.ch[L.ch.length-1])};
+  LK_CACHE={k:key,M};return M;}
+/* called by drawNeck before it sizes the neck: the window and marks for the open lick */
+function lickPrep(c){const M=lickModel(c);LKNECK.M=M;if(!M)return false;
+  LKNECK.win={lo:Math.max(0,Math.min(M.lo,c.cur.lo)-(M.lo<c.cur.lo&&M.lo>0?1:0)),hi:Math.max(M.hi,c.cur.hi)};if(LKNECK.win.lo===1)LKNECK.win.lo=0;
+  LKNECK.aria=`Fretboard: ${M.L.title}, ${M.notes.filter(n=>!n.rest).length} notes in the ${c.cur.label} ${SHW}`;return true;}
+function lickDots(c,cx,sy,rr){const M=LKNECK.M;if(!M)return '';
+  const pn=M.notes.filter(n=>!n.rest),spots=new Map();
+  pn.forEach(n=>{const k=n.s+':'+n.f;if(!spots.has(k))spots.set(k,{s:n.s,f:n.f,ks:[],n});spots.get(k).ks.push(n.k);});
+  let g=`<polyline class="lk-path" points="${pn.map(n=>cx(n.f)+','+sy(n.s)).join(' ')}"/>`;
+  spots.forEach(sp=>{const x=cx(sp.f),y=sy(sp.s),lab=LKS.show==='note'?sp.n.name:LKS.show==='order'?String(sp.ks[0]+1):sp.n.deg,r=sp.n.deg==='R';
+    g+=`<g class="lk-dot${r?' root':''}${sp.ks[0]===0?' first':''}" data-lks="${sp.ks.join(' ')}"><circle cx="${x}" cy="${y}" r="${rr(11)}"/><text x="${x}" y="${y}">${esc(lab)}</text></g>`;});
+  const cap=document.getElementById('neckCap');
+  cap.innerHTML=`<b>${esc(M.L.title)}</b> in ${esc(pretty(c.key))}${M.minor?' minor':''}, ${esc(c.cur.label)} ${SHW} (${FRW}${M.lo}\u2013${M.hi}). The ring marks the first note; pick another ${SHW} above and the lick moves into it.`;
+  return g;}
+/* the lick as a song for the follow clock and the band: its chords, and its notes on the guitar */
+function lickSong(){const M=lickModel(C_);if(!M)return null;
+  return {id:'__lick',prog:true,title:M.L.title,style:'',time:[4,4],groove:M.L.groove||(M.L.style==='blues'?'swing':'swing'),chords:M.L.ch,
+    melody:M.notes.filter(n=>!n.rest).map(n=>({b:n.b,l:n.d*0.95,m:n.m,gtr:true,v:0.95}))};}
+function lickSeq(song){const M=lickModel(C_),seq=[];if(!M)return Object.assign(seq,{total:0});const ch=M.L.ch;
+  for(let bi=0;bi<M.bars;bi++){const b0=bi*4,slots=[];
+    for(let t=0;t<4;){const at=b0+t;let j=0;ch.forEach((x,i)=>{if(x.b<=at+1e-6)j=i;});const nx=ch[j+1],stop=Math.min(4,nx?nx.b-b0:4);const len=Math.max(1,stop-t);slots.push([j,len]);t+=len;}
+    seq.push({sec:'k',b:bi,bar:bi,ch:slots[0][0],slots,beats:4,num:bi+1,last:bi===M.bars-1});}
+  let t=0;seq.forEach(e=>{e.start=t;t+=e.beats;});seq.total=t;return seq;}
+function lickPlay(){if(!lickNeck())return;if(follow.src==='lick'&&(follow.on||follow.starting)){followStop();return;}
+  try{if(window.ia12&&ia12.on)ia12.track('lick_play',{lick:LKS.open});}catch(e){}
+  followStart('lick');}
+/* the playhead: the sounding note lights on the neck and in the tab */
+let LK_NOW=-2;
+function paintLick(beat){const M=LKNECK.M;let k=-1;
+  if(M&&beat>=0&&follow.on&&follow.src==='lick'){const b=beat%M.total;const n=M.notes.find(x=>!x.rest&&b>=x.b-0.02&&b<x.b+x.d-0.02);if(n)k=n.k;}
+  if(k===LK_NOW)return;LK_NOW=k;
+  document.querySelectorAll('.lk-dot.now,.lk-n.now').forEach(el=>el.classList.remove('now'));if(k<0)return;
+  document.querySelectorAll('.lk-dot').forEach(el=>{if(el.dataset.lks.split(' ').includes(String(k)))el.classList.add('now');});
+  const t=document.querySelector(`.lk-n[data-k="${k}"]`);if(t)t.classList.add('now');}
+function lickCount(){const st=document.getElementById('lkstatus');if(!st||!follow.cur)return;const t=follow.cur.inCount?`Count-in ${follow.cur.count} of ${follow.countBeats}`:'';if(st.textContent!==t)st.textContent=t;}
+/* tab with rhythm: six lines, fret numbers, stems and beams under them, chord names above, degrees below */
+function lickTab(M){
+  const BW=M.notes.some(n=>Math.abs(n.d*3-1)<1e-6)?66:M.notes.some(n=>n.d<=0.5)?54:44,L0=26,W=L0+M.total*BW+12,T0=30,SG=12,TB=T0+5*SG,ST=TB+10,SB=ST+20,DY=SB+20,H=DY+12;
+  const X=b=>L0+b*BW+BW*0.45;let g='';
+  for(let s=0;s<6;s++){const y=T0+s*SG;g+=`<line class="lk-line" x1="${L0-8}" x2="${W-8}" y1="${y}" y2="${y}"/>`;}
+  g+=`<text class="lk-tabw" x="8" y="${T0+SG*0.9}">T</text><text class="lk-tabw" x="8" y="${T0+SG*2.5}">A</text><text class="lk-tabw" x="8" y="${T0+SG*4.1}">B</text>`;
+  for(let bi=0;bi<=M.bars;bi++){const x=L0-8+bi*4*BW;g+=`<line class="lk-bar" x1="${x}" x2="${x}" y1="${T0}" y2="${TB}"/>`;}
+  M.L.ch.forEach((ch,i)=>{g+=`<text class="lk-ch" x="${X(ch.b)-6}" y="16">${esc(M.names[i])}</text>`;});
+  /* beams: notes shorter than a beat that start in the same beat */
+  const groups=new Map();M.notes.forEach(n=>{if(n.d<1-1e-6){const bt=Math.floor(n.b+1e-6);if(!groups.has(bt))groups.set(bt,[]);groups.get(bt).push(n);}});
+  M.notes.forEach(n=>{const x=X(n.b);
+    if(n.rest){g+=`<text class="lk-rest" x="${x}" y="${T0+SG*2.6}">${n.d>=2?'\u2014':n.d>=1?'\u{1D13D}':'\u{1D13E}'}</text>`;return;}
+    const y=T0+(NS-1-n.s)*SG;
+    g+=`<g class="lk-n" data-k="${n.k}"><rect x="${x-8}" y="${y-7}" width="16" height="14" rx="3"/><text class="lk-fr" x="${x}" y="${y}">${n.f}</text>`;
+    if(n.d<4-1e-6)g+=`<line class="lk-stem" x1="${x}" x2="${x}" y1="${ST}" y2="${n.d>=2-1e-6?ST+10:SB}"/>`;
+    g+=`<text class="lk-deg" x="${x}" y="${DY}">${esc(n.deg)}</text></g>`;});
+  groups.forEach(list=>{const xs=list.map(n=>X(n.b));
+    if(list.length===1&&!list[0].rest){const x=xs[0];g+=`<path class="lk-flag" d="M${x} ${SB}l7 -6"/>`;return;}
+    const pitched=list.filter(n=>!n.rest);if(pitched.length<1)return;const a=X(list[0].b),b=X(list[list.length-1].b);
+    g+=`<line class="lk-beam" x1="${a}" x2="${b}" y1="${SB}" y2="${SB}"/>`;
+    if(list.every(n=>Math.abs(n.d-0.25)<1e-6))g+=`<line class="lk-beam" x1="${a}" x2="${b}" y1="${SB-5}" y2="${SB-5}"/>`;
+    if(list.some(n=>Math.abs(n.d*3-1)<1e-6))g+=`<text class="lk-trip" x="${(a+b)/2}" y="${SB+9}">3</text>`;});
+  return `<svg class="lk-tab" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Tab for ${esc(M.L.title)}">${g}</svg>`;}
+const LK_KIND=[{id:'',name:'All'},{id:'lick',name:'Licks'},{id:'arp',name:'Arpeggios'}];
+const LK_STYLE=[{id:'',name:'Any style'},{id:'bebop',name:'Bebop'},{id:'swing',name:'Swing'},{id:'blues',name:'Blues'}];
+const lickOver=L=>L.chords.split(/\s+/).map(x=>x.split(':')[0]).filter((x,i,a)=>a.indexOf(x)===i).join(' \u2013 ');
+function renderLicks(c){
+  const on=lickOn();document.body.dataset.lick=on?'1':'';if(!on)delete document.body.dataset.lick;
+  const btn=document.getElementById('lickBtn');if(btn){btn.hidden=!LICK_OK;btn.setAttribute('aria-expanded',String(on));}
+  const P=document.getElementById('lickPanel');if(!P)return;P.hidden=!on;if(!on){P.innerHTML='';LK_NOW=-2;return;}
+  const playing=follow.src==='lick'&&(follow.on||follow.starting);
+  if(LKS.lib||!LICK_BY[LKS.open]){
+    const f=LKS.f,q=(f.q||'').trim().toLowerCase();
+    const list=LICKS.filter(L=>(!f.kind||L.kind===f.kind)&&(!f.style||L.style===f.style)&&(!q||(L.title+' '+lickOver(L)+' '+L.style).toLowerCase().includes(q)));
+    const chip=(k,o)=>`<button type="button" class="lk-chip" data-lk="f" data-fk="${k}" data-fv="${o.id}" aria-pressed="${(f[k]||'')===o.id}">${esc(o.name)}</button>`;
+    P.innerHTML=`<div class="lk-head"><h3>Licks and arpeggios</h3><span class="lk-n0">${LICKS.length} phrases, each in all twelve keys</span><button type="button" class="btn ghost" data-lk="close">Back to songs</button></div>
+      <div class="lk-filters"><input type="search" id="lkQ" placeholder="Search licks" value="${esc(f.q||'')}" aria-label="Search licks"><div class="lk-chips" role="group" aria-label="Kind">${LK_KIND.map(o=>chip('kind',o)).join('')}</div><div class="lk-chips" role="group" aria-label="Style">${LK_STYLE.map(o=>chip('style',o)).join('')}</div></div>
+      <ul class="lk-list">${list.map(L=>`<li><button type="button" class="lk-row" data-lk="open" data-id="${esc(L.id)}"><span class="lk-main"><span class="lk-title">${esc(L.title)}${L.id===LKS.open?' <span class="lk-last">last opened</span>':''}</span><span class="lk-meta">${esc(lickOver(L))} \u00b7 ${L.kind==='arp'?'Arpeggio':'Lick'} \u00b7 ${esc(L.style[0].toUpperCase()+L.style.slice(1))} \u00b7 Level ${L.level}</span></span><span class="lk-go" aria-hidden="true">\u203a</span></button></li>`).join('')||'<li class="lk-none">No licks match. Clear the search or pick All.</li>'}</ul>`;
+    return;}
+  const M=lickModel(c),L=LICK_BY[LKS.open];
+  const nk=KEYS[state.mode]?KEYS[state.mode][(c.tonic+5)%12]:null;
+  const shows=[{id:'deg',name:'Degrees'},{id:'note',name:'Notes'},{id:'order',name:'Order'}];
+  P.innerHTML=`<div class="lk-head"><button type="button" class="btn ghost" data-lk="lib">\u2039 All licks</button><h3>${esc(L.title)}</h3><span class="lk-n0">${esc(M?M.names.join(' \u2013 '):'')} \u00b7 ${esc(pretty(c.key))}${M&&M.minor?' minor':''}</span><button type="button" class="btn ghost" data-lk="close">Back to songs</button></div>
+    <p class="lk-how">${esc(L.how||'')}</p>
+    <div class="lk-ctl"><button type="button" class="btn" data-lk="play"${M?'':' disabled'}>${playing?'\u25A0 Stop':'\u25B6 Play'}</button>
+      <label class="lk-opt"><input type="checkbox" data-lkopt="loop"${LKS.loop?' checked':''}> Loop</label>
+      <label class="lk-opt lk-tempo">Tempo <input type="range" min="40" max="260" step="2" value="${lickBpm()}" data-lkopt="bpm" aria-label="Tempo"> <b id="lkBpm">${lickBpm()}</b></label>
+      ${nk?`<button type="button" class="btn ghost" data-lk="nextkey" title="Move the lick up a 4th, the way tunes move around the cycle">Next key: ${esc(pretty(nk))} \u203a</button>`:''}
+      <div class="seg lk-show" role="group" aria-label="Show on the neck">${shows.map(o=>`<button type="button" data-lk="show" data-v="${o.id}" aria-pressed="${LKS.show===o.id}">${o.name}</button>`).join('')}</div>
+      <span class="status" id="lkstatus" aria-live="polite"></span></div>
+    ${M?`<div class="lk-tabwrap">${lickTab(M)}</div>`:`<p class="lk-how">This lick doesn\u2019t fit on the neck in this key. Try another ${SHW} or key.</p>`}
+    <p class="lk-foot">Press space to play or stop. Change the key in the bar at the top, or press Next key to take it around all twelve.</p>`;
+  LK_NOW=-2;if(playing)paintLick((follow.clock()-follow.t0)/follow.beatMs-follow.countBeats);}
+function lickAct(d){
+  switch(d.lk){
+    case 'toggle':if(lickOn()){LKS.on=false;lickClose();}else{LKS.on=true;if(!LICK_BY[LKS.open])LKS.lib=true;}break;
+    case 'lib':if(follow.src==='lick'&&(follow.on||follow.starting))followStop(true);LKS.lib=true;break;
+    case 'open':if(follow.on||follow.starting)followStop(true);LKS.open=d.id;LKS.lib=false;LKS.on=true;LK_CACHE.k='';
+      try{if(window.ia12&&ia12.on)ia12.track('lick_open',{lick:d.id});}catch(e){}
+      requestAnimationFrame(()=>{const st=document.querySelector('.stage');if(st&&st.scrollIntoView)st.scrollIntoView({block:'start',behavior:'smooth'});});break;
+    case 'close':LKS.on=false;lickClose();break;
+    case 'play':lickPlay();return;
+    case 'show':LKS.show=d.v;break;
+    case 'nextkey':{const pc=(C_.tonic+5)%12,k=KEYS[state.mode]&&KEYS[state.mode][pc];if(k){const was=follow.src==='lick'&&follow.on;if(was)followStop(true);lksave();act({key:k});const st=document.getElementById('lkstatus');if(st)st.textContent=`Now in ${pretty(k)}. The whole map moved to this key.`;if(was)followStart('lick');return;}break;}
+    case 'f':LKS.f[d.fk]=d.fv||'';break;}
+  lksave();render();}
+const lickClose=()=>{if(follow.src==='lick'&&(follow.on||follow.starting))followStop(true);if(songKeyIn(true))resetAlt();};
+document.addEventListener('input',e=>{const t=e.target;if(!t)return;
+  if(t.id==='lkQ'){LKS.f.q=t.value;lksave();const pos=t.selectionStart;render();const n=document.getElementById('lkQ');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(err){}}return;}
+  if(t.dataset&&t.dataset.lkopt==='bpm'){LKS.bpm[LKS.open]=+t.value;const b=document.getElementById('lkBpm');if(b)b.textContent=t.value;lksave();
+    if(follow.on&&follow.src==='lick'){const now=follow.clock(),pos=(now-follow.t0)/follow.beatMs;follow.beatMs=60000/lickBpm();follow.t0=now-pos*follow.beatMs;BAND.retempo();}}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.lkopt==='loop'){LKS.loop=t.checked;lksave();}});
 /* for chord-map/book.js (Lessons): open songs and charts, play grips */
 window.IA12_MAP={get state(){return state;},act,render,save,strum,importSongs,inst:INST,
+  /* Lessons: a teacher's Lick module opens the lick in Songs, in the key they set (said on screen), at their tempo */
+  lickTitle:id=>LICK_BY[id]?LICK_BY[id].title:'',
+  openLick(id,key,bpm){if(!LICK_OK||!LICK_BY[id])return false;if(follow.on||follow.starting)followStop(true);Object.assign(LKS,{on:true,lib:false,open:id});if(bpm>0)LKS.bpm[id]=+bpm;LK_CACHE.k='';lksave();
+    const k=String(key||'').trim().replace(/m$/,'');let msg='';if(/^[A-G][b#]?$/.test(k)){const nk=KEYS[state.mode][pcOf(k)];if(nk&&nk!==state.key){state.key=nk;resetAlt();msg=`Moved to ${pretty(nk)} for this lick, as your teacher set it.`;}}
+    if(state.view!=='song')act({view:'song'});else render();const st=document.getElementById('lkstatus');if(st&&msg)st.textContent=msg;
+    requestAnimationFrame(()=>{const p=document.getElementById('lickPanel');if(p&&p.scrollIntoView)p.scrollIntoView({block:'start',behavior:'smooth'});});return true;},
   /* grips: [{i, fr, pc}] for song chord indexes; from: e.g. "Lesson 1, Dec 18" */
   setSongGrips(songId,grips,from){if(!GUITAR_GRIPS||!Array.isArray(grips))return;const m={};grips.forEach(g=>{if(g&&Array.isArray(g.fr)&&g.fr.length===6&&g.i>=0)m[g.i]={fr:g.fr.map(Number),pc:g.pc,src:'lesson',from:from||''};});
     state.sgrip[songId]=Object.assign({},state.sgrip[songId]||{},m);if(state.sgripOff[songId])Object.keys(m).forEach(i=>delete state.sgripOff[songId][i]);if(state.sbox[songId])Object.keys(m).forEach(i=>delete state.sbox[songId][i]);save();render();},

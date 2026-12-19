@@ -40,6 +40,8 @@ Every event also carries `site_area` (home, fretboard_map, account, …), `instr
 | `chart_photo` | a chart photo is read or saved | `step` (read, read_failed, saved), `closer_look` |
 | `undo`, `redo` | the chart's undo and redo | `section` |
 | `app_install` | the install offer (`assets/install.js`) | `step` (offered, accepted, dismissed, installed, banner_closed), `where` (settings, banner) |
+| `lick_open` | a lick or arpeggio is opened in Songs | `lick` (its id in `chord-map/licks.js`) |
+| `lick_play` | Play is pressed on a lick | `lick` |
 | `drill_done` | a Practice drill round finishes | `drill` (note, interval, majmin, targets, shapes), `score` (0 to 10) |
 | `app_launch` | once a session, when the site runs as the installed app | |
 
