@@ -42,7 +42,10 @@ curl_close($ch);
 $j = json_decode((string)$body, true);
 if ($code !== 200 || !is_array($j) || !isset($j['items'])) {
   error_log('yt-search: HTTP ' . $code . ' ' . substr((string)$body, 0, 300));
-  out(502, ['ok' => false, 'error' => 'youtube']);
+  // Google's short reason (like API_KEY_HTTP_REFERRER_BLOCKED or quotaExceeded), to tell a bad key from a busy day.
+  // Sent with 200: the edge cache swaps any 5xx body for its own error page.
+  $why = (string)($j['error']['details'][0]['reason'] ?? $j['error']['errors'][0]['reason'] ?? ($code ? 'http_' . $code : 'no_answer'));
+  out(200, ['ok' => false, 'error' => 'youtube', 'why' => preg_replace('/[^\w.-]/', '', substr($why, 0, 60))]);
 }
 $items = [];
 foreach ($j['items'] as $it) {
