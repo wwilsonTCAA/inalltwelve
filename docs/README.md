@@ -9,6 +9,7 @@ Every document about In All Twelve, what it's for, and where things stand. Updat
 | [`../CLAUDE.md`](../CLAUDE.md) | Short working rules for Claude: deploys, secrets, versions to bump, site rules |
 | [`SETUP.md`](SETUP.md) | How the site runs: hosting, domains, deploys, settings file, site map, logins, Bluehost notes |
 | [`ROADMAP.md`](ROADMAP.md) | **What's built, what's next, and Will's to-do.** Roadmap items 1 to 17 with status |
+| [`OPERATIONS.md`](OPERATIONS.md) | **The business register:** domains, services and costs, app versions and releases, analytics, billing, legal, support, brand |
 | [`STYLE-GUIDE.md`](STYLE-GUIDE.md) | Colors, fonts, themes, app-first screens, and the persistent-state site rule |
 
 ## Feature plans
