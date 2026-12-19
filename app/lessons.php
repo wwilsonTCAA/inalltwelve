@@ -14,6 +14,9 @@ const LESSON_MODULES = [
   'video'    => 'Video or link',
 ];
 
+// What the numbers on a grip diagram show: scale degrees (default), finger numbers, or both.
+const LESSON_GRIP_LABELS = ['degrees', 'fingers', 'both'];
+
 function lessons_table(): void {
   static $done = false;
   if ($done) return;
@@ -86,10 +89,15 @@ function clean_modules($in): array {
     switch ($m['type']) {
       case 'note':     $c['text'] = $clip($m['text'] ?? '', 4000); break;
       case 'chords':   $c['chords'] = $line($m['chords'] ?? '', 400); break;
-      case 'voicings': $c['grips'] = $clip($m['grips'] ?? '', 1200); break;
+      case 'voicings':
+        $c['grips'] = $clip($m['grips'] ?? '', 1200); $c['text'] = $clip($m['text'] ?? '', 1000);
+        $c['show'] = in_array($m['show'] ?? '', LESSON_GRIP_LABELS, true) ? $m['show'] : 'degrees'; break;
       case 'changes':
         $c['key'] = $line($m['key'] ?? '', 4); $c['style'] = $line($m['style'] ?? '', 30);
-        $c['bpm'] = max(0, min(400, (int)($m['bpm'] ?? 0))); $c['chart'] = $clip($m['chart'] ?? '', 3000); break;
+        $c['bpm'] = max(0, min(400, (int)($m['bpm'] ?? 0))); $c['chart'] = $clip($m['chart'] ?? '', 3000);
+        // optional grips to play the changes with (same format as Voicings), and a note
+        $c['grips'] = $clip($m['grips'] ?? '', 1200); $c['text'] = $clip($m['text'] ?? '', 1000);
+        $c['show'] = in_array($m['show'] ?? '', LESSON_GRIP_LABELS, true) ? $m['show'] : 'degrees'; break;
       case 'tune':
         $song = (string)($m['song'] ?? '');
         $c['song'] = isset(songbook_titles()[$song]) ? $song : '';
@@ -98,7 +106,8 @@ function clean_modules($in): array {
         // grips for the tune's chords, one per line, "Bb13: 6 x 6 7 x x" (frets low E to high e), like the Voicings module
         $c['grips'] = $clip($m['grips'] ?? '', 1200);
         $c['title'] = $line($m['title'] ?? '', 120);
-        $c['key'] = $line($m['key'] ?? '', 4); break;
+        $c['key'] = $line($m['key'] ?? '', 4);
+        $c['show'] = in_array($m['show'] ?? '', LESSON_GRIP_LABELS, true) ? $m['show'] : 'degrees'; break;
       case 'practice':
         $c['task'] = $clip($m['task'] ?? '', 500); $c['minutes'] = max(0, min(240, (int)($m['minutes'] ?? 0)));
         $c['bpm'] = max(0, min(400, (int)($m['bpm'] ?? 0))); break;
@@ -151,4 +160,34 @@ function lesson_checks_between(int $student_id, string $from, string $to): array
     $out[] = ['lesson' => $r['title'], 'task' => $task, 'at' => $r['done_at']];
   }
   return $out;
+}
+
+// The test student's first lesson, so an admin working as the test student sees a real one: Will's Dec 16 lesson
+// (jazz blues in Bb: shells, rootless 9ths and 13ths from his teacher's sheet, and Tenor Madness with the 13th/9th grips).
+// Written as from the test teacher. Added once per title: if it's deleted it comes back on the next visit, edit it instead.
+function seed_test_lesson(array $student): void {
+  if (!is_test_account($student) || ($student['role'] ?? '') !== 'student') return;
+  $t = test_account('teacher'); if (!$t) return;
+  lessons_table();
+  $title = 'Jazz blues in B♭: shells, 9ths and 13ths';
+  $has = db()->prepare('SELECT 1 FROM lessons WHERE student_id = ? AND title = ?'); $has->execute([$student['id'], $title]);
+  if ($has->fetchColumn()) return;
+  $mods = [
+    ['id' => 'tl1note', 'type' => 'note', 'heading' => 'This lesson',
+     'text' => "Jazz blues in B♭. Learn every voicing by its scale degrees, not just its shape: say each degree out loud as you play it.\nStart with the shells (R, 3, ♭7), then the rootless 9ths and 13ths. On those, the dashed R is the root you don't play; use it to find the shape.\nThen play along to Tenor Madness with the 13th and 9th grips."],
+    ['id' => 'tl1shel', 'type' => 'voicings', 'heading' => 'Shell voicings: root, 3 and ♭7', 'show' => 'degrees',
+     'grips' => "Bb7: 6 x 6 7 x x\nEb7: x 6 5 6 x x\nF7: x 8 7 8 x x"],
+    ['id' => 'tl1nine', 'type' => 'voicings', 'heading' => '9th chords (rootless)', 'show' => 'degrees',
+     'grips' => "Bb9: x 5 6 5 6 x (E6)\nEb9: x 10 11 10 11 x (E11)\nF9: x 12 13 12 13 x (E13)"],
+    ['id' => 'tl1thir', 'type' => 'voicings', 'heading' => '13th chords', 'show' => 'degrees',
+     'grips' => "Eb13: x 4 5 5 4 x (A6)\nF13: x 6 7 7 6 x (A8)\nBb13: x 11 12 12 11 x (A13)"],
+    ['id' => 'tl1tune', 'type' => 'changes', 'heading' => 'Tenor Madness', 'key' => 'Bb', 'style' => 'Medium Swing', 'bpm' => 120, 'show' => 'degrees',
+     'chart' => "Bb7 | Eb7 | Bb7 | Fm7 Bb7 |\nEb7 | Eb7 | Bb7 | Dm7 G7 |\nCm7 | F7 | Bb7 G7 | Cm7 F7",
+     'grips' => "Bb13: x 11 12 12 11 x (A13)\nEb9: x 10 11 10 11 x (E11)\nF9: x 12 13 12 13 x (E13)",
+     'text' => "Bb13 on every B♭7 bar, Eb9 on E♭7, F9 on F7: all three sit around frets 10 to 13. If you've imported Tenor Madness from iReal Pro, this opens your copy."],
+    ['id' => 'tl1prc1', 'type' => 'practice', 'heading' => '', 'task' => 'Play each voicing and say its scale degrees out loud, low string to high', 'minutes' => 10, 'bpm' => 0],
+    ['id' => 'tl1prc2', 'type' => 'practice', 'heading' => '', 'task' => 'Play along to Tenor Madness with the B♭13, E♭9 and F9 grips', 'minutes' => 15, 'bpm' => 120],
+  ];
+  db()->prepare("INSERT INTO lessons (teacher_id, student_id, title, lesson_date, body, status, published_at) VALUES (?, ?, ?, '2026-12-16', ?, 'published', NOW())")
+    ->execute([$t['id'], $student['id'], $title, json_encode(clean_modules($mods), JSON_UNESCAPED_UNICODE)]);
 }

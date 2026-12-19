@@ -79,6 +79,7 @@ Will's case: his teacher gave him Tenor Madness with exact rootless grips (Bb13,
 - Grips are per chord, saved in the map's `state.sgrip` (per song) and move with the key by semitones. Picking another shape on a card switches that chord off the grip; **Back to lesson grips** restores them all.
 - **My grip** on every song card opens a fret grid to tap any grip. **Save to Lessons** (song header) saves the tune, tempo and grips as the student's own lesson (`teacher_id = student_id`, shown "Added by you", deletable), for students whose teacher isn't on the site.
 - The hard-coded Dec 16 "Lesson" chord type in the map shows only to admins now (`OLD_LESSON`).
+- Dec 19, later: Lessons opens on a list (rounded rows: date, title, overview, chips for chords, play-alongs and practice done); tap a row for the page, "All lessons" goes back. Grip diagrams show scale degrees by default; a grip line can add the unplayed root as "(E6)" (dashed R) and finger numbers after "|"; the teacher picks degrees, fingers or both per module. The Changes module takes grips too and opens the student's own imported copy of the tune when its heading matches. The test student gets a sample lesson (Will's Dec 16 sheet + Tenor Madness, `seed_test_lesson()` in app/lessons.php).
 - Next (Will, Dec 19): make it very easy for a teacher to add things to a lesson, likely by voice; Will will collect use cases from his lessons.
 
 - Not yet: templates and send to several students, Scale or position module, private teacher notes, membership gate for students (with Stripe), instant push.

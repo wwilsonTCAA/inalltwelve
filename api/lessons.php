@@ -63,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 lessons_table();
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && empty($_GET['v'])) seed_test_lesson($u);
 $st = db()->prepare("SELECT COUNT(*) n, MAX(GREATEST(COALESCE(updated_at, 0), COALESCE(published_at, 0))) v FROM lessons WHERE student_id = ? AND status = 'published'");
 $st->execute([$sid]);
 $v = $st->fetch();
