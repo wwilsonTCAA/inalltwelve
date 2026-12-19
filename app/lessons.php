@@ -12,7 +12,7 @@ const LESSON_MODULES = [
   'tune'     => 'Tune',
   'practice' => 'Practice item',
   'video'    => 'Video or link',
-  'lick'     => 'Lick or arpeggio',
+  'lick'     => 'Phrase',
 ];
 
 // What the numbers on a grip diagram show: scale degrees (default), finger numbers, or both.
