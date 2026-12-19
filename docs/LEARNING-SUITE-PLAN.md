@@ -1,6 +1,6 @@
 # Learning suite
 
-Written Dec 19, 2026, from Will's ideas for a learning side of In All Twelve that a college music theory student could lean on. Roadmap item 18 in `docs/ROADMAP.md`. **Status: plan only (Dec 19). Nothing built.**
+Written Dec 19, 2026, from Will's ideas for a learning side of In All Twelve that a college music theory student could lean on. Roadmap item 18 in `docs/ROADMAP.md`. **Status: plan only (Dec 19), Will's answers in. Nothing built.**
 
 ## Will's ask (Dec 19)
 
@@ -64,9 +64,7 @@ Naming: the path is "Ear training", a set is a "set" or "session", never a quiz.
 
 A box (typed or spoken) on `/theory/` and in the Ask sheet: "What's a tritone substitution?", "Why is the V chord in minor major?". The answer is short, plain, and points to the guide page that covers it, with a **Show me** button that puts the example on the neck or keyboard and plays it.
 
-This needs an AI step, so it's a paid API call. Recommended: **Claude Haiku**, answering from our own guide pages (the relevant pages are sent with the question, so answers match the textbook and stay on music). A question with a guide page attached is roughly 3,000 tokens in and 400 out; at the Haiku price in `CHART-PHOTO-PLAN.md` that is well under a tenth of a cent a question. Limits: members only (or a few free a day), a daily cap per account, questions logged without names so we can add missing guide pages. Nothing personal is sent; the privacy page gets a line.
-
-Will said Dec 18 he'd rather not pay for API calls yet, but a key is now set for chart photos. His call; see open questions.
+**Decided (Will, Dec 19): no per-question API cost.** Answers come from a knowledge base Claude writes ahead of time; see "Will's answers" below. A live Claude fallback (Haiku, well under a tenth of a cent a question) stays possible but off.
 
 ## Part 3: The theory guide (the digital textbook)
 
@@ -83,7 +81,7 @@ Proposed chapters:
 7. **Jazz and contemporary harmony:** chord symbols, extensions, ii V I, tritone substitution, modal harmony, reharmonisation, chord scales
 8. **Twentieth-century and post-tonal:** set theory, twelve-tone rows, modes of limited transposition
 
-Each page: a short explanation, examples that play and show on the instrument, a "Try it" link into a drill or ear training set, and a glossary. Pages are written by Claude and checked by Will or a theory teacher before they're published (each page carries "Checked" like the songbook tunes).
+Each page: a short explanation, examples that play and show on the instrument, a "Try it" link into a drill or ear training set, and a glossary. Pages are written by Claude, checked by Claude against reliable sources, and proofread by one or more instructors before they're published (each page carries "Checked" like the songbook tunes).
 
 **Sources and licence.** Pages are our own writing. *Open Music Theory* (an open textbook under a Creative Commons licence) is a good reference for scope and order; if we ever adapt its text rather than write our own, we follow its licence terms (credit, same licence for that page). We don't copy from commercial textbooks such as Kostka and Payne or Aldwell and Schachter.
 
@@ -108,7 +106,7 @@ How a take is graded:
    - **Accuracy:** how close, on average, in milliseconds
    - **Steadiness:** how much that wanders (a steady player who sits behind the beat on purpose should score well here)
    - **Feel:** ahead, on top or laid back, and the swing ratio for swung eighths
-   - plus a grade (a score out of 100, with a letter on top only if Will wants one)
+   - plus a grade out of 100 (100 is perfect)
 5. Tempo drift shows as a line over the take (rushing in bar 7, dragging into the bridge).
 
 Pitch accuracy (right notes) can come later from the same YIN listener; time first, since that is the ask.
@@ -128,16 +126,21 @@ Pitch accuracy (right notes) can come later from the same YIN listener; time fir
 1. **Ear training walk-through,** sets 1 to 3 (reuses the drills, voice and sounds; no cost to run). Size M.
 2. **Timing grades** in Practice and in 12 Tracks. Size M to L.
 3. **Theory guide,** chapters 1 and 2 first, so Ask has something to answer from. Size L, mostly writing and Will's checking.
-4. **Ask a question,** once there are guide pages and Will OKs the cost. Size S to M.
+4. **Ask a question,** answering from the knowledge base Claude writes (no API cost per question), once there are guide pages. Size M.
 5. **Notation and scores,** then part-writing checks. Size L.
 6. Competition boards, once enough people use timing grades.
 
+## Will's answers (Dec 19)
+
+1. **No Claude API cost in production, if we can avoid it.** Ask a question changes: Claude is used while we build, not while people use the app. Claude writes a **theory knowledge base** (the guide pages plus a large set of questions and answers, each tied to a page and a "Show me" example). The app answers from that on the device or with our own PHP search: match the question to the closest stored answers (keywords and music-word rules like the voice commands, then small on-device embeddings if needed), show the answer and the page. Questions it can't match are logged without names, and Claude writes answers for the common ones in the next update. A live Claude fallback stays off unless Will turns it on.
+2. **Checking pages:** Claude checks each page against reliable sources on the internet (open textbooks, university course pages, reference works) and lists them in the page's notes; then one or more instructors **proofread** it. Instructors are proofreaders only, not co-authors.
+3. **Free or members:** still to decide, per part. For 12 Tracks Will wants a **valuable free service**; he'll use it with his friends first.
+4. **How the app talks:** the player chooses: **captions, a spoken voice, or both**, in Settings (and by voice: "talk to me", "captions only"). Remembered (site rule).
+5. **Timing grade:** a score out of **100**, 100 being perfect, with accuracy, steadiness and feel shown under it.
+6. **The name** (asked because Will doesn't want "quiz"): suggested **Ear training**, with each set called a **step** ("Step 3: seventh chords"). Waiting on Will's OK.
+7. **Leaderboards:** Will is undecided on a public board; the point is that **students compete against themselves** and see that practice works. So first: personal bests, a progress line per exercise over weeks ("your timing went from 71 to 88 since November"), and a short note when you beat your best. Any public board later, if at all.
+
 ## Open questions for Will
 
-1. **Ask a question costs a little per question** (well under a tenth of a cent with Claude Haiku). OK to use the same API key as chart photos, members only with a daily cap?
-2. **Who checks the guide pages?** You, a theory teacher you know, or both? Pages stay unpublished until checked.
-3. **Free or members:** which parts stay free? Suggested: ear training sets 1 and 2, the first guide chapter and 12 Tracks' "Check my time" free; the rest members.
-4. **Talking back:** OK for the app to speak with the browser's built-in voice (it varies by device and can sound robotic), or captions only until we have better voices?
-5. **Grades:** a score out of 100, letters (A to F), or no single grade, just accuracy, steadiness and feel?
-6. **What should the walk-through be called** in the app? Suggestions: "Ear training", "Train your ear", "Listening path".
-7. **Boards:** public with display names, among a teacher's students only, or personal bests only?
+1. Which parts of In All Twelve's learning suite are free, and which are for members? (12 Tracks: mostly free.)
+2. OK to call it "Ear training", with steps?

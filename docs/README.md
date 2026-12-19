@@ -29,7 +29,7 @@ Each plan records Will's ask, what was decided, what's built, what's next, and o
 | [`RECORDING-PLAN.md`](RECORDING-PLAN.md) | Record yourself over the band, share takes with a teacher | 15 | Built, admins only |
 | [`RECORDER-PLAN.md`](RECORDER-PLAN.md) | Four-track recorder at `/recorder/`, planned as "12 Tracks" | 16 | Phase 1 built |
 | [`LICKS-PLAN.md`](LICKS-PLAN.md) | Phrases (licks and arpeggios); the app says Phrases | 17 | Live |
-| [`LEARNING-SUITE-PLAN.md`](LEARNING-SUITE-PLAN.md) | Ear training by voice, theory guide, Ask a question, notation and scores, timing grades, 12 Tracks tie-in | 18 | Planned |
+| [`LEARNING-SUITE-PLAN.md`](LEARNING-SUITE-PLAN.md) | Ear training by voice, theory guide, Ask a question, notation and scores, timing grades, 12 Tracks tie-in | 18 | Planned; Will's answers in |
 
 ## Running the site
 
