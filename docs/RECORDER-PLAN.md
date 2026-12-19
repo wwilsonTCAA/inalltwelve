@@ -144,11 +144,11 @@ Will's ask: everything stays on the device, with decent file management, and peo
 3. Friend codes, Inbox and the relay (with the store app).
 4. Bands, versions, then anything public.
 
-### Open questions for Will
+### Will's answers (Dec 19)
 
-1. OK that friend-to-friend sending goes through our relay (encrypted, deleted on pickup), or must it stay share-sheet only?
-2. Does 12 Tracks need its own sign-in for friends, or the same In All Twelve account?
-3. Public sharing ever, or friends and bands only?
+- **The relay is fine:** a small server holds a sent tape until the friend picks it up.
+- **One sign-in for both apps:** a 12 Tracks account is an In All Twelve account (same login, same friends), so moving from one app to the other needs no new sign-up.
+- **Friends only for now.** Will is open to hearing the case for more open sharing. The case, for later: a public "song starters" shelf is how strangers find the app and each other (the way open collaboration apps grow), it gives teachers a place to be seen, and it makes 12 Tracks a better funnel into In All Twelve. The costs: moderation and reports, copyright takedowns (a DMCA agent, `docs/OPERATIONS.md`), storage that isn't deleted on pickup, and more care for under-18s. Revisit once friends sharing is in use.
 
 ## The band in 12 Tracks (Will, Dec 19)
 
