@@ -70,6 +70,17 @@ Teachers see what each linked student did on the fretboard map since their last 
 - **Student:** a **Lesson book** tab in the fretboard map's section switch, only for a student linked to a teacher (`chord-map/index.php` adds `chord-map/book.js`). Pages are tabs, oldest to newest left to right, newest open, a dot on new or updated pages. Chords and Changes open in Songs as a chart the band plays (built through the map's iReal reader); Tune opens a songbook tune or an iReal Pro link; grips draw as diagrams and play when tapped; practice items tick off. The book checks `api/lessons.php?v=1` every 30 seconds while visible, so a published page appears within about 30 seconds. Voice: "open my lesson book".
 - **Since last lesson:** ticked practice items show at the top of the teacher's student page, in the same date range as the practice report.
 - The map exposes `window.IA12_MAP` (end of the main script in `app.html`) for `book.js`.
+
+### Lessons with lesson voicings (Dec 19, 2026)
+
+Will's case: his teacher gave him Tenor Madness with exact rootless grips (Bb13, Eb9, F9) that the Songs tab couldn't show.
+- The tab is now **Lessons** (Map, Custom charts, Songs, Practice, Lessons), for every approved account that isn't a teacher. Pages are tabs by **lesson date** (`lessons.lesson_date`; the teacher sets it on `/lesson.php`).
+- The **Tune** module takes optional grips, one per line (`Bb13: 6 x 6 7 8 x`), and the key they're written in. "Open in Songs with these grips" puts each grip on the matching chord of the tune (same place in the key and same quality, else same family so a 13 grip lands on a 7 chord, else same root), on every bar, on the cards and the neck. The band and play-along work as usual.
+- Grips are per chord, saved in the map's `state.sgrip` (per song) and move with the key by semitones. Picking another shape on a card switches that chord off the grip; **Back to lesson grips** restores them all.
+- **My grip** on every song card opens a fret grid to tap any grip. **Save to Lessons** (song header) saves the tune, tempo and grips as the student's own lesson (`teacher_id = student_id`, shown "Added by you", deletable), for students whose teacher isn't on the site.
+- The hard-coded Dec 16 "Lesson" chord type in the map shows only to admins now (`OLD_LESSON`).
+- Next (Will, Dec 19): make it very easy for a teacher to add things to a lesson, likely by voice; Will will collect use cases from his lessons.
+
 - Not yet: templates and send to several students, Scale or position module, private teacher notes, membership gate for students (with Stripe), instant push.
 
 ### Writing a lesson

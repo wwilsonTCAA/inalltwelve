@@ -19,13 +19,16 @@ if ($pr && ($pr['role'] ?? '') === 'student' && is_approved($pr) && !is_admin($p
   $html = preg_replace('/<body>/', '<body><script>window.IA12_PRACTICE=1</script>', $html, 1);
 // an admin viewing as someone sees the same bar as on every other page
 if (viewing_as()) $html = preg_replace('/<body>/', '<body>' . view_bar(), $html, 1);
-// a student with a teacher gets the Lesson book tab (chord-map/book.js, api/lessons.php); also while an admin views as them
+// the Lessons tab (chord-map/book.js, api/lessons.php): every approved account that isn't a teacher, students and admins alike,
+// also while an admin views or works as a student. IA12_BOOK is set before the main script, which shows "Save to Lessons" in Songs.
+require_once __DIR__ . '/../app/lessons.php';
 $cu = current_user();
-if ($cu && ($cu['role'] ?? '') === 'student' && !is_admin($cu) && is_approved($cu)) {
-  teacher_students_table();
-  $has = db()->prepare('SELECT 1 FROM teacher_students WHERE student_id = ? LIMIT 1'); $has->execute([$cu['id']]);
-  if ($has->fetchColumn()) $html = preg_replace('#</body>#', '<script>window.IA12_BOOK=1</script><script src="book.js?v=2"></script></body>', $html, 1);
+if (has_lessons($cu)) {
+  $html = preg_replace('/<body>/', '<body><script>window.IA12_BOOK=1</script>', $html, 1);
+  $html = preg_replace('#</body>#', '<script src="book.js?v=3"></script></body>', $html, 1);
 }
+// the Dec 16 lesson grips built into the map ("Lesson" chord type) now show for admins only (OLD_LESSON in app.html)
+if (is_admin($cu)) $html = preg_replace('/<body>/', '<body><script>window.IA12_ADMIN=1</script>', $html, 1);
 // admins get a Work as switch in Settings: themselves, the test teacher or the test student
 if (is_admin($real)) $html = preg_replace('#<div class="ctl keyhelp">#', '<div class="ctl workasctl"><span class="lbl">Admin: work as</span><div class="seg">' . work_as_switch('/chord-map/') . '</div><p class="status">Switch to the test teacher or test student to use the site as they do. What you do there is saved to those test accounts.</p></div>$0', $html, 1);
 echo $html;

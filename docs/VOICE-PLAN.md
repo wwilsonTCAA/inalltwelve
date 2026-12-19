@@ -37,7 +37,7 @@ Mapped to what the fretboard map (`chord-map/app.html`) does today. Examples are
 | "Key of E flat" / "E flat major" / "C minor" / "A blues" | Sets key and scale | Key and Scale selects |
 | "Up a half step" / "down a whole step" / "transpose to G" | Moves the key | Key select |
 | "Triads" / "sevenths" / "jazz color" | Sets the chord tier | Tier buttons |
-| "Open my lesson book" / "my lessons" | Opens the Lesson book tab (students with a teacher) | Lesson book (`chord-map/book.js`) |
+| "Open my lessons" / "lessons" / "my lesson book" | Opens the Lessons tab (students) | Lessons (`chord-map/book.js`) |
 | "Show the two chord" / "the five" / "flat seven" | Picks a chord by numeral in the current key | Key chords and borrowed chords tabs |
 
 ### Neck and view

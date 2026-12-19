@@ -24,8 +24,8 @@ These apply to every feature below. They extend the "App-first screens" rules in
 App bar:  Back | Title | Key and scale | Theme | Ask/Voice | Tools* | Settings | Help
                                                   (* new: tuner + metronome sheet)
 
-Section switch:  Map | Custom charts | Songs | Practice* | Lesson book*
-                                              (* new; Lesson book only with a teacher)
+Section switch:  Map | Custom charts | Songs | Practice* | Lessons*
+                                              (* new; Lessons for every student, Dec 19)
 
 Stage card top row:  chord type | shape | neck view (+ Progress*) | size | Hear me play*
 
@@ -41,7 +41,7 @@ Status for each: Planned, Building, or Live. Sizes are rough: S (a day or less),
 
 ### Now: ships with Stripe
 
-**1. Lesson book and assignments.** Members. Size L. Plan: `docs/INSTRUCTOR-PLAN.md`. **Status: Live (first version, Dec 18).**
+**1. Lesson book and assignments.** Members. Size L. Plan: `docs/INSTRUCTOR-PLAN.md`. **Status: Live (first version, Dec 18). Dec 19: renamed Lessons, lesson dates, tune grips, students' own lessons.**
 - Where: a **Lesson book** tab, shown only to students who have a teacher. Teachers write it at `/teach/` > student > Lesson book.
 - How: the student opens the tab and sees paper-style tabbed pages; each block (chord, voicing, chart, tune, note, video) opens on the map with one tap, already set up. New pages show a dot on the tab.
 - Voice: "open my lesson book", "next page", "play this tune".
