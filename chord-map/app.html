@@ -185,6 +185,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
 @media (min-width:1100px){.grid.seven{grid-template-columns:repeat(7,1fr)}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 10px 10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+/* light theme: chord cards and the song chart sit on lead-sheet paper, the same paper as the Lessons page (dark theme stays as is) */
+:root:not([data-theme="dark"]) article.card,:root:not([data-theme="dark"]) .songchart{--surface:#FFFCF6;--surface-2:#F7F1E7;--ink:#2A1E17;--ink-soft:#4A3B30;--muted:#6E5F52;--line:#E2D5C2;--grid:#B4A792;background:var(--surface);border-color:var(--line);color:var(--ink)}
+:root:not([data-theme="dark"]) article.card select{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
 .card header{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .rn{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1;white-space:nowrap}
 .rn sup{font-family:var(--f-body);font-size:12px;font-weight:600;margin-left:1px;vertical-align:super;line-height:0}

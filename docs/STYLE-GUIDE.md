@@ -140,3 +140,4 @@ The app uses these same tokens, fonts and diagram rules. On the phone:
 - Dec 18, 2026: back to Manrope for all text (Will liked the new colors and shapes but preferred Manrope over Inter Tight and Inter).
 - Dec 19, 2026: bigger 12 on the tab icon, drawn as a shape so it is Manrope everywhere (Will picked blue tile, bigger 12 over black, which disappears on dark tab bars).
 - Dec 19, 2026: Persistent state became a site rule (Will): every configurable view remembers its last state, with reset buttons where useful.
+- Dec 19, 2026: in the light theme, chord cards and the song chart sit on the Lessons page's paper (#FFFCF6, border #E2D5C2, ink #2A1E17), like a lead sheet. The dark theme keeps its graphite cards (Will).
