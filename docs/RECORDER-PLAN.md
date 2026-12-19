@@ -150,6 +150,22 @@ Will's ask: everything stays on the device, with decent file management, and peo
 2. Does 12 Tracks need its own sign-in for friends, or the same In All Twelve account?
 3. Public sharing ever, or friends and bands only?
 
+## The band in 12 Tracks (Will, Dec 19)
+
+Will's ask: bring In All Twelve's band into 12 Tracks, so a player can start an idea from a simple drum beat or a chord chart. Lay in a I-IV-V twelve-bar blues, add the bass line, play over it, and send it to someone who adds their part.
+
+**Status: planned.** The band (`chord-map/band.js`: drums, bass and piano from a chart, eight grooves) only plays on the fretboard map today.
+
+- **Band tracks:** a new kind of track that holds a chart and a groove instead of audio: "Drums", "Bass", "Keys", each with its own level, pan, mute and solo like any track. They count toward the twelve. They're played live by the same band engine, so changing the key, tempo or groove changes them at once; **Bounce** turns one into an ordinary audio track.
+- **Starting a tape from a chart:** New tape > "Start with the band": pick a form (twelve-bar blues I-IV-V, minor blues, I-vi-ii-V, rhythm changes, a ii-V-I loop), a song from the songbook or My songs, an iReal Pro import, a Custom chart or a chart from a photo. Or just a drum beat with no chords.
+- **By voice** (site rule): "start a twelve-bar blues in A at 100 with a shuffle", "just drums, rock beat, 90", "add the bass", "mute the keys", "change it to a quick change", "go to E flat", "two choruses then stop".
+- **The chart on screen:** a slim bar strip above the tracks shows the chords and lights the bar playing, so whoever records knows where they are. A tap on it opens the chart on the fretboard map, and the map has "Record over this in 12 Tracks".
+- **Passing it on:** a band track travels in the `.12tracks` file as a few lines of chart and groove, not audio, so it's tiny and the friend's app plays it with the same sounds. Bounced band tracks travel as audio.
+- **Line-up:** the band and the click come from one audio clock, so takes over the band line up the same way they do over the click today.
+- **What stays in In All Twelve:** the teaching side (the neck, shapes, targets, Phrases, lessons). 12 Tracks shows the chords, and "Learn what to play over this" opens the map, which is the funnel into In All Twelve.
+
+Build: the band engine becomes a shared script both pages load (no copy), then band tracks, then the chart strip and voice commands. Size M to L.
+
 ## Looks (skins)
 - Will (Dec 19) wanted a skin like an 80s/90s cassette four-track. Built: a **Clean / Cassette** switch at the top of the recorder (list and tape screens), kept in `iat-recorder-v1` as `skin` ('' or 'tape'), so it comes back on the next visit.
 - Cassette is an original design in that era's style, not a copy of any brand's machine or logo: wood end cheeks, dark brushed panel, a cassette window whose reels turn while playing or recording (tape moves from the left pack to the right as the tape runs), piano-key transport, amber counter, LED level ladder, masking-tape track labels, tapes listed as cassette spines.
