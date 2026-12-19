@@ -4,6 +4,14 @@ Written Dec 19, 2026, from Will's ask: a better voice-notes app inside In All Tw
 
 Roadmap item 16 in `docs/SETUP.md`. **Status: phase 1 built (Dec 19), open to everyone.**
 
+## Direction: 12 Tracks (Will, Dec 19)
+
+- **Name: 12 Tracks.** Will bought **12tracks.com** (Dec 19). Twelve tracks instead of four, and the 12 ties it to In All Twelve. The screen is still called "Recorder" with four tracks in the code until Will OKs the rename and the domain setup. Going to twelve is a small change: the track count is one constant (`NTR` in `recorder/recorder.js`); the work is the layout (twelve lanes need a compact, scrolling lane view on phones) and mixing cost.
+- **Local storage stays in the app version too.** The App Store and Google Play apps keep recordings on the device (the native file system, so they appear in the Files app on iPhone), with no account needed.
+- **Its own app, leading into In All Twelve.** 12 Tracks can be marketed as a free stand-alone recorder with In All Twelve attached as the "want to learn more about music? come on over" step: a link or tab into the fretboard map, songs and lessons.
+- **Later: teachers in the app.** Music teachers could be promoted inside 12 Tracks and rated by students. Will sees this as part of the business plan. Not designed yet; it needs teacher profiles, a rating system with moderation, and terms for promoted listings.
+- To do before launch under the name: a trademark search for "12 Tracks" in music software, point 12tracks.com at the site (Bluehost DNS, `docs/SETUP.md`), and decide whether 12tracks.com serves the recorder alone or redirects to `/recorder/`.
+
 ## Decisions so far
 
 - **Its own screen** (Will, Dec 19, decision card): `/recorder/`, with a Recorder icon in the fretboard map's top bar (before Tools), a card on the homepage, and a home-screen shortcut (long-press the installed app). This is the one exception to the "one new top-bar icon" rule in `docs/FEATURE-ROADMAP.md`.
