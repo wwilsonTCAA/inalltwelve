@@ -328,6 +328,26 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .irl a{font:600 13px var(--f-body);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 11px;text-decoration:none;background:var(--bg)}
 .irl button{appearance:none;font:500 12px var(--f-body);color:var(--ink-soft);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:none;cursor:pointer}
 .follow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+/* fold: any control panel can shrink to one row (Hide controls / Show controls); state in localStorage iat-fold-v1 */
+.foldbtn{appearance:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-soft);font:600 13px var(--f-body);cursor:pointer;white-space:nowrap}
+.foldbtn:hover{color:var(--ink);border-color:var(--ink-soft)}
+.foldbtn svg{width:14px;height:14px;transition:transform .15s}
+.foldbtn[aria-expanded="false"] svg{transform:rotate(180deg)}
+.foldbtn.icon{width:32px;padding:0;justify-content:center}
+.foldbtn.icon span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#songPanel .shead .foldbtn{margin-left:auto}
+#songPanel.folded{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:10px}
+#songPanel.folded .shead,#songPanel.folded .follow{display:contents}
+#songPanel.folded .sacts,#songPanel.folded .songnote,#songPanel.folded .follow>:not(#followGo):not(.tempoctl):not(.beats):not(.fstatus){display:none}
+#songPanel.folded .stitle{order:0;flex:0 1 auto}
+#songPanel.folded .stitle h3{font-size:18px}
+#songPanel.folded .follow>*{order:1}
+#songPanel.folded .fstatus:empty{display:none}
+#songPanel.folded .foldbtn{order:2;margin-left:auto}
+.stagebar .foldbtn{margin-left:auto}
+.stage.folded #presets,.stage.folded #stagelbl,.stage.folded .neckview,.stage.folded #fns{display:none}
+@media (max-width:600px){.foldbtn:not(.icon){width:32px;padding:0;justify-content:center}.foldbtn:not(.icon) span{display:none}#songPanel.folded .stitle .songmeta{display:none}
+  #songPanel{position:relative}#songPanel .shead{padding-right:40px}#songPanel .shead .foldbtn,#songPanel.folded .foldbtn{position:absolute;top:12px;right:12px;margin:0}#songPanel.folded .stitle{flex-basis:100%;padding-right:40px}#songPanel.folded .stitle h3{line-height:32px}}
 .follow .ctl{flex-direction:row;align-items:center;gap:8px}
 .follow .check{padding:0}
 .songchart{gap:4px}
@@ -1086,6 +1106,7 @@ body[data-boxless] .stagebar .tabs{display:none}
         </div>
         <button type="button" class="hearbtn" id="hearBtn" data-px="hear" aria-pressed="false" title="Hear me play: play single notes and see where each one sits in this box"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8.2a4.6 4.6 0 0 1 9.2 0c0 2.3-1.5 3.1-2.5 4.1-.9.9-.8 2.6-2.3 3.3A2.3 2.3 0 0 1 7.3 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8.6 8.3a2 2 0 0 1 4 0c0 1-.7 1.5-1.3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Hear me play</span></button>
       </div>
+      <button type="button" class="foldbtn icon" data-fold="stage" aria-expanded="true" title="Hide the fretboard controls"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5 10 7.5l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hide controls</span></button>
     </div>
     <div class="seg fns" id="fns" role="group" aria-label="Show on the neck"></div>
     <div class="neckbox" aria-label="Fretboard">
@@ -2524,7 +2545,7 @@ function render(){
     mt.innerHTML=state.view==='prog'?`<button type="button" class="btn ghost toolbtn" data-cdrawer="1" aria-expanded="${UI.charts}" aria-controls="chartsDrawer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>Your charts${n?` <span class="n">${n}</span>`:''}</button>`:'';
     document.getElementById('chartsDrawer').hidden=!(state.view==='prog'&&UI.charts);
     placeStage();}
-  fbApply();
+  fbApply();applyFold();
   /* Custom charts and Songs: the app bar and section switch already name the section, so the card skips its own title; on Custom charts the colour legend sits inside the chart */
   document.getElementById('posTitle').hidden=state.view!=='box';document.getElementById('workSec').classList.toggle('notitle',state.view!=='box');document.getElementById('workLegend').hidden=state.view==='prog';
   if(state.view==='prog'){document.getElementById('posTitle').textContent='Custom charts';document.getElementById('posSub').textContent=`Build your own chart from the key's chords, then play it with the band. Every chord is voiced in the ${c.cur.label} ${SHW} you picked ${fbBelow()?'below':'above'}.`;}
@@ -3038,6 +3059,17 @@ function libOpen(on){
     renderLib(C_);const sel=sh.querySelector('tr[aria-selected="true"]');if(sel)sel.scrollIntoView({block:'center'});
     if(matchMedia('(pointer:fine)').matches)document.getElementById('songSearch').focus({preventScroll:true});}
 }
+/* fold: Hide controls / Show controls on a control panel. Space bar still starts and stops (it's handled at the document). */
+const FOLDKEY='iat-fold-v1';let FOLD={};try{FOLD=JSON.parse(localStorage.getItem(FOLDKEY)||'{}')||{};}catch(e){FOLD={};}
+const FOLD_SVG='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5 10 7.5l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FOLD_WHAT={song:'song controls',stage:'fretboard controls'};
+function foldBtn(k,icon){const f=!!FOLD[k];return `<button type="button" class="foldbtn${icon?' icon':''}" data-fold="${k}" aria-expanded="${!f}" title="${f?'Show':'Hide'} the ${FOLD_WHAT[k]}">${FOLD_SVG}<span>${f?'Show controls':'Hide controls'}</span></button>`;}
+function applyFold(){
+  const sp=document.getElementById('songPanel');if(sp)sp.classList.toggle('folded',!!FOLD.song&&!!sp.querySelector('.shead'));
+  const st=document.querySelector('.stage');if(st)st.classList.toggle('folded',!!FOLD.stage);
+  document.querySelectorAll('[data-fold]').forEach(b=>{const f=!!FOLD[b.dataset.fold];b.setAttribute('aria-expanded',String(!f));b.title=`${f?'Show':'Hide'} the ${FOLD_WHAT[b.dataset.fold]||'controls'}`;const s=b.querySelector('span');if(s)s.textContent=f?'Show controls':'Hide controls';});
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fold]');if(!b)return;const k=b.dataset.fold;FOLD[k]=!FOLD[k];try{localStorage.setItem(FOLDKEY,JSON.stringify(FOLD));}catch(x){}applyFold();b.blur();});
 function renderSong(c){
   if(!document.getElementById('libSheet').hidden)renderLib(c);
   document.getElementById('libN').textContent=USER_SONGS.length+BOOK.length+SONGS.length;
@@ -3064,13 +3096,14 @@ function renderSong(c){
     <div class="shead">
       <div class="stitle"><h3>${esc(song.title)}</h3><span class="songmeta">${[song.composer,song.style].filter(Boolean).map(esc).join(' \u00b7 ')}</span></div>
       <div class="sacts">${keySel}${window.IA12_BOOK?'<button type="button" class="lnk" data-savelesson="1" title="Keep this tune, its tempo and your grips as a lesson">Save to Lessons</button>':''}${SPREF[song.id]&&(SPREF[song.id].key||SPREF[song.id].bpm)?'<button type="button" class="lnk" data-songreset="1">Reset key and tempo</button>':''}${song.ireal.map((l,i)=>`<a class="lnk" href="${esc(l.url)}">${esc(l.label)}</a><button type="button" class="lnk" data-copylink="${i}">Copy link</button>`).join('')}${song.user?`<button type="button" class="lnk" data-delsong="${esc(song.id)}">Remove</button>`:''}<span class="status" id="copyNote"></span></div>
+      ${foldBtn('song')}
     </div>
     <p class="songnote">${esc(song.note)}${inKey?(songMsg?` <span class="songmsg" role="status">${esc(songMsg)}</span>`:''):` <span class="offkey">You\u2019re viewing it in ${keyLabel(c)}.</span> <button type="button" class="offkey back" data-songkey="1">Back to ${pretty(song.key)} ${song.mode}</button>`}</p>
     <div class="follow">
       ${song.forms.length>1?`<div class="ctl"><span class="lbl">Play</span><div class="seg" id="forms">${song.forms.map(f=>`<button type="button" data-form="${f.id}" aria-pressed="${f.id===form.id}">${esc(f.name)}</button>`).join('')}</div></div>`:''}
       <button type="button" class="btn go${follow.on?' on':''}" id="followGo">${follow.on?'\u25a0 Stop':'\u25b6 Start'}</button>
       <button type="button" class="btn ghost" data-ytopen="1" aria-controls="ytPanel">Play along with a recording</button>
-      <div class="ctl"><span class="lbl">BPM</span><div class="tempo"><button type="button" data-bpm="-4" aria-label="Slower">\u2212</button><input id="bpm" type="number" inputmode="numeric" min="40" max="260" value="${state.bpm}" aria-label="Tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button></div></div>
+      <div class="ctl tempoctl"><span class="lbl">BPM</span><div class="tempo"><button type="button" data-bpm="-4" aria-label="Slower">\u2212</button><input id="bpm" type="number" inputmode="numeric" min="40" max="260" value="${state.bpm}" aria-label="Tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button></div></div>
       <div class="ctl"><span class="lbl">Count-in</span><div class="seg">${[0,1,2].map(n=>`<button type="button" data-countin="${n}" aria-pressed="${n===state.countIn}">${n?n+' bar':'None'}</button>`).join('')}</div></div>
       <label class="check" for="clk"><input type="checkbox" id="clk"${state.click?' checked':''}> Click</label>
       <div class="beats" id="beats" aria-hidden="true"><i class="one"></i><i></i><i></i>${three?'':'<i></i>'}</div>
@@ -3082,6 +3115,7 @@ function renderSong(c){
       </div>
     </div>
 `;
+  applyFold();
   ytSong();
   document.getElementById('songChart').innerHTML=secs;
   const sr=rowsFor(c,model.song.filter(k=>!k.cc||k.cc===c));
