@@ -433,6 +433,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .saved .acts{display:flex;gap:6px}
 .saved .acts button{appearance:none;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;font:500 12px var(--f-body);padding:5px 10px;cursor:pointer}
 .saved .acts button.danger{border-color:var(--borrow);color:var(--borrow)}
+.btn.ghost.danger{border-color:color-mix(in srgb,var(--borrow) 60%,transparent);color:var(--borrow)}
 .tag{font:600 10px var(--f-body);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:6px;color:var(--muted);vertical-align:2px}
 
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px;border-top:1px solid var(--line);padding-top:20px}
@@ -1034,6 +1035,9 @@ body[data-boxless] .stagebar .tabs{display:none}
     <p class="status" id="hotNote" aria-live="polite">Press it anywhere on the map to say a command.</p></div>
   <div class="ctl keyhelp"><span class="lbl">Keyboard</span>
     <div class="keyhint"><span><kbd>←</kbd> <kbd>→</kbd> chord</span><span><kbd>↑</kbd> <kbd>↓</kbd> voicing</span><span><kbd>1</kbd>–<kbd>7</kbd> jump to a chord</span><span><kbd>C</kbd> <kbd>A</kbd> <kbd>G</kbd> <kbd>E</kbd> <kbd>D</kbd> jump to that shape</span><span><kbd>[</kbd> <kbd>]</kbd> previous / next shape</span><span><kbd>Space</kbd> strum</span><span><kbd>/</kbd> tell the app</span><span><kbd id="hotHint">M</kbd> say a command</span></div></div>
+  <div class="ctl resetctl"><span class="lbl">Start fresh</span>
+    <div class="hotrow"><button type="button" class="btn ghost" id="resetAll">Reset settings to default</button></div>
+    <p class="status" id="resetNote" aria-live="polite">The map remembers every setting, view and panel from your last visit. This puts them all back to how they start. Your saved charts, songs, stars, lessons and practice scores stay.</p></div>
   <div class="ctl sitelinks"><span class="lbl">In All Twelve</span><p class="status"><a href="/contact.php">Contact us</a> · <a href="/privacy.php">Privacy</a></p></div>
 </div>
 
@@ -1151,6 +1155,7 @@ body[data-boxless] .stagebar .tabs{display:none}
         <button class="btn ghost" type="button" id="pundo" title="Undo (Cmd+Z)" aria-label="Undo">↶ Undo</button>
         <button class="btn ghost" type="button" id="predo" title="Redo (Shift+Cmd+Z)" aria-label="Redo">↷</button>
         <button class="btn ghost" type="button" id="pnew" data-newchart="1" title="Start a new, empty chart">+ New chart</button>
+        <button class="btn ghost danger" type="button" id="perase" hidden></button>
       </div>
     </div>
     <!-- Custom charts controls, in the order a person works: add chords, modify them, then play them with the band. One step open at a time. -->
@@ -1940,9 +1945,13 @@ const SKEY='caged-chord-map-v2'+(INST==='guitar'?'':'-'+INST), LKEY='caged-chord
 let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:false,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',lib:{style:'',key:'',form:'',level:'',sort:'title',dir:1},selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
   choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},tray:null,ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','tray','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','sgrip','sgripOff','tlres','tldrawer','tlsnap'])if(s[k]!==undefined)state[k]=s[k];}
+  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','tray','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','sgrip','sgripOff','tlres','tldrawer','tlsnap','ghost','songQ','lib','anyRoot','anyQ','anyColor','alt','focus','pd','chartsOpen','progSaved'])if(s[k]!==undefined)state[k]=s[k];}
   else{const o=JSON.parse(localStorage.getItem('caged-chord-map-v1')||'null');if(o&&o.key){state.key=o.key;state.labels=o.labels||state.labels;state.ghost=!!o.ghost;}}
 }catch(e){}
+/* SITE RULE (docs/STYLE-GUIDE.md, Persistent state): every setting and view comes back as the person left it. Check what was kept. */
+state.lib=Object.assign({star:false,style:'',key:'',form:'',level:'',sort:'title',dir:1},state.lib&&typeof state.lib==='object'?state.lib:{});if(typeof state.songQ!=='string')state.songQ='';
+if(!state.alt||typeof state.alt!=='object')state.alt={};if(!(state.anyRoot>=0&&state.anyRoot<12))state.anyRoot=7;
+{const f=state.focus;if(!f||!['f','p','s','l'].includes(f.t)||!(f.i>=0)||(f.t==='p'&&!(state.prog&&state.prog.chords&&state.prog.chords[f.i]))||(f.t==='s'&&state.view!=='song')||(f.t==='f'&&f.i>6))state.focus={t:'f',i:0};}
 state.band=Object.assign({on:true,groove:{},mix:{},mute:{}},state.band&&typeof state.band==='object'?state.band:{});state.band.mix=Object.assign({drums:0.8,bass:1,piano:0.8},state.band.mix);state.band.kit=Object.assign({kick:1,snare:1,hat:0.7,ride:0.55,crash:0.45},state.band.kit);if(!state.sbox||typeof state.sbox!=='object')state.sbox={};if(!state.sgrip||typeof state.sgrip!=='object')state.sgrip={};if(!state.sgripOff||typeof state.sgripOff!=='object')state.sgripOff={};state.band.groove=state.band.groove||{};state.band.mute=state.band.mute||{};
 if(!MODE_NAME[state.mode])state.mode='major';
 /* The simple starting view: Major, key of C, Triads, C shape, Box. New visitors get it, and the homepage button
@@ -1962,7 +1971,7 @@ if(!state.prog||!Array.isArray(state.prog.chords))state.prog={id:null,name:'',ch
 if(!state.tray||!Array.isArray(state.tray.chords)||!state.tray.chords.length)state.tray=null;if(state.addtab==='map'&&!state.tray)state.addtab='key';
 if(!Array.isArray(state.prog.melody))state.prog.melody=[];if(state.tlres!==1&&state.tlres!==2)state.tlres=2;state.tldrawer=!!state.tldrawer;if(!state.band.lead)state.band.lead='piano';
 state.band.mix=Object.assign({guitar:0.8,lead:1},state.band.mix);
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,tray:state.tray,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,sgrip:state.sgrip,sgripOff:state.sgripOff,tlres:state.tlres,tlsnap:state.tlsnap!==false,tldrawer:state.tldrawer}));try{histTrack();}catch(e){}}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({progSaved:state.progSaved||null,tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,tray:state.tray,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,sgrip:state.sgrip,sgripOff:state.sgripOff,tlres:state.tlres,tlsnap:state.tlsnap!==false,tldrawer:state.tldrawer,ghost:!!state.ghost,songQ:state.songQ,lib:state.lib,anyRoot:state.anyRoot,anyQ:state.anyQ,anyColor:state.anyColor,alt:state.alt,focus:state.focus,pd:state.pd,chartsOpen:!!state.chartsOpen}));try{histTrack();}catch(e){}}catch(e){}};
 /* the instrument's names on the page: title, heading, help, and the instrument switch in Settings */
 (function(){document.title=MAP_NAME+' · In All Twelve';const h=document.getElementById('mapTitle');if(h)h.textContent=MAP_NAME;
   const ht=document.getElementById('helpTitle');if(ht)ht.textContent='How the '+MAP_NAME.toLowerCase()+' works';
@@ -2395,7 +2404,9 @@ function fbApply(){const b=fbBelow(),sb=scBelow();document.body.dataset.fb=b?'be
 const scBelow=()=>FBPOS.songChords==='below';
 function scSet(below){if(below)FBPOS.songChords='below';else delete FBPOS.songChords;try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
 /* drawers on Custom charts: Your charts (top of the page), Add chords and Common progressions (under Build the chart) */
-const UI={charts:false,pd:(state.prog.chords||[]).length?'mod':'add'};
+/* which Custom charts step and the Charts drawer are open: kept in state so they come back on the next visit */
+if(state.pd===undefined)state.pd=(state.prog.chords||[]).length?'mod':'add';
+const UI={get charts(){return !!state.chartsOpen;},set charts(v){state.chartsOpen=!!v;save();},get pd(){return state.pd;},set pd(v){state.pd=v||null;save();}};
 /* Custom charts: the steps (Add chords, Modify chords, Groove & band) open one at a time under the step buttons. Modify chords
    holds the fretboard card, so the neck shows the chord being changed; on every other section the card goes back to its own place. */
 function placeStage(){
@@ -2811,11 +2822,20 @@ function progBandHtml(){
     <label class="check" for="pclk"><input type="checkbox" id="pclk"${state.click?' checked':''}> Click</label>
     <div class="band">${mixHtml(['drums','bass','piano','guitar','lead'])}</div>`;
 }
+/* Custom charts keep an unsaved chart from visit to visit (it lives in state.prog). When it has changes that aren't saved,
+   one button undoes them: "Erase chart" for a chart never saved, "Back to saved" for a saved one. Undo brings it back. */
+const progSig=p=>JSON.stringify({n:(p.name||'').trim(),c:p.chords||[],m:p.melody||[],g:p.groove||null});
+const markProgSaved=()=>{state.progSaved={id:state.prog.id,sig:progSig(state.prog)};};
+function progDirty(){const p=state.prog,sv=state.progSaved;return !!(p.chords.length&&!(sv&&p.id&&sv.id===p.id&&sv.sig===progSig(p)));}
+function progDirtyUi(){const b=document.getElementById('perase');if(!b)return;const d=progDirty(),back=d&&!!state.prog.id&&(DB?saved:localList()).some(x=>x.id===state.prog.id);
+  b.hidden=!d;b.textContent=back?'Back to saved':'Erase chart';
+  b.title=back?'Drop the changes you haven\u2019t saved and go back to the saved chart (Undo brings them back)':'This chart isn\u2019t saved. Erase it and start empty (Undo brings it back)';}
 function renderProg(c){
   const pn=document.getElementById('pname');
   if(document.activeElement!==pn)pn.value=state.prog.name||'';
   const n=state.prog.chords.length;
   document.getElementById('psave').disabled=!n;document.getElementById('psaveas').disabled=!n||!state.prog.id;
+  progDirtyUi();
   const at=n&&PTIERS.find(t=>state.prog.chords.every(ch=>{const x=tierChord(t.id,ch,c.mode);return ch.q===x.q&&ch.color===x.color;}));
   seg(document.getElementById('ptiers'),PTIERS.concat(n&&!at?[{id:'custom',name:'Custom'}]:[]),n?(at?at.id:'custom'):state.ptier,'ptier');
   const ae=document.activeElement,secFocus=ae&&ae.classList&&ae.classList.contains('rb-secname')?ae.dataset.part:null;
@@ -2923,6 +2943,7 @@ async function saveProg(asNew){
   try{
     if(DB){await DB.collection('data/users/'+UID).doc(p.id).set(doc);setStatus('Saved to your account');}
     else{const a=localList().filter(x=>x.id!==p.id);a.push(Object.assign({id:p.id},doc));if(!localWrite(a))throw new Error('local');setStatus('Saved on this device');}
+    markProgSaved();
   }catch(e){setStatus(e&&e.code==='quota_exceeded'?'Storage is full. Delete an old chart, then save again.':'Couldn’t save. Check your connection and try again.',true);}
   render();
 }
@@ -2942,7 +2963,7 @@ function loadProg(id){
   if(mode!==state.mode){state.key=KEYS[mode][pcOf(state.key)];state.mode=mode;}
   state.harm=!!p.harm;
   state.prog={id:p.id,name:p.name||'',groove:BAND.GROOVES.some(g=>g.id===p.groove)?p.groove:undefined,melody:cleanMelody(p.melody),chords:(p.chords||[]).map(ch=>Object.assign({deg:ch.deg|0,acc:ch.acc|0,q:COLORS[ch.q]?ch.q:'maj',sec:ch.sec||null,color:ch.color,bq:COLORS[ch.bq]?ch.bq:undefined,beats:Math.max(1,Math.min(4,ch.beats|0||4)),alt:ch.alt|0,lv:!!ch.lv},typeof ch.part==='string'?{part:ch.part.slice(0,40)}:{},/^[CAGED]$/.test(ch.box||'')?{box:ch.box}:{}))};
-  state.alt={};state.focus={t:'p',i:0};state.view='prog';
+  state.alt={};state.focus={t:'p',i:0};state.view='prog';markProgSaved();
   setStatus(`Loaded “${p.name||'Untitled chart'}”`);render();
 }
 
@@ -3024,7 +3045,7 @@ function formSeq(song,formId){
   let t=0;seq.forEach(e=>{e.start=t;t+=e.beats;});seq.total=t;
   return seq;
 }
-function renderLib(c){
+function renderLib(c){save();
   const q=state.songQ;
   const all=USER_SONGS.concat(BOOK,SONGS);
   const pool=all.filter(sg=>songMatches(c,sg,q));
@@ -3837,6 +3858,7 @@ function act(d,b){
     const inp=document.querySelector('.rb-secname[data-part="next"]');if(inp){inp.focus();inp.select();}}
   else if(b.id==='tlclear'){if(!TL.clearArmed){TL.clearArmed=true;b.textContent='Tap again to clear';setTimeout(()=>{TL.clearArmed=false;const x=document.getElementById('tlclear');if(x)x.textContent='Clear';},3000);}else{TL.clearArmed=false;state.prog.melody=[];render();}}
   else if(b.id==='psaveas')saveProg(true);
+  else if(b.id==='perase'){if(chartOn())followStop(true);const back=b.textContent==='Back to saved';if(back)loadProg(state.prog.id);else{state.prog={id:null,name:'',chords:[],melody:[],groove:state.prog.groove};resetAlt();state.focus={t:'f',i:0};render();}setStatus(back?'Back to the saved chart. Undo brings your changes back.':'Chart erased. Undo brings it back.');}
   else if(b.id==='pnew'){if(chartOn())followStop(true);state.prog={id:null,name:'',chords:[],melody:[]};resetAlt();state.focus={t:'f',i:0};setStatus('');render();}
   else if(b.id==='toChart'){const T=mapTray();if(!T.chords.length)return;state.tray=T;state.addtab='map';UI.pd='add';UI.charts=false;act({view:'prog'});
     setStatus(`${T.chords.length} chords from the Map are in Add chords > From the map. Tap them in one at a time, or Add all in order.`);
@@ -3909,11 +3931,12 @@ document.addEventListener('change',e=>{
     else{const pc=state.prog.chords[+i];const [nq,nc]=t.value.includes('|')?t.value.split('|'):[pc.q,t.value];if(COLORS[nq]){if(nq!==pc.q)delete pc.bq;pc.q=nq;pc.color=colorOf(nq,nc).id;}pc.alt=0;state.alt['p'+i]=0;}
     state.focus={t:k,i:+i};render();const m=cardAt(k,+i);if(m&&m.v&&!follow.on)strum(m.v.fr);}
 });
-document.getElementById('pname').addEventListener('input',e=>{state.prog.name=e.target.value;save();});
+document.getElementById('pname').addEventListener('input',e=>{state.prog.name=e.target.value;save();progDirtyUi();});
 document.getElementById('vol').addEventListener('input',e=>{state.vol=Math.max(0,Math.min(1,+e.target.value||0));if(master)master.gain.setTargetAtTime(state.vol,AC.currentTime,0.03);save();});
 /* start fetching the chosen guitar on the first tap anywhere, so it's ready by the first strum */
 addEventListener('pointerdown',()=>{if(SAMPLES[state.tone])loadTone(state.tone);},{once:true,capture:true});
 document.getElementById('songSearch').addEventListener('input',e=>{state.songQ=e.target.value;renderLib(C_);});
+document.getElementById('songSearch').value=state.songQ||'';   // the last search comes back with the filters
 {const btn=document.getElementById('libBtn'),sh=document.getElementById('libSheet');
   btn.addEventListener('click',e=>{e.stopPropagation();libOpen(sh.hidden);});
   document.getElementById('libClose').addEventListener('click',()=>{libOpen(false);btn.focus();});
@@ -4633,6 +4656,15 @@ window.addEventListener('keydown',e=>{if(!HOT.capturing)return;e.preventDefault(
   HOT.capturing=false;if(why){hotUi(hotLabel(k)+' '+why+'. Try another key, or add Alt or Ctrl.');return;}
   hotSave(k);hotUi('Voice hot key is now '+hotLabel(k)+'.');},true);
 document.getElementById('hotSet').addEventListener('click',e=>{e.stopPropagation();hotCapture(!HOT.capturing);});
+/* Reset settings to default (Settings). The site rule is that everything is remembered (docs/STYLE-GUIDE.md, Persistent state),
+   so this is the way back: it forgets settings and open panels, never what the person made (charts, songs, stars, lessons, scores). */
+{const rb=document.getElementById('resetAll'),rn=document.getElementById('resetNote');let armed=0;
+  rb.addEventListener('click',e=>{e.stopPropagation();
+    if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset settings to default';rb.classList.remove('danger');},4000);rb.textContent='Press again to reset';rb.classList.add('danger');return;}
+    clearTimeout(armed);
+    try{['caged-chord-map-v2','caged-chord-map-v2-bass','caged-chord-map-v2-piano','caged-chord-map-v1',FOLDKEY,FBKEY,NKEY,MKEY,'iat-tools-v1','ia12-book-v1'].forEach(k=>localStorage.removeItem(k));
+      if(DSTORE.opts){delete DSTORE.opts;localStorage.setItem(DKEY,JSON.stringify(DSTORE));}}catch(err){}
+    rn.textContent='Settings reset. Reloading\u2026';location.reload();});}
 document.getElementById('hotReset').addEventListener('click',e=>{e.stopPropagation();HOT.capturing=false;hotSave({...HOT_DEF});hotUi('Voice hot key is back to M.');});
 /* listen for one command; while "Hey 12" is on, the mic button just opens the command window */
 function listenOnce(){
@@ -4680,12 +4712,12 @@ const TOOLS={tab:'tuner',open:false};
 const TUNER={on:false,starting:false,stream:null,src:null,an:null,buf:null,timer:null,hist:[],quiet:0,tuning:PIANO?'chrom':BASS?'bass4':'std',hold:null};
 const METRO={on:false,bpb:4,acc:true,next:0,beat:0,timer:null,raf:0,q:[],taps:[]};
 try{const m=JSON.parse(localStorage.getItem('iat-tools-v1')||'{}');if(TUNINGS.some(x=>x.id===m.tuning))TUNER.tuning=m.tuning;
-  if(m.bpb>=1&&m.bpb<=12)METRO.bpb=m.bpb|0;if(m.acc===false)METRO.acc=false;}catch(e){}
-function toolsSave(){try{localStorage.setItem('iat-tools-v1',JSON.stringify({tuning:TUNER.tuning,bpb:METRO.bpb,acc:METRO.acc}));}catch(e){}}
+  if(m.bpb>=1&&m.bpb<=12)METRO.bpb=m.bpb|0;if(m.acc===false)METRO.acc=false;if(m.tab==='metro')TOOLS.tab='metro';}catch(e){}
+function toolsSave(){try{localStorage.setItem('iat-tools-v1',JSON.stringify({tuning:TUNER.tuning,bpb:METRO.bpb,acc:METRO.acc,tab:TOOLS.tab}));}catch(e){}}
 function toolsLive(){const b=document.getElementById('toolsBtn');if(b){const on=METRO.on||TUNER.on;b.classList.toggle('live',on);
   b.title=TUNER.on?'Tuner is on':METRO.on?`Metronome is on (${state.bpm} bpm)`:'Tuner and metronome';}}
 function toolsMount(el){const body=document.getElementById('toolsBody');if(el&&body&&body.parentNode!==el)el.appendChild(body);}
-function toolsTab(t){TOOLS.tab=t==='metro'?'metro':'tuner';
+function toolsTab(t){TOOLS.tab=t==='metro'?'metro':'tuner';toolsSave();
   document.querySelectorAll('[data-ttab]').forEach(b=>{const on=b.dataset.ttab===TOOLS.tab;b.setAttribute('aria-pressed',on);b.setAttribute('aria-selected',on);});
   document.getElementById('tunerPane').hidden=TOOLS.tab!=='tuner';document.getElementById('metroPane').hidden=TOOLS.tab!=='metro';
   if(TOOLS.tab!=='tuner'&&TUNER.on)tunerStop();}
@@ -4798,7 +4830,7 @@ function metroTap(){const now=performance.now(),tp=METRO.taps;if(tp.length&&now-
   const btn=document.getElementById('toolsBtn'),sh=document.getElementById('toolsSheet');
   /* Will (Dec 19): the tuner opens first and is already listening, so no extra tap. If the metronome is clicking, open on it so Stop is one tap. */
   btn.addEventListener('click',e=>{e.stopPropagation();if(!sh.hidden){toolsOpen(false);return;}
-    const tab=METRO.on?'metro':'tuner';toolsOpen(true,tab);if(tab==='tuner')tunerStart();});
+    const tab=METRO.on?'metro':TOOLS.tab;toolsOpen(true,tab);/* opens on the tool used last time */if(tab==='tuner')tunerStart();});
   document.getElementById('toolsClose').addEventListener('click',()=>{toolsOpen(false);btn.focus();});
   document.addEventListener('pointerdown',e=>{if(!sh.hidden&&!sh.contains(e.target)&&!btn.contains(e.target)&&!e.target.closest('.cmdcap'))toolsOpen(false);});
   document.addEventListener('keydown',e=>{if(sh.hidden)return;
@@ -4816,7 +4848,7 @@ function metroTap(){const now=performance.now(),tp=METRO.taps;if(tp.length&&now-
     else if(b.id==='mTap')metroTap();});
   body.addEventListener('input',e=>{if(e.target.id==='mSlider')setBpm(+e.target.value);});
   body.addEventListener('change',e=>{if(e.target.id==='tTuning')setTuning(e.target.value);else if(e.target.id==='mAcc'){METRO.acc=e.target.checked;toolsSave();metroUi();}});
-  toolsTab('tuner');tunerUi();metroUi();
+  toolsTab(TOOLS.tab);tunerUi();metroUi();
 }
 /* voice: "tune up", "drop D tuning", "click at 90", "metronome", "three beats", "stop the click", "stop the tuner" */
 CMD_RULES.unshift(

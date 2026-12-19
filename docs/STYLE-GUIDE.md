@@ -106,6 +106,16 @@ Tool pages (the chord map first) are laid out as app screens, so the same layout
 - **Rows of choices fill their row.** A strip of chords spreads across the full width; on a phone it scrolls sideways rather than wrapping.
 - Content width up to 1600px, 12px page margins on phones and 24px from 900px up.
 
+## Persistent state (site rule)
+
+Will's rule (Dec 19, 2026): **everything a person sets up stays set up.** Every view, tab, filter, sort, search, picker, open drawer or step, tool and editor comes back on the next visit exactly as it was left. Nobody should have to set the same thing twice.
+
+- Keep it on the device (`localStorage`), and in the account once account sync exists. On the fretboard map most of it lives in `state` and is written by `save()` (the key list is in two places: the load list and `save()` itself). Lessons keeps `ia12-book-v1`; Tools keeps `iat-tools-v1`; the teacher's lesson editor keeps unsaved edits per page.
+- Restore safely: check a kept value still makes sense (the song, page or chord still exists) and fall back to the default if not.
+- Don't reopen things that start the mic or cover the page (Tools, Ask, the song library sheet, Play along) on load; do remember what was inside them.
+- Always give a way back. Settings has **Reset settings to default** (forgets settings and panels, never what the person made: charts, songs, stars, lessons, scores). Where unsaved work is kept, give a clear button to drop it: Custom charts shows **Erase chart** for a chart never saved and **Back to saved** for a saved one with changes (Undo brings it back); the lesson editor shows **Discard changes**. The Songs library has Clear filters; a song has Reset key and tempo.
+- New features follow this rule from the start, and the Reset button's key list in `chord-map/app.html` gets any new settings key.
+
 ## The mobile app
 
 The app uses these same tokens, fonts and diagram rules. On the phone:
@@ -129,3 +139,4 @@ The app uses these same tokens, fonts and diagram rules. On the phone:
 - Dec 18, 2026: light is the default, the device setting is ignored, and a dark/light switch saved in a cookie is on every page. Membership and pricing are hidden during the open beta.
 - Dec 18, 2026: back to Manrope for all text (Will liked the new colors and shapes but preferred Manrope over Inter Tight and Inter).
 - Dec 19, 2026: bigger 12 on the tab icon, drawn as a shape so it is Manrope everywhere (Will picked blue tile, bigger 12 over black, which disappears on dark tab bars).
+- Dec 19, 2026: Persistent state became a site rule (Will): every configurable view remembers its last state, with reset buttons where useful.

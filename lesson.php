@@ -88,6 +88,7 @@ main.narrow{max-width:820px}
 <p style="margin:0 0 8px"><a href="<?= h($back) ?>#book">← <?= h($name) ?></a></p>
 <?= notice($msg, 'ok') ?>
 <p class="muted" style="margin:0">Lessons for <?= h($name) ?> · <span class="state <?= $isPub ? 'pub' : '' ?>"><?= $isPub ? 'Published' : 'Draft' ?></span></p>
+<div class="notice ok" id="draftNote" hidden><span>Your unsaved changes from last time are back. Save or publish to keep them.</span><button type="button" class="btn ghost" id="draftDrop">Discard changes</button></div>
 <form method="post" id="lf">
   <?= csrf_field() ?>
   <input type="hidden" name="modules" id="modsIn">
@@ -132,9 +133,21 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   if(b.dataset.rm){if(!confirmRm(mods[i]))return;mods.splice(i,1);}else if(b.dataset.mv){const j=i+ +b.dataset.mv;[mods[i],mods[j]]=[mods[j],mods[i]];}draw();});
 const confirmRm=m=>Object.entries(m).every(([k,v])=>['id','type'].includes(k)||!v)||window.confirm('Remove this '+TYPES[m.type].toLowerCase()+'?');
 document.querySelector('.add').addEventListener('click',e=>{const t=e.target.dataset.add;if(!t)return;mods.push({id:rid(),type:t,heading:''});draw();const all=box.querySelectorAll('.mod');const last=all[all.length-1];if(last){const f=last.querySelector('textarea,input:not(.h),select');if(f)f.focus();}});
-document.getElementById('lf').addEventListener('submit',e=>{
+/* Site rule (docs/STYLE-GUIDE.md, Persistent state): unsaved edits are kept on this device and come back on the next visit,
+   with a Discard button. Kept only while the saved page hasn't changed since; saving or publishing clears it. */
+const lf=document.getElementById('lf'),tIn=lf.querySelector('[name=title]'),dIn=lf.querySelector('[name=lesson_date]');
+const DKEY='ia12-lesson-edit-'+<?= json_encode($lesson ? 'p' . $lesson['id'] : 's' . $sid) ?>,BASE=<?= json_encode($lesson ? md5($lesson['title'] . '|' . $lesson['lesson_date'] . '|' . $lesson['body']) : 'new') ?>;
+const keepDraft=()=>{try{localStorage.setItem(DKEY,JSON.stringify({base:BASE,title:tIn.value,date:dIn.value,mods,at:Date.now()}));}catch(e){}};
+const dropDraft=()=>{try{localStorage.removeItem(DKEY);}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');
+  if(d&&d.base===BASE&&Array.isArray(d.mods)&&Date.now()-d.at<60*864e5){mods=d.mods;tIn.value=d.title||'';if(d.date)dIn.value=d.date;const n=document.getElementById('draftNote');n.hidden=false;n.style.cssText='display:flex;gap:12px;align-items:center;flex-wrap:wrap';}
+  else if(d)dropDraft();}catch(e){}
+document.getElementById('draftDrop').addEventListener('click',()=>{dropDraft();location.reload();});
+lf.addEventListener('input',keepDraft);lf.addEventListener('change',keepDraft);
+box.addEventListener('click',()=>setTimeout(keepDraft));document.querySelector('.add').addEventListener('click',()=>setTimeout(keepDraft));
+lf.addEventListener('submit',e=>{
   if(e.submitter&&e.submitter.value==='delete'&&!window.confirm('Delete this page? The student will no longer see it.')){e.preventDefault();return;}
-  document.getElementById('modsIn').value=JSON.stringify(mods);});
+  document.getElementById('modsIn').value=JSON.stringify(mods);dropDraft();});
 draw();
 })();
 </script>

@@ -11,7 +11,10 @@ if(!window.IA12_BOOK||!window.IA12_MAP)return;
 const M=window.IA12_MAP;
 const API='/api/lessons.php';
 const B={open:false,pages:[],songs:{},v:null,teacher:null,page:null,loaded:false,err:''};
-try{B.open=sessionStorage.getItem('ia12-book')==='1';}catch(e){}
+/* Site rule: the Lessons tab comes back as it was left, open or not, on the same teacher and page (Settings > Reset settings forgets it). */
+const KEEP='ia12-book-v1';
+try{const k=JSON.parse(localStorage.getItem(KEEP)||'{}')||{};B.open=!!k.open;if(k.teacher!=null)B.teacher=k.teacher;if(k.page!=null)B.page=k.page;}catch(e){}
+function keep(){try{localStorage.setItem(KEEP,JSON.stringify({open:B.open,teacher:B.teacher,page:B.page}));}catch(e){}}
 
 /* ---------- look: a printed lesson sheet in Lead sheet colors, a little dimmed at night ---------- */
 const css=`
@@ -103,7 +106,7 @@ nav.addEventListener('click',e=>{
   if(b.dataset.view&&B.open){setOpen(false);}
 },true);
 function setOpen(o){
-  B.open=o;try{sessionStorage.setItem('ia12-book',o?'1':'0');}catch(e){}
+  B.open=o;keep();
   document.body.dataset.book=o?'1':'';view.hidden=!o;
   if(o){const t=document.getElementById('mapTitle');if(t)t.textContent='Lessons';if(!B.loaded)load();else draw();}
   else M.render();
@@ -315,6 +318,7 @@ function overview(p){
   return {note:note.length>150?note.slice(0,147).replace(/\s\S*$/,'')+'\u2026':note,chips,allDone:tasks&&done===tasks};
 }
 function draw(){
+  keep();
   if(!B.loaded){view.innerHTML=`<p class="muted">${esc(B.err||'Opening your lessons\u2026')}</p>`;return;}
   if(!B.pages.length){view.innerHTML=`<div class="lb-paper lb-empty"><h2>Your lessons</h2><p class="lb-meta">Nothing here yet</p><p class="lb-text" style="margin-top:14px">Each lesson is a page here, by date: the tunes and changes to play with the band, the exact grips to use, and practice to tick off. If your teacher is on In All Twelve, their lessons show up here by themselves. If not, add your own: open the tune in Songs, set the grips your teacher gave you with <b>My grip</b> on each chord, then press <b>Save to Lessons</b>.</p></div>`;return;}
   const cur=B.page!=null?B.pages.find(p=>p.id===B.page):null;
