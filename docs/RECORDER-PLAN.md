@@ -60,6 +60,50 @@ Risks, said plainly on the page:
 
 Recordings made in one browser aren't in another (Safari and the installed app on iPhone keep separate storage).
 
+## Built to stay smooth with twelve tracks (Will, Dec 19)
+
+Will's ask: whatever 12 Tracks is built on has to put **recording quality** and a **seamless feel** first, and must not bog down the phone, tablet or computer while it records and plays many tracks. Multitrack recorders tend to slow down as tracks pile up, so this is designed in now, before going from four tracks to twelve. Will has a full DAW of his own (written in C, some Python; all sound runs through C) with mic and MIDI tracks, an MPC-style kit builder and sampling, and offers it as a resource.
+
+**Status: planned.** Checked against phase 1's code on Dec 19.
+
+### Where phase 1 would strain at twelve tracks
+
+- **Takes are compressed when recorded.** `MediaRecorder` saves AAC or Opus at 128 kbps, so every take loses a little quality before anyone hears it, and bouncing compounds it. Good for sharing, wrong for the master copy. (The mic's echo cancelling, noise suppression and auto gain are already off, which is right.)
+- **Every track lives in memory, unpacked.** Each take is decoded to 32-bit audio at 48 kHz: about **11.5 MB a minute per track**, plus a stereo copy twice that size while it decodes. Twelve four-minute tracks is about 550 MB held at once. iPhone Safari closes a tab well before a computer would, so a full tape could crash on a phone.
+- **Every track builds its whole effect chain, even at zero.** Each playing track makes about 17 audio nodes (an oversampled wave shaper, a compressor, six filters, two always-running wobble oscillators and more), whether or not Space, Tape or Tone is used. Twelve tracks is about 200 nodes running on every playback, which is where phones start to crackle.
+- **Waveforms are worked out from the full audio** each time a tape opens, which means decoding everything first.
+- What's already right: playback starts every track on one audio clock to the sample, the click is generated and never recorded, and storage stays on the device.
+
+### The direction
+
+1. **Record lossless, straight to the device.** Capture the mic with an `AudioWorklet` (the browser's real-time audio thread) as uncompressed audio (24-bit or 32-bit float WAV) and write it to the device in pieces as it records, through a background worker into the browser's private file system (OPFS) or the chosen folder. Memory stays flat however long the take, a crash keeps everything up to the last second, and the worklet knows the exact sample the take starts on, so line-up no longer depends on finding a marker (the marker stays as a check). Compressed copies are made only for sharing (`.12tracks`) and download.
+2. **One "tape machine" engine on the audio thread.** Instead of a chain of browser nodes per track, one `AudioWorklet` mixes all twelve tracks, applies levels, pans and effects, and plays the click and band from the same clock. Effects cost nothing when a slider is at zero, and reverb is shared. The heavy work runs off the page's main thread, so scrolling, waveforms and voice captions can't cause dropouts, and the page can't stall the audio.
+3. **Stream from storage, don't hold everything.** The engine reads each track from the device a couple of seconds ahead (the way desktop DAWs stream from disk), so memory is roughly the same for two tracks or twelve. Waveform outlines are saved with the tape, so opening a tape is instant.
+4. **Will's C engine, where it helps.** C code can run inside the browser's audio thread by compiling it to WebAssembly (Emscripten), and the same C can run natively inside the iPhone/iPad store app. So the mixer, disk streaming, resampling and effects in Will's DAW may be reusable as-is, and later his sampler and kit builder could become 12 Tracks features. To decide once we've read the code: which parts are self-contained, whether they're free of desktop-only libraries, and how they handle real-time safety (no memory allocation or locks on the audio thread).
+5. **The store app can go native for sound.** The Capacitor app shows the same page, but its audio can move to Apple's own audio engine (or the C engine) through a plugin, for the lowest latency, recording with the screen locked, and Bluetooth/interface handling. With the engine built as in 2 to 4, that switch doesn't change the app around it.
+
+### Budgets to test against
+
+Set before building, checked on real devices (an iPhone a few years old, an iPad, a Mac, a mid-range Android phone):
+
+- **Twelve tracks, six minutes each, all with effects:** no dropouts on playback, no dropouts while recording a new take over eleven others.
+- **Memory:** under about 300 MB on iPhone with a full tape open.
+- **Opening a tape:** under a second to see it, under two to play.
+- **Takes line up** within 1 ms of where the player played (headphones on a wired or built-in output; Bluetooth adds its own delay, `Line up` covers it).
+- A **test tape** (twelve generated tracks) and a hidden stress page that counts dropouts (Chrome reports them) make this repeatable after every change.
+
+### Build order
+
+1. Test tape, stress page and the budgets above; measure phase 1 so we know the starting point (S).
+2. Quick fixes inside today's code: skip effect nodes at zero, save waveform outlines, release memory for tracks not playing (S).
+3. Lossless recording to the device through an `AudioWorklet` and worker (M).
+4. The tape-machine engine with streaming, using Will's C code through WebAssembly if it fits (L).
+5. Only then: twelve lanes and the 12 Tracks name, voice between takes, the `.12tracks` file, band tracks and the relay, all on top of the new engine.
+
+### Open question to Will
+
+- **Can we read the DAW code?** The easiest way is a GitHub repository added to this project, or a folder on his Mac shared with a thread. First look: the mixer, disk streaming and effects code, and the license of anything it borrows.
+
 ## Voice first (Will, Dec 19)
 
 Will's ask: 12 Tracks should work **100% by voice**. Pick up the phone, iPad or Mac and say "record four bars at 100 BPM, go": the app counts in, plays a click the player hears, and records them, with the click **not** in the recording. Then "add another track", "record", "play it back", "delete track two", "add a fourth track", and every other everyday step, all by voice. Tapping, clicking and swiping still work the same, so it's voice first, not voice only. The same goes for In All Twelve (site rule in `docs/STYLE-GUIDE.md`, "Voice first").
