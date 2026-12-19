@@ -21,7 +21,10 @@
   --on-root:#FFFFFF;
   --second:#3E7A63;    /* Teal: chord tones, success */
   --ext:#3E7A63;
-  --color-note:#8EC3F0; /* Sky: color notes (9, 11, 13) on the neck, which stays dark in both themes */
+  --color-note:#5FD08F; /* Green: color tones (6, 9, 11, 13, sus) on the neck, which stays dark in both themes */
+  /* Note roles on the dark neck (same in both themes): root ring, color tone ring, outside-the-key ring.
+     They match the Root / Color tone / Outside the key legend everywhere (Will, Dec 19). */
+  --neck-root:#E8AE52; --neck-ext:#5FD08F; --neck-borrow:#EE86A3;
   --borrow:#B1335A;
   --err:#B1335A;
   --ok:#3E7A63;
@@ -39,7 +42,7 @@
 :root[data-theme="dark"]{
   --bg:#1D1D1F; --surface:#26262A; --surface-2:#2F2F34; --ink:#FFFFFF; --ink-soft:#C4C4CC; --muted:#9A9AA6; --line:#3A3A3F; --grid:#55555C;
   --brand:#2E3092; --accent:#FFFFFF; --on-accent:#2E3092; --link:#A3A8F5; --root:#D1A545; --on-root:#1D1D1F;
-  --second:#7FAF9A; --ext:#7FAF9A; --color-note:#8EC3F0; --borrow:#EC7D9C; --err:#EC7D9C; --ok:#7FAF9A;
+  --second:#7FAF9A; --ext:#7FAF9A; --color-note:#5FD08F; --borrow:#EC7D9C; --err:#EC7D9C; --ok:#7FAF9A;
   --dot-text:#1D1D1F; --on-shape:#1D1D1F;
   --neck:#2B1E18; --fret:#A79F90; --inlay:#DDD5C4;
   --shC:#76A0E4; --shA:#F08D57; --shG:#6FC27E; --shE:#BB89DC; --shD:#DCBF52;
