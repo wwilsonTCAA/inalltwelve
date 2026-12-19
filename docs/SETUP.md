@@ -88,7 +88,7 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 - **Finish Google Analytics setup**: custom dimensions, 14-month retention, user-provided data collection off. Steps: `docs/ANALYTICS.md`. Opening any `/admin/` page keeps that browser out of the numbers.
 - **Check the first 50 songbook tunes.** They're live in the Songs tab as drafts (Dec 18). Play each one through and tell Claude what to fix; checked tunes get `checked` set in `chord-map/songbook.js`.
 
-- **Turn on the recording list for play along** (optional, free): in [Google Cloud Console](https://console.cloud.google.com/) create a project, turn on **YouTube Data API v3** (APIs & Services > Library), then Credentials > Create credentials > API key. Restrict it to the YouTube Data API v3 and to websites `inalltwelve.com/*`. Put it in `app/config.local.php` as `'youtube_api_key' => '...'`. Without it, students paste a link instead.
+- ~~Turn on the recording list for play along~~ Done Dec 18: key "In All Twelve recording search" in Google Cloud project `in-all-twelve` (Will's Google account), limited to the YouTube Data API v3 and to `inalltwelve.com/*` and `qyb.sib.mybluehost.me/*`; saved as `youtube_api_key` in `app/config.local.php`. Free quota: 100 searches a day (each song cached a week).
 
 ### Roadmap
 
