@@ -84,3 +84,9 @@ main.narrow{max-width:980px}
 .rc-opt{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .rc-opt h3{margin:0;font-size:16px}
 .rc-opt p{margin:0;font-size:14px;color:var(--ink-soft);flex:1}
+
+/* effects: Space, Tape, Tone */
+.rc-fx{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;padding-top:4px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted)}
+.rc-fx label{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rc-fx input[type=range]{width:100%;accent-color:var(--tc)}
+.rc-fx .rc-lnk{grid-column:1/-1;justify-self:start;font-size:12px}

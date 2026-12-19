@@ -54,7 +54,7 @@ const audioPut=(k,v)=>idb('audio','readwrite',st=>st.put(v,k));
 async function delTake(k){if(!k)return;try{await idb('audio','readwrite',st=>st.delete(k));}catch(e){}}
 const metaGet=k=>idb('meta','readonly',st=>st.get(k));
 const metaPut=(k,v)=>idb('meta','readwrite',st=>st.put(v,k));
-const blank=()=>({take:'',name:'',vol:1,pan:0,mute:false,solo:false,start:0,kind:'rec',nudge:0,secs:0});
+const blank=()=>({take:'',name:'',vol:1,pan:0,mute:false,solo:false,start:0,kind:'rec',nudge:0,secs:0,fx:{space:0,tape:0,tone:0}});
 function summary(t){let secs=0;for(const x of t.tracks)if(x.take)secs=Math.max(secs,(x.secs||0)-x.start+x.nudge/1000);return {id:t.id,title:t.title,secs,tracks:t.tracks.filter(x=>x.take).length,updated:t.updated};}
 let persisted=null;
 async function keepSafe(){if(persisted!==null)return;persisted=false;try{if(navigator.storage&&navigator.storage.persist)persisted=await navigator.storage.persist();}catch(e){}}
@@ -160,14 +160,71 @@ const trk=i=>T.tracks[i];
 const bufOf=t=>{const b=BUF.get(t.take||t.pend);return b&&b.buf;};
 function tapeLen(){let L=0;for(const t of T.tracks){const b=bufOf(t);const d=b?b.duration:(t.take?t.secs||0:0);if(d)L=Math.max(L,d-t.start+t.nudge/1000);}return Math.max(0,L);}
 const audible=t=>{const solo=T.tracks.some(x=>x.solo&&(x.take||x.pend));return (t.take||t.pend)&&(solo?t.solo:!t.mute);};
+/* ---------- effects: three sliders per track (docs/RECORDER-PLAN.md, "Effects") ----------
+   Each one sounds good at the low end and goes somewhere strange at the top (Will, Dec 19).
+   Space  0..1   dry > room > big hall > a washed-out, echoing cloud (the dry sound sinks into it)
+   Tape   0..1   clean > warm and glued (soft saturation, gentle squeeze) > driven, dark, wobbling, blown out
+   Tone  -1..1   flat in the middle; left darker, then an old radio; right brighter, then thin and airy
+   The same chain runs while playing and in Download the mix (OfflineAudioContext). */
+const FX0={space:0,tape:0,tone:0};
+const fxOf=t=>Object.assign({},FX0,t.fx||{});
+const lerp=(a,b,x)=>a+(b-a)*Math.max(0,Math.min(1,x));
+function makeIRbuf(c,sec){const sr=c.sampleRate,n=Math.floor(sr*sec),b=c.createBuffer(2,n,sr);
+  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;for(let i=0;i<n;i++){lp=lp*0.6+(Math.random()*2-1)*0.4;d[i]=lp*Math.pow(1-i/n,3.2)*(i<sr*0.01?i/(sr*0.01):1);}}return b;}
+/* one shared reverb and echo per output, fed by every track's Space send */
+const VERBS=new WeakMap();
+function verbFor(c,dest){
+  let m=VERBS.get(c);if(!m){m=new Map();VERBS.set(c,m);}
+  if(m.has(dest))return m.get(dest);
+  const rev=c.createConvolver();rev.buffer=makeIRbuf(c,3.6);const ret=c.createGain();ret.gain.value=0.8;
+  const pre=c.createBiquadFilter();pre.type='lowpass';pre.frequency.value=7000;
+  const inp=c.createGain();inp.connect(pre).connect(rev).connect(ret).connect(dest);
+  // the far end: a dark echo that keeps repeating into the reverb
+  const ech=c.createGain(),dl=c.createDelay(2),fb=c.createGain(),dlp=c.createBiquadFilter();dl.delayTime.value=0.42;fb.gain.value=0.58;dlp.type='lowpass';dlp.frequency.value=2600;
+  ech.connect(dl);dl.connect(dlp).connect(fb).connect(dl);dlp.connect(rev);dlp.connect(ret);
+  const v={inp,ech};m.set(dest,v);return v;
+}
+function curve(k){const n=1024,cv=new Float32Array(n),norm=Math.tanh(k);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(k*x)/norm;}return cv;}
+function applyFx(n,t,c,at){
+  const f=fxOf(t),a=f.tape,v=f.tone,sp=f.space,set=(p,val)=>{if(at==null)p.value=val;else p.setTargetAtTime(val,at,0.04);};
+  // Tape
+  const k=0.05+a*a*24;if(Math.abs((n.k||0)-k)>0.05){n.sh.curve=curve(k);n.k=k;}
+  set(n.drive.gain,1+a*5);set(n.make.gain,(1+a*0.5)/(1+a*4));
+  set(n.cmp.threshold,-6-a*24);set(n.cmp.ratio,1+a*9);
+  set(n.tlp.frequency,a<0.5?lerp(20000,11000,a/0.5):lerp(11000,2200,(a-0.5)/0.5));
+  set(n.wowD.gain,a>0.45?lerp(0,32,(a-0.45)/0.55):0);set(n.flD.gain,a>0.6?lerp(0,9,(a-0.6)/0.4):0);
+  // Tone
+  set(n.lo.gain,lerp(0,7,-v)-lerp(0,7,v));set(n.hi.gain,lerp(0,9,v)-lerp(0,12,-v));
+  set(n.hp.frequency,v<-0.6?lerp(20,420,(-v-0.6)/0.4):v>0.6?lerp(20,650,(v-0.6)/0.4):20);
+  set(n.lp.frequency,v<-0.6?lerp(20000,2600,(-v-0.6)/0.4):20000);
+  // Space
+  set(n.send.gain,sp<0.6?sp*0.75:lerp(0.45,1.1,(sp-0.6)/0.4));set(n.esend.gain,sp>0.55?lerp(0,0.75,(sp-0.55)/0.45):0);
+  set(n.dry.gain,sp>0.8?lerp(1,0.45,(sp-0.8)/0.2):1);
+}
 function sched(c,dest,t,T0,from){
   const b=bufOf(t);if(!b)return null;
   const fp=t.start+from-t.nudge/1000;if(fp>=b.duration)return null;
-  const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=t.vol;let out=g;
-  if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=t.pan;g.connect(p);out=p;}
-  s.connect(g);out.connect(dest);
+  const s=c.createBufferSource();s.buffer=b;
+  const n={s};
+  // Tape: drive > soft clip > squeeze > darken; wow and flutter wobble the pitch
+  n.drive=c.createGain();n.sh=c.createWaveShaper();n.sh.oversample='2x';n.cmp=c.createDynamicsCompressor();n.cmp.attack.value=0.006;n.cmp.release.value=0.2;n.cmp.knee.value=12;
+  n.make=c.createGain();n.tlp=c.createBiquadFilter();n.tlp.type='lowpass';n.tlp.Q.value=0.6;
+  // Tone: a tilt, plus band limits at the ends
+  n.lo=c.createBiquadFilter();n.lo.type='lowshelf';n.lo.frequency.value=280;n.hi=c.createBiquadFilter();n.hi.type='highshelf';n.hi.frequency.value=3200;
+  n.hp=c.createBiquadFilter();n.hp.type='highpass';n.hp.Q.value=0.7;n.lp=c.createBiquadFilter();n.lp.type='lowpass';n.lp.Q.value=0.9;
+  n.g=c.createGain();n.g.gain.value=t.vol;n.dry=c.createGain();n.send=c.createGain();n.esend=c.createGain();
+  s.connect(n.drive).connect(n.sh).connect(n.cmp).connect(n.make).connect(n.tlp).connect(n.lo).connect(n.hi).connect(n.hp).connect(n.lp).connect(n.g);
+  let out=n.g;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=t.pan;n.g.connect(p);out=p;}
+  n.out=out;out.connect(n.dry).connect(dest);
+  const vb=verbFor(c,dest);out.connect(n.send).connect(vb.inp);out.connect(n.esend).connect(vb.ech);
+  const wow=c.createOscillator(),fl=c.createOscillator();wow.frequency.value=0.55;fl.frequency.value=6.3;n.wowD=c.createGain();n.flD=c.createGain();
+  wow.connect(n.wowD).connect(s.detune);fl.connect(n.flD).connect(s.detune);
+  applyFx(n,t,c,null);
+  const at=fp>=0?T0:T0-fp;wow.start(at);fl.start(at);
   if(fp>=0)s.start(T0,fp);else s.start(T0-fp,0);
-  return {s,g,out};
+  s.onended=()=>{try{wow.stop();fl.stop();}catch(e){}};
+  n.lfo=[wow,fl];
+  return n;
 }
 
 /* ---------- decoding: a track as one mono buffer, plus its outline ---------- */
@@ -222,6 +279,7 @@ function trackHtml(t,i){
       </div>
       <label class="sl">Level <input type="range" data-f="vol" min="0" max="1.5" step="0.05" value="${t.vol}"></label>
       <label class="sl">Pan <input type="range" data-f="pan" min="-1" max="1" step="0.05" value="${t.pan}"></label>
+      ${has?`<div class="rc-fx" role="group" aria-label="Effects">${(f=>`<label title="Dry, then a room, then a hall, then a washed-out echoing cloud">Space<input type="range" data-fx="space" min="0" max="1" step="0.01" value="${f.space}"></label><label title="Clean, then warm and glued, then driven, dark and wobbling">Tape<input type="range" data-fx="tape" min="0" max="1" step="0.01" value="${f.tape}"></label><label title="Middle is flat. Left: darker, then an old radio. Right: brighter, then thin and airy">Tone<input type="range" data-fx="tone" min="-1" max="1" step="0.01" value="${f.tone}"></label>`)(fxOf(t))}${(t.fx&&(t.fx.space||t.fx.tape||t.fx.tone))?'<button type="button" class="rc-lnk" data-a="fxreset">Reset effects</button>':''}</div>`:''}
       ${has?`<label class="rc-nudge" title="Move this track later (+) or earlier (\u2212) if it sounds off">Line up <input type="range" data-f="nudge" min="-300" max="300" step="5" value="${t.nudge}"><span class="nv">${t.nudge>0?'+':''}${t.nudge} ms</span></label>`:''}
       ${ro?'':`<div class="more">${has?`<button type="button" class="rc-lnk" data-a="clear">${T._clear===i?'Press again to clear':'Clear track'}</button>`:''}<button type="button" class="rc-lnk" data-a="import">Bring in a file</button></div>`}
     </div>
@@ -306,7 +364,7 @@ function save(){if(!T||!T.mine)return;clearTimeout(saveTimer);saveTimer=setTimeo
 async function saveNow(){if(!T||!T.mine)return;clearTimeout(saveTimer);const id=T.id;
   fillIds(T);
   const rec={id,uid:T.uid,dir:T.dir,title:(T.title||'').slice(0,120)||'Untitled tape',bpm:P.bpm,created:T.created||Date.now(),updated:Date.now(),
-    tracks:T.tracks.map(t=>({take:t.take||'',name:(t.name||'').slice(0,40),vol:t.vol,pan:t.pan,mute:!!t.mute,solo:!!t.solo,start:t.start,kind:t.kind,nudge:t.nudge,secs:t.secs||0}))};
+    tracks:T.tracks.map(t=>({take:t.take||'',name:(t.name||'').slice(0,40),vol:t.vol,pan:t.pan,mute:!!t.mute,solo:!!t.solo,start:t.start,kind:t.kind,nudge:t.nudge,secs:t.secs||0,fx:fxOf(t)}))};
   try{await tapePut(rec);T.updated=rec.updated;writeTape(rec);
     const li=LIST.items.find(x=>x.id===id),sm=summary(rec);if(li)Object.assign(li,sm);else LIST.items.unshift(sm);}
   catch(e){say('Couldn\u2019t save on this device. It may be out of space.',true);}}
@@ -338,7 +396,7 @@ function stopAll(){
 }
 /* live level and pan changes while it plays */
 function liveMix(){if(!PL.on&&!R.on)return;const t0=ac().currentTime;
-  T.tracks.forEach((t,i)=>{const n=PL.nodes[i];if(n){n.g.gain.setTargetAtTime(audible(t)?t.vol:0,t0,0.03);if(n.out.pan)n.out.pan.setTargetAtTime(t.pan,t0,0.03);}});}
+  T.tracks.forEach((t,i)=>{const n=PL.nodes[i];if(n){n.g.gain.setTargetAtTime(audible(t)?t.vol:0,t0,0.03);if(n.out.pan)n.out.pan.setTargetAtTime(t.pan,t0,0.03);applyFx(n,t,ac(),t0);}});}
 function restartAt(){if(PL.on&&!R.on){const p=curPos();PL.nodes.forEach(n=>{if(n)try{n.s.stop();}catch(e){}});startPlayback(p,ac().currentTime+0.04);}}
 
 /* ---------- the click: beats at 0, 1, 2… on the tape at P.bpm; never recorded ---------- */
@@ -466,7 +524,7 @@ async function importFile(file,i){
 /* ---------- download the mix ---------- */
 async function download(){
   const L=tapeLen();if(!L)return;say('Making the file\u2026');
-  try{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;const sr=ac().sampleRate;const oc=new O(2,Math.ceil(L*sr),sr);
+  try{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;const sr=ac().sampleRate;const tail=T.tracks.some(t=>audible(t)&&fxOf(t).space>0.02)?4:0;const oc=new O(2,Math.ceil((L+tail)*sr),sr);
     T.tracks.forEach(t=>{if(audible(t))sched(oc,oc.destination,t,0,0);});
     const out=await oc.startRendering();const w=IA12_TAKE.encodeWav(out);
     const a=document.createElement('a');a.href=URL.createObjectURL(w);a.download=(T.title||'Tape').replace(/[\\/:*?"<>|]+/g,'')+'.wav';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('');}
@@ -496,6 +554,7 @@ root.addEventListener('click',e=>{
   else if(a==='dlraw'&&i>=0){const f=trk(i).failed;if(f){const x=document.createElement('a');x.href=URL.createObjectURL(f.blob);x.download=(T.title||'Track')+' track '+(i+1)+(/mp4/.test(f.type)?'.m4a':'.webm');document.body.appendChild(x);x.click();x.remove();}}
   else if(a==='dl')download();
   else if(a==='dltracks')saveToFiles();
+  else if(a==='fxreset'&&i>=0){trk(i).fx={space:0,tape:0,tone:0};liveMix();save();renderTape();}
   else if(a==='folder')folderPick();
   else if(a==='reconnect')folderReconnect();
   else if(a==='browser')useBrowser();
@@ -506,9 +565,10 @@ root.addEventListener('click',e=>{
 root.addEventListener('input',e=>{
   const el=e.target;if(!T)return;const f=el.dataset.f,i=trOf(el);
   if(el.id==='rcTitle'){T.title=el.value;save();return;}
-  if(i<0||!f)return;const t=trk(i);
+  if(i<0||!(f||el.dataset.fx))return;const t=trk(i);
   if(f==='name'){t.name=el.value;save();return;}
   if(f==='vol'||f==='pan'){t[f]=+el.value;liveMix();save();return;}
+  if(el.dataset.fx){t.fx=Object.assign(fxOf(t),{[el.dataset.fx]:+el.value});liveMix();save();return;}
   if(f==='nudge'){t.nudge=+el.value;const nv=el.parentNode.querySelector('.nv');if(nv)nv.textContent=(t.nudge>0?'+':'')+t.nudge+' ms';draw(i);save();}
 });
 root.addEventListener('change',e=>{

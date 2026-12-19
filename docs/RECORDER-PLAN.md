@@ -29,6 +29,16 @@ Roadmap item 16 in `docs/SETUP.md`. **Status: phase 1 built (Dec 19), open to ev
 - **Microphones:** a picker lists every input the browser sees (remembered): audio interfaces, and on a Mac an iPhone as "iPhone Microphone" (Continuity). **Hear myself** sends the mic to the speakers (headphones only).
 - **Remembered** (`iat-recorder-v1` in localStorage): the open tape, each tape's playhead, the mic, Hear myself, Click, BPM and Count-in. Not reopened mid-recording, and the mic is never opened on load.
 
+### Effects (Will, Dec 19)
+
+Three sliders on every track, each sounding good at the low end and going somewhere strange at the top, the way cassette and lo-fi apps (Tape Cassette, Fly Tape, Reels) and the OP-1's tape mode work: one gesture, no menus.
+
+- **Space** (0 to 1): dry, then a room, then a big hall; past 60% a dark echo starts repeating into the reverb, and near the top the dry sound sinks into a washed-out cloud.
+- **Tape** (0 to 1): clean, then warm and glued (soft saturation and a gentle squeeze, the "that sounds good" zone up to about a third); past halfway it gets driven and darker, and past 45% wow and flutter start bending the pitch, until it's blown out.
+- **Tone** (-1 to 1): flat in the middle; left is darker, then an old AM radio; right is brighter, then thin and airy.
+
+**Reset effects** puts a track back to clean. Effects are kept with the tape (and in `tape.json` in folder mode), change live while playing, and are in **Download the mix** (which adds a 4-second tail when any Space is up). Recording itself stays clean: effects only change playback and the mix. Built with Web Audio nodes only (wave shaper, compressor, filters, one shared convolver reverb and feedback echo per output, LFOs on the source's detune), so there's nothing to download and it works the same offline.
+
 ### Where recordings are kept (Will, Dec 19)
 
 The first time, the recorder asks:
