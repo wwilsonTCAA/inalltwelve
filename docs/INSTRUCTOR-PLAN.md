@@ -119,6 +119,60 @@ Other editor features:
 - **Print or save as PDF** for students who want real paper.
 - The book also works offline in the app (it is cached on the device), since lessons happen in rooms with bad Wi-Fi.
 
+## Classes and ensembles (Will, Dec 19)
+
+Will's ask: an instructor starts a **class** tied to several student accounts. When the group plays a piece together, each student has a device in front of them, synced to the instructor. The instructor loads the piece once for the whole ensemble; the app follows where the group is and **turns the pages** for them; each student writes their own notes on their copy the way players mark sheet music. All of it by voice as much as possible (site rule, `docs/STYLE-GUIDE.md`, "Voice first").
+
+**Status: planned.** Nothing built.
+
+### How a class runs
+
+- **Set up:** the teacher makes a class ("Jazz band, Tuesdays") and adds students from their list or with a class code shown on screen. Each student gets a part (guitar, bass, piano, trumpet...).
+- **Start:** the teacher says "start class" or taps it. Students' devices show "Your teacher started Jazz band" and join with one tap (or join automatically if they're in the app).
+- **Load:** "load Blue Bossa", "load the concert piece". Every device opens it, each showing **its own part** (the chart for rhythm players, the written part for horns once scores exist), in the student's own key and clef (a B♭ trumpet sees it transposed).
+- **Rehearse by voice:** the teacher says "from letter B", "from bar 33", "tempo 120", "count us in", "stop", "again from the pickup". Everyone's device jumps there, counts in together and plays the click or band if wanted.
+- **Following along and turning pages:** see below.
+- **End:** "end class". Each student keeps the piece and their notes in their Lessons.
+
+### Following where the group is
+
+Three ways, from simplest to hardest:
+
+1. **The conductor's clock (first).** When the teacher counts in, every device starts the same clock at the same tempo, and pages turn half a bar early, on time, on every stand. Rubato, fermatas and stops: the teacher says "hold", "go on", or taps a bar to move everyone there.
+2. **Listening (next).** One device (the teacher's, by default) listens to the room and follows the music against the chart, the way Play along finds the beat (`docs/PLAY-ALONG-PLAN.md`), and corrects the clock when the band speeds up or slows down. A full band is harder to follow than one recording, so this starts with charts and steady grooves.
+3. **Each student's own place (later).** A student practising alone gets page turns from their own device listening to them, which also feeds timing grades (`docs/LEARNING-SUITE-PLAN.md`).
+
+Two-page view on tablets and computers turns one page at a time so the next is always showing. A student can always turn back by swiping, tapping or saying "back a page" without losing the group.
+
+### Notes on your own copy
+
+- **Pencil or finger:** draw on the page (Apple Pencil on iPad), with an eraser and a few colours. Notes stay attached to their bar, so they stay put when the page is resized or transposed.
+- **Markings:** a palette of the usual ones: breath, bowing, fingering, dynamics, "watch", glasses, cut, a circled bar, text.
+- **By voice:** "note on bar 12: crescendo", "circle bar 20", "mark watch the conductor at letter C", "clear my notes on this page".
+- **Whose notes:** your own notes are private to you. The teacher can add notes for the whole section or one student ("everyone: breath here"), shown in the teacher's colour. Students can hide or show each layer.
+- Notes are saved to the account (persistent state rule) and kept when the class ends.
+
+### What it needs
+
+- **Live sync under a second.** The 15-second check used by Lessons is too slow for page turns, so classes are where step two of "Real-time updates" above starts: a hosted real-time service (Ably or Pusher) carries "start", "load", "jump to bar 33", "count in at 120" and clock ticks. Shared hosting can't hold open connections itself. Check the free tier covers a class of thirty; record the choice and cost in `docs/OPERATIONS.md`.
+- **The same clock on every device:** each device measures its offset from the server's time when it joins, so a count-in starts together within a few milliseconds; Bluetooth speakers add delay and should be avoided for the click.
+- **Parts and scores.** Charts work today. Written parts for horns and voices need the notation and scores work in `docs/LEARNING-SUITE-PLAN.md` (part 4), plus PDF upload for the school's own sheet music, kept private to the class (the school owns the right to copy what it bought; we never publish it).
+- **Classroom life:** school Wi-Fi blocks some services, so test there; a "Lock to class" option so students can't wander off during rehearsal; join works on cheap tablets and older iPads.
+- **Students under 13** (school bands often are): this hits the open COPPA question below; classes for under-13s would need school or parent consent.
+
+### Build order
+
+1. Classes, class code, start/load/end, everyone on the same chart, jump to a bar by voice. Real-time service in.
+2. The conductor's clock: synced count-in and page turns.
+3. Personal notes (pencil, markings, voice), then teacher note layers.
+4. Parts per instrument and transposition, PDF upload; then listening to follow the room.
+
+### Open questions for Will
+
+1. Is this for school ensembles (a band director with 20 to 60 students) or small groups and combos (a teacher with 3 to 6)? It changes the real-time cost and the under-13 question.
+2. Do students need their own instrument's written part, or are chord charts enough to start?
+3. OK to pay for a real-time service once classes are used (free tier first)?
+
 ## The tune library (Real Book / iReal style)
 
 The tune library is the same song store the iReal plan builds (its phase 4 `songs` table), seen from three places:
