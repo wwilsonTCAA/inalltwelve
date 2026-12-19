@@ -4,7 +4,7 @@ The one list of what's built, what's next and what Will still has to do. Updated
 
 Two numbered lists exist, and they never share numbers in writing:
 
-- **Roadmap items 1 to 17** (this file). Write "roadmap item 7".
+- **Roadmap items 1 to 18** (this file). Write "roadmap item 7".
 - **Competitor features 1 to 13** in [`FEATURE-ROADMAP.md`](FEATURE-ROADMAP.md), which is roadmap item 14 broken down, with the placement rules. Write "competitor feature 3" or "`docs/FEATURE-ROADMAP.md` item 3".
 
 How the site runs (hosting, settings, site map) is in [`SETUP.md`](SETUP.md). Domains, services, app versions, analytics, money and legal are tracked in [`OPERATIONS.md`](OPERATIONS.md), the business register. Every doc is listed in [`README.md`](README.md).
@@ -42,6 +42,7 @@ Done: Google Analytics setup (Dec 18: custom dimensions, 14-month retention, use
 | 15 | Record yourself over the band | Built Dec 19, admins only | `RECORDING-PLAN.md` |
 | 16 | Four-track recorder ("12 Tracks") | Phase 1 built Dec 19, open to all | `RECORDER-PLAN.md` |
 | 17 | Phrases (licks and arpeggios) | Phases 1 and 2 live Dec 19; Phrase groups layout Dec 19 | `LICKS-PLAN.md` |
+| 18 | Learning suite (ear training by voice, theory guide, Ask, scores, timing grades) | Planned Dec 19 | `LEARNING-SUITE-PLAN.md` |
 
 ## The items
 
@@ -62,6 +63,7 @@ Done: Google Analytics setup (Dec 18: custom dimensions, 14-month retention, use
 15. **Record yourself over the band.** Press Record on a song: the take keeps the mic and the band side by side, lined up and mixed on playback, saved privately to the account and shareable with a linked teacher; admins can't play anyone's takes. Built Dec 19 for admins only (`record_for`). Plan, legal notes: `RECORDING-PLAN.md`.
 16. **Four-track recorder, to become "12 Tracks".** Record an idea, overdub more tracks, bring in voice memos, add simple effects, mix and download, at `/recorder/`. Free, no account, everything stays on the device. Phase 1 built Dec 19. Will's direction (Dec 19): rename to 12 Tracks (he owns 12tracks.com), market it as its own free app leading into In All Twelve, keep local storage in the store app; later, teachers promoted in it. Nothing renamed on the site yet; that waits for Will's OK. Plan: `RECORDER-PLAN.md`.
 17. **Phrases (licks and arpeggios).** Popular jazz phrases written once, key-free, so each plays in all twelve keys: dots on the neck that light in time, tab with rhythm and scale degrees, over the band. Called Phrases in the app since Dec 19 (the code and plan file still say licks). Live Dec 19: 20 starter phrases in Songs, the Lick module in Lessons, and (round 2) count-in, swing, sound and mix, sets, notation view, Write a phrase and Play or sing it in; (round 3) Phrase groups: list on the left, drag or tap into a group on the right, Next to play it with Tab/Notation/Both and Degrees/Notes/Order. Next: better lead sounds, account sync, community phrases, teacher audio clips. Plan: `LICKS-PLAN.md`.
+18. **Learning suite.** Will's ideas (Dec 19) for a learning side that holds up at college level: a spoken ear training walk-through (the app plays a chord, the student says "dominant", the app answers and moves on, never called a quiz); Ask a music theory question; a theory guide written like a digital textbook; writing and keeping notation and scores; timing grades for anything recorded against a click, with challenges later; and 12 Tracks feeding into all of it. Planned Dec 19, nothing built. Suggested order: ear training, timing grades, guide, Ask, scores. Plan and open questions: `LEARNING-SUITE-PLAN.md`.
 
 ## Business and operations
 

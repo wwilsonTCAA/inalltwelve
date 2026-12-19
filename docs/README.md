@@ -8,7 +8,7 @@ Every document about In All Twelve, what it's for, and where things stand. Updat
 |---|---|
 | [`../CLAUDE.md`](../CLAUDE.md) | Short working rules for Claude: deploys, secrets, versions to bump, site rules |
 | [`SETUP.md`](SETUP.md) | How the site runs: hosting, domains, deploys, settings file, site map, logins, Bluehost notes |
-| [`ROADMAP.md`](ROADMAP.md) | **What's built, what's next, and Will's to-do.** Roadmap items 1 to 17 with status |
+| [`ROADMAP.md`](ROADMAP.md) | **What's built, what's next, and Will's to-do.** Roadmap items 1 to 18 with status |
 | [`OPERATIONS.md`](OPERATIONS.md) | **The business register:** domains, services and costs, app versions and releases, analytics, billing, legal, support, brand |
 | [`STYLE-GUIDE.md`](STYLE-GUIDE.md) | Colors, fonts, themes, app-first screens, and the persistent-state site rule |
 
@@ -29,6 +29,7 @@ Each plan records Will's ask, what was decided, what's built, what's next, and o
 | [`RECORDING-PLAN.md`](RECORDING-PLAN.md) | Record yourself over the band, share takes with a teacher | 15 | Built, admins only |
 | [`RECORDER-PLAN.md`](RECORDER-PLAN.md) | Four-track recorder at `/recorder/`, planned as "12 Tracks" | 16 | Phase 1 built |
 | [`LICKS-PLAN.md`](LICKS-PLAN.md) | Phrases (licks and arpeggios); the app says Phrases | 17 | Live |
+| [`LEARNING-SUITE-PLAN.md`](LEARNING-SUITE-PLAN.md) | Ear training by voice, theory guide, Ask a question, notation and scores, timing grades, 12 Tracks tie-in | 18 | Planned |
 
 ## Running the site
 
