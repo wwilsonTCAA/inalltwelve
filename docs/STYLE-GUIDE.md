@@ -71,7 +71,7 @@ No all-caps anywhere, including eyebrows and badges, even where the reference fi
 
 ## The 12 tile (tab icon)
 
-- A rounded square with "12" in Manrope ExtraBold, as large as fits: the digits fill about 70% of the tile's width, with even space on each side, and sit optically centered.
+- A rounded square with "12" in Manrope ExtraBold, as large as fits: the digits fill about 70% of the tile's width and 57% of its height, centered both ways. The 12 is drawn as a shape (not text) so every browser shows Manrope. To change it, regenerate the path from Manrope ExtraBold at size 25, letter-spacing -1.6.
 - Files: `favicon.svg` (brand-blue tile with a white 12, which flips to a white tile with a brand-blue 12 when the browser is in dark mode), `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png`. Every page links them.
 - In the header, the tile uses `--accent` and `--on-accent`.
 
@@ -128,3 +128,4 @@ The app uses these same tokens, fonts and diagram rules. On the phone:
 - Dec 18, 2026: palette, fonts and corner sizes now follow Will's reference design file: graphite neutrals, brand blue `#2E3092`, teal and amber accents, Inter Tight and Inter instead of Manrope.
 - Dec 18, 2026: light is the default, the device setting is ignored, and a dark/light switch saved in a cookie is on every page. Membership and pricing are hidden during the open beta.
 - Dec 18, 2026: back to Manrope for all text (Will liked the new colors and shapes but preferred Manrope over Inter Tight and Inter).
+- Dec 19, 2026: bigger 12 on the tab icon, drawn as a shape so it is Manrope everywhere (Will picked blue tile, bigger 12 over black, which disappears on dark tab bars).
