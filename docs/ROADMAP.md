@@ -7,7 +7,7 @@ Two numbered lists exist, and they never share numbers in writing:
 - **Roadmap items 1 to 17** (this file). Write "roadmap item 7".
 - **Competitor features 1 to 13** in [`FEATURE-ROADMAP.md`](FEATURE-ROADMAP.md), which is roadmap item 14 broken down, with the placement rules. Write "competitor feature 3" or "`docs/FEATURE-ROADMAP.md` item 3".
 
-How the site runs (hosting, settings, site map) is in [`SETUP.md`](SETUP.md). Every doc is listed in [`README.md`](README.md).
+How the site runs (hosting, settings, site map) is in [`SETUP.md`](SETUP.md). Domains, services, app versions, analytics, money and legal are tracked in [`OPERATIONS.md`](OPERATIONS.md), the business register. Every doc is listed in [`README.md`](README.md).
 
 ## Will's to-do
 
@@ -15,6 +15,7 @@ How the site runs (hosting, settings, site map) is in [`SETUP.md`](SETUP.md). Ev
 - **Set the Mr. P.C. play-along timing.** In Chrome, logged in: open Play along on Mr. P.C., press **Bar 1 is now** at two chorus starts, then **Share this timing**. The listener couldn't find bar 1 on its own (`PLAY-ALONG-PLAN.md`).
 - **Test the site's email.** Send yourself a contact-form message and approve a test sign-up, then check `/admin/mail.php` and your inbox. Contact form and approval emails haven't been confirmed arriving yet.
 - **OK the 12 Tracks rename** when you're ready: the recorder still says Recorder on the site, and 12tracks.com isn't pointed anywhere yet (`RECORDER-PLAN.md`, "Direction: 12 Tracks").
+- **Fill in the business register's unknowns** (`OPERATIONS.md`): where 12tracks.com and 34tracks.com were registered and when they expire, and what Bluehost and GitHub cost and when they renew.
 - **Set up Stripe** when you're ready to charge (roadmap item 1).
 - **Answer the open questions** listed in the plans below (each plan ends with "Open questions for Will").
 
@@ -61,3 +62,17 @@ Done: Google Analytics setup (Dec 18: custom dimensions, 14-month retention, use
 15. **Record yourself over the band.** Press Record on a song: the take keeps the mic and the band side by side, lined up and mixed on playback, saved privately to the account and shareable with a linked teacher; admins can't play anyone's takes. Built Dec 19 for admins only (`record_for`). Plan, legal notes: `RECORDING-PLAN.md`.
 16. **Four-track recorder, to become "12 Tracks".** Record an idea, overdub more tracks, bring in voice memos, add simple effects, mix and download, at `/recorder/`. Free, no account, everything stays on the device. Phase 1 built Dec 19. Will's direction (Dec 19): rename to 12 Tracks (he owns 12tracks.com), market it as its own free app leading into In All Twelve, keep local storage in the store app; later, teachers promoted in it. Nothing renamed on the site yet; that waits for Will's OK. Plan: `RECORDER-PLAN.md`.
 17. **Phrases (licks and arpeggios).** Popular jazz phrases written once, key-free, so each plays in all twelve keys: dots on the neck that light in time, tab with rhythm and scale degrees, over the band. Called Phrases in the app since Dec 19 (the code and plan file still say licks). Live Dec 19: 20 starter phrases in Songs, the Lick module in Lessons, and (round 2) count-in, swing, sound and mix, sets, notation view, Write a phrase and Play or sing it in. Next: better lead sounds, account sync, community phrases, teacher audio clips. Plan: `LICKS-PLAN.md`.
+
+## Business and operations
+
+Work that keeps the business running rather than adding features. Details and current state: [`OPERATIONS.md`](OPERATIONS.md).
+
+| Area | Next step | Status |
+|---|---|---|
+| Domains | Point 12tracks.com at the recorder; decide what 34tracks.com does (likely redirect) | Bought Dec 19, not set up |
+| Brand | Trademark search for "12 Tracks" before launch under the name | To do |
+| App stores | Create Apple Developer and Google Play accounts when the store apps are near | Not started |
+| Billing | Stripe (roadmap item 1), then a monthly money check; split billing into its own department doc then | Not started |
+| Legal | Terms of service before payments; DMCA agent before community charts; lawyer review before recording opens to paying students; age 13+ at sign-up | To do |
+| Analytics | Pick the few numbers we watch each month | Not decided |
+| Running costs | Record what each service costs and when it renews | Partly known |
