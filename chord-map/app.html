@@ -771,11 +771,36 @@ body[data-fb="below"] .workcard{order:2}
 .modebar{order:0}
 main .stage,main .workcard{order:2}
 body[data-fb="below"] main .stage{order:3}
-.buildtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.buildrow>.ctl{flex:1 1 auto}
-.chartbar.inbuild{gap:8px 14px;margin-left:8px;padding-left:16px;border-left:1px solid var(--line)}
-@media (max-width:760px){.chartbar.inbuild{margin-left:0;padding-left:0;border-left:0;flex-basis:100%}}
-.drawerbtn[aria-expanded="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+/* Custom charts: step buttons (Add chords, Modify chords, Groove & band) beside the tempo and Play chart; one step's drawer open at a time */
+.pdeck{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.stepbtn{appearance:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:600 14px var(--f-body);cursor:pointer}
+.stepbtn .sn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb, var(--ink) 10%, transparent);font:700 12px var(--f-body)}
+.stepbtn[aria-expanded="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.stepbtn[aria-expanded="true"] .sn{background:var(--surface);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.stepbtn:hover{border-color:var(--muted)}}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.transport .tempo .lbl{margin:0 6px}
+.transport #pplay{min-width:128px;justify-content:center}
+.addopts{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end}
+.addopts[hidden]{display:none}
+#modDrawer #pedit:empty{display:none}
+#progView>#pstatus:empty{display:none}
+#bandDrawer .follow{border-top:0;padding-top:0}
+.stagelbl{display:none}
+body[data-view="prog"] .stagelbl{display:inline;margin-right:-10px;font:600 13px var(--f-body);color:var(--muted);align-self:center}
+#modDrawer .rbedit{background:var(--surface)}
+#stageSlot .stage{border:0;padding:0;background:none;border-radius:0}
+.neckmove{display:none}
+body[data-view="prog"] .neckmove{display:block;position:relative;z-index:2;align-self:center;width:96px;height:22px;margin:-6px 0 -4px;padding:0;border:0;background:none;cursor:grab;touch-action:none}
+.neckmove::before{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:var(--line);transition:background .15s,width .15s}
+.neckmove:hover::before,.neckmove:focus-visible::before{background:var(--muted);width:56px}
+#stageBelow:empty{display:none}
+body[data-view="prog"] .stage #presets,body[data-view="prog"] .stage #fns{display:none}
+body[data-view="prog"] .workcard{padding-top:16px}
+body[data-view="prog"] .cardmove{display:none}
+@media (max-width:760px){.pdeck{flex-direction:column;align-items:stretch}.steps{display:grid;grid-template-columns:repeat(3,1fr)}.stepbtn{justify-content:center;padding:6px 8px;font-size:13px;gap:6px;text-align:left;line-height:1.15}.transport{justify-content:space-between}}
+@media (max-width:420px){.stepbtn .sn{display:none}}
 @media (prefers-reduced-motion:no-preference){.modedrawer:not([hidden]),.pdrawer:not([hidden]){animation:drawerin .22s ease-out}@keyframes drawerin{from{opacity:0;transform:translateY(-8px)}}}
 @media (max-width:600px){.modetools{margin-left:0;width:100%}.modetools .btn{flex:1;justify-content:center}}
 /* singing: mic badge, level meter, the note it hears, and the voice trail on the strips */
@@ -1029,10 +1054,11 @@ body[data-boxless] .stagebar .tabs{display:none}
     <div class="saved" id="saved"></div>
   </section>
   <section class="stage" aria-label="Chords and fretboard">
+    <button type="button" class="neckmove" id="neckMove" title="Drag down to put the neck under the chart, or up to bring it back. Tap to move it."></button>
     <button type="button" class="cardmove" id="stageMove" aria-label="Move the fretboard below the chart" title="Drag to move this card. Tap to swap the cards."></button>
     <div class="stagebar">
       <div class="seg" id="presets" role="group" aria-label="Chord type"></div>
-      <div class="tabs" id="tabs" role="group" aria-label="Chord shape"></div>
+      <span class="stagelbl" id="stagelbl">Whole chart in</span><div class="tabs" id="tabs" role="group" aria-label="Chord shape"></div>
       <div class="neckview">
         <div class="seg" id="neckmode" role="group" aria-label="Neck view"></div>
         <div class="seg zoomctl" role="group" aria-label="Fretboard size">
@@ -1088,23 +1114,33 @@ body[data-boxless] .stagebar .tabs{display:none}
         <button class="btn ghost" type="button" id="pnew" data-newchart="1" title="Start a new, empty chart">+ New chart</button>
       </div>
     </div>
-    <div class="panelhead buildrow">
-      <div class="ctl"><span class="lbl" id="ptl">Build the chart</span><div class="buildtools"><div class="seg" id="ptiers" role="group" aria-labelledby="ptl"></div>
-        <button type="button" class="btn ghost drawerbtn" data-pdrawer="add" aria-expanded="false" aria-controls="addDrawer">+ Add chords</button>
-        <button type="button" class="btn ghost drawerbtn" data-pdrawer="start" aria-expanded="false" aria-controls="startDrawer">Common progressions</button>
-        <div class="chartbar inbuild"><div class="tempo"><span class="lbl" style="margin-right:6px">Tempo</span><button type="button" data-bpm="-4" aria-label="Slower">−</button><input id="pbpm" type="number" inputmode="numeric" min="40" max="260" aria-label="Chart tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button><span class="lbl" style="margin-left:6px">bpm</span></div><label class="check" for="ploop"><input type="checkbox" id="ploop"> Loop</label><button type="button" class="btn ghost" id="addsec" title="The next chord you add starts a new section">+ Section</button></div></div></div>
-      <span class="status" id="pstatus"></span>
+    <!-- Custom charts controls, in the order a person works: add chords, modify them, then play them with the band. One step open at a time. -->
+    <div class="pdeck">
+      <div class="steps" role="group" aria-label="Build the chart, step by step">
+        <button type="button" class="stepbtn" data-pdrawer="add" aria-expanded="false" aria-controls="addDrawer"><span class="sn">1</span>Add chords</button>
+        <button type="button" class="stepbtn" data-pdrawer="mod" aria-expanded="false" aria-controls="modDrawer"><span class="sn">2</span>Modify chords</button>
+        <button type="button" class="stepbtn" data-pdrawer="band" aria-expanded="false" aria-controls="bandDrawer"><span class="sn">3</span>Groove &amp; band</button>
+      </div>
+      <div class="transport"><div class="tempo"><span class="lbl">Tempo</span><button type="button" data-bpm="-4" aria-label="Slower">−</button><input id="pbpm" type="number" inputmode="numeric" min="40" max="260" aria-label="Chart tempo in beats per minute"><button type="button" data-bpm="4" aria-label="Faster">+</button><span class="lbl">bpm</span></div><label class="check" for="ploop"><input type="checkbox" id="ploop"> Loop</label><button class="btn" id="pplay" type="button">▶ Play chart</button></div>
     </div>
+    <span class="status" id="pstatus"></span>
     <section class="panel pdrawer" id="addDrawer" aria-labelledby="addh" hidden>
-      <div class="panelhead"><h3 id="addh">Add a chord</h3><div class="seg" id="addtabs" role="group" aria-label="Chord source"></div><button type="button" class="iconbtn sm" data-pdrawer="add" aria-label="Close Add chords"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
-      <div class="ctl"><span class="lbl" id="plenl">Each new chord lasts</span><div class="seg" id="plen" role="group" aria-labelledby="plenl"></div></div>
+      <div class="panelhead"><h3 id="addh">Add chords</h3><div class="seg" id="addtabs" role="group" aria-label="Chord source"></div><button type="button" class="iconbtn sm" data-pdrawer="add" aria-label="Close Add chords"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+      <div class="addopts" id="addopts"><div class="ctl"><span class="lbl" id="ptl">Chord types</span><div class="seg" id="ptiers" role="group" aria-labelledby="ptl" title="Sets the chords you add, and switches the whole chart"></div></div>
+        <div class="ctl"><span class="lbl" id="plenl">Each new chord lasts</span><div class="seg" id="plen" role="group" aria-labelledby="plenl"></div></div>
+        <div class="ctl"><span class="lbl">&nbsp;</span><button type="button" class="btn ghost" id="addsec" title="The next chord you add starts a new section">+ Section</button></div></div>
       <div id="addbody"></div>
+      <div class="picks" id="starters" hidden></div>
     </section>
-    <section class="panel pdrawer" id="startDrawer" aria-labelledby="starth" hidden>
-      <div class="panelhead"><h3 id="starth">Start from a common progression</h3><button type="button" class="iconbtn sm" data-pdrawer="start" aria-label="Close common progressions"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
-      <div class="picks" id="starters"></div>
+    <section class="panel pdrawer" id="modDrawer" aria-labelledby="modh" hidden>
+      <div class="panelhead"><h3 id="modh">Modify chords</h3><span class="status" id="modhint"></span><button type="button" class="iconbtn sm" data-pdrawer="mod" aria-label="Close Modify chords"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+      <div id="pedit"></div>
+      <div id="stageSlot"></div>
     </section>
-        <div class="follow pband" id="pband"></div>
+    <section class="panel pdrawer" id="bandDrawer" aria-labelledby="bandh" hidden>
+      <div class="panelhead"><h3 id="bandh">Groove &amp; band</h3><button type="button" class="iconbtn sm" data-pdrawer="band" aria-label="Close Groove and band"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+      <div class="follow pband" id="pband"></div>
+    </section>
     <div id="tlHome" hidden><details class="panel topline" id="tldrawer">
       <summary><span class="tlsum">Topline editor</span><span class="tlhint">Open for the big grid. Close it to write on the strip above each bar.</span></summary>
       <div class="tlctl"><div class="ctl"><span class="lbl" id="tlsl">Sound</span><div class="seg" id="tlsound" role="group" aria-labelledby="tlsl"></div></div><div class="ctl"><span class="lbl" id="tlrl">Grid</span><div class="seg" id="tlres" role="group" aria-labelledby="tlrl"></div></div><button type="button" class="btn ghost" id="tlclear">Clear</button></div>
@@ -1112,7 +1148,7 @@ body[data-boxless] .stagebar .tabs{display:none}
       <div id="tl"></div>
     </details></div>
     <div id="pgrid"></div>
-    <div id="pedit"></div>
+    <div id="stageBelow"></div>
 
 
   </div>
@@ -1192,11 +1228,12 @@ body[data-boxless] .stagebar .tabs{display:none}
     <div><h3>Target notes</h3><p>Pick Targets under the neck to see the whole fretboard for the chord you've picked in the chord row. Target notes are that chord's own tones, the safe landing spots when you solo over it: filled dots, with the root in honey. Color notes are the other notes of the scale that sit well over it, usually the 9, 11 and 13, and the blue notes in Blues: rings. A 7th the chord leaves out stays faint. In Intervals mode every label reads against the chord, not the key. Switch Triads, 7ths or Jazz color to move notes between the two groups, and press Play on a progression or song to watch them follow the changes.</p></div>
     <div><h3>Color tones</h3><p>Each card's menu lists extensions that suit that chord. Rose dots mark notes from outside the key: V7♭9 and V7♯9, borrowed chords like ♭VII or iv in a major key, and secondary dominants. IVmaj7♯11 in major and VImaj7♯11 in minor stay in the key.</p></div>
     <div><h3>Sound</h3><p>Jazz guitar and Nylon are recorded notes from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM SoundFont</a> by Frank Wen, as rendered by Benjamin Gleitzman, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and trimmed to the guitar's range. They load the first time you play. Built-in is the synthesized string that works with no download. The backing band's drums are <a href="https://github.com/sfzinstruments/karoryfer.big-rusty-drums">Big Rusty Drums</a> by Karoryfer Samples (CC0); its upright bass and piano are from the same FluidR3 GM SoundFont (CC BY 3.0).</p></div>
-    <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p><p>In Custom charts and Songs, grab the fretboard card or the chart card (its handle, or any empty spot; press and hold on a phone) and drag it up or down to swap them, or tap a handle. In Songs, the chord cards and the chart swap the same way. Each section remembers where you left it.</p></div>
+    <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p><p>In Songs, grab the fretboard card or the chart card (its handle, or any empty spot; press and hold on a phone) and drag it up or down to swap them, or tap a handle. In Songs, the chord cards and the chart swap the same way. Each section remembers where you left it.</p></div>
     <div><h3>Import from iReal Pro</h3><p>Paste an iReal Pro song or playlist link (Share, then Copy link) or open an iReal Pro HTML export. Repeats, endings, D.C., D.S. and codas are written out for playback, and the songs are saved on this device under My songs. iReal Pro is a trademark of its owner; In All Twelve is not affiliated with it.</p></div>
     <div data-inst="guitar"><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
     <div><h3>Lesson book</h3><p>If you have a teacher on In All Twelve, a <b>Lesson book</b> tab sits beside Songs. Each lesson your teacher writes is a page there, newest first, with a dot until you open it. Tap a grip to hear it, press Play to open chords, changes or a tune in Songs with the band, and tick practice items when you’ve done them; your teacher sees what you ticked. Say “open my lesson book”.</p></div>
     <div><h3>Add a chart from a photo</h3><p>Press Add from photo in the Song library (or say “scan a chart”) and take a photo of a chord chart, handwritten or printed. The chords are read for you and shown beside your photo; fix any bar, then save it to My songs, where only you can see it. Melody and lyrics are left out and the photo isn’t kept. Needs an approved login.</p></div>
+    <div><h3>Build a custom chart</h3><p>Custom charts work in three steps, each a drawer above the chart that opens one at a time. <b>1 Add chords</b>: pick the chord types (Triads, 7ths, Jazz color, Blues) and how long each new chord lasts, then tap chords in the key, borrowed and secondary chords, any chord, your lesson grips, or start from a common progression. <b>2 Modify chords</b>: tap a chord in the chart to change its type, voicing, shape, beats or section, or move or remove it; the fretboard there shows it in its shape, and Whole chart in picks the shape every chord starts in. To keep the neck in view while the chart plays, drag the handle at the top of the neck down (or tap it) and it moves under the chart; drag it up to bring it back. <b>3 Groove &amp; band</b>: the groove, count-in and each instrument's volume. Tempo, Loop and Play chart are always beside the steps.</p></div>
     <div><h3>Play a chart with a band</h3><p>Play chart runs your custom chart with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The topline goes right on the chart, in the strip above each bar's chords (turn Topline off in the band to hide it). Open the Topline editor drawer above the chart for a big grid of the same notes, and pick the topline's sound there: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression. Cmd+Z (Ctrl+Z) undoes changes to the chart and the topline, Shift+Cmd+Z redoes, and the space bar starts and stops a song or the chart.</p></div>
     <div><h3>Tuner and metronome</h3><p>Tap Tools in the top bar. The tuner listens through your mic and shows the note, how many cents sharp or flat you are, and whether to tune up or down; the string buttons play each note so you can tune by ear too. Pick standard, drop D, DADGAD or bass tuning. The metronome shares its tempo with the band: set it here, tap it in, or pick beats per bar. It keeps clicking when you close the sheet. Say “tune up”, “click at 90” or “stop the click”.</p></div>
     <div><h3>Custom charts</h3><p>Custom charts are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved charts follow you to every device. To start from what you see on the Map, press <b>Move chords to custom backing track</b> there: Custom charts opens with those chords (the lesson I, IV and V, the Side by side panels you kept, or the chord row) under Add chords &gt; From the map, each in the shape and voicing you had. Tap them in one at a time in any order, or Add all in order, then Play chart for the band.</p></div>
@@ -1803,7 +1840,7 @@ function chartHtml(c){
     <div id="tlSlot"></div>
     <div class="rb-rows">${rows}</div>
     ${outCount(c)?`<p class="rb-oknote"><span class="rb-ok" style="vertical-align:.1em;margin:0 6px 0 0"></span>Not one of the chords of ${esc(pretty(c.key)+' '+MODE_NAME[c.mode])}: borrowed, secondary, or from another key.</p>`:''}
-    ${chords.length?'':'<p class="rb-hint">Open + Add chords above (or Common progressions) and tap chords. Each tap fills the next space in the chart.</p>'}</div>
+    ${chords.length?'':'<p class="rb-hint">Open 1 Add chords above and tap chords, or start from Common progressions there. Each tap fills the next space in the chart.</p>'}</div>
     <datalist id="partNames">${PART_NAMES.map(x=>`<option value="${x}">`).join('')}</datalist>`;
 }
 function editHtml(c){
@@ -1816,7 +1853,7 @@ function editHtml(c){
     <div class="rbe-head"><span class="rn">${rnHtml(ch,k.color,c.mode)}</span><span class="cn">${esc(k.name)}</span>${inKey(c,ch)?'':`<span class="ok">Not in ${esc(pretty(c.key)+' '+MODE_NAME[c.mode])}</span>`}</div>
     <label class="ctl"><span class="lbl">Type</span><select data-col="p:${i}" aria-label="Chord type">${opts}</select></label>
     <div class="ctl"><span class="lbl">Voicing</span><div class="seg">${vb||'<span class="none" style="padding:6px 10px">none in this box</span>'}</div></div>
-    <div class="ctl"><span class="lbl">Shape</span><div class="mshapes" role="group" aria-label="Shape for ${esc(k.name)}">${c.pos.map(p=>`<button type="button" data-pbox="${i}:${p.id}" aria-pressed="${p.id===k.cc.cur.id}" style="--k:var(--sh${p.id})" title="${p.label} ${SHW}, ${FRW}${rng(p)}">${p.label}</button>`).join('')}</div></div>
+    <div class="ctl"><span class="lbl">Shape (this chord)</span><div class="mshapes" role="group" aria-label="Shape for ${esc(k.name)}">${c.pos.map(p=>`<button type="button" data-pbox="${i}:${p.id}" aria-pressed="${p.id===k.cc.cur.id}" style="--k:var(--sh${p.id})" title="${p.label} ${SHW}, ${FRW}${rng(p)}">${p.label}</button>`).join('')}</div></div>
     <div class="ctl"><span class="lbl">Beats</span><div class="seg">${lb}</div></div>
     <div class="ctl"><span class="lbl">Section</span><div class="seg"><button type="button" data-psec="${i}" aria-pressed="${isPart(ch)}" title="${isPart(ch)?'Remove the section break here':'Start a new section with this chord'}">${isPart(ch)?'Starts '+esc(ch.part.trim()||'a section'):'Start one here'}</button></div></div>
     <div class="ctl"><span class="lbl">&nbsp;</span><div class="rbe-acts"><button type="button" data-play="p:${i}"${k.v?'':' disabled'}>▶</button><button type="button" data-move="${i}:-1"${i===0?' disabled':''} aria-label="Move earlier">‹</button><button type="button" data-move="${i}:1"${i===n-1?' disabled':''} aria-label="Move later">›</button><button type="button" class="danger" data-remove="${i}" aria-label="Remove chord">✕</button></div></div>
@@ -2088,7 +2125,7 @@ function multiItems(c){
     return {t:'f',i,key,k:cardModel(cc,{deg:m.ch.deg,acc:m.ch.acc,q:m.ch.q,sec:null},m.color,'m'+i),c:cc};});
 }
 function renderMulti(c){
-  const box=document.getElementById('multi'),on=!!state.multi&&!drillNeck();
+  const box=document.getElementById('multi'),on=!!state.multi&&!drillNeck()&&state.view!=='prog';
   box.hidden=!on;document.querySelector('.neckbox').hidden=on;{const mg=document.getElementById('multiGrip');if(mg)mg.hidden=!on;}
   if(!on){box.innerHTML='';lastMulti=[];return;}
   const all=multiItems(c).filter(it=>it.k),hid=state.mhide||{};
@@ -2245,12 +2282,25 @@ function restoreProgKey(){const p=state.prog;if(p.chords.length&&KEYS[p.mode]&&K
 /* the fretboard card sits above or below the chart (Custom charts) or song (Songs): drag its handle, or tap it to swap. Kept per section on this device. */
 const FBKEY='iat-fbpos';let FBPOS={};try{FBPOS=JSON.parse(localStorage.getItem(FBKEY)||'{}')||{};}catch(e){FBPOS={};}
 /* the section's own card (chart or song) is on top by default; 'above' means the person put the fretboard back on top */
-const fbBelow=()=>state.view!=='box'&&FBPOS[state.view]!=='above';
+const fbBelow=()=>state.view!=='box'&&state.view!=='prog'&&FBPOS[state.view]!=='above';
 function fbApply(){const b=fbBelow(),sb=scBelow();document.body.dataset.fb=b?'below':'above';document.body.dataset.sc=sb?'below':'above';{const h3=document.getElementById('chordsMove'),h4=document.getElementById('chartMove');if(h3)h3.setAttribute('aria-label',sb?'Move the chords above the chart':'Move the chords below the chart');if(h4)h4.setAttribute('aria-label',sb?'Move the chart below the chords':'Move the chart above the chords');}const h=document.getElementById('stageMove'),h2=document.getElementById('workMove'),w=state.view==='song'?'song':'chart';if(h)h.setAttribute('aria-label',b?`Move the fretboard above the ${w}`:`Move the fretboard below the ${w}`);if(h2)h2.setAttribute('aria-label',b?`Move the ${w} below the fretboard`:`Move the ${w} above the fretboard`);}
 const scBelow=()=>FBPOS.songChords==='below';
 function scSet(below){if(below)FBPOS.songChords='below';else delete FBPOS.songChords;try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
 /* drawers on Custom charts: Your charts (top of the page), Add chords and Common progressions (under Build the chart) */
-const UI={charts:false,pd:(state.prog.chords||[]).length?null:'add'};
+const UI={charts:false,pd:(state.prog.chords||[]).length?'mod':'add'};
+/* Custom charts: the steps (Add chords, Modify chords, Groove & band) open one at a time under the step buttons. Modify chords
+   holds the fretboard card, so the neck shows the chord being changed; on every other section the card goes back to its own place. */
+function placeStage(){
+  const st=document.querySelector('.stage'),slot=document.getElementById('stageSlot'),prog=state.view==='prog';
+  [['add','addDrawer'],['mod','modDrawer'],['band','bandDrawer']].forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.hidden=UI.pd!==k;});
+  document.querySelectorAll('.steps [data-pdrawer]').forEach(b=>b.setAttribute('aria-expanded',String(UI.pd===b.dataset.pdrawer)));
+  if(!st||!slot)return;
+  const below=FBPOS.prog==='below',home=below?document.getElementById('stageBelow'):slot;
+  {const nm=document.getElementById('neckMove');if(nm)nm.setAttribute('aria-label',below?'Move the neck back into Modify chords':'Move the neck below the chart');}
+  {const mh=document.getElementById('modhint');if(mh&&below&&state.prog.chords.length)mh.textContent='Tap a chord in the chart to change it. The neck is under the chart; drag its handle up to bring it back here.';}
+  if(prog&&st.parentNode!==home)home.appendChild(st);
+  else if(!prog&&st.parentNode!==document.querySelector('main')){const wc=document.querySelector('main .workcard');wc.parentNode.insertBefore(st,wc);}
+}
 function savedCount(){try{return (DB?saved:localList()).length;}catch(e){return 0;}}
 /* keep the app bar on one line: when the key row runs out of room (minor keys add Harmonic minor), the key buttons tighten, then the buttons drop their words and keep their icons */
 function fitAppbar(){const bar=document.querySelector('.appbar'),kb=document.querySelector('.keybar');if(!bar||!kb)return;
@@ -2260,6 +2310,15 @@ function fitAppbar(){const bar=document.querySelector('.appbar'),kb=document.que
   if(over())bar.classList.add('snug');if(over())bar.classList.add('tight');}
 addEventListener('resize',()=>{clearTimeout(fitAppbar.t);fitAppbar.t=setTimeout(fitAppbar,80);});
 try{document.fonts.ready.then(()=>fitAppbar());}catch(e){}
+{const h=document.getElementById('neckMove');let y0=null,id=null,moved=false;
+  const flip=()=>{if(FBPOS.prog==='below')delete FBPOS.prog;else FBPOS.prog='below';try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}
+    if(FBPOS.prog!=='below')UI.pd='mod';render();const st=document.querySelector('.stage');if(st&&st.scrollIntoView)st.scrollIntoView({block:'nearest',behavior:'smooth'});};
+  h.addEventListener('pointerdown',e=>{id=e.pointerId;y0=e.clientY;moved=false;try{h.setPointerCapture(id);}catch(err){}e.preventDefault();});
+  h.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const dy=e.clientY-y0,st=h.closest('.stage');if(Math.abs(dy)>6)moved=true;if(st)st.style.transform=`translateY(${dy}px)`;});
+  const end=e=>{if(id!==e.pointerId)return;id=null;const dy=e.clientY-y0,st=h.closest('.stage');if(st)st.style.transform='';
+    const below=FBPOS.prog==='below';if(!moved||(below?dy<-60:dy>60))flip();};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',e=>{if(id!==e.pointerId)return;id=null;const st=h.closest('.stage');if(st)st.style.transform='';});
+  h.addEventListener('click',e=>{if(e.detail===0)flip();});}
 function fbSet(below){if(state.view==='box')return;FBPOS[state.view]=below?'below':'above';try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
 /* swap two stacked blocks by dragging either one: cfg.pair() gives them in page order when not swapped, cfg.below() says if they are swapped */
 function makeSwap(cfg){
@@ -2313,7 +2372,7 @@ function makeSwap(cfg){
 }
 const OWN_BASE='button:not(.cardmove),a,input,select,textarea,label,summary,details[open] *,[role="slider"],[contenteditable],svg,.neckscroll,.grip,.bar,.card,.chord,.tl,#tl,#pgrid,.libtable';
 makeSwap({pair:()=>[document.querySelector('main .stage'),document.querySelector('main .workcard')],below:fbBelow,set:fbSet,
-  handles:()=>[document.getElementById('stageMove'),document.getElementById('workMove')],movable:()=>state.view==='prog'||state.view==='song',own:OWN_BASE+',.songpart'});
+  handles:()=>[document.getElementById('stageMove'),document.getElementById('workMove')],movable:()=>state.view==='song',own:OWN_BASE+',.songpart'});
 makeSwap({pair:()=>[document.getElementById('songChords'),document.getElementById('songChartWrap')],below:scBelow,set:scSet,
   handles:()=>[document.getElementById('chordsMove'),document.getElementById('chartMove')],movable:()=>state.view==='song',own:OWN_BASE});
 function render(){
@@ -2334,7 +2393,7 @@ function render(){
   seg(document.getElementById('labels'),[{id:'interval',name:'Intervals'},{id:'note',name:'Notes'},{id:'degree',name:'Key degrees'}],state.labels,'labels');
   document.getElementById('ghost').checked=state.scaleOn;
   document.getElementById('alsoct').checked=state.alsoCT;
-  seg(document.getElementById('neckmode'),[{id:'whole',name:PIANO?'Whole keyboard':'Whole neck'},{id:'box',name:PIANO?'Zone':'Box'},{id:'multi',name:'Side by side'},{id:'targets',name:'Targets'}],state.multi?'multi':state.targets?'targets':state.scaleOn&&state.wholeScale?'whole':'box','nmode');
+  seg(document.getElementById('neckmode'),[{id:'whole',name:PIANO?'Whole keyboard':'Whole neck'},{id:'box',name:PIANO?'Zone':'Box'}].concat(state.view==='prog'?[]:[{id:'multi',name:'Side by side'}],[{id:'targets',name:'Targets'}]),state.multi&&state.view!=='prog'?'multi':state.targets?'targets':state.scaleOn&&state.wholeScale?'whole':'box','nmode');
   seg(document.getElementById('themes'),[{id:'light',name:'Light'},{id:'dark',name:'Dark'}],themeNow(),'theme');
   document.getElementById('tabs').innerHTML=c.pos.map(p=>`<button type="button" class="tab" data-pos="${p.id}" title="${p.label} ${SHW}, ${FRW}${rng(p)}" aria-pressed="${p.id===c.cur.id}" style="--k:var(--sh${p.id})"><span class="sw">${p.label}</span>${p.label} ${SHW} <span class="fr">${rng(p)}</span></button>`).join('');
 
@@ -2347,6 +2406,8 @@ function render(){
   if(state.focus.t==='l'&&!model.lesson[state.focus.i])state.focus={t:'l',i:lIdx(0)};
   if(state.focus.t==='s'&&!model.song[state.focus.i])state.focus={t:'f',i:0};
   if(state.focus.t==='p'&&!model.prog[state.focus.i])state.focus={t:'f',i:0};
+  /* Modify chords works on a chart chord: with none picked, start at the first */
+  if(state.view==='prog'&&UI.pd==='mod'&&state.focus.t!=='p'&&model.prog.length)state.focus={t:'p',i:0};
   /* The Map and Practice views show the key's own chords: a chart or song chord picked elsewhere must not stay on the neck there,
      or the neck shows a chord the row above doesn't (e.g. a chart's Em7 under C minor's III = E♭). Land on the same degree when the key has it. */
   if((state.view==='box'||state.view==='practice')&&(state.focus.t==='p'||state.focus.t==='s')){const k=state.focus.t==='p'?model.prog[state.focus.i]:model.song[state.focus.i];const j=k&&k.ch&&!k.ch.sec?model.box.findIndex(b=>b.ch.deg===k.ch.deg&&(b.ch.acc||0)===(k.ch.acc||0)&&b.name===k.name):-1;state.focus={t:'f',i:Math.max(0,j)};}
@@ -2357,6 +2418,7 @@ function render(){
     const picks=n>1?k.vs.list.map((_,j)=>`<button type="button" data-valt="f:${i}:${j}" aria-pressed="${j===k.alt}" aria-label="${NUMW[i]} chord option ${NUMW[j]||j+1}" title="${esc(k.name)}, voicing ${j+1} of ${n}">${j+1}</button>`).join(''):`<span class="one">${n?'1 voicing':'none'}</span>`;
     return `<div class="fncol"><button type="button" class="fnb" data-focus="f:${i}" aria-pressed="${state.focus.t==='f'&&i===state.focus.i}" aria-label="${NUMW[i]} chord" title="Show ${esc(rnText(k.ch,k.color,c.mode))} (${esc(k.name)}) on the neck"><span class="fn-rn">${rnHtml(k.ch,k.color,c.mode)}</span><span class="fn-nm">${esc(k.name)}</span></button><div class="vpick" role="group" aria-label="Voicings for ${esc(k.name)}">${picks}</div></div>`;}).join('');
   rowEcho();
+  placeStage();
   drawNecks(c);
 
   const invN=model.box.filter(k=>k.vs.fallback===1).length,outN=model.box.filter(k=>k.vs.fallback>=2).length;
@@ -2374,8 +2436,7 @@ function render(){
   {const mt=document.getElementById('modeTools'),n=savedCount();
     mt.innerHTML=state.view==='prog'?`<button type="button" class="btn ghost toolbtn" data-cdrawer="1" aria-expanded="${UI.charts}" aria-controls="chartsDrawer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>Your charts${n?` <span class="n">${n}</span>`:''}</button>`:'';
     document.getElementById('chartsDrawer').hidden=!(state.view==='prog'&&UI.charts);
-    document.getElementById('addDrawer').hidden=UI.pd!=='add';document.getElementById('startDrawer').hidden=UI.pd!=='start';
-    document.querySelectorAll('.buildtools [data-pdrawer]').forEach(b=>b.setAttribute('aria-expanded',String(UI.pd===b.dataset.pdrawer)));}
+    placeStage();}
   fbApply();
   /* Custom charts and Songs: the app bar and section switch already name the section, so the card skips its own title; on Custom charts the colour legend sits inside the chart */
   document.getElementById('posTitle').hidden=state.view!=='box';document.getElementById('workSec').classList.toggle('notitle',state.view!=='box');document.getElementById('workLegend').hidden=state.view==='prog';
@@ -2391,6 +2452,8 @@ function render(){
   if(state.view==='box'&&state.lesson){pa.textContent='▶ Play '+[0,1,2].map(col=>{const k=model.lesson[lIdx(col)];return rnText(k.ch,k.color,c.mode);}).join(' – ');pa.disabled=false;}
   else if(state.view==='box'){pa.textContent=`▶ Play ${rnText(model.box[0].ch,model.box[0].color,c.mode)} to ${rnText(model.box[model.box.length-1].ch,model.box.length<7?model.box[model.box.length-1].color:COLORS[model.box[6].ch.q][0],c.mode)}`;pa.disabled=false;}
   else{pa.textContent=chartOn()||follow.starting&&follow.src==='prog'?'■ Stop':'▶ Play chart';pa.disabled=!model.prog.some(k=>k.v);}
+  {const pp=document.getElementById('pplay');if(pp){pp.textContent=chartOn()||follow.starting&&follow.src==='prog'?'■ Stop':'▶ Play chart';pp.disabled=!model.prog.some(k=>k.v);}}
+  document.getElementById('workSec').hidden=state.view==='prog';
 
   const br=rowsFor(c,model.box);
   document.getElementById('grid').innerHTML=state.lesson?[0,1,2].map(col=>lessonCardHtml(c,model.lesson[lIdx(col)],lIdx(col))).join(''):model.box.map((k,i)=>cardHtml(c,k,'card-f'+i,'f:'+i,'f:'+i,br)).join('');
@@ -2669,7 +2732,7 @@ function renderProg(c){
   document.getElementById('ploop').checked=!!state.ploop;
   seg(document.getElementById('plen'),PLENS.map(x=>({id:String(x.n),name:x.name})),String(state.plen||4),'plen');
 
-  seg(document.getElementById('addtabs'),[{id:'key',name:'In key'},{id:'borrowed',name:'Borrowed & secondary'},{id:'any',name:'Any chord'},{id:'lesson',name:'Lesson'}].concat(state.tray?[{id:'map',name:'From the map'}]:[]),state.addtab,'addtab');
+  seg(document.getElementById('addtabs'),[{id:'key',name:'In key'},{id:'borrowed',name:'Borrowed & secondary'},{id:'any',name:'Any chord'},{id:'lesson',name:'Lesson'},{id:'start',name:'Common progressions'}].concat(state.tray?[{id:'map',name:'From the map'}]:[]),state.addtab,'addtab');
   const pick=(ch0,label,attr)=>{const ch=applyTier(state.ptier,Object.assign({},ch0),c.mode);const color=colorOf(ch.q,ch.color);const root=rootName(c,ch);const out=color.tones.some(t=>!c.members.has((pcOf(root)+t.s)%12));
     return `<button type="button" class="pick${out?' out':''}" ${attr}><span class="pr">${label?esc(label):rnHtml(ch,color,c.mode)}</span><span class="pn">${pretty(root)}${esc(color.name)}</span></button>`;};
   const pickAny=(ch,color)=>{const root=rootName(c,ch);const out=color.tones.some(t=>!c.members.has((pcOf(root)+t.s)%12));
@@ -2687,6 +2750,8 @@ function renderProg(c){
     body=`<p class="songnote" style="margin:0 0 4px">Your lesson grips (${esc(LESSON.date)}), added with the L voicing: 7th shells, 9ths and 13ths.</p>`+LESSON.types.map((t,gi)=>`<div class="group"><span class="lbl">${esc(LESSON.groups[gi].name)}</span><div class="picks">${[0,3,4].map(dg=>{const ch={deg:dg,acc:0,q:'dom',sec:null},col=colorOf('dom',t);return `<button type="button" class="pick" data-addles="${dg}:${t}"><span class="pr">${rnHtml(ch,col,c.mode)}</span><span class="pn">${pretty(rootName(c,ch))}${esc(col.name)}</span></button>`;}).join('')}</div></div>`).join('');
   }else if(state.addtab==='borrowed'){
     body=CATALOG[c.mode].map((g,gi)=>`<div class="group"><span class="lbl">${g.group}</span><div class="picks">${g.items.map((it,ii)=>pick(it,it.label,`data-addcat="${gi}:${ii}"`)).join('')}</div></div>`).join('');
+  }else if(state.addtab==='start'){
+    body=`<p class="songnote" style="margin:0 0 4px">Start from a common progression. It replaces the chart you have${state.prog.chords.length?' (Undo brings yours back)':''}, then go on to Modify chords.</p>`;
   }else{
     const rootOpts=ANY_MAP.map(([d,a],s)=>{const nm=spell(c.key,MAJ[d]+a,d+1);return `<option value="${s}"${s===state.anyRoot?' selected':''}>${pretty(nm)}</option>`;}).join('');
     const qOpts=Object.keys(QNAME).map(q=>`<option value="${q}"${q===state.anyQ?' selected':''}>${QNAME[q]}</option>`).join('');
@@ -2701,6 +2766,8 @@ function renderProg(c){
     </div>`;
   }
   document.getElementById('addbody').innerHTML=body;
+  document.getElementById('starters').hidden=state.addtab!=='start';document.getElementById('addopts').hidden=state.addtab==='start';
+  {const mh=document.getElementById('modhint');if(mh)mh.textContent=n?'Tap a chord in the chart to change it. The neck below shows it in its shape.':'Add chords first, in step 1.';}
   document.getElementById('starters').innerHTML=STARTERS[c.mode].map((p,i)=>`<button type="button" class="pick" data-starter="${i}"><span class="pr" style="font-size:15px">${esc(p.name)}</span><span class="pn">${p.ch.length} chords</span></button>`).join('');
   renderSaved();
 }
@@ -3550,7 +3617,7 @@ document.addEventListener('click',e=>{
 function act(d,b){
   b=b||{id:''};songMsg='';
   if(d.px!==undefined){pxAct(d,b);return;}
-  if(d.nmode){state.multi=d.nmode==='multi';state.targets=d.nmode==='targets';if(d.nmode==='whole'){state.wholeScale=true;state.scaleOn=true;}else if(d.nmode==='box')state.wholeScale=false;render();}
+  if(d.nmode){if(state.view!=='prog')state.multi=d.nmode==='multi';state.targets=d.nmode==='targets';if(d.nmode==='whole'){state.wholeScale=true;state.scaleOn=true;}else if(d.nmode==='box')state.wholeScale=false;render();}
   else if(d.theme){setTheme(d.theme);render();}
   else if(d.mbox){const [key,id]=d.mbox.split(':');state.mbox[key]=id;render();const it=lastMulti.find(x=>x.key===key);if(it&&it.k&&it.k.v)strum(it.k.v.fr);}
   else if(d.mvo){const [n,j]=d.mvo.split(':').map(Number);const it=lastMulti[n];if(!it)return;if(it.t==='l')state.lvo['l'+it.i]=j;else state.alt['m'+it.i]=j;state.focus={t:it.t,i:it.i};lessonAnchor='box';render();const nt=lastMulti[n];if(nt&&nt.k&&nt.k.v)strum(nt.k.v.fr);}
@@ -3629,7 +3696,7 @@ function act(d,b){
   else if(d.addkey!==undefined){const fn=C_.funcs[+d.addkey];addChord({deg:fn.deg,acc:fn.acc,q:fn.q,sec:null});}
   else if(d.addcat){const [g,i]=d.addcat.split(':').map(Number);addChord(CATALOG[C_.mode][g].items[i]);}
   else if(d.addany){const [dg,a]=ANY_MAP[state.anyRoot];insertChord({deg:dg,acc:a,q:state.anyQ,sec:null,color:state.anyColor});}
-  else if(d.starter!==undefined){UI.pd=null;const c=C_;const p=STARTERS[c.mode][+d.starter];state.prog={id:null,name:p.name,melody:[],groove:state.prog.groove,chords:p.ch.map(x=>{const o={deg:x.deg,acc:x.acc,q:x.q,sec:x.sec,beats:x.beats||4,alt:0,lv:false};if(x.fix)o.color=x.fix;else applyTier(state.ptier,o,c.mode);return o;})};resetAlt();state.focus={t:'p',i:0};setStatus('');render();}
+  else if(d.starter!==undefined){UI.pd='mod';const c=C_;const p=STARTERS[c.mode][+d.starter];state.prog={id:null,name:p.name,melody:[],groove:state.prog.groove,chords:p.ch.map(x=>{const o={deg:x.deg,acc:x.acc,q:x.q,sec:x.sec,beats:x.beats||4,alt:0,lv:false};if(x.fix)o.color=x.fix;else applyTier(state.ptier,o,c.mode);return o;})};resetAlt();state.focus={t:'p',i:0};setStatus('');render();}
   else if(d.move){const [i,dir]=d.move.split(':').map(Number);const a=state.prog.chords,j=i+dir;if(j<0||j>=a.length)return;
     // section breaks stay where they are; only the chords swap
     const pi=a[i].part,pj=a[j].part;[a[i],a[j]]=[a[j],a[i]];delete a[i].part;delete a[j].part;if(pi!==undefined)a[i].part=pi;if(pj!==undefined)a[j].part=pj;resetAlt();state.focus={t:'p',i:j};render();}
@@ -3647,6 +3714,7 @@ function act(d,b){
   else if(b.id==='toChart'){const T=mapTray();if(!T.chords.length)return;state.tray=T;state.addtab='map';UI.pd='add';UI.charts=false;act({view:'prog'});
     setStatus(`${T.chords.length} chords from the Map are in Add chords > From the map. Tap them in one at a time, or Add all in order.`);
     const dr=document.getElementById('addDrawer');if(dr&&dr.scrollIntoView)dr.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  else if(b.id==='pplay')act({},{id:'playAll'});
   else if(b.id==='playAll'){if(state.view==='box'&&state.lesson){seqTimers.forEach(clearTimeout);seqTimers=[];[0,1,2].map(lIdx).forEach((i,n)=>{const k=model.lesson[i];strum(k.v.fr,n*0.9);seqTimers.push(setTimeout(()=>{setFocus('l',i);const el=document.getElementById('card-l'+i);if(el){el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),800);}},n*900));});}
     else if(state.view==='box')playSeq('f',model.box,0.9);else playChart();}
 }
@@ -3943,7 +4011,7 @@ function fitNeck(){
   const stage=document.querySelector('.stage'),bar=document.querySelector('.appbar');
   const barH=bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0;
   const chrome=stage.offsetHeight-svg.getBoundingClientRect().height;
-  const availH=Math.max(170,innerHeight-barH-chrome-28);
+  const availH=Math.max(170,state.view==='prog'&&FBPOS.prog!=='below'?Math.min(innerHeight*0.42,innerHeight-barH-chrome-28):innerHeight-barH-chrome-28);
   const whole=!svg.classList.contains('zoom');
   let w=Math.min(cw,Math.min(availH,whole?availH:460)*ar);
   if(whole&&w<640)w=640;  // the whole neck stays readable on a phone; it scrolls sideways
@@ -3974,7 +4042,7 @@ function fitMulti(){
   const zi=document.getElementById('zoomIn'),zo=document.getElementById('zoomOut');if(zi)zi.disabled=s>=multiMax-0.01;if(zo)zo.disabled=s<=0.51;
 }
 function setMultiScale(s){multiScale=Math.max(0.5,Math.min(multiMax,s));try{localStorage.setItem(MKEY,String(multiScale));}catch(e){}fitMulti();}
-const sizeBy=f=>{if(state.multi&&!document.getElementById('multi').hidden)setMultiScale(f?Math.min(multiScale,multiMax)*f:1);else setNeckScale(f?neckScale*f:1);};
+const sizeBy=f=>{if(!document.getElementById('multi').hidden)setMultiScale(f?Math.min(multiScale,multiMax)*f:1);else setNeckScale(f?neckScale*f:1);};
 document.getElementById('zoomIn').addEventListener('click',()=>sizeBy(1.15));
 document.getElementById('zoomOut').addEventListener('click',()=>sizeBy(1/1.15));
 document.getElementById('zoomFit').addEventListener('click',()=>sizeBy(0));
