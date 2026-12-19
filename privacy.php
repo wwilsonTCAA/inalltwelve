@@ -5,7 +5,7 @@ require __DIR__ . '/app/bootstrap.php';
 $contact = SUPPORT_EMAIL;   // the address people write to about their data
 page_top('Privacy'); ?>
 <h1>Privacy</h1>
-<p class="muted">Last updated December 18, 2026</p>
+<p class="muted">Last updated December 19, 2026</p>
 
 <p>In All Twelve is a music theory site. We collect as little as we can, we don’t sell anything about you, and we don’t show ads. Here is everything the site keeps or sends, and how to switch off what you don’t want.</p>
 
@@ -31,6 +31,11 @@ page_top('Privacy'); ?>
 <p>When a student is logged in, the fretboard map keeps a simple practice history on our server, so the student and their teacher can see what was worked on between lessons. About every 30 seconds of actual use it notes how long, which part of the app, the song or chart open (its title, key and tempo, and whether the band was playing), the instrument, and the key and position on the map. Time with the app open but unused isn’t counted. It never includes anything you type or say, and none of it goes to Google Analytics.</p>
 <p>Only you, the teachers you’re linked with on In All Twelve, and site admins can see it. Nothing is kept for visitors who aren’t logged in or for teacher accounts. We delete entries after 13 months, and you can see yours under <a href="/practice.php">My practice</a> or ask us to delete it.</p>
 
+<h2 id="takes">Recordings you make (takes)</h2>
+<p>When you press Record on a song, the app records your microphone and the band while you play, and only then. Your browser shows that the microphone is on, and it turns off when you stop. Nothing is recorded in the background, and voice commands, the tuner and Hear me play never record.</p>
+<p>A take is saved on our server in your account. Only you can play it. If you choose to share a take with your teacher, that teacher can play and download it too; stop sharing and they can’t. Site admins don’t listen to takes, and the site gives them no way to. We never send takes to Google Analytics or anyone else, never use them to train anything, and never make them public.</p>
+<p>Delete a take at any time with its Delete button; it’s gone from our server straight away. If you ask us to delete your account, your takes are deleted with it. Please record only yourself, or people who have agreed to be recorded, and only music you have the right to record. Takes are for people 13 and older.</p>
+
 <h2>Voice and typed commands</h2>
 <p>When you talk to the app, speech is turned into text by your browser: Chrome uses Google’s speech service and Safari uses Apple’s. The app itself works with the text on your device.</p>
 <p>When the app doesn’t understand a command, it sends us just the words (no recording), with what it was showing at the time, so we can teach it new phrases. If you’re logged in, it’s linked to your account. You can stop this under <b>Tell the app</b> in the fretboard map: untick “Help teach it”.</p>
@@ -39,7 +44,7 @@ page_top('Privacy'); ?>
 <p>When you import a chart from a photo, the photo is sent to Anthropic’s Claude service to read the chords, and the chords come back to you to check. We don’t keep the photo, and Anthropic doesn’t use it to train its models. We keep a one-line note that a photo was read, for your daily limit and our costs.</p>
 
 <h2>Stored on your device</h2>
-<p>Your settings, the songs you import and the charts you make are kept in your browser on this device, not on our server (apart from the titles in your practice history, above). Clearing your browser’s site data removes them. To offer the app at the right time, the site also counts your visits and remembers whether you installed it or said “Not now”, on this device only. Its small offline helper (a service worker) keeps only the “You’re offline” page, never your pages or account.</p>
+<p>Your settings (including which microphone you record with), the songs you import and the charts you make are kept in your browser on this device, not on our server (apart from the titles in your practice history, above). Clearing your browser’s site data removes them. To offer the app at the right time, the site also counts your visits and remembers whether you installed it or said “Not now”, on this device only. Its small offline helper (a service worker) keeps only the “You’re offline” page, never your pages or account.</p>
 
 <h2>Cookies</h2>
 <ul>

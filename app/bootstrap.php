@@ -294,6 +294,69 @@ function play_syncs_table(): void {
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
+/* ---------- recorded takes (api/takes.php, chord-map/record.js, docs/RECORDING-PLAN.md) ---------- */
+// One row per take; the audio file is app/takes/<token>.<ext> (app/ is closed to the web by app/.htaccess, so a take
+// is only ever served by api/takes.php after the access check in take_can_hear()).
+function takes_table(): void {
+  static $done = false;
+  if ($done) return;
+  $done = true;
+  // created on first use; the same statement is in app/schema.sql
+  db()->exec("CREATE TABLE IF NOT EXISTS takes (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL, token CHAR(24) NOT NULL,
+    song_id VARCHAR(100) NOT NULL DEFAULT '', song_title VARCHAR(160) NOT NULL DEFAULT '', mime VARCHAR(60) NOT NULL, ext VARCHAR(5) NOT NULL,
+    bytes INT UNSIGNED NOT NULL DEFAULT 0, secs FLOAT NOT NULL DEFAULT 0, bpm SMALLINT UNSIGNED NOT NULL DEFAULT 0, song_key VARCHAR(12) NOT NULL DEFAULT '',
+    lag_ms SMALLINT NOT NULL DEFAULT 0, nudge_ms SMALLINT NOT NULL DEFAULT 0, gain_g FLOAT NOT NULL DEFAULT 1, gain_b FLOAT NOT NULL DEFAULT 0.8,
+    shared TINYINT(1) NOT NULL DEFAULT 0, ready TINYINT(1) NOT NULL DEFAULT 0, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (user_id, song_id), UNIQUE (token)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+function takes_dir(): string {
+  $d = __DIR__ . '/takes';
+  if (!is_dir($d)) { @mkdir($d, 0750, true); @file_put_contents($d . '/.htaccess', "Require all denied\n"); }
+  return $d;
+}
+function take_path(array $t): string { return takes_dir() . '/' . $t['token'] . '.' . $t['ext']; }
+// Whether this account may record. Admins first (RECORD_FOR in app/config.php); an admin working as a test account
+// records as that account, so the teacher/student sharing can be tried.
+function can_record(): bool {
+  if (RECORD_FOR === 'off') return false;
+  $real = real_user();
+  if (!$real) return false;
+  $v = viewing_as();
+  if ($v && !is_test_account($v)) return false;          // never in someone else's name
+  if (is_admin($real)) return true;
+  return RECORD_FOR === 'everyone' && is_approved(current_user());
+}
+// Who may hear a take: its owner, and a teacher the owner is linked to once the owner shares it.
+// Site admins get no special access (Will, Dec 19: "I would never want to listen to anybody's recordings").
+function take_can_hear(array $t): bool {
+  $v = viewing_as();
+  if ($v && !is_test_account($v)) return false;          // "View as" a real person never plays their takes
+  $u = current_user();
+  if (!$u) return false;
+  if ((int)$t['user_id'] === (int)$u['id']) return true;
+  if (!$t['shared']) return false;
+  teacher_students_table();
+  $st = db()->prepare('SELECT 1 FROM teacher_students WHERE teacher_id = ? AND student_id = ?');
+  $st->execute([(int)$u['id'], (int)$t['user_id']]);
+  return (bool)$st->fetchColumn();
+}
+// True while an admin uses "View as" on a real (not test) account: takes stay out of sight then.
+function viewing_as_real(): bool { $v = viewing_as(); return $v && !is_test_account($v); }
+// The teachers a student is linked to (for "Share with my teacher").
+function teachers_of(int $student_id): array {
+  teacher_students_table();
+  $st = db()->prepare('SELECT u.id, COALESCE(u.display_name, u.email) name FROM teacher_students ts JOIN users u ON u.id = ts.teacher_id WHERE ts.student_id = ?');
+  $st->execute([$student_id]);
+  return $st->fetchAll();
+}
+// A teacher's view: the takes a student has shared.
+function shared_takes_of(int $student_id): array {
+  takes_table();
+  $st = db()->prepare('SELECT id, song_title, secs, bpm, song_key, lag_ms, nudge_ms, gain_g, gain_b, created_at FROM takes WHERE user_id = ? AND shared = 1 AND ready = 1 ORDER BY id DESC LIMIT 100');
+  $st->execute([$student_id]);
+  return $st->fetchAll();
+}
+
 /* ---------- missed voice and typed commands (api/voice-miss.php, admin/voice.php) ---------- */
 function voice_misses_table(): void {
   static $done = false;

@@ -26,3 +26,4 @@ jobs:
             docs/**
             app/config.local.php
             app/cache/**
+            app/takes/**

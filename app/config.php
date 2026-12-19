@@ -39,6 +39,11 @@ define('CHART_PHOTO_DAILY', max(1, (int)($C['chart_photo_daily_limit'] ?? 30)));
 define('CHART_PHOTO_MONTHLY', max(1, (int)($C['chart_photo_monthly_cap'] ?? 3000)));
 // play along: in-app YouTube search (api/yt-search.php); empty = students paste a link instead
 define('YOUTUBE_API_KEY', trim((string)($C['youtube_api_key'] ?? '')));
+// Record yourself over the band (chord-map/record.js, api/takes.php, docs/RECORDING-PLAN.md).
+// 'admins' (Will, Dec 19: admins first), 'everyone' (every approved login) or 'off'. Takes are private to their owner
+// and the teachers they share a take with; site admins can't play other people's takes.
+define('RECORD_FOR', in_array($C['record_for'] ?? 'admins', ['admins', 'everyone', 'off'], true) ? ($C['record_for'] ?? 'admins') : 'admins');
+define('TAKES_MB_PER_USER', max(20, (int)($C['takes_mb_per_user'] ?? 300)));
 define('ADMIN_EMAILS', array_values((array)($C['admin_emails'] ?? [])));
 define('STRIPE_READY', str_starts_with(STRIPE_SECRET_KEY, 'sk_') && (str_starts_with(STRIPE_PRICE_MONTHLY, 'price_') || str_starts_with(STRIPE_PRICE_YEARLY, 'price_')));
 // true: anyone can use the chord map without logging in (an escape hatch).

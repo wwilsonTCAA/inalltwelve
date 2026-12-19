@@ -1282,6 +1282,7 @@ body[data-boxless] .stagebar .tabs{display:none}
     <div><h3>Color tones</h3><p>Each card's menu lists extensions that suit that chord. Rose dots mark notes from outside the key: V7♭9 and V7♯9, borrowed chords like ♭VII or iv in a major key, and secondary dominants. IVmaj7♯11 in major and VImaj7♯11 in minor stay in the key.</p></div>
     <div><h3>Sound</h3><p>Jazz guitar and Nylon are recorded notes from the <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM SoundFont</a> by Frank Wen, as rendered by Benjamin Gleitzman, used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and trimmed to the guitar's range. They load the first time you play. Built-in is the synthesized string that works with no download. The backing band's drums are <a href="https://github.com/sfzinstruments/karoryfer.big-rusty-drums">Big Rusty Drums</a> by Karoryfer Samples (CC0); its upright bass and piano are from the same FluidR3 GM SoundFont (CC BY 3.0).</p></div>
     <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p><p>In Songs, grab the fretboard card or the chart card (its handle, or any empty spot; press and hold on a phone) and drag it up or down to swap them, or tap a handle. In Songs, the chord cards and the chart swap the same way. Each section remembers where you left it.</p></div>
+    <div id="recHelp" hidden><h3>Record yourself</h3><p>Under a song's controls, press <b>Record</b>: the band starts from the top and the app records you and the band side by side. The band goes into the take straight from the app, not through your mic, so wear headphones and the mic hears only you. Pick your microphone there too: an audio interface, or on a Mac your iPhone (“iPhone Microphone”). Press <b>Stop and keep</b> (or stop the band) and the take is saved to your account. Play it back, set your level against the band, use <b>Line up</b> if you sound early or late, download the mix, or share it with your teacher. Takes are private: only you can hear them, and your teacher once you share one. Say “record me” or “stop recording”.</p></div>
     <div><h3>Import from iReal Pro</h3><p>Paste an iReal Pro song or playlist link (Share, then Copy link) or open an iReal Pro HTML export. Repeats, endings, D.C., D.S. and codas are written out for playback, and the songs are saved on this device under My songs. iReal Pro is a trademark of its owner; In All Twelve is not affiliated with it.</p></div>
     <div data-inst="guitar"><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
     <div><h3>Lessons</h3><p>The <b>Lessons</b> tab holds your lessons, one page per lesson, by lesson date. If your teacher is on In All Twelve, their pages show up by themselves with a dot until you open them. A tune with lesson voicings opens in Songs with your teacher’s exact grips on every bar that has that chord, on the cards and the neck, and the band plays as usual. Switch any chord to another shape from its card; <b>Back to lesson grips</b> puts them all back. If your teacher isn’t on the site, open the tune in Songs, press <b>My grip</b> on a chord card and tap the frets of the grip you were shown, then press <b>Save to Lessons</b> and pick the lesson date. Grips move with the key if you change it. Tick practice items when you’ve done them. Say “open my lessons”.</p></div>
@@ -1304,8 +1305,10 @@ body[data-boxless] .stagebar .tabs{display:none}
 
 <script src="ireal.js?v=2"></script>
 <script src="songbook.js?v=1"></script>
-<script src="band.js?v=8"></script>
+<script src="band.js?v=9"></script>
 <script src="listen.js?v=4"></script>
+<script src="/assets/take-player.js?v=1"></script>
+<script src="record.js?v=1"></script>
 <script>
 (function(){
 /* ---------- music theory ---------- */
@@ -3171,6 +3174,7 @@ function renderSong(c){
         ${mixHtml(['drums','bass','piano','guitar'])}
       </div>
     </div>
+    ${REC.html()}
 `;
   applyFold();
   ytSong();
@@ -3188,6 +3192,11 @@ function renderSong(c){
 const follow={src:'song',song:null,noLoop:false,on:false,starting:false,t0:0,beatMs:600,seq:[],total:0,countBeats:4,lastBeat:-2,lastIdx:'',timer:null,lock:null,band:false,clock:()=>performance.now()};
 const BAND=makeBand({AC:()=>AC,ctx:()=>C_,state:()=>state,ensureAC,makeIR,follow,curSong:()=>follow.song,songColor,colorOf,rootName,pcOf,strum:BASS?null:bandStrum,note:bandNote,bassBox,onBass,onBassBar});
 const followSong=src=>src==='prog'?progSong():curSong();
+/* record yourself over the band (chord-map/record.js, docs/RECORDING-PLAN.md) */
+const REC=makeRecorder({esc,AC:()=>AC,ensureAC,curSong,micTake,micDrop,ytActive:()=>ytActive(),
+  bandOn:on=>{if(on){state.band.on=true;save();}return BAND.enabled();},tap:(n,on)=>BAND.tap(n,on),
+  keyName:()=>{const s=curSong();return s?pretty(s.key)+(s.mode==='minor'?'m':''):'';},bpm:()=>state.bpm,
+  followStart:()=>followStart('song'),followOn:()=>follow.on||follow.starting,followStop:()=>followStop()});
 async function followStart(src){
   src=src==='prog'?'prog':'song';
   if(src==='song'&&ytActive()){ytToggle();return;}
@@ -3219,6 +3228,7 @@ async function followStart(src){
 function followStop(quiet){
   if(follow.yt){follow.yt=false;if(YT_.ready&&ytPlaying())try{YT_.P.pauseVideo();}catch(e){}}
   follow.on=false;follow.starting=false;clearInterval(follow.timer);follow.timer=null;BAND.stop();clearBass();
+  if(follow.src==='song')REC.followStopped();
   try{if(follow.lock)follow.lock.release();}catch(e){}follow.lock=null;
   document.querySelectorAll('.bar.now,.rb-slot.playing').forEach(el=>el.classList.remove('now','playing'));
   const ph=document.getElementById('tlHead');if(ph)ph.hidden=true;const ps=document.getElementById('pstatus');if(ps&&/^Count-in/.test(ps.textContent))ps.textContent='';
@@ -4565,7 +4575,7 @@ const CMD_SAY=[['Chords',['B flat nine','C sharp minor seven','G thirteen','the 
   ['Keys and shapes',['key of E flat','A blues','C minor key','up a half step','A shape','next shape']],
   ['Neck and view',['whole neck','targets','side by side','jazz color','show note names','bigger']],
   ['Custom charts',['two five one in B flat','twelve bar blues in A','add D minor seven','remove that','play the chart']],
-  ['Songs',['load up Reunion Blues','play','slower','tempo one twenty','go to bar 17','stop']],
+  ['Songs',['load up Reunion Blues','play','slower','tempo one twenty','go to bar 17','stop','record me','stop recording']],
   ['Practice',['listen to me','start a note drill','quiz me on intervals','chord drill','stop the drill']],
   ['Tuner and metronome',['tune up','drop D tuning','click at 90','four beats','stop the click']],
   ['Anytime',['undo','dark mode','settings','install the app','what can I say','stop listening']]];
@@ -4703,7 +4713,7 @@ document.getElementById('hotSet').addEventListener('click',e=>{e.stopPropagation
   rb.addEventListener('click',e=>{e.stopPropagation();
     if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset settings to default';rb.classList.remove('danger');},4000);rb.textContent='Press again to reset';rb.classList.add('danger');return;}
     clearTimeout(armed);
-    try{['caged-chord-map-v2','caged-chord-map-v2-bass','caged-chord-map-v2-piano','caged-chord-map-v1',FOLDKEY,FBKEY,NKEY,MKEY,'iat-tools-v1','ia12-book-v1'].forEach(k=>localStorage.removeItem(k));
+    try{['caged-chord-map-v2','caged-chord-map-v2-bass','caged-chord-map-v2-piano','caged-chord-map-v1',FOLDKEY,FBKEY,NKEY,MKEY,'iat-tools-v1','ia12-book-v1','iat-rec-v1'].forEach(k=>localStorage.removeItem(k));
       if(DSTORE.opts){delete DSTORE.opts;localStorage.setItem(DKEY,JSON.stringify(DSTORE));}}catch(err){}
     rn.textContent='Settings reset. Reloading\u2026';location.reload();});}
 document.getElementById('hotReset').addEventListener('click',e=>{e.stopPropagation();HOT.capturing=false;hotSave({...HOT_DEF});hotUi('Voice hot key is back to M.');});
@@ -4891,6 +4901,12 @@ function metroTap(){const now=performance.now(),tp=METRO.taps;if(tp.length&&now-
   body.addEventListener('change',e=>{if(e.target.id==='tTuning')setTuning(e.target.value);else if(e.target.id==='mAcc'){METRO.acc=e.target.checked;toolsSave();metroUi();}});
   toolsTab(TOOLS.tab);tunerUi();metroUi();
 }
+/* voice: "record me", "stop recording" (chord-map/record.js) */
+CMD_RULES.unshift(
+  {id:'recstop',test:t=>has(t,'recording','record')&&has(t,'stop','end','done','finish'),run:()=>{if(!REC.on)return 'Nothing is recording';REC.stop();return 'Take kept';}},
+  {id:'rec',test:t=>has(t,'record me','start recording','record this','record a take','record myself'),run:()=>{
+    if(!REC.can)return 'Recording isn\u2019t open to your account yet';if(state.view!=='song'||!curSong())return 'Open a song first, then say \u201crecord me\u201d';
+    REC.start();return 'Recording from the top. Say \u201cstop recording\u201d when you\u2019re done';}});
 /* voice: "tune up", "drop D tuning", "click at 90", "metronome", "three beats", "stop the click", "stop the tuner" */
 CMD_RULES.unshift(
   {id:'tunerstop',test:t=>has(t,'tuner','tuning')&&has(t,'stop','close','off','done'),run:()=>{tunerStop();toolsOpen(false);return 'Tuner off';}},
