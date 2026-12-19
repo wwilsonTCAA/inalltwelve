@@ -4,7 +4,7 @@ The one list of what's built, what's next and what Will still has to do. Updated
 
 Two numbered lists exist, and they never share numbers in writing:
 
-- **Roadmap items 1 to 17** (this file). Write "roadmap item 7".
+- **Roadmap items 1 to 18** (this file). Write "roadmap item 7".
 - **Competitor features 1 to 13** in [`FEATURE-ROADMAP.md`](FEATURE-ROADMAP.md), which is roadmap item 14 broken down, with the placement rules. Write "competitor feature 3" or "`docs/FEATURE-ROADMAP.md` item 3".
 
 How the site runs (hosting, settings, site map) is in [`SETUP.md`](SETUP.md). Domains, services, app versions, analytics, money and legal are tracked in [`OPERATIONS.md`](OPERATIONS.md), the business register. Every doc is listed in [`README.md`](README.md).
@@ -30,7 +30,7 @@ Done: Google Analytics setup (Dec 18: custom dimensions, 14-month retention, use
 | 3 | Email | Built; delivery not yet confirmed | `SETUP.md` (`/admin/mail.php`) |
 | 4 | Style guide and redesign | Live (Dec 17 to 19); a few items open | `STYLE-GUIDE.md` |
 | 5 | Mobile app | Installable web app live; store apps planned | `FEATURE-ROADMAP.md` item 3 |
-| 6 | Lessons and instructor tools | First version live | `INSTRUCTOR-PLAN.md` |
+| 6 | Lessons and instructor tools | First version live; classes, ensembles and jam sessions planned | `INSTRUCTOR-PLAN.md` |
 | 7 | iReal Pro import and band | Live; account sync next | `IREAL-PLAN.md` |
 | 8 | Bass map | Live (Dec 18) | `BASS-PIANO-PLAN.md` |
 | 9 | Piano map | Live (Dec 18) | `BASS-PIANO-PLAN.md` |
@@ -40,8 +40,9 @@ Done: Google Analytics setup (Dec 18: custom dimensions, 14-month retention, use
 | 13 | Play along with recordings | Phase 1 live | `PLAY-ALONG-PLAN.md` |
 | 14 | Competitor features | 1 to 6 and 8 live; photo import live; the rest planned | `FEATURE-ROADMAP.md` |
 | 15 | Record yourself over the band | Built Dec 19, admins only | `RECORDING-PLAN.md` |
-| 16 | Four-track recorder ("12 Tracks") | Phase 1 built Dec 19, open to all | `RECORDER-PLAN.md` |
+| 16 | Four-track recorder ("12 Tracks") | Phase 1 built Dec 19, open to all; voice control, tape sharing and band tracks planned | `RECORDER-PLAN.md` |
 | 17 | Phrases (licks and arpeggios) | Phases 1 and 2 live Dec 19; Phrase groups layout Dec 19 | `LICKS-PLAN.md` |
+| 18 | Learning suite (ear training by voice, theory guide, Ask, scores, timing grades) | Planned Dec 19 | `LEARNING-SUITE-PLAN.md` |
 
 ## The items
 
@@ -50,7 +51,7 @@ Done: Google Analytics setup (Dec 18: custom dimensions, 14-month retention, use
 3. **Email.** Site mail (password resets, contact form, sign-up alerts, approvals) goes out through PHP `mail()` with `-f` and `mail_from` (`no-reply@inalltwelve.com`). `/admin/mail.php` logs every send and has test buttons. Still to confirm that it arrives (Will's to-do).
 4. **Style guide and redesign.** Agreed with Will Dec 17 to 19: light "Lead sheet" and dark midnight-blue "Night session" themes, Manrope, brand blue, the 12 tile. Rules and the open list: `STYLE-GUIDE.md`.
 5. **Mobile app version.** An app alongside the website, sharing the same accounts and membership. Installable web app live (Dec 18, competitor feature 3); App Store and Google Play (Capacitor wrapper) next. The recorder may ship as its own store app (item 16).
-6. **Lessons and instructor tools.** Teachers keep a list of students, open a student, and write pages into that student's Lessons (chords, voicings, changes, tunes, practice items, notes, phrases), which show up in the student's app as paper-style pages. Live: teacher and student logins with admin approval, practice history for teachers, the Lessons tab (renamed from Lesson book, for every student since Dec 19, including their own lessons). Next: invites, tune books, audio notes. Plan: `INSTRUCTOR-PLAN.md`.
+6. **Lessons and instructor tools.** Teachers keep a list of students, open a student, and write pages into that student's Lessons (chords, voicings, changes, tunes, practice items, notes, phrases), which show up in the student's app as paper-style pages. Live: teacher and student logins with admin approval, practice history for teachers, the Lessons tab (renamed from Lesson book, for every student since Dec 19, including their own lessons). Next: invites, tune books, audio notes. Planned (Will, Dec 19): **classes and ensembles**, where a teacher starts a class, loads a piece on every student's device, pages turn for everyone as the group plays, and each student marks up their own copy, all by voice where possible; plus **jam sessions**, where anyone starts a session, others join by code and anyone calls tunes from their songbook. Small combos and chord charts first (Will). Plan: `INSTRUCTOR-PLAN.md`.
 7. **iReal Pro import and playback.** Members load their own iReal Pro songs and play them with a drums, bass and piano band, with the neck and charts following bar by bar. Live (Dec 18): import, My songs on the device, eight grooves, and the same band on the Progression chart. Next: account sync, more grooves and sounds. Plan: `IREAL-PLAN.md`.
 8. **Bass map.** `/chord-map/?i=bass`, boxes named by root string and finger ("E2"). Live Dec 18. Plan and open questions: `BASS-PIANO-PLAN.md`.
 9. **Piano map.** `/chord-map/?i=piano`, the same key-by-key harmony on a keyboard with hand zones. Live Dec 18. Plan: `BASS-PIANO-PLAN.md`.
@@ -60,8 +61,9 @@ Done: Google Analytics setup (Dec 18: custom dimensions, 14-month retention, use
 13. **Play along with real recordings.** Pick a YouTube recording from a list (or paste a link); the app listens through the mic to find the beat, and the chords and neck follow. A teacher sets bar 1 once per recording and shares it. Spotify and Apple Music are ruled out by their terms. Phase 1 live Dec 18. Plan: `PLAY-ALONG-PLAN.md`.
 14. **Features to match competitors.** Will approved them all (Dec 18). Each has a set place in the app and a voice command. Live: Lessons, practice reports, installable app, tuner and metronome, Hear me play, drills, YouTube play-along (item 13 here), photo import. Planned: concept clips, more grooves, community charts, progress map, PDF and MIDI export, offline use. Placement rules and build order: `FEATURE-ROADMAP.md`.
 15. **Record yourself over the band.** Press Record on a song: the take keeps the mic and the band side by side, lined up and mixed on playback, saved privately to the account and shareable with a linked teacher; admins can't play anyone's takes. Built Dec 19 for admins only (`record_for`). Plan, legal notes: `RECORDING-PLAN.md`.
-16. **Four-track recorder, to become "12 Tracks".** Record an idea, overdub more tracks, bring in voice memos, add simple effects, mix and download, at `/recorder/`. Free, no account, everything stays on the device. Phase 1 built Dec 19. Will's direction (Dec 19): rename to 12 Tracks (he owns 12tracks.com), market it as its own free app leading into In All Twelve, keep local storage in the store app; later, teachers promoted in it. Nothing renamed on the site yet; that waits for Will's OK. Plan: `RECORDER-PLAN.md`.
+16. **Four-track recorder, to become "12 Tracks".** Record an idea, overdub more tracks, bring in voice memos, add simple effects, mix and download, at `/recorder/`. Free, no account, everything stays on the device. Phase 1 built Dec 19. Will's direction (Dec 19): rename to 12 Tracks (he owns 12tracks.com), market it as its own free app leading into In All Twelve, keep local storage in the store app; later, teachers promoted in it. Also Will (Dec 19): **100% voice control** ("record four bars at 100 BPM, go", "add a track", "delete track two"), with a click the player hears that stays out of the recording; and **passing tapes between people**: a whole session as one `.12tracks` file kept on the device, sent to a friend who records a track on top and sends it back; and **the band in 12 Tracks**: start a tape from a drum beat or a chart ("twelve-bar blues in A at 100"), with drums, bass and keys as tracks. Nothing renamed on the site yet; that waits for Will's OK. Plan: `RECORDER-PLAN.md`.
 17. **Phrases (licks and arpeggios).** Popular jazz phrases written once, key-free, so each plays in all twelve keys: dots on the neck that light in time, tab with rhythm and scale degrees, over the band. Called Phrases in the app since Dec 19 (the code and plan file still say licks). Live Dec 19: 20 starter phrases in Songs, the Lick module in Lessons, and (round 2) count-in, swing, sound and mix, sets, notation view, Write a phrase and Play or sing it in; (round 3) Phrase groups: list on the left, drag or tap into a group on the right, Next to play it with Tab/Notation/Both and Degrees/Notes/Order. Next: better lead sounds, account sync, community phrases, teacher audio clips. Plan: `LICKS-PLAN.md`.
+18. **Learning suite.** Will's ideas (Dec 19) for a learning side that holds up at college level: a spoken ear training walk-through (the app plays a chord, the student says "dominant", the app answers and moves on, never called a quiz); Ask a music theory question; a theory guide written like a digital textbook; writing and keeping notation and scores; timing grades for anything recorded against a click, with challenges later; and 12 Tracks feeding into all of it. Planned Dec 19, nothing built. Suggested order: ear training, timing grades, guide, Ask, scores. Plan and open questions: `LEARNING-SUITE-PLAN.md`.
 
 ## Business and operations
 
