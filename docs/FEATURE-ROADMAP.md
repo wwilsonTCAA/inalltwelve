@@ -116,6 +116,11 @@ Status for each: Planned, Building, or Live. Sizes are rough: S (a day or less),
 - How: Record starts the band from the top; the take keeps your mic and the band as separate channels, lined up and mixed on playback, saved to your account, shareable with your teacher.
 - Voice: "record me", "stop recording".
 
+**16. Four-track recorder.** Free, no account. Size L. Plan: `docs/RECORDER-PLAN.md`. **Status: Built Dec 19.**
+- Where: its own screen, `/recorder/` (Will chose it Dec 19), with a Recorder icon in the map's top bar before Tools (the one exception to rule 3), a homepage card and a home-screen shortcut.
+- How: record, overdub up to four tracks with click and count-in, bring in voice memos, mix, download. Everything stays on the device.
+- Voice: none yet (space plays, R records on the recorder screen).
+
 ## Build order
 
 1, 4 and 3 first, because they are what the student price pays for and what a teacher expects on day one. Then 5 and 6 together, since they share the Practice tab and the pitch detection. Then 2, which needs 1 and the drills to have something to report. 7 to 13 follow in order, except 8, which is already in PR 79.

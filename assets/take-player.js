@@ -49,7 +49,11 @@ async function wav(buf,o){
   o=o||{};const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   const oc=new O(2,buf.length,buf.sampleRate);const n=graph(oc,buf,o,oc.destination);n.sg.start(0);n.sb.start(0);
   const out=await new Promise((res,rej)=>{const p=oc.startRendering();if(p&&p.then)p.then(res,rej);else oc.oncomplete=e=>res(e.renderedBuffer);});
-  const L=out.getChannelData(0),R=out.getChannelData(1),len=out.length;
+  return encodeWav(out);
+}
+/* a 16-bit stereo WAV of a rendered AudioBuffer, scaled down only if it would clip */
+function encodeWav(out){
+  const L=out.getChannelData(0),R=out.numberOfChannels>1?out.getChannelData(1):L,len=out.length;
   let peak=0;for(let i=0;i<len;i++){const a=Math.abs(L[i]),b=Math.abs(R[i]);if(a>peak)peak=a;if(b>peak)peak=b;}
   const k=peak>0.98?0.98/peak:1;
   const dv=new DataView(new ArrayBuffer(44+len*4));const s=(p,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(p+i,t.charCodeAt(i));};
@@ -57,6 +61,23 @@ async function wav(buf,o){
   dv.setUint32(24,out.sampleRate,true);dv.setUint32(28,out.sampleRate*4,true);dv.setUint16(32,4,true);dv.setUint16(34,16,true);s(36,'data');dv.setUint32(40,len*4,true);
   let p=44;for(let i=0;i<len;i++){for(const ch of [L,R]){const v=Math.max(-1,Math.min(1,ch[i]*k));dv.setInt16(p,v<0?v*0x8000:v*0x7fff,true);p+=2;}}
   return new Blob([dv],{type:'audio/wav'});
+}
+/* send an audio file to the account in pieces of 1.5 MB (api/takes.php), so a big one never hits the server's upload limit.
+   start: the fields of api/takes.php's 'start' (mime, secs, tape, ...). Resolves to the finished take. */
+async function upload(blob,start,onPct){
+  const post=async(body,q)=>{const r=await fetch('/api/takes.php'+(q||''),{method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':body instanceof Blob?'application/octet-stream':'application/json'},body:body instanceof Blob?body:JSON.stringify(body)});
+    let j=null;try{j=await r.json();}catch(e){}
+    if(!r.ok||!j||!j.ok){const e=new Error((j&&j.why)||('http '+r.status));e.have=j&&j.have;e.status=r.status;throw e;}return j;};
+  const s=await post(Object.assign({do:'start'},start));
+  const id=s.id,size=blob.size,PIECE=1536*1024;let at=0,tries=0;
+  while(at<size){
+    try{const r=await post(blob.slice(at,at+PIECE),`?do=chunk&id=${id}&at=${at}`);at=r.have;tries=0;}
+    catch(e){if(e.have!=null&&e.status===409){at=e.have;continue;}if(++tries>3)throw e;await new Promise(r=>setTimeout(r,800*tries));}
+    if(onPct)onPct(Math.round(at/size*100));
+  }
+  const d=await post({do:'done',id,secs:start.secs});
+  return d.take;
 }
 /* "Line up for me": compare where notes start in the two channels (first 40 seconds) and find the delay, 0 to 600 ms,
    at which they agree best. Works best when the microphone also heard a little of the band (no headphones).
@@ -71,5 +92,5 @@ function lineUp(buf){
   const mean=sum/cnt;if(!(best>mean*1.6))return null;
   return bi/1000;
 }
-window.IA12_TAKE={load,fromBlob,play,stop,pos,seek:(s)=>{if(cur){const c=cur;play(c.buf,c.o,s);}},playing:()=>!!cur,levels,wav,lineUp,ctx};
+window.IA12_TAKE={load,fromBlob,encodeWav,upload,play,stop,pos,seek:(s)=>{if(cur){const c=cur;play(c.buf,c.o,s);}},playing:()=>!!cur,levels,wav,lineUp,ctx};
 })();

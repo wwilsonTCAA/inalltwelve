@@ -36,6 +36,9 @@ page_top('Privacy'); ?>
 <p>A take is saved on our server in your account. Only you can play it. If you choose to share a take with your teacher, that teacher can play and download it too; stop sharing and they can’t. Site admins don’t listen to takes, and the site gives them no way to. We never send takes to Google Analytics or anyone else, never use them to train anything, and never make them public.</p>
 <p>Delete a take at any time with its Delete button; it’s gone from our server straight away. If you ask us to delete your account, your takes are deleted with it. Please record only yourself, or people who have agreed to be recorded, and only music you have the right to record. Takes are for people 13 and older.</p>
 
+<h2 id="recorder">The four-track recorder</h2>
+<p>Everything you record or bring into the <a href="/recorder/">recorder</a> stays in your browser on your device. It isn’t uploaded, we never receive it, and no account is needed. The microphone is on only while you record. Clearing this site’s data in your browser deletes your recordings, so download anything you want to keep.</p>
+
 <h2>Voice and typed commands</h2>
 <p>When you talk to the app, speech is turned into text by your browser: Chrome uses Google’s speech service and Safari uses Apple’s. The app itself works with the text on your device.</p>
 <p>When the app doesn’t understand a command, it sends us just the words (no recording), with what it was showing at the time, so we can teach it new phrases. If you’re logged in, it’s linked to your account. You can stop this under <b>Tell the app</b> in the fretboard map: untick “Help teach it”.</p>

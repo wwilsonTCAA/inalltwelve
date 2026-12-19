@@ -94,7 +94,7 @@ if ($id) {
     <?php endif; ?>
   </section>
   <style>.tk{list-style:none;padding:0;margin:12px 0;border-top:1px solid var(--line)}.tk li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 4px;border-bottom:1px solid var(--line)}.tk .tk-dl{margin-left:auto}</style>
-  <script src="/assets/take-player.js?v=1"></script>
+  <script src="/assets/take-player.js?v=2"></script>
   <script>
   (function(){
     var bufs={},playing=null,msg=document.getElementById('tkMsg');

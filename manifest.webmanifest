@@ -20,6 +20,7 @@
   "shortcuts": [
     { "name": "Guitar map", "url": "/chord-map/?i=guitar", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Bass map", "url": "/chord-map/?i=bass", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Piano map", "url": "/chord-map/?i=piano", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Piano map", "url": "/chord-map/?i=piano", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Recorder", "url": "/recorder/", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
