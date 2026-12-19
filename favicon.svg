@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
 <style>
-rect{fill:#2E3092}text{fill:#FFFFFF}
-@media (prefers-color-scheme:dark){rect{fill:#FFFFFF}text{fill:#2E3092}}
+rect{fill:#2E3092}path{fill:#FFFFFF}
+@media (prefers-color-scheme:dark){rect{fill:#FFFFFF}path{fill:#2E3092}}
 </style>
 <rect width="32" height="32" rx="7"/>
-<text x="16" y="23.1" text-anchor="middle" font-family="Manrope,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-weight="800" font-size="20" letter-spacing="-0.8">12</text>
+<!-- "12" in Manrope ExtraBold, drawn as a shape so every browser shows the same font -->
+<path d="M8.32 25.19V10.89L4.95 12.96V9.21L8.32 7.19H11.8V25.19ZM14.45 25.16V22.21L22 15.51Q22.85 14.76 23.2 14.1Q23.55 13.44 23.55 12.86Q23.55 12.04 23.21 11.39Q22.88 10.75 22.26 10.38Q21.65 10.01 20.82 10.01Q19.96 10.01 19.31 10.41Q18.65 10.8 18.29 11.44Q17.93 12.09 17.95 12.84H14.45Q14.45 10.99 15.26 9.64Q16.07 8.29 17.52 7.55Q18.98 6.81 20.9 6.81Q22.66 6.81 24.06 7.58Q25.45 8.35 26.25 9.72Q27.05 11.1 27.05 12.91Q27.05 14.25 26.68 15.13Q26.3 16.01 25.56 16.76Q24.82 17.5 23.75 18.44L18.88 22.71L18.6 21.96H27.05V25.16Z"/>
 </svg>
