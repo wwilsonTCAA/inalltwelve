@@ -31,8 +31,28 @@ body[data-book="1"] .modetools{display:none}
 .lbsave input,.lbsave select{font:400 15px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .lbsave .row{display:flex;gap:8px;justify-content:flex-end}.lbsave p{margin:0;color:var(--muted);font-size:13.5px}
 .lbtoast{position:fixed;z-index:61;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font:600 14px var(--f-body);box-shadow:0 8px 24px rgba(0,0,0,.3)}
-.lb-tabs .dot,.modenav .lbdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:7px;vertical-align:middle}
-.lb-paper{background:#FFFCF6;color:#2A1E17;border:1px solid #E2D5C2;border-radius:4px 8px 8px 8px;box-shadow:0 1px 0 #E2D5C2,0 14px 34px -22px rgba(42,30,23,.55);padding:28px clamp(16px,4vw,44px) 30px;max-width:900px}
+.lb-listhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
+.lb-listhead h2{font:800 clamp(22px,3vw,28px)/1.2 var(--f-display);letter-spacing:-.02em;margin:0}
+.lb-listhead span{color:var(--muted);font-size:14px}
+.lb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-width:900px}
+.lb-row{appearance:none;width:100%;text-align:left;display:flex;align-items:center;gap:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:18px;padding:14px 18px;cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s}
+.lb-row:hover{border-color:var(--accent);box-shadow:0 6px 20px -12px rgba(0,0,0,.35)}
+.lb-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lb-date{flex:none;width:58px;height:62px;border-radius:14px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.lb-date b{font:800 24px var(--f-display)}.lb-date small{font:700 12px var(--f-body);color:var(--muted);margin-top:3px;text-transform:none}
+.lb-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lb-title{font:700 17px/1.3 var(--f-body)}
+.lb-by{color:var(--muted);font-size:13.5px}
+.lb-over{color:var(--ink-soft,var(--ink));font-size:14.5px;line-height:1.45;margin-top:2px}
+.lb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lb-chips span{font:600 12.5px var(--f-body);padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink-soft,var(--ink))}
+.lb-go{flex:none;font-size:28px;color:var(--muted);line-height:1}
+@media (max-width:600px){.lb-row{gap:12px;padding:12px 14px}.lb-date{width:48px;height:54px}.lb-date b{font-size:20px}.lb-go{display:none}}
+.lb-back{margin:2px 0 12px}
+.lb-pill{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:40px;font:600 14.5px var(--f-body);cursor:pointer}
+.lb-pill:hover{border-color:var(--accent)}
+.lb-title .dot,.lb-tabs .dot,.modenav .lbdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:7px;vertical-align:middle}
+.lb-paper{background:#FFFCF6;color:#2A1E17;border:1px solid #E2D5C2;border-radius:18px;box-shadow:0 1px 0 #E2D5C2,0 14px 34px -22px rgba(42,30,23,.55);padding:28px clamp(16px,4vw,44px) 30px;max-width:900px}
 html[data-theme="dark"] .lb-paper,html[data-theme="dark"] .lb-tabs button[aria-selected="true"]{background:#EFE7DA}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) .lb-paper,html:not([data-theme="light"]) .lb-tabs button[aria-selected="true"]{background:#EFE7DA}}
 .lb-paper h2{font:800 clamp(24px,3.4vw,32px)/1.15 var(--f-display);letter-spacing:-.02em;margin:0}
@@ -46,12 +66,12 @@ html[data-theme="dark"] .lb-paper,html[data-theme="dark"] .lb-tabs button[aria-s
 .lb-bars{display:grid;grid-template-columns:repeat(4,1fr);border-left:2px solid #2A1E17;margin:4px 0 12px}
 .lb-bars span{border-right:2px solid #2A1E17;padding:8px 8px 10px;font:500 20px/1.2 'Oswald',var(--f-display);min-height:44px;display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid #E2D5C2}
 @media (max-width:600px){.lb-bars span{font-size:17px;padding:6px 5px}}
-.lb-btn{appearance:none;display:inline-flex;align-items:center;gap:8px;border:1px solid #A9501F;background:#A9501F;color:#fff;border-radius:10px;padding:9px 16px;min-height:42px;font:700 15px var(--f-body);cursor:pointer;text-decoration:none}
+.lb-btn{appearance:none;display:inline-flex;align-items:center;gap:8px;border:1px solid #A9501F;background:#A9501F;color:#fff;border-radius:999px;padding:9px 16px;min-height:42px;font:700 15px var(--f-body);cursor:pointer;text-decoration:none}
 .lb-btn.ghost{background:none;color:#2A1E17;border-color:#D2C3AE}
 .lb-grips{display:flex;flex-wrap:wrap;gap:12px}
-.lb-grip{appearance:none;border:1px solid #E2D5C2;background:#F7F1E7;border-radius:10px;padding:8px 10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:#2A1E17;font:600 13.5px var(--f-body);min-width:110px}
+.lb-grip{appearance:none;border:1px solid #E2D5C2;background:#F7F1E7;border-radius:14px;padding:8px 10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:#2A1E17;font:600 13.5px var(--f-body);min-width:110px}
 .lb-grip:hover{border-color:#A9501F}
-.lb-grip svg{width:96px;height:auto}
+.lb-grip svg{width:116px;height:auto}
 .lb-task{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
 .lb-task input{width:22px;height:22px;margin:2px 0 0;accent-color:#2E6B5A;flex:none}
 .lb-task .sub{display:block;color:#6F5F52;font-size:14px;margin-top:2px}
@@ -79,7 +99,7 @@ function tab(){
 new MutationObserver(()=>{if(!nav.querySelector('[data-book]'))tab();else if(B.open&&nav.querySelector('[data-view][aria-pressed="true"]'))tab();}).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
 nav.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.book){setOpen(true);return;}
+  if(b.dataset.book){if(B.open&&B.page!=null){B.page=null;draw();}else setOpen(true);return;}
   if(b.dataset.view&&B.open){setOpen(false);}
 },true);
 function setOpen(o){
@@ -131,12 +151,12 @@ function chartFrom(text){
 }
 /* Open a chart in Songs with the band, through the map's own iReal reader, so it plays like any imported song. */
 function openChart(title,bars,key,style,bpm){
-  if(!bars.length)return;
+  if(!bars.length)return null;
   const chart='*A[T44'+bars.map(b=>b.join(' ')).join(' |')+' Z';
-  const link='irealb://'+encodeURIComponent([title,'Lesson book','',style||'Medium Swing',key||keyFrom(bars[0][0]),'','1r34LbKcu7'+IREAL.unscramble(chart),'',bpm||0,0].join('='));
+  const link='irealb://'+encodeURIComponent([title,'Lesson','',style||'Medium Swing',key||keyFrom(bars[0][0]),'','1r34LbKcu7'+IREAL.unscramble(chart),'',bpm||0,0].join('='));
   const r=M.importSongs(link);
-  if(!r.songs.length){alert('That chart couldn\u2019t be read. Ask your teacher to check the chord symbols.');return;}
-  openSong(r.songs[0].id,bpm);
+  if(!r.songs.length){alert('That chart couldn\u2019t be read. Ask your teacher to check the chord symbols.');return null;}
+  return openSong(r.songs[0].id,bpm);
 }
 function openSong(id,bpm){
   setOpen(false);
@@ -166,8 +186,9 @@ function applyGrips(songId,m,page){
   const grips=String(m.grips||'').split('\n').map(parseGrip).filter(Boolean).map(g=>{const k=chordKey(g.name.trim().split(/\s+/)[0]);return k&&{fr:g.fr,pc:k.pc,q:k.q,f:fam(k.q),rel:((k.pc-kp)%12+12)%12};}).filter(Boolean);
   const got=new Map();
   /* exact chord first (same root in the key and same quality), then same family (13 on a 7), then the same root alone */
-  [(g,c)=>c.q===g.q,(g,c)=>c.f===g.f,()=>true].forEach(same=>grips.forEach(g=>chords.forEach(c=>{
-    if(!got.has(c.i)&&c.rel===g.rel&&same(g,c))got.set(c.i,{i:c.i,fr:g.fr,pc:(((g.pc+cp-kp)%12)+12)%12});})));
+  /* the root-alone pass only for a grip that found no chord yet, so an F9 grip doesn't land on Fm7 when F7 is there */
+  [(g,c)=>c.q===g.q,(g,c)=>c.f===g.f,g=>!g.hit].forEach(same=>grips.forEach(g=>chords.forEach(c=>{
+    if(!got.has(c.i)&&c.rel===g.rel&&same(g,c)){got.set(c.i,{i:c.i,fr:g.fr,pc:(((g.pc+cp-kp)%12)+12)%12});g.hit=1;}})));
   if(got.size)M.setSongGrips(songId,[...got.values()],page?(page.title+(page.date?', '+fmtDate(page.date,1):'')):'');
   return got.size;
 }
@@ -200,30 +221,56 @@ window.IA12_SAVE_LESSON=()=>{
   });
 };
 
-/* ---------- grips: "Bb7 shell: 6 x 6 7 x x" -> a small chord diagram that plays when tapped ---------- */
+/* ---------- grips: "Bb9: x 5 6 5 6 x (E6) | x 1 2 1 3 x" -> a chord diagram that plays when tapped.
+   Six frets from the low E string (x = not played). "(E6)" marks the root you don't play (circled R on the teacher's sheet):
+   string letter E A D G B e, then the fret. After "|", optional finger numbers. ---------- */
+const SNAMES=['E','A','D','G','B','e'];
 function parseGrip(line){
-  const i=line.lastIndexOf(':');const name=(i>=0?line.slice(0,i):'').trim();const rest=(i>=0?line.slice(i+1):line).trim();
+  const i=line.indexOf(':');const name=(i>=0?line.slice(0,i):'').trim();let rest=(i>=0?line.slice(i+1):line).trim();
+  let ghost=null,fingers=null;
+  rest=rest.replace(/\(\s*([EADGBe])\s*(\d{1,2})\s*\)/,(x,st,f)=>{ghost=[SNAMES.indexOf(st),+f];return ' ';});
+  const pipe=rest.split('|');rest=pipe[0];
+  if(pipe[1]){const fp=pipe[1].trim().split(/[\s,]+/).filter(Boolean);if(fp.length===6)fingers=fp.map(x=>/^[1-4T]$/i.test(x)?x.toUpperCase():'');}
   let parts=rest.split(/[\s,\-]+/).filter(Boolean);
   if(parts.length===1&&/^[0-9xX]{6}$/.test(parts[0]))parts=parts[0].split('');
   if(parts.length!==6)return null;
   const fr=parts.map(p=>/^[xX]$/.test(p)?-1:(/^\d{1,2}$/.test(p)&&+p<=24?+p:NaN));
   if(fr.some(isNaN))return null;
-  return {name:name||rest,fr};
+  return {name:name||rest,fr,ghost,fingers};
 }
-function gripSvg(fr){
-  const on=fr.filter(f=>f>0),lo=on.length?Math.min(...on):1,hi=on.length?Math.max(...on):1;
-  const first=hi<=4?1:lo,rows=Math.max(4,hi-first+1),W=96,x0=12,dx=(W-24)/5,y0=18,dy=18,H=y0+rows*dy+8;
-  let s=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
-  if(first===1)s+=`<rect x="${x0}" y="${y0-3}" width="${dx*5}" height="3" fill="#2A1E17"/>`;
-  else s+=`<text x="${x0+dx*5+5}" y="${y0+dy*0.7}" font-size="10" font-family="JetBrains Mono,monospace" fill="#6F5F52">${first}</text>`;
-  for(let r=0;r<=rows;r++)s+=`<line x1="${x0}" x2="${x0+dx*5}" y1="${y0+r*dy}" y2="${y0+r*dy}" stroke="#B9A994" stroke-width="1"/>`;
-  for(let c=0;c<6;c++)s+=`<line x1="${x0+c*dx}" x2="${x0+c*dx}" y1="${y0}" y2="${y0+rows*dy}" stroke="#66564A" stroke-width="1"/>`;
+/* scale degree of each note against the chord's root, named the way the chord's quality spells it */
+const SPC=[4,9,2,7,11,4];
+function degName(iv,q){const f=fam(q),minor=f==='m'||f==='h'||f==='o';
+  return [ 'R','\u266d9','9',minor?'\u266d3':'\u266f9','3',/sus/.test(q)?'4':'11',(f==='h'||f==='o')?'\u266d5':'\u266f11','5',
+    /\+|#5|aug/.test(q)?'\u266f5':'\u266d13',f==='o'?'\u00b07':(/6/.test(q)&&!/13/.test(q)?'6':'13'),'\u266d7','7'][iv];}
+function gripSvg(g,show){
+  const fr=g.fr,gh=g.ghost,ck=g.name?chordKey(String(g.name).trim().split(/\s+/)[0]):null;show=show||'degrees';
+  const deg=(show==='degrees'||show==='both')&&ck,fin=(show==='fingers'||show==='both')&&g.fingers;
+  const all=fr.filter(f=>f>0).concat(gh&&gh[1]>0?[gh[1]]:[]);
+  const lo=all.length?Math.min(...all):1,hi=all.length?Math.max(...all):1;
+  const first=hi<=4?1:lo,rows=Math.max(4,hi-first+1),W=116,x0=14,dx=(W-34)/5,y0=20,dy=21,FB=show==='both'&&fin?16:0,H=y0+rows*dy+8+FB;
+  const lab=(s,f)=>deg?degName(((SPC[s]+f-ck.pc)%12+12)%12,ck.q):'';
+  let o=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+  if(first===1)o+=`<rect x="${x0}" y="${y0-3}" width="${dx*5}" height="3" fill="#2A1E17"/>`;
+  else o+=`<text x="${x0+dx*5+6}" y="${y0+dy*0.68}" font-size="10.5" font-family="JetBrains Mono,monospace" fill="#6F5F52">${first}</text>`;
+  for(let r=0;r<=rows;r++)o+=`<line x1="${x0}" x2="${x0+dx*5}" y1="${y0+r*dy}" y2="${y0+r*dy}" stroke="#B9A994" stroke-width="1"/>`;
+  for(let c=0;c<6;c++)o+=`<line x1="${x0+c*dx}" x2="${x0+c*dx}" y1="${y0}" y2="${y0+rows*dy}" stroke="#66564A" stroke-width="1"/>`;
+  const txt=(x,y,t,fill,sz)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${sz||(t.length>2?8:t.length>1?9:10.5)}" font-weight="700" font-family="Manrope,var(--f-body),sans-serif" fill="${fill}">${t}</text>`;
+  if(gh){const x=x0+gh[0]*dx,y=y0+(gh[1]-first+0.5)*dy;o+=`<circle cx="${x}" cy="${y}" r="8.5" fill="#FFFCF6" stroke="#8A7766" stroke-width="1.4" stroke-dasharray="2.5 2"/>`+txt(x,y,'R','#6F5F52');}
   fr.forEach((f,c)=>{const x=x0+c*dx;
-    if(f<0)s+=`<text x="${x}" y="${y0-6}" text-anchor="middle" font-size="10" fill="#6F5F52">\u00d7</text>`;
-    else if(f===0)s+=`<circle cx="${x}" cy="${y0-8}" r="3.5" fill="none" stroke="#2A1E17"/>`;
-    else s+=`<circle cx="${x}" cy="${y0+(f-first+0.5)*dy}" r="6" fill="#2A1E17"/>`;});
-  return s+'</svg>';
+    if(f<0){if(!(gh&&gh[0]===c))o+=`<text x="${x}" y="${y0-7}" text-anchor="middle" font-size="10" fill="#6F5F52">\u00d7</text>`;return;}
+    const t=show==='fingers'?(fin&&g.fingers[c]||''):lab(c,f);
+    const root=deg&&t==='R';
+    if(f===0){o+=`<circle cx="${x}" cy="${y0-9}" r="7" fill="${root?'#A9501F':'#FFFCF6'}" stroke="#2A1E17"/>`+(t?txt(x,y0-9,t,root?'#fff':'#2A1E17',8.5):'');return;}
+    const y=y0+(f-first+0.5)*dy;o+=`<circle cx="${x}" cy="${y}" r="8.5" fill="${root?'#A9501F':'#2A1E17'}"/>`+(t?txt(x,y,t,'#fff'):'');});
+  if(show==='both'&&fin)g.fingers.forEach((n,c)=>{if(n&&fr[c]>0)o+=txt(x0+c*dx,y0+rows*dy+12,n,'#6F5F52',10);});
+  return o+'</svg>';
 }
+const prettyChord=t=>String(t).replace(/\b([A-G])b(?![a-z])/g,'$1\u266d').replace(/\b([A-G])#/g,'$1\u266f');
+const gripsOf=m=>String(m.grips||'').split('\n').map(parseGrip).filter(Boolean);
+function gripsHtml(m,show){const gs=gripsOf(m);
+  return `<div class="lb-grips">${gs.map((g,i)=>`<button type="button" class="lb-grip" data-lb="grip" data-m="${esc(m.id)}" data-g="${i}" title="Tap to hear it">${gripSvg(g,show)}<span>${esc(prettyChord(g.name))}</span></button>`).join('')}</div>`
+    +`<p class="lb-note">${show==='fingers'?'Numbers are fingers.':'Numbers are scale degrees of each chord (R is the root).'}${gs.some(g=>g.ghost)?' A dashed R is the root you don\u2019t play: a landmark for finding the shape.':''} Frets from the low E string. Tap a grip to hear it.</p>`;}
 function play(fr){if(M.inst!=='guitar')return;try{M.strum(fr);}catch(e){}}
 
 /* ---------- drawing ---------- */
@@ -234,15 +281,19 @@ function modHtml(m,p){
     case 'note':return h+`<p class="lb-text">${esc(m.text)}</p>`;
     case 'chords':{const s=splitSyms(m.chords);if(!s.length)return h;
       return h+`<div class="lb-syms">${s.map(esc).join('<span aria-hidden="true"></span>')}</div><button type="button" class="lb-btn ghost" data-lb="chords" data-m="${esc(m.id)}">\u25b6 Play these with the band</button>`;}
-    case 'voicings':{const gs=String(m.grips||'').split('\n').map(parseGrip).filter(Boolean);if(!gs.length)return h+`<p class="lb-text">${esc(m.grips)}</p>`;
-      return h+`<div class="lb-grips">${gs.map((g,i)=>`<button type="button" class="lb-grip" data-lb="grip" data-m="${esc(m.id)}" data-g="${i}" title="Tap to hear it">${gripSvg(g.fr)}<span>${esc(g.name)}</span></button>`).join('')}</div><p class="lb-note">Frets from the low E string. Tap a grip to hear it.</p>`;}
+    case 'voicings':{const gs=gripsOf(m);if(!gs.length)return h+`<p class="lb-text">${esc(m.grips)}</p>`;
+      return h+(m.text?`<p class="lb-text" style="margin:0 0 12px">${esc(m.text)}</p>`:'')+gripsHtml(m,m.show);}
     case 'changes':{const bars=chartFrom(m.chart);if(!bars.length)return h;
       const raw=String(m.chart||'').split(/[|\n]+/).map(b=>splitSyms(b)).filter(b=>b.length);
-      return h+`<p class="k">${esc([m.key?'Key of '+m.key.replace(/m$|-$/,' minor'):'',m.style,m.bpm?m.bpm+' bpm':''].filter(Boolean).join(' \u00b7 '))}</p><div class="lb-bars">${raw.map(b=>`<span>${b.map(esc).join(' ')}</span>`).join('')}</div><button type="button" class="lb-btn" data-lb="changes" data-m="${esc(m.id)}">\u25b6 Play in Songs</button>`;}
+      const gs=gripsOf(m);
+      return h+`<p class="k">${esc([m.key?'Key of '+m.key.replace(/m$|-$/,' minor'):'',m.style,m.bpm?m.bpm+' bpm':''].filter(Boolean).join(' \u00b7 '))}</p><div class="lb-bars">${raw.map(b=>`<span>${b.map(x=>esc(prettyChord(x))).join(' ')}</span>`).join('')}</div>`
+        +(m.text?`<p class="lb-text" style="margin:0 0 12px">${esc(m.text)}</p>`:'')
+        +(gs.length?`<p class="k" style="margin-top:4px">Grips to play it with</p>`+gripsHtml(m,m.show):'')
+        +`<p style="margin:12px 0 0"><button type="button" class="lb-btn" data-lb="changes" data-m="${esc(m.id)}">\u25b6 Play along in Songs${gs.length?' with these grips':''}</button></p>`;}
     case 'tune':{const t=m.song?B.songs[m.song]:(m.link?(()=>{try{return IREAL.parseLink(IREAL.findLinks(m.link)[0]).songs[0].title;}catch(e){return 'iReal Pro tune';}})():'');if(!t&&!m.text)return h;
-      const gs=String(m.grips||'').split('\n').map(parseGrip).filter(Boolean);
+      const gs=gripsOf(m);
       return h+(t?`<div class="lb-syms" style="font-size:26px">${esc(m.title||t)}</div>`:'')+(m.text?`<p class="lb-text">${esc(m.text)}</p>`:'')
-        +(gs.length?`<p class="k" style="margin-top:8px">Grips for this tune${m.key?' (key of '+esc(m.key)+')':''}</p><div class="lb-grips">${gs.map((g,i)=>`<button type="button" class="lb-grip" data-lb="grip" data-m="${esc(m.id)}" data-g="${i}" title="Tap to hear it">${gripSvg(g.fr)}<span>${esc(g.name)}</span></button>`).join('')}</div>`:'')
+        +(gs.length?`<p class="k" style="margin-top:8px">Grips for this tune${m.key?' (key of '+esc(m.key)+')':''}</p>`+gripsHtml(m,m.show):'')
         +(t?`<p style="margin:12px 0 0"><button type="button" class="lb-btn" data-lb="tune" data-m="${esc(m.id)}">\u25b6 Open in Songs${gs.length?' with these grips':''}${m.bpm?' at '+m.bpm+' bpm':''}</button></p>`:'');}
     case 'practice':{const done=!!p.done[m.id];
       return h+`<label class="lb-task${done?' done':''}"><input type="checkbox" data-lb="check" data-m="${esc(m.id)}" ${done?'checked':''}><span><span class="t">${esc(m.task||'Practice item')}</span>${bpmLine(m)?`<span class="sub">${esc(bpmLine(m))}</span>`:''}</span></label>`;}
@@ -250,19 +301,40 @@ function modHtml(m,p){
   }
   return '';
 }
+/* the line under a lesson's title in the list: what's in it, at a glance */
+function overview(p){
+  let grips=0,tunes=[],tasks=0,done=0,note='';
+  p.modules.forEach(m=>{
+    if(m.type==='voicings')grips+=gripsOf(m).length;
+    if(m.type==='chords')grips+=splitSyms(m.chords).length;
+    if(m.type==='tune')tunes.push(m.title||(m.song&&B.songs[m.song])||'a tune');
+    if(m.type==='changes')tunes.push(m.heading||'changes');
+    if(m.type==='practice'){tasks++;if(p.done[m.id])done++;}
+    if(m.type==='note'&&!note)note=String(m.text||'').replace(/\s+/g,' ').trim();});
+  const chips=[grips?`${grips} chord${grips>1?'s':''} to learn`:'',...tunes.map(t=>'Play along: '+t),tasks?`${done} of ${tasks} practice done`:''].filter(Boolean);
+  return {note:note.length>150?note.slice(0,147).replace(/\s\S*$/,'')+'\u2026':note,chips,allDone:tasks&&done===tasks};
+}
 function draw(){
   if(!B.loaded){view.innerHTML=`<p class="muted">${esc(B.err||'Opening your lessons\u2026')}</p>`;return;}
-  const teachers=[...new Map(B.pages.map(p=>[p.teacher_id,p.teacher])).entries()];
   if(!B.pages.length){view.innerHTML=`<div class="lb-paper lb-empty"><h2>Your lessons</h2><p class="lb-meta">Nothing here yet</p><p class="lb-text" style="margin-top:14px">Each lesson is a page here, by date: the tunes and changes to play with the band, the exact grips to use, and practice to tick off. If your teacher is on In All Twelve, their lessons show up here by themselves. If not, add your own: open the tune in Songs, set the grips your teacher gave you with <b>My grip</b> on each chord, then press <b>Save to Lessons</b>.</p></div>`;return;}
-  const pages=B.pages.filter(p=>p.teacher_id===B.teacher).slice().reverse();   // oldest on the left, like a binder
-  let cur=pages.find(p=>p.id===B.page)||pages[pages.length-1];B.page=cur.id;
+  const cur=B.page!=null?B.pages.find(p=>p.id===B.page):null;
+  if(!cur){B.page=null;
+    const many=new Set(B.pages.map(p=>p.teacher_id)).size>1;
+    view.innerHTML=`<div class="lb-listhead"><h2>Your lessons</h2><span>${B.pages.length} lesson${B.pages.length>1?'s':''}, newest first</span></div><ol class="lb-list">`
+      +B.pages.map(p=>{const o=overview(p),d=new Date(String(p.date).length===10?p.date+'T12:00':String(p.date).replace(' ','T'));
+        return `<li><button type="button" class="lb-row${p.new?' new':''}" data-lb="page" data-p="${p.id}">`
+          +`<span class="lb-date" aria-hidden="true"><b>${isNaN(d)?'':d.getDate()}</b><small>${isNaN(d)?'':d.toLocaleDateString(undefined,{month:'short'})}</small></span>`
+          +`<span class="lb-main"><span class="lb-title">${esc(p.title)}${p.new?'<span class="dot" aria-label="new"></span>':''}</span>`
+          +`<span class="lb-by">${esc(fmtDate(p.date))}${many||p.own?' \u00b7 '+esc(p.teacher):''}</span>`
+          +(o.note?`<span class="lb-over">${esc(o.note)}</span>`:'')
+          +(o.chips.length?`<span class="lb-chips">${o.chips.map(c=>`<span>${esc(c)}</span>`).join('')}</span>`:'')+`</span>`
+          +`<span class="lb-go" aria-hidden="true">\u203a</span></button></li>`;}).join('')+`</ol>`;
+    return;}
   const wasNew=cur.new;if(wasNew){cur.new=false;post({do:'seen',id:cur.id});}
-  view.innerHTML=(teachers.length>1?`<div class="lb-teachers seg" role="group" aria-label="Teacher">${teachers.map(([id,n])=>`<button type="button" data-lb="teacher" data-t="${id}" aria-pressed="${id===B.teacher}">${esc(n)}</button>`).join('')}</div>`:'')
-    +`<div class="lb-tabs" role="tablist" aria-label="Lessons">${pages.map(p=>`<button type="button" role="tab" data-lb="page" data-p="${p.id}" aria-selected="${p.id===cur.id}"><small>${esc(fmtDate(p.date,1))}</small> ${esc(p.title)}${p.new?'<span class="dot" aria-label="new"></span>':''}</button>`).join('')}</div>`
-    +`<article class="lb-paper" role="tabpanel"><h2>${esc(cur.title)}</h2><p class="lb-meta">${esc(cur.teacher)} \u00b7 ${esc(fmtDate(cur.date))}${cur.updated&&cur.updated>cur.date?' \u00b7 updated '+esc(fmtDate(cur.updated)):''}</p>`
+  view.innerHTML=`<p class="lb-back"><button type="button" class="lb-pill" data-lb="list">\u2039 All lessons</button></p>`
+    +`<article class="lb-paper"><h2>${esc(cur.title)}</h2><p class="lb-meta">${esc(cur.teacher)} \u00b7 ${esc(fmtDate(cur.date))}${cur.updated&&cur.updated>cur.date?' \u00b7 updated '+esc(fmtDate(cur.updated)):''}</p>`
     +cur.modules.map(m=>{const x=modHtml(m,cur);return x?`<div class="lb-mod">${x}</div>`:'';}).join('')
     +(cur.own?`<div class="lb-own"><button type="button" class="lb-btn ghost" data-lb="delete">Delete this lesson</button></div>`:'')+`</article>`;
-  const sel=view.querySelector('.lb-tabs [aria-selected="true"]');if(sel)sel.scrollIntoView({block:'nearest',inline:'nearest'});
   if(wasNew)tab();
 }
 function fmtDate(d,short){if(!d)return '';const t=new Date(String(d).length===10?d+'T12:00':String(d).replace(' ','T'));return isNaN(t)?'':t.toLocaleDateString(undefined,short?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'});}
@@ -273,9 +345,14 @@ view.addEventListener('click',e=>{
   switch(b.dataset.lb){
     case 'teacher':B.teacher=+b.dataset.t;B.page=null;draw();break;
     case 'page':B.page=+b.dataset.p;draw();break;
-    case 'grip':{const g=String(m.grips||'').split('\n').map(parseGrip).filter(Boolean)[+b.dataset.g];if(g)play(g.fr);break;}
+    case 'grip':{const g=gripsOf(m)[+b.dataset.g];if(g)play(g.fr);break;}
+    case 'list':B.page=null;draw();window.scrollTo({top:0});break;
     case 'chords':{const s=splitSyms(m.chords).map(irealSym).filter(Boolean);openChart(cur.title+(m.heading?': '+m.heading:''),s.map(x=>[x]),keyFrom(s[0]),'Medium Swing',0);break;}
-    case 'changes':{const k=String(m.key||'').trim().replace(/\s*(minor|min|m)$/i,'-').replace(/^([a-g])/,x=>x.toUpperCase());openChart(m.heading||cur.title,chartFrom(m.chart),k||undefined,m.style,m.bpm);break;}
+    case 'changes':{const k=String(m.key||'').trim().replace(/\s*(minor|min|m)$/i,'-').replace(/^([a-g])/,x=>x.toUpperCase());
+      /* the student's own copy of the tune (an iReal import with their grips) if they have one, else this chart */
+      const own=m.heading&&M.findSong?M.findSong(m.heading):null;
+      const id=own?openSong(own,m.bpm):openChart(m.heading||cur.title,chartFrom(m.chart),k||undefined,m.style,m.bpm);
+      if(id&&m.grips)applyGrips(id,Object.assign({},m,{key:m.key||k}),cur);break;}
     case 'tune':{let id=null;
       if(m.song)id=openSong(m.song,m.bpm);else if(m.link)id=openLink(m.link,m.bpm);
       if(id&&m.grips)applyGrips(id,m,cur);break;}

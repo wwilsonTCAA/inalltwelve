@@ -5218,6 +5218,8 @@ window.IA12_MAP={get state(){return state;},act,render,save,strum,importSongs,in
   /* grips: [{i, fr, pc}] for song chord indexes; from: e.g. "Lesson 1, Dec 18" */
   setSongGrips(songId,grips,from){if(!GUITAR_GRIPS||!Array.isArray(grips))return;const m={};grips.forEach(g=>{if(g&&Array.isArray(g.fr)&&g.fr.length===6&&g.i>=0)m[g.i]={fr:g.fr.map(Number),pc:g.pc,src:'lesson',from:from||''};});
     state.sgrip[songId]=Object.assign({},state.sgrip[songId]||{},m);if(state.sgripOff[songId])Object.keys(m).forEach(i=>delete state.sgripOff[songId][i]);if(state.sbox[songId])Object.keys(m).forEach(i=>delete state.sbox[songId][i]);save();render();},
+  /* a song by its title, the student's own imports first (their Tenor Madness, with the grips they set), for lesson tunes */
+  findSong(title){const t=String(title||'').trim().toLowerCase();if(!t)return null;const s=USER_SONGS.find(x=>String(x.title).trim().toLowerCase()===t)||allSongs().find(x=>String(x.title).trim().toLowerCase()===t);return s?s.id:null;},
   /* the song open in Songs, for "Save to Lessons": id, title, key, bpm, its iReal link if any, chord names and grips */
   songForLesson(){const sg=curSong();if(!sg)return null;const g=state.sgrip[sg.id]||{};
     return {id:sg.id,book:!!sg.book,user:!!sg.user,title:sg.title,key:state.key,mode:state.mode,bpm:state.bpm,link:(sg.ireal&&sg.ireal[0]&&sg.ireal[0].url)||'',

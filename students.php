@@ -21,6 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   redirect('/students.php?id=' . $sid . '&range=lesson');
 }
 
+// the test teacher's test student gets the sample lesson (app/lessons.php)
+if (is_test_account($u) && ($ts = test_account('student'))) seed_test_lesson($ts);
 if ($teacher) $list = students_of((int)$u['id']);
 else $list = db()->query("SELECT id, email, display_name, status, NULL last_lesson FROM users WHERE role = 'student' AND status = 'approved' ORDER BY COALESCE(display_name, email)")->fetchAll();
 $list = array_values(array_filter($list, fn($s) => !is_admin($s)));
