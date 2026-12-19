@@ -123,7 +123,7 @@ Other editor features:
 
 Will's ask: an instructor starts a **class** tied to several student accounts. When the group plays a piece together, each student has a device in front of them, synced to the instructor. The instructor loads the piece once for the whole ensemble; the app follows where the group is and **turns the pages** for them; each student writes their own notes on their copy the way players mark sheet music. All of it by voice as much as possible (site rule, `docs/STYLE-GUIDE.md`, "Voice first").
 
-**Status: planned.** Nothing built.
+**Status: planned.** Nothing built. Will (Dec 19): start with small combos and jam sessions, chord charts only.
 
 ### How a class runs
 
@@ -162,16 +162,30 @@ Two-page view on tablets and computers turns one page at a time so the next is a
 
 ### Build order
 
-1. Classes, class code, start/load/end, everyone on the same chart, jump to a bar by voice. Real-time service in.
+1. Sessions (jam rooms) and classes for small combos: code or QR to join, call a tune, everyone on the same chart in their own key, jump to a bar by voice. Real-time service in, free tier.
 2. The conductor's clock: synced count-in and page turns.
 3. Personal notes (pencil, markings, voice), then teacher note layers.
 4. Parts per instrument and transposition, PDF upload; then listening to follow the room.
 
-### Open questions for Will
+### Will's answers (Dec 19)
 
-1. Is this for school ensembles (a band director with 20 to 60 students) or small groups and combos (a teacher with 3 to 6)? It changes the real-time cost and the under-13 question.
-2. Do students need their own instrument's written part, or are chord charts enough to start?
-3. OK to pay for a real-time service once classes are used (free tier first)?
+- **Small combos first.** School bands would be great later, but most players won't have a device big enough to read a full page of music on a stand.
+- **Chord charts are enough to start.** Written parts wait for scores.
+- **Jam sessions too:** local jazz jams where people meet, open the app, start or join a "session", and anyone can call tunes from their songbook (below).
+- **Paid service is fine once classes are in use; start on the free tier.**
+
+### Jam sessions ("rooms")
+
+Not only teachers: **anyone** can start a session at a jam, rehearsal or gig.
+
+- **Start:** "start a session" (or a button). The app shows a short code and a QR code ("Session 4F7K"); it stays open while someone's in it, and closes a few hours after everyone leaves.
+- **Join:** scan the QR code, type the code or say "join session 4F7K". A session name ("Tuesday jam at Joe's") helps people find the right one. No friend request needed; a session is open to whoever has the code, and the starter can remove someone or lock it.
+- **Call a tune:** anyone in the session says "call Blue Bossa", "call All the Things in A flat" or picks from their songbook. Everyone's device shows the chart, in their own instrument's key (B♭ and E♭ players see it transposed). A **queue** ("up next: Autumn Leaves, then Blue Monk") lets people line tunes up. The starter can make calling host-only.
+- **Shared tunes:** a tune from someone's own songbook (My songs, iReal imports, photo charts) is sent to the session as a chart, so everyone can read it during the session; afterwards it's gone unless the owner shares it (song library rules, `docs/SONG-LIBRARY-PLAN.md`).
+- **Playing:** "count it off at 200" starts the shared clock; page turns and "from the bridge", "last chorus", "take it out" follow the same conductor's-clock design as classes. Solo order on screen is a nice extra ("Sam, then Ana, then trading fours").
+- **Free and paid:** sessions are a good free hook (a jam full of people seeing the app). Joining stays free; starting sessions with more than a handful of people, or saving a session's set list, can be a paid feature once the real-time service costs money.
+
+A teacher's class is a session with a teacher in charge: the same code underneath, plus the class list, student parts and teacher note layers.
 
 ## The tune library (Real Book / iReal style)
 
