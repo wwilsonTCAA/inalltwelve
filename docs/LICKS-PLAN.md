@@ -1,6 +1,6 @@
 # Phrases (licks and arpeggios): plan
 
-Written Dec 19, 2026. Roadmap item 17 in `docs/ROADMAP.md`. Called **Phrases** in the app since Dec 19; code ids and this file's name still say lick. Status: **phase 1 and round 2 live** (Dec 19): the starter set, the player in Songs, the Lick module in Lessons, sets, notation, Write a phrase, and Play or sing it in.
+Written Dec 19, 2026. Roadmap item 17 in `docs/ROADMAP.md`. Called **Phrases** in the app since Dec 19; code ids and this file's name still say lick. Status: **phase 1, round 2 and round 3 (Phrase groups) live** (Dec 19): the starter set, the player in Songs, the Lick module in Lessons, sets, notation, Write a phrase, and Play or sing it in.
 
 ## What Will asked for
 
@@ -51,6 +51,14 @@ Will: "Let's change the word licks to phrases." Everything people see now says *
 - **Notation**: Read it as Tab, Notation or Both. Treble clef for guitar (written an octave above where it sounds), key signature of the app bar's key, accidentals per bar, beams, triplets, rests, ledger lines.
 - **Write a phrase**: name, what it's over (ii-V-I, V7-I, one chord, minor ii-V-i, blues), kind, style. Tap the neck to add notes at the picked length (dotted too), rests, Undo, Clear. Saved on this device (`iat-myphrases-v1`), shown as Mine, editable and deletable.
 - **Play or sing it in** (Will: "an instructor could play a lick that then gets recorded... somebody could sing a lick and have it go into the app"): the mic listens over one pass of the chords after a bar's count-in. Pitch by the same YIN detector as Sing it; timing on the grid of the picked length (1/8, 1/16 or triplets); a new note on a pitch change or a fresh pluck; real pitches kept (chromatic). A low or high voice moves by octaves onto the guitar. Only the notes are kept; no audio is recorded or sent. Tested with a synthetic scale through Chromium's fake mic; not yet with a real guitar or voice.
+
+## Round 3 (Will, Dec 19): Phrase groups, built
+Will found the first layout left-heavy (text hugging the left, empty space on the right), "Add to set" clumsy, and the rows of pills unwanted. He asked for a module called Phrase groups that opens on a group.
+- The Phrases button opens **Phrase groups**: the list of phrases on the left (search, and Kind and Style dropdowns instead of chips), the group on the right. Drag a phrase into the group, or tap its name (phones: tap; the group sits above the list). Drag group rows to reorder; × takes one out. One phrase is fine, up to 24.
+- Several named groups (dropdown + New group, rename in place, Delete group or Empty group). Teachers and students both make them. Kept on the device in `iat-phrasegroups-v1`, off the Reset list like your own phrases. Account sync and sharing groups with a student are next.
+- **+ Custom phrase** is the first row of the list: play or sing it in (or tap the neck); Save adds it to the group and goes back to it.
+- **Next** goes to the play page: Play (the whole group in a row at one tempo), Next key, Loop, Count-in, Tempo, then the "Read it as" dropdown (Tab / Notation / Both) and "On the neck" dropdown (Degrees / Notes / Order), Sound and mix, and the numbered group list (tap one to look at it). The sheet takes the wide right column.
+- A phrase opened from a lesson, or by voice, is added to the current group and goes straight to the play page. Voice: "play the group".
 
 ## Roadmap, not built yet
 

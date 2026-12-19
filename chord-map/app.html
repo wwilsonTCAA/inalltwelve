@@ -1033,6 +1033,52 @@ div.lk-head .btn:last-child{margin-left:auto}
 .lk-dot.root circle{fill:var(--root)}.lk-dot.root text{fill:var(--on-root)}
 .lk-dot.first circle{stroke:var(--ok);stroke-width:3.2}
 .lk-dot.now circle{fill:var(--ok);stroke:var(--inlay);stroke-width:2}.lk-dot.now text{fill:#fff}
+.lk-bar2{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-bottom:12px}
+.lk-bar2 h3{margin:0;font:700 18px var(--f-display);color:var(--ink)}
+.lk-back,.lk-link{appearance:none;border:0;background:none;padding:4px 0;font:600 14px var(--f-body);color:var(--accent);cursor:pointer}
+.lk-back:hover,.lk-link:hover{text-decoration:underline}
+.lk-right{margin-left:auto}
+.lk-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.lk-playcols,.lk-edcols{grid-template-columns:minmax(250px,320px) minmax(0,1fr)}
+.lk-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lk-pick,.lk-grp{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface);gap:10px}
+.lk-grp{transition:border-color .12s,box-shadow .12s}
+.lk-grp.over{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.lk-colhead{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.lk-colhead b{font:700 15px var(--f-body);color:var(--ink)}.lk-colhead span{font-size:13px;color:var(--muted)}
+.lk-colhead select{flex:1;min-width:0}
+.lk-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.lk-cols select,.lk-cols input[type=search],.lk-cols input[type=text]{font:500 14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.lk-plist,.lk-glist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.lk-plist{max-height:min(62vh,560px);overflow-y:auto;border-top:1px solid var(--line)}
+.lk-plist li{border-bottom:1px solid var(--line)}
+.lk-prow{appearance:none;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;text-align:left;border:0;background:none;color:var(--ink);padding:9px 6px;cursor:grab;border-radius:8px}
+.lk-prow:hover{background:var(--surface-2)}.lk-prow.drag{opacity:.45}
+.lk-pt{font:700 14.5px/1.3 var(--f-body);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-pm{font-size:12.5px;color:var(--muted);grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-plus{grid-column:2;grid-row:1/3;align-self:center;font:600 20px var(--f-body);color:var(--muted)}
+.lk-prow:hover .lk-plus{color:var(--accent)}
+.lk-custom{cursor:pointer}.lk-custom .lk-pt{color:var(--accent)}
+.lk-gname{display:flex;gap:10px;align-items:center}.lk-gname input{flex:1}
+.lk-glist{gap:6px;min-height:120px}
+.lk-grow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;cursor:grab;width:100%;text-align:left;color:var(--ink);font:inherit}
+.lk-grow.ins{box-shadow:0 -3px 0 var(--accent)}.lk-grow.drag{opacity:.45}
+.lk-gnum{font:700 12px var(--f-mono);color:var(--muted);min-width:2ch;text-align:right}
+.lk-gmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.lk-x{appearance:none;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}
+.lk-x:hover{color:var(--ink);background:var(--surface-2)}
+.lk-drop{border:1px dashed var(--line);border-radius:10px;padding:28px 14px;text-align:center;color:var(--muted);font-size:14px}
+.lk-gfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.lk-plain .lk-grow{cursor:pointer;appearance:none}
+.lk-plain .lk-grow.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.lk-field{display:flex;flex-direction:column;gap:4px;font:600 13px var(--f-body);color:var(--ink-soft)}
+.lk-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lk-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lk-end{justify-content:flex-end}
+.lk-opts{display:flex;gap:16px;flex-wrap:wrap}
+.lk-stat{margin:0;min-height:1em}
+.lk-empty{color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:30px 14px;text-align:center;margin:0}
+.lk-now{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.lk-now b{font:700 17px var(--f-body);color:var(--ink)}.lk-now span{color:var(--muted);font-size:14px}
+@media (max-width:760px){.lk-cols,.lk-playcols,.lk-edcols{grid-template-columns:1fr}.lk-grp{order:-1}.lk-plist{max-height:none}.lk-tools{grid-template-columns:1fr 1fr}.lk-tools input{grid-column:1/-1}.lk-glist{min-height:0}.lk-drop{padding:16px 12px}.lk-prow{cursor:pointer}.lk-playcols .lk-wide{order:-1}}
 @media (max-width:600px){.lk-list{grid-template-columns:1fr}div.lk-head .btn:last-child{margin-left:0}.lk-filters input[type=search]{flex:1}}
 .drills{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .drillcard{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface)}
@@ -1369,7 +1415,7 @@ div.lk-head .btn:last-child{margin-left:auto}
     <div><h3>Custom charts</h3><p>Custom charts are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved charts follow you to every device. To start from what you see on the Map, press <b>Move chords to custom backing track</b> there: Custom charts opens with those chords (the lesson I, IV and V, the Side by side panels you kept, or the chord row) under Add chords &gt; From the map, each in the shape and voicing you had. Tap them in one at a time in any order, or Add all in order, then Play chart for the band.</p></div>
     <div><h3>Install the app</h3><p>In All Twelve installs like an app: it gets its own icon and opens full screen, without the browser around it. Open Settings and press Install the app (or say “install the app”). On iPhone and iPad, tap Share, then Add to Home Screen; in Safari on a Mac, choose File, then Add to Dock. Long-press the icon to jump straight to the guitar, bass or piano map. It is the same site, so it updates by itself. On iPhone and iPad the installed app keeps its own storage, so sign in again there, and songs and charts saved only on this device stay in Safari.</p></div>
     <div data-inst="guitar bass"><h3>Hear me play</h3><p>Press <b>Hear me play</b> (the ear, at the end of the row above the neck) and play single notes. Each one lights up on the neck where it sits in the box you picked: filled in green when it is in the key's scale, with a rose ring when it isn't, and the line under the neck names it. It shares the mic with Sing it, the tuner and voice commands, one at a time. Nothing is recorded or sent anywhere. Say “listen to me” or “stop listening”.</p></div>
-    <div data-inst="guitar"><h3>Phrases: licks and arpeggios</h3><p>In Songs, press <b>Phrases</b> for jazz licks and arpeggios. Pick one and it shows on the neck as numbered steps in the shape you picked (the ringed note comes first), and below as tab with its rhythm and the scale degree of each note over its chord. Press Play (or the space bar) to hear it over the band, slow it down with Tempo, and press Next key to take it around all twelve keys. Pick another shape and the phrase moves into it. Turn off the count-in, set the swing, change the phrase’s sound and mix the band under Sound and mix, and read it as tab, notation or both. Add phrases to your set to play several in a row at one tempo. Press Write a phrase to make your own: tap the neck to add notes. Say “show me a phrase” or “next key”.</p></div>
+    <div data-inst="guitar"><h3>Phrase groups: licks and arpeggios</h3><p>In Songs, press <b>Phrases</b>. The list of jazz licks and arpeggios is on the left and your phrase group is on the right: drag phrases into the group (on a phone, tap a name), as many as you like, and drag the rows to change the order. One phrase is fine. Make more groups with New group. <b>+ Custom phrase</b> lets you play or sing your own phrase in over the band (or tap it on the neck), and it lands in the group. Press <b>Next</b> to play the group in a row at one tempo. Then pick Tab, Notation or Both, and show Degrees, Notes or Order on the neck, which follows the phrase that’s playing in the shape you picked. Next key takes it around all twelve keys; Sound and mix sets the swing, the phrase’s sound and the band. Say “show me a phrase”, “play the group” or “next key”.</p></div>
     <div><h3>Practice drills</h3><p>The Practice tab has five drills that run on the same neck: Find the note, Name the interval, Hear the chord (major, minor, dominant 7 or augmented, by ear, with inversions if you want them), Target notes over changes, and Same chord in all five shapes. Answer by tapping the neck or a button, or turn on Hear me play and play the answer. Ten questions a round, a score at the end, and the ones you miss come back first next round (kept on this device). The tuner and metronome open from the top of the tab. Say “start a note drill”, “quiz me on intervals” or “stop the drill”.</p></div>
     <div><h3>Privacy</h3><p>Your songs, charts and settings stay on this device. Usage statistics (Google Analytics) never include what you type or say. What we keep, and how to switch it off: <a href="/privacy.php">Privacy</a>. Questions or ideas: <a href="/contact.php">Contact us</a>.</p></div>
   </section>
@@ -2066,12 +2112,20 @@ const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({progSaved:state.pr
    phrase, list or player, tempo, loop, count-in, swing, sound, labels, view, the set and the list's filters come back as left
    (Settings > Reset settings forgets them; your own phrases are kept, in iat-myphrases-v1, like charts). Code ids still say "lick". */
 const LKS_KEY='iat-licks-v1',MYPH_KEY='iat-myphrases-v1',LICK_OK=!PIANO&&!BASS;
-const LKS={on:false,lib:false,open:null,show:'deg',loop:true,count:true,swing:0.62,snd:'jazz',view:'tab',set:[],mode:'one',bpm:{},f:{kind:'',style:'',q:''},edit:null};
-try{const k=JSON.parse(localStorage.getItem(LKS_KEY)||'{}')||{};LKS.on=!!k.on;LKS.lib=!!k.lib;if(typeof k.open==='string')LKS.open=k.open;if(['deg','note','order'].includes(k.show))LKS.show=k.show;LKS.loop=k.loop!==false;
+const LKS={on:false,lib:true,gid:'',open:null,show:'deg',loop:true,count:true,swing:0.62,snd:'jazz',view:'tab',set:[],mode:'one',bpm:{},f:{kind:'',style:'',q:''},edit:null};
+try{const k=JSON.parse(localStorage.getItem(LKS_KEY)||'{}')||{};LKS.on=!!k.on;LKS.lib=k.lib!==false;if(typeof k.open==='string')LKS.open=k.open;if(['deg','note','order'].includes(k.show))LKS.show=k.show;LKS.loop=k.loop!==false;
   LKS.count=k.count!==false;if(k.swing>=0.5&&k.swing<=0.75)LKS.swing=+k.swing;if(typeof k.snd==='string')LKS.snd=k.snd;if(['tab','staff','both'].includes(k.view))LKS.view=k.view;
-  if(Array.isArray(k.set))LKS.set=k.set.filter(x=>typeof x==='string').slice(0,12);if(k.edit&&typeof k.edit==='object')LKS.edit=k.edit;
-  if(k.bpm&&typeof k.bpm==='object')LKS.bpm=k.bpm;if(k.f&&typeof k.f==='object')LKS.f=Object.assign(LKS.f,k.f);}catch(e){}
-const lksave=()=>{try{localStorage.setItem(LKS_KEY,JSON.stringify({on:LKS.on,lib:LKS.lib,open:LKS.open,show:LKS.show,loop:LKS.loop,count:LKS.count,swing:LKS.swing,snd:LKS.snd,view:LKS.view,set:LKS.set,edit:LKS.edit,bpm:LKS.bpm,f:LKS.f}));}catch(e){}};
+  if(Array.isArray(k.set))LKS.set=k.set.filter(x=>typeof x==='string').slice(0,24);if(k.edit&&typeof k.edit==='object')LKS.edit=k.edit;
+  if(k.bpm&&typeof k.bpm==='object')LKS.bpm=k.bpm;if(k.f&&typeof k.f==='object')LKS.f=Object.assign(LKS.f,k.f);if(typeof k.gid==='string')LKS.gid=k.gid;}catch(e){}
+/* Phrase groups: named lists of phrases played in a row (one phrase is fine). Kept in iat-phrasegroups-v1, like your own phrases,
+   so Reset settings never erases them. LKS.set is the picked group's list. */
+const PG_KEY='iat-phrasegroups-v1';let PGROUPS=[];
+try{const g=JSON.parse(localStorage.getItem(PG_KEY)||'[]');if(Array.isArray(g))PGROUPS=g.filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,name:String(x.name||'Phrase group').slice(0,60),items:Array.isArray(x.items)?x.items.filter(i=>typeof i==='string').slice(0,24):[]}));}catch(e){}
+if(!PGROUPS.length)PGROUPS=[{id:'g'+Date.now().toString(36),name:'My phrase group',items:LKS.set.slice()}];
+const pgCur=()=>PGROUPS.find(g=>g.id===LKS.gid)||(LKS.gid=PGROUPS[0].id,PGROUPS[0]);
+Object.defineProperty(LKS,'set',{configurable:true,enumerable:false,get:()=>pgCur().items,set:v=>{pgCur().items=v;}});
+const pgSave=()=>{try{localStorage.setItem(PG_KEY,JSON.stringify(PGROUPS));}catch(e){}};
+const lksave=()=>{try{localStorage.setItem(LKS_KEY,JSON.stringify({on:LKS.on,lib:LKS.lib,open:LKS.open,show:LKS.show,loop:LKS.loop,count:LKS.count,swing:LKS.swing,snd:LKS.snd,view:LKS.view,gid:LKS.gid,edit:LKS.edit,bpm:LKS.bpm,f:LKS.f}));}catch(e){}pgSave();};
 const LK_DUR={w:4,h:2,q:1,e:0.5,s:0.25,t:1/3},LK_PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},LK_RN=['I','II','III','IV','V','VI','VII'];
 function lickNotes(str){let b=0;const out=[];
   for(const tok of String(str||'').trim().split(/\s+/)){const m=/^(?:(r)|([A-G])(#|b)?(\d))([whqest])(\.)?$/.exec(tok);if(!m)continue;
@@ -5473,7 +5527,7 @@ CMD_RULES.unshift({id:'lick',test:t=>has(t,'lick','licks','arpeggio','arpeggios'
   if(!LICK_OK)return 'Phrases are on the guitar map for now';
   if(lickNeck()&&has(t,'next key')){lickAct({lk:'nextkey'});return 'Next key: '+pretty(state.key);}
   if(lickNeck()&&has(t,'stop')){if(follow.src==='lick'&&follow.on)followStop();return 'Stopped';}
-  if(has(t,'set')&&has(t,'play','start')){lickPlay('set');return 'Playing your set';}
+  if(has(t,'set','group')&&has(t,'play','start')){lickPlay('set');return 'Playing '+pgCur().name;}
   if(lickNeck()&&has(t,'play','start')){if(!(follow.src==='lick'&&follow.on))lickPlay('one');return 'Playing '+(lk(lkCur())||{}).title;}
   if(has(t,'close','hide')){if(lickOn()){LKS.on=false;lickClose();lksave();render();}return 'Back to songs';}
   const words=t.filter(w=>w.length>2&&!['lick','licks','arpeggio','arpeggios','show','open','the','with','phrase','phrases','load'].includes(w));
@@ -5506,7 +5560,7 @@ const LK_OVER=[['ii7:4 V7:4 Imaj7:8','ii\u2013V\u2013I'],['V7:4 Imaj7:4','V7 to 
 /* the phrase by id; '__draft' is the one being written */
 function lk(id){if(id==='__draft'&&LKS.edit){const e=LKS.edit;return lickParse({id:'__draft',title:e.title||'New phrase',kind:e.kind||'lick',style:e.style||'swing',level:1,bpm:e.bpm||100,chords:e.chords||'Imaj7:8',notes:e.notes||'',how:'',pins:e.pins,pinTonic:e.pinTonic,mine:true});}return LICK_BY[id];}
 const lkCur=()=>LKS.edit?'__draft':LKS.open;
-const lickBpm=()=>{const id=LKS.mode==='set'&&LK_PLAY.parts.length?LK_PLAY.parts[0].id:lkCur(),L=lk(id);return Math.max(40,Math.min(260,+(LKS.bpm[LKS.mode==='set'?'__set':id])||(L&&L.bpm)||100));};
+const lickBpm=()=>{const id=LKS.mode==='set'&&LK_PLAY.parts.length?LK_PLAY.parts[0].id:lkCur(),L=lk(id);return Math.max(40,Math.min(260,+(LKS.bpm[LKS.mode==='set'?grpKey():id])||(L&&L.bpm)||100));};
 const lickChName=(c,ch)=>pretty(rootName(c,ch))+colorOf(ch.q,ch.color).name;
 /* where each note goes: every way to play the phrase in this shape (its frets, a fret either side at a cost), the cheapest path
    from note to note, in whichever octave fits the shape best. Notes you tapped in yourself stay where you put them. */
@@ -5653,73 +5707,108 @@ const LK_KIND=[{id:'',name:'All'},{id:'mine',name:'Mine'},{id:'lick',name:'Licks
 const LK_STYLE=[{id:'',name:'Any style'},{id:'bebop',name:'Bebop'},{id:'swing',name:'Swing'},{id:'blues',name:'Blues'}];
 const lickOver=L=>L.chords.split(/\s+/).map(x=>x.split(':')[0]).filter((x,i,a)=>a.indexOf(x)===i).join(' \u2013 ');
 const lkTitle=id=>LICK_BY[id]?LICK_BY[id].title:'';
-function setHtml(){if(!LKS.set.length)return '';const playing=follow.src==='lick'&&LKS.mode==='set'&&(follow.on||follow.starting);
-  return `<div class="lk-set"><span class="lk-setl">Your set</span>${LKS.set.map((id,i)=>`<span class="lk-setc">${esc(lkTitle(id)||'(deleted)')}<button type="button" data-lk="setrm" data-i="${i}" aria-label="Take ${esc(lkTitle(id))} out of the set">\u00d7</button></span>`).join('<span class="lk-seta" aria-hidden="true">\u203a</span>')}
-    <button type="button" class="btn" data-lk="playset">${playing?'\u25A0 Stop':'\u25B6 Play the set'}</button><button type="button" class="btn ghost" data-lk="setclear">Clear</button><span class="lk-hint">Plays them in a row at one tempo.</span></div>`;}
+/* Phrase groups (Will, Dec 19): the module opens on a group. The list of phrases sits on the left; drag one into the group on
+   the right (tap it on a phone), as many as you like, in any order. Custom phrase writes your own (play it, sing it or tap it in).
+   Next plays the group, and only then offers Tab / Notation / Both and Degrees / Notes / Order. Neat lists, no rows of pills. */
+const grpKey=()=>'g:'+LKS.gid;
 function settingsHtml(){
   return `<details class="lk-more"${LKS.moreOpen?' open':''}><summary>Sound and mix</summary><div class="lk-morep">
       <label class="lk-opt">Phrase sound <select data-lkopt="snd">${LK_SOUNDS.map(o=>`<option value="${o.id}"${o.id===LKS.snd?' selected':''}>${o.name}</option>`).join('')}</select></label>
       <label class="lk-opt lk-tempo">Swing <input type="range" min="0.5" max="0.75" step="0.01" value="${LKS.swing}" data-lkopt="swing" aria-label="Swing"> <b id="lkSwing">${swingWord(LKS.swing)}</b></label>
       <div class="band">${mixHtml(['drums','bass','piano','phrase'])}</div></div></details>`;}
 const swingWord=v=>v<0.53?'Straight':v<0.6?'Light':v<0.68?'Medium':'Hard';
+const lkMeta=L=>`${lickOver(L)} \u00b7 ${L.kind==='arp'?'Arpeggio':'Lick'} \u00b7 ${(L.style||'swing')[0].toUpperCase()+(L.style||'swing').slice(1)}${L.mine?' \u00b7 Mine':''}`;
+const lkBars=L=>Math.max(1,Math.ceil(Math.max(L.ch.total,L.n.end)/4-1e-6));
 function editorHtml(c){const e=LKS.edit,lens=[['s','1/16'],['e','1/8'],['t','Triplet'],['q','1/4'],['h','1/2'],['w','Whole']];
   const M=lickModel(c,'__draft');
-  return `<div class="lk-head"><h3>${e.id?'Edit your phrase':'Write a phrase'}</h3><span class="lk-n0">Saved on this device</span><button type="button" class="btn ghost" data-lk="editcancel">Cancel</button></div>
-    <div class="lk-edrow"><label class="lk-opt">Name <input type="text" id="lkTitle" maxlength="60" value="${esc(e.title||'')}" placeholder="My ii-V line"></label>
-      <label class="lk-opt">Over <select data-lkopt="over">${LK_OVER.map(([v,n])=>`<option value="${esc(v)}"${v===e.chords?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
-      <label class="lk-opt">Kind <select data-lkopt="kind"><option value="lick"${e.kind!=='arp'?' selected':''}>Lick</option><option value="arp"${e.kind==='arp'?' selected':''}>Arpeggio</option></select></label>
-      <label class="lk-opt">Style <select data-lkopt="style">${LK_STYLE.slice(1).map(o=>`<option value="${o.id}"${o.id===(e.style||'swing')?' selected':''}>${o.name}</option>`).join('')}</select></label></div>
-    <p class="lk-how">Play or sing it in over the band and it’s written down, on the grid of the length you pick (1/8 unless you pick 1/16 or triplets). Or tap the neck to add notes in order; the next tap uses the picked length.</p>
-    <div class="lk-edrow"><div class="seg" role="group" aria-label="Note length">${lens.map(([k,n])=>`<button type="button" data-lk="len" data-v="${k}" aria-pressed="${(e.len||'e')===k}">${n}</button>`).join('')}</div>
+  return `<div class="lk-bar2"><button type="button" class="lk-back" data-lk="editcancel">\u2039 Back to the group</button><h3>${e.id?'Edit your phrase':'Custom phrase'}</h3><span class="lk-n0">Saved on this device, then added to \u201c${esc(pgCur().name)}\u201d</span></div>
+    <div class="lk-cols lk-edcols"><div class="lk-col">
+      <label class="lk-field">Name<input type="text" id="lkTitle" maxlength="60" value="${esc(e.title||'')}" placeholder="My ii-V line"></label>
+      <label class="lk-field">Over<select data-lkopt="over">${LK_OVER.map(([v,n])=>`<option value="${esc(v)}"${v===e.chords?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+      <div class="lk-pair"><label class="lk-field">Kind<select data-lkopt="kind"><option value="lick"${e.kind!=='arp'?' selected':''}>Lick</option><option value="arp"${e.kind==='arp'?' selected':''}>Arpeggio</option></select></label>
+      <label class="lk-field">Style<select data-lkopt="style">${LK_STYLE.slice(1).map(o=>`<option value="${o.id}"${o.id===(e.style||'swing')?' selected':''}>${o.name}</option>`).join('')}</select></label></div>
+      <label class="lk-field">Note length<select data-lkopt="len">${lens.map(([k,n])=>`<option value="${k}"${(e.len||'e')===k?' selected':''}>${n}</option>`).join('')}</select></label>
       <label class="lk-opt"><input type="checkbox" data-lkopt="dot"${e.dot?' checked':''}> Dotted</label>
-      <button type="button" class="btn ghost" data-lk="rest">+ Rest</button><button type="button" class="btn ghost" data-lk="undo"${e.notes?'':' disabled'}>Undo</button><button type="button" class="btn ghost" data-lk="clearnotes"${e.notes?'':' disabled'}>Clear notes</button></div>
-    <div class="lk-ctl"><button type="button" class="btn${LKREC.on?' rec':''}" data-lk="rec" title="Play it on your guitar, or sing it, over the band: it's written down for you. Headphones help.">${LKREC.on?'\u25A0 Stop listening':'\u{1F3A4} Play or sing it in'}</button><button type="button" class="btn ghost" data-lk="play"${M&&!LKREC.on?'':' disabled'}>${follow.src==='lick'&&follow.on&&!LKREC.on?'\u25A0 Stop':'\u25B6 Hear it'}</button>
-      <label class="lk-opt lk-tempo">Tempo <input type="range" min="40" max="260" step="2" value="${lickBpm()}" data-lkopt="bpm" aria-label="Tempo"> <b id="lkBpm">${lickBpm()}</b></label><span class="status" id="lkstatus" aria-live="polite">${esc(LKREC.msg||'')}</span></div>
-    ${M?`<div class="lk-tabwrap">${lickSheet(M,c)}</div>`:''}
-    <div class="lk-ctl"><button type="button" class="btn" data-lk="save"${M?'':' disabled'}>Save phrase</button>${e.id?'<button type="button" class="btn ghost" data-lk="delete">Delete phrase</button>':''}</div>`;}
+      <p class="lk-how">Play or sing it in over the band and it\u2019s written down on the grid of that length. Or tap the neck to add notes one by one.</p>
+      <div class="lk-acts"><button type="button" class="btn ghost" data-lk="rest">+ Rest</button><button type="button" class="btn ghost" data-lk="undo"${e.notes?'':' disabled'}>Undo</button><button type="button" class="btn ghost" data-lk="clearnotes"${e.notes?'':' disabled'}>Clear</button></div>
+    </div><div class="lk-col lk-wide">
+      <div class="lk-acts"><button type="button" class="btn${LKREC.on?' rec':''}" data-lk="rec" title="Play it on your guitar, or sing it, over the band: it's written down for you. Headphones help.">${LKREC.on?'\u25A0 Stop listening':'\u{1F3A4} Play or sing it in'}</button><button type="button" class="btn ghost" data-lk="play"${M&&!LKREC.on?'':' disabled'}>${follow.src==='lick'&&follow.on&&!LKREC.on?'\u25A0 Stop':'\u25B6 Hear it'}</button>
+        <label class="lk-opt lk-tempo">Tempo <input type="range" min="40" max="260" step="2" value="${lickBpm()}" data-lkopt="bpm" aria-label="Tempo"> <b id="lkBpm">${lickBpm()}</b></label></div>
+      <p class="status lk-stat" id="lkstatus" aria-live="polite">${esc(LKREC.msg||'')}</p>
+      ${M?`<div class="lk-tabwrap">${lickSheet(M,c)}</div>`:'<p class="lk-empty">Your phrase shows here as you play, sing or tap it in.</p>'}
+      <div class="lk-acts lk-end">${e.id?'<button type="button" class="btn ghost" data-lk="delete">Delete phrase</button>':''}<button type="button" class="btn" data-lk="save"${M?'':' disabled'}>Save and add to the group</button></div>
+    </div></div>`;}
+function buildHtml(){
+  const f=LKS.f,q=(f.q||'').trim().toLowerCase(),G=pgCur();
+  const list=LICKS.filter(L=>(!f.kind||(f.kind==='mine'?L.mine:L.kind===f.kind))&&(!f.style||L.style===f.style)&&(!q||(L.title+' '+lickOver(L)+' '+L.style).toLowerCase().includes(q)));
+  const sel=(k,opts)=>`<select data-lkf="${k}" aria-label="${k==='kind'?'Kind':'Style'}">${opts.map(o=>`<option value="${o.id}"${(f[k]||'')===o.id?' selected':''}>${esc(o.name)}</option>`).join('')}</select>`;
+  const items=G.items.filter(id=>LICK_BY[id]);const bars=items.reduce((t,id)=>t+lkBars(LICK_BY[id]),0);
+  return `<div class="lk-bar2"><h3>Phrase groups</h3><span class="lk-n0">String phrases together and play them in a row, in any key</span><button type="button" class="lk-back lk-right" data-lk="close">Back to songs</button></div>
+  <div class="lk-cols">
+    <section class="lk-col lk-pick" aria-label="Phrases">
+      <div class="lk-colhead"><b>Phrases</b><span>${list.length}</span></div>
+      <div class="lk-tools"><input type="search" id="lkQ" placeholder="Search" value="${esc(f.q||'')}" aria-label="Search phrases">${sel('kind',LK_KIND)}${sel('style',LK_STYLE)}</div>
+      <ul class="lk-plist" id="lkPick">
+        <li><button type="button" class="lk-prow lk-custom" data-lk="new"><span class="lk-pt">+ Custom phrase</span><span class="lk-pm">Play it, sing it or tap it in</span></button></li>
+        ${list.map(L=>`<li><button type="button" class="lk-prow" draggable="true" data-lk="gadd" data-id="${esc(L.id)}" title="Drag into the group, or tap to add it"><span class="lk-pt">${esc(L.title)}</span><span class="lk-pm">${esc(lkMeta(L))}</span><span class="lk-plus" aria-hidden="true">+</span></button></li>`).join('')||'<li class="lk-none">No phrases match.</li>'}
+      </ul></section>
+    <section class="lk-col lk-grp" id="lkGroup" aria-label="Phrase group">
+      <div class="lk-colhead"><select data-lkf="gid" aria-label="Phrase group">${PGROUPS.map(g=>`<option value="${esc(g.id)}"${g.id===G.id?' selected':''}>${esc(g.name)} (${g.items.length})</option>`).join('')}</select><button type="button" class="lk-link" data-lk="gnew">New group</button></div>
+      <div class="lk-gname"><input type="text" id="lkGName" maxlength="60" value="${esc(G.name)}" aria-label="Group name"><button type="button" class="lk-link" data-lk="gdel">${PGROUPS.length>1?'Delete group':'Empty group'}</button></div>
+      <ol class="lk-glist" id="lkGList">${items.length?items.map((id,i)=>{const L=LICK_BY[id];return `<li class="lk-grow" draggable="true" data-gi="${i}"><span class="lk-gnum">${i+1}</span><span class="lk-gmain"><span class="lk-pt">${esc(L.title)}</span><span class="lk-pm">${esc(lickOver(L))} \u00b7 ${lkBars(L)} bar${lkBars(L)>1?'s':''}</span></span><button type="button" class="lk-x" data-lk="grm" data-i="${i}" aria-label="Take ${esc(L.title)} out of the group">\u00d7</button></li>`;}).join(''):`<li class="lk-drop">Drag phrases here, or tap them in the list. One phrase is fine.</li>`}</ol>
+      <div class="lk-gfoot"><span class="lk-n0">${items.length?`${items.length} phrase${items.length>1?'s':''} \u00b7 ${bars} bar${bars>1?'s':''}`:''}</span><button type="button" class="btn" data-lk="next"${items.length?'':' disabled'}>Next \u203a</button></div>
+    </section></div>`;}
+function playHtml(c){
+  const G=pgCur(),items=G.items.filter(id=>LICK_BY[id]),L=LICK_BY[LKS.open]||LICK_BY[items[0]],M=L?lickModel(c,L.id):null;
+  const playing=follow.src==='lick'&&LKS.mode==='set'&&(follow.on||follow.starting);
+  const nk=KEYS[state.mode]?KEYS[state.mode][(c.tonic+5)%12]:null;
+  const shows=[{id:'deg',name:'Degrees'},{id:'note',name:'Notes'},{id:'order',name:'Order'}],views=[{id:'tab',name:'Tab'},{id:'staff',name:'Notation'},{id:'both',name:'Both'}];
+  return `<div class="lk-bar2"><button type="button" class="lk-back" data-lk="back">\u2039 Edit the group</button><h3>${esc(G.name)}</h3><span class="lk-n0">in ${esc(pretty(c.key))}</span><button type="button" class="lk-back lk-right" data-lk="close">Back to songs</button></div>
+  <div class="lk-cols lk-playcols">
+    <div class="lk-col">
+      <div class="lk-acts"><button type="button" class="btn" data-lk="playset">${playing?'\u25A0 Stop':'\u25B6 Play'}</button>${nk?`<button type="button" class="btn ghost" data-lk="nextkey" title="Move everything up a 4th, the way tunes move around the cycle">Next key: ${esc(pretty(nk))} \u203a</button>`:''}</div>
+      <div class="lk-opts"><label class="lk-opt"><input type="checkbox" data-lkopt="loop"${LKS.loop?' checked':''}> Loop</label><label class="lk-opt"><input type="checkbox" data-lkopt="count"${LKS.count?' checked':''}> Count-in</label></div>
+      <label class="lk-opt lk-tempo">Tempo <input type="range" min="40" max="260" step="2" value="${lickBpm()}" data-lkopt="bpm" aria-label="Tempo"> <b id="lkBpm">${lickBpm()}</b></label>
+      <label class="lk-field">Read it as<select data-lkopt="view">${views.map(o=>`<option value="${o.id}"${LKS.view===o.id?' selected':''}>${o.name}</option>`).join('')}</select></label>
+      <label class="lk-field">On the neck<select data-lkopt="show">${shows.map(o=>`<option value="${o.id}"${LKS.show===o.id?' selected':''}>${o.name}</option>`).join('')}</select></label>
+      ${settingsHtml()}
+      <ol class="lk-glist lk-plain">${items.map((id,i)=>`<li><button type="button" class="lk-grow${id===(L&&L.id)?' on':''}" data-lk="show1" data-id="${esc(id)}"><span class="lk-gnum">${i+1}</span><span class="lk-gmain"><span class="lk-pt">${esc(LICK_BY[id].title)}</span><span class="lk-pm">${esc(lickOver(LICK_BY[id]))}</span></span></button></li>`).join('')}</ol>
+      <p class="status lk-stat" id="lkstatus" aria-live="polite"></p>
+    </div>
+    <div class="lk-col lk-wide">
+      ${L?`<div class="lk-now"><b>${esc(L.title)}</b>${M?` <span>${esc(M.names.join(' \u2013 '))}</span>`:''}${L.mine?' <button type="button" class="lk-link" data-lk="edit">Edit</button>':''}</div>${L.how?`<p class="lk-how">${esc(L.how)}</p>`:''}`:''}
+      ${M?`<div class="lk-tabwrap">${lickSheet(M,c)}</div>`:`<p class="lk-how">This phrase doesn\u2019t fit on the neck in this key. Try another ${SHW} or key.</p>`}
+      <p class="lk-foot">Space plays or stops. The neck follows the phrase that\u2019s playing; pick another ${SHW} above and it moves there.</p>
+    </div></div>`;}
 function renderLicks(c){
   const on=lickOn();if(on)document.body.dataset.lick='1';else delete document.body.dataset.lick;
   const btn=document.getElementById('lickBtn');if(btn){btn.hidden=!LICK_OK;btn.setAttribute('aria-expanded',String(on));}
   const P=document.getElementById('lickPanel');if(!P)return;P.hidden=!on;if(!on){P.innerHTML='';LK_NOW=-2;return;}
-  const playing=follow.src==='lick'&&LKS.mode==='one'&&(follow.on||follow.starting);
-  const keep=document.activeElement&&document.activeElement.id==='lkTitle'?document.activeElement.selectionStart:null;
-  if(LKS.edit){P.innerHTML=editorHtml(c);if(keep!=null){const t=document.getElementById('lkTitle');t.focus();try{t.setSelectionRange(keep,keep);}catch(e){}}return;}
-  if(LKS.lib||!LICK_BY[LKS.open]){
-    const f=LKS.f,q=(f.q||'').trim().toLowerCase();
-    const list=LICKS.filter(L=>(!f.kind||(f.kind==='mine'?L.mine:L.kind===f.kind))&&(!f.style||L.style===f.style)&&(!q||(L.title+' '+lickOver(L)+' '+L.style).toLowerCase().includes(q)));
-    const chip=(k,o)=>`<button type="button" class="lk-chip" data-lk="f" data-fk="${k}" data-fv="${o.id}" aria-pressed="${(f[k]||'')===o.id}">${esc(o.name)}</button>`;
-    P.innerHTML=`<div class="lk-head"><h3>Phrases</h3><span class="lk-n0">Licks and arpeggios, each in all twelve keys</span><button type="button" class="btn" data-lk="new">+ Write a phrase</button><button type="button" class="btn ghost" data-lk="close">Back to songs</button></div>
-      ${setHtml()}
-      <div class="lk-filters"><input type="search" id="lkQ" placeholder="Search phrases" value="${esc(f.q||'')}" aria-label="Search phrases"><div class="lk-chips" role="group" aria-label="Kind">${LK_KIND.map(o=>chip('kind',o)).join('')}</div><div class="lk-chips" role="group" aria-label="Style">${LK_STYLE.map(o=>chip('style',o)).join('')}</div></div>
-      <ul class="lk-list">${list.map(L=>`<li><button type="button" class="lk-row" data-lk="open" data-id="${esc(L.id)}"><span class="lk-main"><span class="lk-title">${esc(L.title)}${L.mine?' <span class="lk-mine">Mine</span>':''}${L.id===LKS.open?' <span class="lk-last">last opened</span>':''}</span><span class="lk-meta">${esc(lickOver(L))} \u00b7 ${L.kind==='arp'?'Arpeggio':'Lick'} \u00b7 ${esc((L.style||'swing')[0].toUpperCase()+(L.style||'swing').slice(1))}${L.mine?'':' \u00b7 Level '+L.level}</span></span><span class="lk-go" aria-hidden="true">\u203a</span></button></li>`).join('')||'<li class="lk-none">No phrases match. Clear the search or pick All.</li>'}</ul>`;
-    return;}
-  const M=lickModel(c),L=LICK_BY[LKS.open];
-  const nk=KEYS[state.mode]?KEYS[state.mode][(c.tonic+5)%12]:null;
-  const shows=[{id:'deg',name:'Degrees'},{id:'note',name:'Notes'},{id:'order',name:'Order'}],views=[{id:'tab',name:'Tab'},{id:'staff',name:'Notation'},{id:'both',name:'Both'}];
-  const inSet=LKS.set.includes(L.id);
-  P.innerHTML=`<div class="lk-head"><button type="button" class="btn ghost" data-lk="lib">\u2039 All phrases</button><h3>${esc(L.title)}</h3><span class="lk-n0">${esc(M?M.names.join(' \u2013 '):'')} \u00b7 ${esc(pretty(c.key))}${M&&M.minor?' minor':''}</span>${L.mine?'<button type="button" class="btn ghost" data-lk="edit">Edit</button>':''}<button type="button" class="btn ghost" data-lk="close">Back to songs</button></div>
-    ${L.how?`<p class="lk-how">${esc(L.how)}</p>`:''}
-    <div class="lk-ctl"><button type="button" class="btn" data-lk="play"${M?'':' disabled'}>${playing?'\u25A0 Stop':'\u25B6 Play'}</button>
-      <label class="lk-opt"><input type="checkbox" data-lkopt="loop"${LKS.loop?' checked':''}> Loop</label>
-      <label class="lk-opt"><input type="checkbox" data-lkopt="count"${LKS.count?' checked':''}> Count-in</label>
-      <label class="lk-opt lk-tempo">Tempo <input type="range" min="40" max="260" step="2" value="${lickBpm()}" data-lkopt="bpm" aria-label="Tempo"> <b id="lkBpm">${lickBpm()}</b></label>
-      ${nk?`<button type="button" class="btn ghost" data-lk="nextkey" title="Move the phrase up a 4th, the way tunes move around the cycle">Next key: ${esc(pretty(nk))} \u203a</button>`:''}
-      <button type="button" class="btn ghost" data-lk="${inSet?'setrmid':'setadd'}">${inSet?'\u2713 In your set':'+ Add to set'}</button>
-      <span class="status" id="lkstatus" aria-live="polite"></span></div>
-    ${settingsHtml()}
-    ${setHtml()}
-    <div class="lk-ctl"><div class="seg lk-show" role="group" aria-label="Read it as">${views.map(o=>`<button type="button" data-lk="view" data-v="${o.id}" aria-pressed="${LKS.view===o.id}">${o.name}</button>`).join('')}</div>
-      <div class="seg lk-show" role="group" aria-label="Show on the neck">${shows.map(o=>`<button type="button" data-lk="show" data-v="${o.id}" aria-pressed="${LKS.show===o.id}">${o.name}</button>`).join('')}</div></div>
-    ${M?`<div class="lk-tabwrap">${lickSheet(M,c)}</div>`:`<p class="lk-how">This phrase doesn\u2019t fit on the neck in this key. Try another ${SHW} or key.</p>`}
-    <p class="lk-foot">Press space to play or stop. Change the key in the bar at the top, or press Next key to take it around all twelve.</p>`;
+  const ae=document.activeElement,keepId=ae&&['lkTitle','lkGName','lkQ'].includes(ae.id)?ae.id:null,pos=keepId?ae.selectionStart:0;
+  if(LKS.edit)P.innerHTML=editorHtml(c);
+  else if(LKS.lib||!pgCur().items.some(id=>LICK_BY[id]))P.innerHTML=buildHtml();
+  else{if(!pgCur().items.includes(LKS.open))LKS.open=pgCur().items.find(id=>LICK_BY[id]);P.innerHTML=playHtml(c);}
+  if(keepId){const t=document.getElementById(keepId);if(t){t.focus();try{t.setSelectionRange(pos,pos);}catch(e){}}}
   LK_NOW=-2;if(follow.src==='lick'&&follow.on)paintLick((follow.clock()-follow.t0)/follow.beatMs-follow.countBeats);}
+/* drag a phrase from the list into the group, or a group row to a new place */
+let LK_DRAG=null;
+document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.lk-prow[data-id],.lk-grow[data-gi]');if(!r||!lickOn())return;
+  LK_DRAG=r.dataset.id?{id:r.dataset.id}:{gi:+r.dataset.gi};try{e.dataTransfer.setData('text/plain',r.dataset.id||'');e.dataTransfer.effectAllowed='copyMove';}catch(err){}r.classList.add('drag');});
+document.addEventListener('dragend',e=>{LK_DRAG=null;document.querySelectorAll('.lk-prow.drag,.lk-grow.drag,.lk-grp.over').forEach(x=>x.classList.remove('drag','over'));document.querySelectorAll('.lk-grow.ins').forEach(x=>x.classList.remove('ins'));});
+document.addEventListener('dragover',e=>{if(!LK_DRAG)return;const g=e.target.closest&&e.target.closest('#lkGroup');if(!g)return;e.preventDefault();g.classList.add('over');
+  document.querySelectorAll('.lk-grow.ins').forEach(x=>x.classList.remove('ins'));const row=e.target.closest('.lk-grow[data-gi]');if(row)row.classList.add('ins');});
+document.addEventListener('dragleave',e=>{const g=e.target.closest&&e.target.closest('#lkGroup');if(g&&!g.contains(e.relatedTarget))g.classList.remove('over');});
+document.addEventListener('drop',e=>{if(!LK_DRAG)return;const g=e.target.closest&&e.target.closest('#lkGroup');if(!g)return;e.preventDefault();
+  const row=e.target.closest('.lk-grow[data-gi]'),at=row?+row.dataset.gi:LKS.set.length,items=LKS.set;
+  if(LK_DRAG.id){if(items.length<24)items.splice(at,0,LK_DRAG.id);}else{const [x]=items.splice(LK_DRAG.gi,1);items.splice(at>LK_DRAG.gi?at-1:at,0,x);}
+  LK_DRAG=null;lksave();render();});
 const LK_NAME=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 function lickEditAdd(tok,pin){const e=LKS.edit;e.notes=((e.notes||'')+' '+tok).trim();if(pin){e.pins=(e.pins||[]).concat([pin]);e.pinTonic=C_.tonic;}}
 function lickAct(d){
   switch(d.lk){
-    case 'toggle':if(lickOn()){LKS.on=false;lickClose();}else{LKS.on=true;if(!LICK_BY[LKS.open]&&!LKS.edit)LKS.lib=true;}break;
+    case 'toggle':if(lickOn()){LKS.on=false;lickClose();}else{LKS.on=true;}break;
     case 'lib':if(follow.src==='lick'&&(follow.on||follow.starting))followStop(true);LKS.lib=true;break;
-    case 'open':if(follow.on||follow.starting)followStop(true);LKS.open=d.id;LKS.lib=false;LKS.on=true;LKS.edit=null;
+    case 'open':if(follow.on||follow.starting)followStop(true);if(!LKS.set.includes(d.id)&&LICK_BY[d.id])LKS.set.push(d.id);LKS.open=d.id;LKS.lib=false;LKS.on=true;LKS.edit=null;
       try{if(window.ia12&&ia12.on)ia12.track('lick_open',{lick:d.id});}catch(e){}
       requestAnimationFrame(()=>{const st=document.querySelector('.stage');if(st&&st.scrollIntoView)st.scrollIntoView({block:'start',behavior:'smooth'});});break;
     case 'close':LKS.on=false;LKS.edit=null;lickClose();break;
@@ -5728,22 +5817,26 @@ function lickAct(d){
     case 'playset':lickPlay('set');return;
     case 'show':LKS.show=d.v;break;
     case 'view':LKS.view=d.v;break;
-    case 'setadd':if(!LKS.set.includes(LKS.open)&&LKS.set.length<12)LKS.set.push(LKS.open);break;
-    case 'setrmid':LKS.set=LKS.set.filter(x=>x!==LKS.open);break;
-    case 'setrm':LKS.set.splice(+d.i,1);break;
-    case 'setclear':if(follow.src==='lick'&&LKS.mode==='set')followStop(true);LKS.set=[];break;
+    case 'gadd':if(LKS.set.length<24&&LICK_BY[d.id])LKS.set.push(d.id);try{if(window.ia12&&ia12.on)ia12.track('lick_open',{lick:d.id});}catch(e){}break;
+    case 'grm':LKS.set.splice(+d.i,1);break;
+    case 'gnew':{const g={id:'g'+Date.now().toString(36),name:'Phrase group '+(PGROUPS.length+1),items:[]};PGROUPS.push(g);LKS.gid=g.id;LKS.lib=true;break;}
+    case 'gdel':if(follow.src==='lick')followStop(true);if(PGROUPS.length>1){if(!confirm('Delete \u201c'+pgCur().name+'\u201d? The phrases stay in the list.'))return;PGROUPS=PGROUPS.filter(g=>g.id!==LKS.gid);LKS.gid=PGROUPS[0].id;}else LKS.set=[];break;
+    case 'next':if(!LKS.set.some(id=>LICK_BY[id]))break;LKS.lib=false;LKS.open=LKS.set.find(id=>LICK_BY[id]);
+      requestAnimationFrame(()=>{const p=document.getElementById('lickPanel');if(p&&p.scrollIntoView)p.scrollIntoView({block:'start',behavior:'smooth'});});break;
+    case 'back':if(follow.src==='lick')followStop(true);LKS.lib=true;break;
+    case 'show1':LKS.open=d.id;break;
     case 'nextkey':{const pc=(C_.tonic+5)%12,k=KEYS[state.mode]&&KEYS[state.mode][pc];if(k){const was=follow.src==='lick'&&follow.on;if(was)followStop(true);lksave();act({key:k});const st=document.getElementById('lkstatus');if(st)st.textContent=`Now in ${pretty(k)}. The whole map moved to this key.`;if(was)followStart('lick');return;}break;}
     case 'f':LKS.f[d.fk]=d.fv||'';break;
-    case 'new':if(follow.on||follow.starting)followStop(true);LKREC.msg='';LKS.edit={id:null,title:'',chords:LK_OVER[0][0],notes:'',kind:'lick',style:'swing',len:'e',dot:false,pins:[],pinTonic:C_.tonic};LKS.lib=false;break;
-    case 'edit':{const L=LICK_BY[LKS.open];if(!L||!L.mine)break;const r=MYPH.find(x=>x.id===L.id)||{};LKS.edit={id:r.id,title:r.title||'',chords:r.chords||LK_OVER[0][0],notes:r.notes||'',kind:r.kind||'lick',style:r.style||'swing',bpm:r.bpm,len:'e',dot:false,pins:r.pins||[],pinTonic:r.pinTonic};break;}
-    case 'editcancel':if(LKREC.on)lickRecStop(true);if(follow.src==='lick')followStop(true);LKREC.msg='';LKS.edit=null;if(!LICK_BY[LKS.open])LKS.lib=true;break;
+    case 'new':if(follow.on||follow.starting)followStop(true);LKREC.msg='';LKS.edit={id:null,title:'',chords:LK_OVER[0][0],notes:'',kind:'lick',style:'swing',len:'e',dot:false,pins:[],pinTonic:C_.tonic,back:'build'};LKS.lib=false;break;
+    case 'edit':{const L=LICK_BY[LKS.open];if(!L||!L.mine)break;const r=MYPH.find(x=>x.id===L.id)||{};LKS.edit={id:r.id,title:r.title||'',chords:r.chords||LK_OVER[0][0],notes:r.notes||'',kind:r.kind||'lick',style:r.style||'swing',bpm:r.bpm,len:'e',dot:false,pins:r.pins||[],pinTonic:r.pinTonic,back:LKS.lib?'build':'play'};break;}
+    case 'editcancel':if(LKREC.on)lickRecStop(true);if(follow.src==='lick')followStop(true);LKREC.msg='';const back=LKS.edit&&LKS.edit.back;LKS.edit=null;LKS.lib=back!=='play';break;
     case 'len':LKS.edit.len=d.v;if(d.v==='t'||d.v==='w')LKS.edit.dot=false;break;
     case 'rest':lickEditAdd('r'+(LKS.edit.len||'e')+(LKS.edit.dot?'.':''));break;
     case 'undo':{const e=LKS.edit,t=(e.notes||'').trim().split(/\s+/);const last=t.pop();e.notes=t.join(' ');if(last&&last[0]!=='r'&&e.pins&&e.pins.length)e.pins.pop();break;}
     case 'clearnotes':LKS.edit.notes='';LKS.edit.pins=[];break;
     case 'save':{const e=LKS.edit;if(LKREC.on)break;LKREC.msg='';if(!lk('__draft')||!lk('__draft').n.some(n=>!n.rest))break;
       const id=e.id||('u-'+Date.now().toString(36));const r={id,title:(e.title||'').trim()||'My phrase',chords:e.chords,notes:e.notes,kind:e.kind||'lick',style:e.style||'swing',level:1,bpm:lickBpmDraft(),how:'',pins:e.pins,pinTonic:e.pinTonic,at:Date.now()};
-      const i=MYPH.findIndex(x=>x.id===id);if(i>=0)MYPH[i]=r;else MYPH.unshift(r);myphSave();lickIndex();LK_CACHE.clear();LKS.edit=null;LKS.open=id;LKS.lib=false;
+      const i=MYPH.findIndex(x=>x.id===id);if(i>=0)MYPH[i]=r;else MYPH.unshift(r);myphSave();lickIndex();LK_CACHE.clear();const back=e.back;LKS.edit=null;LKS.open=id;if(!e.id&&!LKS.set.includes(id))LKS.set.push(id);LKS.lib=back!=='play';
       try{if(window.ia12&&ia12.on)ia12.track('phrase_saved',{});}catch(err){}break;}
     case 'delete':{const e=LKS.edit;if(!e||!e.id)break;if(!confirm('Delete this phrase? This can\u2019t be undone.'))return;MYPH=MYPH.filter(x=>x.id!==e.id);myphSave();lickIndex();LKS.set=LKS.set.filter(x=>x!==e.id);LKS.edit=null;LKS.open=null;LKS.lib=true;break;}}
   lksave();render();}
@@ -5761,10 +5854,15 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{const t=e.target;if(!t)return;
   if(t.id==='lkQ'){LKS.f.q=t.value;lksave();const pos=t.selectionStart;render();const n=document.getElementById('lkQ');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(err){}}return;}
   if(t.id==='lkTitle'&&LKS.edit){LKS.edit.title=t.value;lksave();return;}
+  if(t.id==='lkGName'){pgCur().name=t.value.slice(0,60);pgSave();const o=document.querySelector('select[data-lkf="gid"] option:checked');if(o)o.textContent=(t.value||'Untitled')+' ('+LKS.set.length+')';return;}
   if(t.dataset&&t.dataset.lkopt==='swing'){LKS.swing=+t.value;const b=document.getElementById('lkSwing');if(b)b.textContent=swingWord(LKS.swing);lksave();if(follow.src==='lick')follow.swing=LKS.swing;return;}
-  if(t.dataset&&t.dataset.lkopt==='bpm'){LKS.bpm[LKS.mode==='set'&&follow.src==='lick'&&follow.on?'__set':lkCur()]=+t.value;const b=document.getElementById('lkBpm');if(b)b.textContent=t.value;lksave();
+  if(t.dataset&&t.dataset.lkopt==='bpm'){LKS.bpm[LKS.mode==='set'&&follow.src==='lick'&&follow.on?grpKey():lkCur()]=+t.value;const b=document.getElementById('lkBpm');if(b)b.textContent=t.value;lksave();
     if(follow.on&&follow.src==='lick'){const now=follow.clock(),pos=(now-follow.t0)/follow.beatMs;follow.beatMs=60000/+t.value;follow.t0=now-pos*follow.beatMs;BAND.retempo();}}});
-document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.lkopt)return;const k=t.dataset.lkopt;
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.lkf){const k=t.dataset.lkf;if(k==='gid'){if(follow.src==='lick')followStop(true);LKS.gid=t.value;LKS.lib=true;}else LKS.f[k]=t.value;lksave();render();return;}
+  if(!t.dataset.lkopt)return;const k=t.dataset.lkopt;
+  if(['view','show'].includes(k)){LKS[k]=t.value;lksave();render();return;}
+  if(k==='len'&&LKS.edit){LKS.edit.len=t.value;lksave();return;}
   if(k==='loop')LKS.loop=t.checked;else if(k==='count')LKS.count=t.checked;else if(k==='snd'){LKS.snd=t.value;if(SAMPLES[LKS.snd])loadTone(LKS.snd);}
   else if(k==='dot'&&LKS.edit)LKS.edit.dot=t.checked;else if(LKS.edit&&['over','kind','style'].includes(k)){LKS.edit[k==='over'?'chords':k]=t.value;lksave();render();return;}
   else return;lksave();});
@@ -5830,7 +5928,7 @@ function lickRecNotes(frames,total,c){
 window.IA12_MAP={get state(){return state;},act,render,save,strum,importSongs,inst:INST,
   /* Lessons: a teacher's Lick module opens the lick in Songs, in the key they set (said on screen), at their tempo */
   lickTitle:id=>LICK_BY[id]?LICK_BY[id].title:'',
-  openLick(id,key,bpm){if(!LICK_OK||!LICK_BY[id])return false;if(follow.on||follow.starting)followStop(true);Object.assign(LKS,{on:true,lib:false,open:id});if(bpm>0)LKS.bpm[id]=+bpm;LK_CACHE.k='';lksave();
+  openLick(id,key,bpm){if(!LICK_OK||!LICK_BY[id])return false;if(follow.on||follow.starting)followStop(true);Object.assign(LKS,{on:true,lib:false,open:id,edit:null});if(!LKS.set.includes(id)){if(LKS.set.length>=24)LKS.set.shift();LKS.set.push(id);}if(bpm>0)LKS.bpm[id]=+bpm;LK_CACHE.k='';lksave();
     const k=String(key||'').trim().replace(/m$/,'');let msg='';if(/^[A-G][b#]?$/.test(k)){const nk=KEYS[state.mode][pcOf(k)];if(nk&&nk!==state.key){state.key=nk;resetAlt();msg=`Moved to ${pretty(nk)} for this lick, as your teacher set it.`;}}
     if(state.view!=='song')act({view:'song'});else render();const st=document.getElementById('lkstatus');if(st&&msg)st.textContent=msg;
     requestAnimationFrame(()=>{const p=document.getElementById('lickPanel');if(p&&p.scrollIntoView)p.scrollIntoView({block:'start',behavior:'smooth'});});return true;},
