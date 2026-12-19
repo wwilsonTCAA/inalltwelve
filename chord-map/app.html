@@ -601,6 +601,9 @@ body{min-height:100dvh}
 .zoomctl button{min-width:40px;font-size:15px}
 .zoomctl #zoomFit{font-size:13px}
 .multi{margin-top:2px}
+/* Side by side: the handle under the panels (or + and -) sets one panel width; panels wrap and stay centered */
+.multi.sized .mgrid{display:flex;flex-wrap:wrap;justify-content:center}
+.multi.sized .mpanel{flex:none;width:var(--mw)}
 @media (max-width:1199px){.stagebar .neckview{margin-left:0}}
 @media (max-width:600px){.stagebar .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.stagebar .tab{flex:none}.neckview{margin-left:0;width:100%;justify-content:space-between}.seg.fns .fn-rn{font-size:19px}
   /* phones: the chord-type and neck-view pickers fill the row, centered; zoom buttons go (the drag handle under the neck still resizes) */
@@ -1046,6 +1049,7 @@ body[data-boxless] .stagebar .tabs{display:none}
       <div class="grip" id="neckGrip" role="slider" tabindex="0" aria-label="Fretboard size" aria-valuemin="50" aria-valuemax="250" aria-valuenow="100" title="Drag to make the fretboard bigger or smaller. Double-click to fit the screen."></div>
     </div>
     <section class="multi" id="multi" hidden aria-label="Selected chords side by side"></section>
+    <div class="grip" id="multiGrip" hidden role="slider" tabindex="0" aria-label="Side by side size" aria-valuemin="50" aria-valuemax="400" aria-valuenow="100" title="Drag down to make the side by side necks bigger, up to make them smaller. Double-click to fit the screen."></div>
     <p class="neckcap" id="neckCap"></p>
     <p class="neckcap hearcap" id="hearCap" role="status" hidden></p>
     <p class="neckcap idea" id="bandIdea" aria-live="polite"></p>
@@ -2068,7 +2072,7 @@ function multiItems(c){
 }
 function renderMulti(c){
   const box=document.getElementById('multi'),on=!!state.multi&&!drillNeck();
-  box.hidden=!on;document.querySelector('.neckbox').hidden=on;{const zc=document.querySelector('.zoomctl');if(zc)zc.hidden=on;}
+  box.hidden=!on;document.querySelector('.neckbox').hidden=on;{const mg=document.getElementById('multiGrip');if(mg)mg.hidden=!on;}
   if(!on){box.innerHTML='';lastMulti=[];return;}
   const all=multiItems(c).filter(it=>it.k),hid=state.mhide||{};
   let items=all.filter(it=>!hid[it.key]);if(!items.length){state.mhide={};items=all;}
@@ -2083,6 +2087,7 @@ function renderMulti(c){
       <div class="mvo">${nv?`<span class="lbl">Voicing</span>${vo||'<span class="mone">only one here</span>'}${k.src==='lesson'?'<span class="mtag">lesson shape</span>':''}`:`<span class="mone">No ${esc(k.name)} grip in the ${esc(it.c.cur.label)} ${SHW}</span>`}</div>
       <svg class="neck mini" id="mn-${n}" role="img"></svg></div>`;}).join('')+'</div>';
   items.forEach((it,n)=>{if(it.k)drawNeck(it.c,it.k,'mn-'+n,true);});
+  if(typeof fitMulti==='function')fitMulti();
 }
 /* Picking a hidden chord in the chord row brings its side-by-side panel back (and still selects it) */
 function unhideFocus(fc){const [t,i]=fc.split(':'),h=state.mhide||{};
@@ -3918,9 +3923,36 @@ function fitNeck(){
   const zi=document.getElementById('zoomIn'),zo=document.getElementById('zoomOut');if(zi)zi.disabled=neckScale>=2.49;if(zo)zo.disabled=neckScale<=0.51;
 }
 function setNeckScale(s){neckScale=Math.max(0.5,Math.min(2.5,s));try{localStorage.setItem(NKEY,String(neckScale));}catch(e){}fitNeck();}
-document.getElementById('zoomIn').addEventListener('click',()=>setNeckScale(neckScale*1.15));
-document.getElementById('zoomOut').addEventListener('click',()=>setNeckScale(neckScale/1.15));
-document.getElementById('zoomFit').addEventListener('click',()=>setNeckScale(1));
+/* Side by side sizing: the panels' fitted width (what the grid gives them) times multiScale. Bigger panels wrap onto
+   the next row, centered, up to one panel the full width of the card. Kept on this device. */
+const MKEY='iat-multi-size-v1';
+var multiScale=1,multiMax=1;  // var: renderMulti can run before this line
+try{const v=+localStorage.getItem(MKEY);if(v>=0.5&&v<=6)multiScale=v;}catch(e){}
+function fitMulti(){
+  const box=document.getElementById('multi');if(!box||box.hidden||multiScale===undefined)return;
+  const grid=box.querySelector('.mgrid');if(!grid)return;
+  const n=grid.children.length,cw=grid.clientWidth;if(!n||!cw)return;
+  const gap=12,min=Math.min(cw,box.classList.contains('few')?420:320);
+  const cols=Math.max(1,Math.min(n,Math.floor((cw+gap)/(min+gap)))),fitW=(cw-gap*(cols-1))/cols;
+  multiMax=Math.max(1,cw/fitW);
+  const s=Math.min(multiScale,multiMax),on=Math.abs(s-1)>0.01;
+  box.classList.toggle('sized',on);box.style.setProperty('--mw',Math.floor(fitW*s)+'px');
+  const grip=document.getElementById('multiGrip');if(grip)grip.setAttribute('aria-valuenow',Math.round(s*100));
+  const fit=document.getElementById('zoomFit');if(fit)fit.setAttribute('aria-pressed',String(!on));
+  const zi=document.getElementById('zoomIn'),zo=document.getElementById('zoomOut');if(zi)zi.disabled=s>=multiMax-0.01;if(zo)zo.disabled=s<=0.51;
+}
+function setMultiScale(s){multiScale=Math.max(0.5,Math.min(multiMax,s));try{localStorage.setItem(MKEY,String(multiScale));}catch(e){}fitMulti();}
+const sizeBy=f=>{if(state.multi&&!document.getElementById('multi').hidden)setMultiScale(f?Math.min(multiScale,multiMax)*f:1);else setNeckScale(f?neckScale*f:1);};
+document.getElementById('zoomIn').addEventListener('click',()=>sizeBy(1.15));
+document.getElementById('zoomOut').addEventListener('click',()=>sizeBy(1/1.15));
+document.getElementById('zoomFit').addEventListener('click',()=>sizeBy(0));
+{const grip=document.getElementById('multiGrip');let y0=0,h0=0,s0=1,id=null;
+  grip.addEventListener('pointerdown',e=>{const sv=document.querySelector('#multi .neck.mini');if(!sv)return;id=e.pointerId;grip.setPointerCapture(id);grip.classList.add('drag');y0=e.clientY;h0=sv.getBoundingClientRect().height||1;s0=Math.min(multiScale,multiMax);e.preventDefault();});
+  grip.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const h=Math.max(30,h0+(e.clientY-y0));setMultiScale(s0*h/h0);});
+  const end=e=>{if(id!==e.pointerId)return;id=null;grip.classList.remove('drag');};
+  grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
+  grip.addEventListener('dblclick',()=>setMultiScale(1));
+  grip.addEventListener('keydown',e=>{const s=Math.min(multiScale,multiMax);if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setMultiScale(s*1.1);}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();setMultiScale(s/1.1);}else if(e.key==='Home'){e.preventDefault();setMultiScale(1);}});}
 {const grip=document.getElementById('neckGrip');let y0=0,h0=0,s0=1,id=null;
   grip.addEventListener('pointerdown',e=>{id=e.pointerId;grip.setPointerCapture(id);grip.classList.add('drag');y0=e.clientY;h0=document.getElementById('neck').getBoundingClientRect().height;s0=neckScale;e.preventDefault();});
   grip.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const h=Math.max(60,h0+(e.clientY-y0));setNeckScale(s0*h/h0);});
@@ -3928,7 +3960,7 @@ document.getElementById('zoomFit').addEventListener('click',()=>setNeckScale(1))
   grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
   grip.addEventListener('dblclick',()=>setNeckScale(1));
   grip.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setNeckScale(neckScale*1.1);}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();setNeckScale(neckScale/1.1);}else if(e.key==='Home'){e.preventDefault();setNeckScale(1);}});}
-{let raf=0;const re=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitNeck);};addEventListener('resize',re);
+{let raf=0;const re=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{fitNeck();fitMulti();});};addEventListener('resize',re);
   if(window.ResizeObserver)new ResizeObserver(re).observe(document.querySelector('.stage'));}
 
 /* Settings sheet and help dialog */
