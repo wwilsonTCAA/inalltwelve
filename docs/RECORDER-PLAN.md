@@ -102,6 +102,54 @@ The click is made by the app, never mixed into the file; the only way it gets in
 2. Click removal from speaker bleed, with a before/after check on real recordings from Will.
 3. Store app with on-device listening during recording and while locked.
 
+## Passing tapes between people (Will, Dec 19)
+
+Will's ask: everything stays on the device, with decent file management, and people can **share whole sessions** (every track's audio plus the tape's settings) with other 12 Tracks users. One person records a part and sends the tape; a friend opens it on their phone, records another track on top, and sends it back. A small social recording app, "beautiful in the limitations it provides": get ideas down between people with just a phone, an instrument and a voice.
+
+**Status: planned.** Today a tape can be downloaded as a mix or as separate files, not passed on whole.
+
+### The tape file
+
+- One file per tape, **`Song name.12tracks`**: a zip holding `tape.json` (title, tempo, meter, click, each track's name, level, pan, effects, line-up, who recorded it and when) and one compressed audio file per track. The original full-quality takes stay on the recording phone; the shared copy uses compressed audio (about 1 MB a minute per track) so a full twelve-track song fits in a message.
+- Opens in 12 Tracks from Files, Messages, AirDrop, email or a drop on the tape list. It lands in **Your tapes** like any other, marked "From Sam".
+- **File management on the device:** folders (or tags), search, sort by date, title or person, duplicate a tape, archive old ones, and see how much space tapes use. With the "folder on this computer" choice, each tape is already a folder you can see.
+
+### Passing it back and forth ("pass the tape")
+
+- **Send:** "Send to..." from a tape. Two ways:
+  1. **Any app** (share sheet: AirDrop, Messages, WhatsApp, email). No account, nothing on our servers. Works on day one.
+  2. **To a 12 Tracks friend** inside the app: their tape shows up in your **Inbox** with a note ("added bass, see what you think"). This needs a light account (a name and a friend code) and a **relay**: the file waits on our storage until the friend's phone picks it up, then it's deleted from our side (and anyway after 30 days). The tape still lives on the devices; our side is only the post office.
+- **Adding to it:** the friend records on a free track. Each track shows who played it (initials and colour). Sending it back sends only the **new tracks** and changed settings, so the round trip is small, and the first person's tape gains the new track.
+- **Two people change the same tape at once:** nothing is lost. If both added tracks, both are kept; if a track was changed on both sides, the incoming one becomes a copy ("Bass (Sam)"). The twelve-track limit is part of the charm: when it's full, someone bounces tracks down to make room.
+- **Versions:** each send is a version you can go back to ("as Sam sent it, Dec 21").
+- **By voice** (site rule): "send this to Sam", "what's new?", "open Sam's tape", "play Sam's track", "send it back".
+
+### The social part, kept small
+
+- **Friends only, both ways:** you add someone by their friend code or a link they sent you, and they accept. No public feed, no strangers' messages, no follower counts at first. That keeps it simple, safe for students, and cheap to run.
+- **Bands:** a group of friends who all get the tape ("send to the band").
+- **Later:** a public "song starters" shelf people can choose to post to, teachers sending tapes to students (ties to `docs/LEARNING-SUITE-PLAN.md`), and the promoted, student-rated teachers from "Direction: 12 Tracks".
+
+### What it needs, and the catches
+
+- **The relay costs a little and isn't "local only".** It breaks the rule that nothing leaves the device unless the person sends it, so files pass through and are deleted, end to end encrypted so we can't listen, and the privacy page says so. Bluehost shared hosting has limited space and file sizes; object storage such as Cloudflare R2 or Amazon S3 is the better home (about $0.015 per GB a month, and tapes are deleted after pickup). Goes in `docs/OPERATIONS.md` when chosen.
+- **Phones both online at once (peer to peer)** would skip storage but fails when the friend's phone is asleep, so the relay comes first.
+- **The App Store app is the real home for this:** it can register the `.12tracks` file type, appear in the share sheet, get Inbox notifications, and keep tapes in the Files app. The website can send and open `.12tracks` files by share sheet and download.
+- **Safety and law:** 13+ (COPPA), block and report, delete my account and everything on the relay, and the copyright note that a tape is private between friends (`docs/RECORDING-PLAN.md`, legal notes).
+
+### Build order
+
+1. The `.12tracks` file: export a whole tape, open one, "From" labels, per-track "who played it". No servers.
+2. File management: folders, search, space used.
+3. Friend codes, Inbox and the relay (with the store app).
+4. Bands, versions, then anything public.
+
+### Open questions for Will
+
+1. OK that friend-to-friend sending goes through our relay (encrypted, deleted on pickup), or must it stay share-sheet only?
+2. Does 12 Tracks need its own sign-in for friends, or the same In All Twelve account?
+3. Public sharing ever, or friends and bands only?
+
 ## Looks (skins)
 - Will (Dec 19) wanted a skin like an 80s/90s cassette four-track. Built: a **Clean / Cassette** switch at the top of the recorder (list and tape screens), kept in `iat-recorder-v1` as `skin` ('' or 'tape'), so it comes back on the next visit.
 - Cassette is an original design in that era's style, not a copy of any brand's machine or logo: wood end cheeks, dark brushed panel, a cassette window whose reels turn while playing or recording (tape moves from the left pack to the right as the tape runs), piano-key transport, amber counter, LED level ladder, masking-tape track labels, tapes listed as cassette spines.
