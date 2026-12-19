@@ -1,6 +1,6 @@
 # Licks and arpeggios: plan
 
-Written Dec 19, 2026. Roadmap item 16 in `docs/SETUP.md`. Status: **Planned**, waiting on Will's answers below.
+Written Dec 19, 2026. Roadmap item 16 in `docs/SETUP.md`. Status: **Phase 1 live** (Dec 19): the starter set, the player in Songs, and the Lick module in Lessons.
 
 ## What Will asked for
 
@@ -24,7 +24,23 @@ Key-free, so one lick works in every key and every shape:
 
 Stored as JSON in a `licks` table (id, owner, visibility, title, body, audio_id). The starter set ships in `chord-map/licks.js`, like `songbook.js`, so it works logged out.
 
-## What the student sees
+## Decided by Will (Dec 19)
+
+- **Licks live in the Songs tab** ("the songs tab is the go-to for now"): a **Licks** button beside Song library. Teachers can assign one in **Lessons** with a Lick module. A few picks in the Practice tab can come later.
+- Not yet answered, so built as recommended: tab with rhythm plus degrees (no staff), teachers write shared licks and students private ones (phase 2), no phrases named after recorded solos.
+
+## As built (phase 1)
+
+- `chord-map/licks.js`: 20 phrases written in C (notes as pitches with lengths, chords as Roman numerals). The PHP side reads ids and titles from it for the Lick module (`lick_titles()` in `app/lessons.php`).
+- Songs > **Licks** opens the list (search, kind, style). A lick opens a player in place of the song panels: Play/Stop (space bar too), Loop, Tempo, Next key (up a 4th), and Degrees / Notes / Order on the neck. The neck shows the lick in the picked shape: the app fingers it again for each shape and key (cheapest path through the box, a fret either side allowed), a line joins the notes in order, the ringed note comes first, and the sounding note lights green. Tab below: chord names, frets, stems and beams (triplets marked 3), degrees under each note.
+- Playback goes through the follow clock and the band (`follow.src='lick'`); the lick is the melody, played on the guitar sound (`gtr` flag in band.js), with the band on the lick's chords. Swing feel comes from the groove.
+- Key is the app bar's key; Next key and a teacher's lesson change it and say so. Closing licks returns the song to its own key.
+- Remembered (site rule) in `iat-licks-v1`: open or not, list or player, last lick, tempo per lick, loop, labels, filters. Reset settings clears it.
+- Lessons: Lick module (lick, key, tempo, note); the student's **Open in Songs** opens it there in that key and tempo.
+- Guitar map only; the button is hidden on bass and piano.
+- Not built yet: the editor (write your own lick), teacher audio clips, Hear me play follow-along, Add to a chart, Practice tab picks.
+
+## What the student sees (original sketch)
 
 ```
 Practice tab

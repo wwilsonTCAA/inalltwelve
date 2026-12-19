@@ -12,6 +12,7 @@ const LESSON_MODULES = [
   'tune'     => 'Tune',
   'practice' => 'Practice item',
   'video'    => 'Video or link',
+  'lick'     => 'Lick or arpeggio',
 ];
 
 // What the numbers on a grip diagram show: scale degrees (default), finger numbers, or both.
@@ -77,6 +78,18 @@ function songbook_titles(): array {
   return $out;
 }
 
+// The built-in licks and arpeggios (chord-map/licks.js), for the Lick module's picker: id => title.
+function lick_titles(): array {
+  static $out = null;
+  if ($out !== null) return $out;
+  $out = [];
+  $src = @file_get_contents(__DIR__ . '/../chord-map/licks.js') ?: '';
+  if (preg_match_all("/\\{id:'([a-z0-9-]+)',title:'((?:[^'\\\\]|\\\\.)+)'/", $src, $m, PREG_SET_ORDER)) {
+    foreach ($m as $x) $out[$x[1]] = stripslashes($x[2]);
+  }
+  return $out;
+}
+
 // Cleans the modules sent by the editor: known types only, known fields only, trimmed and capped.
 function clean_modules($in): array {
   $clip = fn($v, int $n) => mb_substr(trim(str_replace("\r", '', (string)$v)), 0, $n);
@@ -115,6 +128,11 @@ function clean_modules($in): array {
         $url = trim((string)($m['url'] ?? ''));
         $c['url'] = preg_match('#^https://#i', $url) ? mb_substr($url, 0, 500) : '';
         $c['text'] = $clip($m['text'] ?? '', 1000); break;
+      case 'lick':
+        $lick = (string)($m['lick'] ?? '');
+        $c['lick'] = isset(lick_titles()[$lick]) ? $lick : '';
+        $c['key'] = preg_match('/^[A-G][b#]?m?$/', trim((string)($m['key'] ?? ''))) ? trim((string)$m['key']) : '';
+        $c['bpm'] = max(0, min(400, (int)($m['bpm'] ?? 0))); $c['text'] = $clip($m['text'] ?? '', 1000); break;
     }
     $out[] = $c;
   }

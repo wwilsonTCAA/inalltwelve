@@ -1,0 +1,73 @@
+/* In All Twelve: licks and arpeggios (plan: docs/LICKS-PLAN.md).
+   Our own starter set: common jazz vocabulary written by us, not lines lifted from anyone's recorded solo.
+   Every lick is written in C and stored key-free: the map moves it to the key in the app bar and fingers it in the
+   shape you pick, so one lick plays in all twelve keys and all five shapes.
+
+   chords: Roman numerals in the key, each with its length in beats ("ii7:4 V7:4 Imaj7:8"). Upper case is major or
+           dominant, lower case minor; suffixes maj7, 7, 7b9, 6, ø7, °7. The band plays these under the lick.
+   notes:  sounding pitch in C (C4 is middle C) plus a length: w whole, h half, q quarter, e eighth, s sixteenth,
+           t eighth-note triplet; a dot makes it 1.5 times longer. r is a rest ("re" is an eighth rest).
+           Guitar sounds an octave below written music, so the 8th fret of the low E string is C3.
+   kind:   lick or arp. style: bebop, blues, swing. level: 1 to 3. bpm: a starting tempo. */
+window.IA12_LICKS=[
+  {id:'arp-maj7',title:'Major 7th arpeggio, two octaves',kind:'arp',style:'swing',level:1,bpm:90,
+    chords:'Imaj7:8',notes:'C3e E3e G3e B3e C4e E4e G4e B4e C5e B4e G4e E4e C4e B3e G3e E3e',
+    how:'Root, 3rd, 5th and 7th of the I chord, up two octaves and back down. Say the degrees as you play them.'},
+  {id:'arp-m7',title:'Minor 7th arpeggio, two octaves',kind:'arp',style:'swing',level:1,bpm:90,
+    chords:'ii7:8',notes:'D3e F3e A3e C4e D4e F4e A4e C5e D5e C5e A4e F4e D4e C4e A3e F3e',
+    how:'The ii chord spelled R, ♭3, 5, ♭7. The same notes as the major 7th arpeggio a 3rd up: F A C E.'},
+  {id:'arp-dom7',title:'Dominant 7th arpeggio',kind:'arp',style:'swing',level:1,bpm:90,
+    chords:'V7:8',notes:'G3e B3e D4e F4e G4e B4e D5e B4e G4e F4e D4e B3e G3q rq',
+    how:'R, 3, 5, ♭7 of the V chord. The 3rd and ♭7 are the tritone that pulls toward home.'},
+  {id:'arp-m7b5',title:'Half-diminished arpeggio',kind:'arp',style:'swing',level:2,bpm:90,
+    chords:'iiø7:8',notes:'D3e F3e Ab3e C4e D4e F4e Ab4e C5e D5e C5e Ab4e F4e D4e C4e Ab3e F3e',
+    how:'The ii chord of a minor key: R, ♭3, ♭5, ♭7.'},
+  {id:'arp-dim-b9',title:'Diminished arpeggio over V7♭9',kind:'arp',style:'bebop',level:2,bpm:100,
+    chords:'V7b9:4 Imaj7:4',notes:'B3e D4e F4e Ab4e B4e Ab4e F4e D4e E4q C4q rh',
+    how:'A diminished 7th from the 3rd of V7 gives 3, 5, ♭7, ♭9. The ♭9 falls a half step to the 5th of I, the 3rd lands on the 3rd.'},
+  {id:'arp-from3',title:'Arpeggio from the 3rd (3, 5, 7, 9)',kind:'arp',style:'swing',level:2,bpm:100,
+    chords:'Imaj7:8',notes:'E3e G3e B3e D4e E4e G4e B4e D5e C5q B4q G4q E4q',
+    how:'Start the arpeggio on the 3rd instead of the root and you get the 9th for free. Sounds jazzier at once.'},
+  {id:'arp-trip',title:'Triplet arpeggio',kind:'arp',style:'swing',level:2,bpm:80,
+    chords:'Imaj7:8',notes:'C4t E4t G4t B4t C5t B4t G4t E4t C4t B3t G3t E3t C3h rh',
+    how:'The major 7th arpeggio in triplets: three notes to each beat. Count "1-trip-let, 2-trip-let".'},
+  {id:'arp-dom9',title:'Dominant 9 from the 3rd',kind:'arp',style:'bebop',level:2,bpm:110,
+    chords:'V7:4 Imaj7:4',notes:'B3e D4e F4e A4e G4e F4e D4e B3e C4h rh',
+    how:'3, 5, ♭7, 9 of V7 and back down, then the 3rd of V7 steps up to the root of I.'},
+  {id:'guide-251',title:'Guide tones through a ii-V-I',kind:'arp',style:'swing',level:1,bpm:100,
+    chords:'ii7:4 V7:4 Imaj7:8',notes:'F4h C4h B3h F4h E4h B3h E4w',
+    how:'Only the 3rd and 7th of each chord. The 7th of one chord falls a half step to the 3rd of the next: C to B, F to E.'},
+  {id:'encl-3',title:'Enclose the 3rd',kind:'lick',style:'bebop',level:1,bpm:110,
+    chords:'Imaj7:4',notes:'F4e D#4e E4q G4e B4e D5e C5e',
+    how:'A note above and a note below, then the target. Here the target is the 3rd, on beat 2.'},
+  {id:'encl-root',title:'Enclose the root',kind:'lick',style:'bebop',level:1,bpm:110,
+    chords:'Imaj7:8',notes:'D4e B3e C4q E4e G4e B4e A4e G4q rq rh',
+    how:'Scale step above, half step below, root. Then up the arpeggio and settle on the 5th.'},
+  {id:'bebop-dom',title:'Bebop scale down to I',kind:'lick',style:'bebop',level:2,bpm:120,
+    chords:'V7:4 Imaj7:4',notes:'G4e F#4e F4e E4e D4e C4e B3e A3e G3q E3q rh',
+    how:'The dominant bebop scale adds the major 7th between root and ♭7, so the chord tones land on the beats: G, F, D, B.'},
+  {id:'bebop-251',title:'ii-V-I with a ♭9 resolution',kind:'lick',style:'bebop',level:2,bpm:120,
+    chords:'ii7:4 V7:4 Imaj7:4',notes:'D4e E4e F4e A4e C5e B4e A4e G4e F4e D4e B3e D4e F4e Ab4e G4e F4e E4h rh',
+    how:'Up the ii chord, down to the ♭7 of V7, then the ♭9 and root on the way to the 3rd of I. The 7th falls to the 3rd.'},
+  {id:'cells-251',title:'1-2-3-5 cells through a ii-V-I',kind:'lick',style:'bebop',level:1,bpm:110,
+    chords:'ii7:4 V7:4 Imaj7:4',notes:'D4e E4e F4e A4e F4e E4e D4e C4e B3e C4e D4e G4e F4e D4e B3e G3e C4e D4e E4e G4e E4h',
+    how:'Four-note cells built on 1, 2, 3 and 5 of each chord, joined by step. A shape you can carry into any tune.'},
+  {id:'b9-res',title:'The ♭9 on the way home',kind:'lick',style:'bebop',level:1,bpm:110,
+    chords:'V7:4 Imaj7:4',notes:'rq B3e D4e F4e Ab4e G4e F4e E4h rh',
+    how:'Up V7 from its 3rd to the ♭9, then down by half steps to the 3rd of I.'},
+  {id:'the-lick',title:'The classic minor phrase',kind:'lick',style:'swing',level:1,bpm:120,
+    chords:'ii7:8',notes:'re D4e E4e F4e G4e E4q C4e D4h rh',
+    how:'Up the scale from the root, skip down to the 3rd, then the ♭7 and home. The phrase every jazz player knows.'},
+  {id:'minor-251',title:'Minor ii-V-i line',kind:'lick',style:'bebop',level:2,bpm:110,
+    chords:'iiø7:4 V7b9:4 i:4',notes:'D4e F4e Ab4e C5e Bb4e Ab4e G4e F4e B3e D4e F4e Ab4e G4e F4e Eb4e D4e C4q Eb4q G4h',
+    how:'Up the half-diminished chord, then 3, 5, ♭7, ♭9 of V7 and down to the root of the minor i.'},
+  {id:'blues-3rds',title:'Minor 3rd to major 3rd',kind:'lick',style:'blues',level:1,bpm:100,
+    chords:'I7:8',notes:'Eb4e E4e G4e A4e Bb4e A4e G4e E4e C4h rh',
+    how:'Slide or hammer from the ♭3 to the 3: the sound of the blues. Then the 5, 6 and ♭7 and back to the root.'},
+  {id:'blues-turn',title:'Blues turnaround',kind:'lick',style:'blues',level:1,bpm:100,
+    chords:'I7:4 V7:4',notes:'C5q Bb4q A4q Ab4q G4e F4e D4e B3e G3h',
+    how:'Down by half steps from the root of I7, then down the V7 chord to send you back to the top of the form.'},
+  {id:'dorian-run',title:'Dorian run',kind:'lick',style:'swing',level:1,bpm:110,
+    chords:'ii7:8',notes:'D4e E4e F4e G4e A4e B4e C5e D5e E5q C5q A4q rq',
+    how:'The ii chord with its own scale: the major scale from its 2nd note. The B (6th) gives Dorian its bright minor sound.'}
+];
