@@ -1,4 +1,4 @@
-# Licks and arpeggios: plan
+# Phrases (licks and arpeggios): plan
 
 Written Dec 19, 2026. Roadmap item 16 in `docs/SETUP.md`. Status: **Phase 1 live** (Dec 19): the starter set, the player in Songs, and the Lick module in Lessons.
 
@@ -39,6 +39,25 @@ Stored as JSON in a `licks` table (id, owner, visibility, title, body, audio_id)
 - Lessons: Lick module (lick, key, tempo, note); the student's **Open in Songs** opens it there in that key and tempo.
 - Guitar map only; the button is hidden on bass and piano.
 - Not built yet: the editor (write your own lick), teacher audio clips, Hear me play follow-along, Add to a chart, Practice tab picks.
+
+## Round 2 (Will, Dec 19): built
+
+Will: "Let's change the word licks to phrases." Everything people see now says **Phrases** (code ids still say `lick`).
+
+- **Count-in** on or off for phrases (its own setting, not the Songs one).
+- **Swing** slider (straight to hard) for the phrase and the band.
+- **Sound and mix**: the phrase's own sound (jazz guitar, nylon, piano, vibes, soft flute, synth lead) on its own band channel (`phrase` in band.js), plus drums, bass and piano volumes and mutes.
+- **Your set**: add phrases to a set and **Play the set** plays them in a row at one tempo; the neck and tab follow the phrase playing.
+- **Notation**: Read it as Tab, Notation or Both. Treble clef for guitar (written an octave above where it sounds), key signature of the app bar's key, accidentals per bar, beams, triplets, rests, ledger lines.
+- **Write a phrase**: name, what it's over (ii-V-I, V7-I, one chord, minor ii-V-i, blues), kind, style. Tap the neck to add notes at the picked length (dotted too), rests, Undo, Clear. Saved on this device (`iat-myphrases-v1`), shown as Mine, editable and deletable.
+- **Play or sing it in** (Will: "an instructor could play a lick that then gets recorded... somebody could sing a lick and have it go into the app"): the mic listens over one pass of the chords after a bar's count-in. Pitch by the same YIN detector as Sing it; timing on the grid of the picked length (1/8, 1/16 or triplets); a new note on a pitch change or a fresh pluck; real pitches kept (chromatic). A low or high voice moves by octaves onto the guitar. Only the notes are kept; no audio is recorded or sent. Tested with a synthetic scale through Chromium's fake mic; not yet with a real guitar or voice.
+
+## Roadmap, not built yet
+
+- **A better sound** (Will): the phrase plays on our jazz guitar and nylon samples or simple synths. Next step: better sampled guitar, horn and piano lead voices (Will can export WAVs from his own libraries, as planned for the band).
+- **Sync your phrases to your account**, so they follow you between devices (like My songs, waiting on account sync).
+- **Trading phrases with the community** (Will): share a phrase by link, a Community phrases filter in the list, credit to the writer, report and admin approval like community charts (`docs/CHART-PHOTO-PLAN.md`). Needs account sync first.
+- Teacher audio clips on a phrase (reuse recording takes), Hear me play follow-along, Add to a chart, a few phrases in Practice.
 
 ## What the student sees (original sketch)
 

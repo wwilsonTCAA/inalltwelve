@@ -40,8 +40,8 @@ function ensureBus(){
     if(rev&&k!=='bass'){const s=E.AC().createGain();s.gain.value=k==='drums'?0.25:k==='guitar'?0.35:0.5;g.connect(s).connect(rev);}}
   applyMix();
 }
-const CHANNELS=['drums','bass','piano','guitar','lead'];
-function mixState(){const b=E.state().band||(E.state().band={});b.mix=Object.assign({drums:0.8,bass:1,piano:0.8,guitar:0.8,lead:1.2},b.mix||{});b.mute=b.mute||{};return b;}
+const CHANNELS=['drums','bass','piano','guitar','lead','phrase'];
+function mixState(){const b=E.state().band||(E.state().band={});b.mix=Object.assign({drums:0.8,bass:1,piano:0.8,guitar:0.8,lead:1.2,phrase:1.2},b.mix||{});b.mute=b.mute||{};return b;}
 function applyMix(){if(!bus)return;const b=mixState();for(const k in inst)inst[k].g.gain.setTargetAtTime(b.mute[k]?0:b.mix[k],E.AC().currentTime,0.03);}
 
 /* ---------- voices ---------- */
@@ -284,11 +284,11 @@ const IDEAS={
 
 /* ---------- scheduler ---------- */
 const B={on:false,queue:[],nextN:0,ready:false};
-function swingT(t,groove){if(!SWUNG[groove])return t;const f=t%1;if(Math.abs(f-0.5)<1e-6){const r=E.state().bpm>220?0.58:E.state().bpm>170?0.62:0.66;return Math.floor(t)+r;}return t;}
+function swingT(t,groove){if(!SWUNG[groove])return t;const f=t%1;if(Math.abs(f-0.5)<1e-6){const r=follow.swing>=0.5?follow.swing:E.state().bpm>220?0.58:E.state().bpm>170?0.62:0.66;return Math.floor(t)+r;}return t;}
 function grooveOf(song){return (E.state().band&&E.state().band.groove&&E.state().band.groove[song.id])||song.groove||IREAL.grooveFor(song.style,'',song.time);}
 function barStartBeat(n){
   // n<0: count-in bars
-  const ci=E.state().countIn||0;const b0=follow.seq[0].beats;
+  const ci=(follow.ci!=null?follow.ci:E.state().countIn)||0;const b0=follow.seq[0].beats;
   if(n<0)return (n+ci)*b0;
   const L=follow.seq.length;return follow.countBeats+Math.floor(n/L)*follow.total+follow.seq[n%L].start;
 }
@@ -302,7 +302,7 @@ function genBar(n){
   const ev=[];(G[groove]||G.swing)(c,ev);
   if(E.strum)gtr(c,ev,groove);
   // the topline: notes that start inside this bar, in beats from the top of the chart
-  if(song.melody)song.melody.forEach(x=>{if(x.b>=e.start-1e-6&&x.b<e.start+e.beats-1e-6)ev.push({t:x.b-e.start,k:'l',m:x.m,v:x.v||0.8,d:x.l,gtr:!!x.gtr});});
+  if(song.melody)song.melody.forEach(x=>{if(x.b>=e.start-1e-6&&x.b<e.start+e.beats-1e-6)ev.push({t:x.b-e.start,k:'l',m:x.m,v:x.v||0.8,d:x.l,ph:x.ph||null});});
   // the bar's whole bass line, handed over before it plays, so the page can show it as one steady strip
   if(E.onBassBar){const bl=ev.filter(x=>x.k==='b'&&x.t<c.beats).sort((a,b)=>a.t-b.t);bl.forEach(x=>{x.bar=n;});E.onBassBar(n,bl,e);}
   ev.forEach(x=>{if(x.t>=c.beats)return;x.at=start+swingT(x.t,groove);B.queue.push(x);});
@@ -322,11 +322,16 @@ function pump(){
     else if(x.k==='b'){pitched('bass',x.m,t,x.v,x.d*spb);if(E.onBass)E.onBass(x.m,t,x.d*spb,x.ci,x);}
     else if(x.k==='p')x.ns.forEach((m,i)=>pitched('piano',m,t+i*0.004,x.v,x.d*spb));
     else if(x.k==='g')E.strum(x.ci,t,x.v,x.d*spb,inst.guitar.g,x.up,x.slow);
-    else if(x.k==='l'){if(x.gtr&&E.note)E.note(x.m,t,x.v,x.d*spb*0.95,inst.guitar.g);else lead(x.m,t,x.v,x.d*spb*0.95);}
+    else if(x.k==='l'){if(x.ph)phrase(x.m,t,x.v,x.d*spb*0.95,x.ph);else lead(x.m,t,x.v,x.d*spb*0.95);}
   }
   B.queue=keep;
 }
 /* the topline plays on the piano samples, or a plucked guitar note if they haven't loaded */
+/* a phrase (licks in Songs): its own channel and sound. 'tone' is the guitar sound picked in Settings */
+function phrase(m,t,v,dur,snd){const ch=inst.phrase.g;
+  if(snd==='piano'&&bank.piano)return pitched('piano',m,t,Math.min(1,v*1.25),dur,'phrase');
+  if(SYN[snd])return synth(snd,m,t,v,dur,ch);
+  if(E.note)E.note(m,t,v*1.1,dur,ch,snd==='tone'||snd==='piano'?null:snd);}
 function lead(m,t,v,dur){
   const snd=(E.state().band&&E.state().band.lead)||'piano';
   if(snd==='piano'&&bank.piano)return pitched('piano',m,t,Math.min(1,v*1.25),dur,'lead');
@@ -335,8 +340,8 @@ function lead(m,t,v,dur){
 }
 /* built-in topline voices, made from oscillators (no sound files) */
 const SYN={lead:1,flute:1,vibes:1};
-function synth(kind,m,t,v,dur){
-  const A=E.AC(),f=440*Math.pow(2,(m-69)/12),out=A.createGain(),end=t+Math.max(0.12,dur);out.connect(inst.lead.g);
+function synth(kind,m,t,v,dur,dest){
+  const A=E.AC(),f=440*Math.pow(2,(m-69)/12),out=A.createGain(),end=t+Math.max(0.12,dur);out.connect(dest||inst.lead.g);
   const osc=(type,fr,det)=>{const o=A.createOscillator();o.type=type;o.frequency.value=fr;if(det)o.detune.value=det;return o;};
   let srcs=[];
   if(kind==='lead'){
@@ -363,7 +368,7 @@ const api={
   get failed(){return failed;},
   enabled:()=>!!(E.state().band&&E.state().band.on!==false),
   async start(){
-    B.on=true;B.ready=false;ensureAC();ensureBus();reset(-(E.state().countIn||0));
+    B.on=true;B.ready=false;ensureAC();ensureBus();reset(-((follow.ci!=null?follow.ci:E.state().countIn)||0));
     const ok=await load();if(!B.on)return ok;
     B.ready=true;
     // skip bars that went by while the sounds loaded

@@ -316,7 +316,7 @@ function overview(p){
     if(m.type==='chords')grips+=splitSyms(m.chords).length;
     if(m.type==='tune')tunes.push(m.title||(m.song&&B.songs[m.song])||'a tune');
     if(m.type==='changes')tunes.push(m.heading||'changes');
-    if(m.type==='lick'&&M.lickTitle&&M.lickTitle(m.lick))chipsL.push('Lick: '+M.lickTitle(m.lick));
+    if(m.type==='lick'&&M.lickTitle&&M.lickTitle(m.lick))chipsL.push('Phrase: '+M.lickTitle(m.lick));
     if(m.type==='practice'){tasks++;if(p.done[m.id])done++;}
     if(m.type==='note'&&!note)note=String(m.text||'').replace(/\s+/g,' ').trim();});
   const chips=[grips?`${grips} chord${grips>1?'s':''} to learn`:'',...tunes.map(t=>'Play along: '+t),...chipsL,tasks?`${done} of ${tasks} practice done`:''].filter(Boolean);
