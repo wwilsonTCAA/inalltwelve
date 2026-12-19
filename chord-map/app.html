@@ -1057,6 +1057,7 @@ body[data-boxless] .stagebar .tabs{display:none}
   <section class="work" id="workSec" aria-live="polite">
     <div class="workhead">
       <h2 id="posTitle"></h2>
+      <button class="btn ghost" id="toChart" type="button" title="Open Custom charts with these chords ready to lay into a chart and play with the band">Move chords to custom backing track</button>
       <button class="btn" id="playAll" type="button"></button>
     </div>
     <div class="worksub">
@@ -1194,7 +1195,7 @@ body[data-boxless] .stagebar .tabs{display:none}
     <div><h3>Add a chart from a photo</h3><p>Press Add from photo in the Song library (or say “scan a chart”) and take a photo of a chord chart, handwritten or printed. The chords are read for you and shown beside your photo; fix any bar, then save it to My songs, where only you can see it. Melody and lyrics are left out and the photo isn’t kept. Needs an approved login.</p></div>
     <div><h3>Play a chart with a band</h3><p>Play chart runs your custom chart with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The topline goes right on the chart, in the strip above each bar's chords (turn Topline off in the band to hide it). Open the Topline editor drawer above the chart for a big grid of the same notes, and pick the topline's sound there: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression. Cmd+Z (Ctrl+Z) undoes changes to the chart and the topline, Shift+Cmd+Z redoes, and the space bar starts and stops a song or the chart.</p></div>
     <div><h3>Tuner and metronome</h3><p>Tap Tools in the top bar. The tuner listens through your mic and shows the note, how many cents sharp or flat you are, and whether to tune up or down; the string buttons play each note so you can tune by ear too. Pick standard, drop D, DADGAD or bass tuning. The metronome shares its tempo with the band: set it here, tap it in, or pick beats per bar. It keeps clicking when you close the sheet. Say “tune up”, “click at 90” or “stop the click”.</p></div>
-    <div><h3>Custom charts</h3><p>Custom charts are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved charts follow you to every device.</p></div>
+    <div><h3>Custom charts</h3><p>Custom charts are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved charts follow you to every device. To start from what you see on the Map, press <b>Move chords to custom backing track</b> there: Custom charts opens with those chords (the lesson I, IV and V, the Side by side panels you kept, or the chord row) under Add chords &gt; From the map, each in the shape and voicing you had. Tap them in one at a time in any order, or Add all in order, then Play chart for the band.</p></div>
     <div><h3>Install the app</h3><p>In All Twelve installs like an app: it gets its own icon and opens full screen, without the browser around it. Open Settings and press Install the app (or say “install the app”). On iPhone and iPad, tap Share, then Add to Home Screen; in Safari on a Mac, choose File, then Add to Dock. Long-press the icon to jump straight to the guitar, bass or piano map. It is the same site, so it updates by itself. On iPhone and iPad the installed app keeps its own storage, so sign in again there, and songs and charts saved only on this device stay in Safari.</p></div>
     <div data-inst="guitar bass"><h3>Hear me play</h3><p>Press <b>Hear me play</b> (the ear, at the end of the row above the neck) and play single notes. Each one lights up on the neck where it sits in the box you picked: filled in green when it is in the key's scale, with a rose ring when it isn't, and the line under the neck names it. It shares the mic with Sing it, the tuner and voice commands, one at a time. Nothing is recorded or sent anywhere. Say “listen to me” or “stop listening”.</p></div>
     <div><h3>Practice drills</h3><p>The Practice tab has five drills that run on the same neck: Find the note, Name the interval, Hear the chord (major, minor, dominant 7 or augmented, by ear, with inversions if you want them), Target notes over changes, and Same chord in all five shapes. Answer by tapping the neck or a button, or turn on Hear me play and play the answer. Ten questions a round, a score at the end, and the ones you miss come back first next round (kept on this device). The tuner and metronome open from the top of the tab. Say “start a note drill”, “quiz me on intervals” or “stop the drill”.</p></div>
@@ -1817,16 +1818,31 @@ function editHtml(c){
     <div class="ctl"><span class="lbl">&nbsp;</span><div class="rbe-acts"><button type="button" data-play="p:${i}"${k.v?'':' disabled'}>▶</button><button type="button" data-move="${i}:-1"${i===0?' disabled':''} aria-label="Move earlier">‹</button><button type="button" data-move="${i}:1"${i===n-1?' disabled':''} aria-label="Move later">›</button><button type="button" class="danger" data-remove="${i}" aria-label="Remove chord">✕</button></div></div>
   </div>`;
 }
-function insertChord(obj){
+function insertChord(obj,quiet){
   const a=state.prog.chords,f=state.focus,idx=f.t==='p'&&a[f.i]?f.i+1:a.length;
   const before=a.slice(0,idx).reduce((s,x)=>s+(x.beats||4),0);
   const sec=idx===a.length&&typeof state.prog.nextPart==='string';
-  obj.beats=Math.min(state.plen||4,sec?4:4-before%4);obj.alt=0;obj.lv=!!obj.lv;
+  obj.beats=Math.min(state.plen||4,sec?4:4-before%4);obj.alt=obj.alt|0;obj.lv=!!obj.lv;
   if(sec){obj.part=state.prog.nextPart;delete state.prog.nextPart;}
-  a.splice(idx,0,obj);state.focus={t:'p',i:idx};render();
+  a.splice(idx,0,obj);state.focus={t:'p',i:idx};if(quiet)return;render();
   const k=model.prog[idx];if(k&&k.v&&!follow.on)strum(k.v.fr);
   const el=document.getElementById('card-p'+idx);if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});
 }
+/* "Move chords to custom backing track" on the Map: the chords the Map shows right now (the Side by side panels you kept,
+   the lesson I/IV/V, or the chord row), each with the shape and voicing you see, go to a tray in Add chords > From the map. */
+function mapTray(){
+  const c=C_;let items;
+  if(state.multi&&lastMulti.length)items=lastMulti.map(it=>({k:it.k,cur:it.c.cur}));
+  else if(state.lesson)items=[0,1,2].map(col=>({k:model.lesson[lIdx(col)],cur:c.cur}));
+  else items=model.box.map(k=>({k,cur:c.cur}));
+  const chords=items.filter(x=>x.k).map(({k,cur})=>{const ch=k.ch;
+    if(k.group!==undefined){const o={deg:ch.deg,acc:ch.acc,q:'dom',sec:null,color:LESSON.types[k.group],alt:0,lv:false};
+      if(k.place&&k.src==='lesson'){o.lv=true;o.box=k.place.box;}else o.box=cur.id;return o;}
+    return {deg:ch.deg,acc:ch.acc,q:ch.q,sec:ch.sec||null,color:k.color.id,alt:k.v?k.alt|0:0,lv:false,box:cur.id};});
+  return {key:c.key,mode:c.mode,from:state.lesson?'lesson':'map',chords};
+}
+function trayChord(x){const o={deg:x.deg|0,acc:x.acc|0,q:COLORS[x.q]?x.q:'maj',sec:x.sec||null,color:x.color,alt:x.alt|0,lv:!!x.lv};
+  if(C_&&x.box&&x.box!==C_.cur.id&&C_.pos.some(p=>p.id===x.box))o.box=x.box;return o;}
 const chartOn=()=>follow.on&&follow.src==='prog';
 function stopChart(){if(follow.src==='prog'&&(follow.on||follow.starting))followStop();}
 function playChart(){
@@ -1838,9 +1854,9 @@ function playChart(){
 /* ---------- state ---------- */
 const SKEY='caged-chord-map-v2'+(INST==='guitar'?'':'-'+INST), LKEY='caged-chord-map-progs';
 let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:false,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',lib:{style:'',key:'',form:'',level:'',sort:'title',dir:1},selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
-  choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
+  choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},tray:null,ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','tlres','tldrawer','tlsnap'])if(s[k]!==undefined)state[k]=s[k];}
+  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','tray','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','tlres','tldrawer','tlsnap'])if(s[k]!==undefined)state[k]=s[k];}
   else{const o=JSON.parse(localStorage.getItem('caged-chord-map-v1')||'null');if(o&&o.key){state.key=o.key;state.labels=o.labels||state.labels;state.ghost=!!o.ghost;}}
 }catch(e){}
 state.band=Object.assign({on:true,groove:{},mix:{},mute:{}},state.band&&typeof state.band==='object'?state.band:{});state.band.mix=Object.assign({drums:0.8,bass:1,piano:0.8},state.band.mix);state.band.kit=Object.assign({kick:1,snare:1,hat:0.7,ride:0.55,crash:0.45},state.band.kit);if(!state.sbox||typeof state.sbox!=='object')state.sbox={};state.band.groove=state.band.groove||{};state.band.mute=state.band.mute||{};
@@ -1859,9 +1875,10 @@ if(!KEYS[state.mode].includes(state.key))state.key=KEYS[state.mode][pcOf(state.k
 if(!state.choice||typeof state.choice!=='object'||Array.isArray(state.choice))state.choice={major:{},minor:{}};
 state.choice.major=state.choice.major||{};state.choice.minor=state.choice.minor||{};state.choice.blues=state.choice.blues||{};
 if(!state.prog||!Array.isArray(state.prog.chords))state.prog={id:null,name:'',chords:[]};
+if(!state.tray||!Array.isArray(state.tray.chords)||!state.tray.chords.length)state.tray=null;if(state.addtab==='map'&&!state.tray)state.addtab='key';
 if(!Array.isArray(state.prog.melody))state.prog.melody=[];if(state.tlres!==1&&state.tlres!==2)state.tlres=2;state.tldrawer=!!state.tldrawer;if(!state.band.lead)state.band.lead='piano';
 state.band.mix=Object.assign({guitar:0.8,lead:1},state.band.mix);
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,tlres:state.tlres,tlsnap:state.tlsnap!==false,tldrawer:state.tldrawer}));try{histTrack();}catch(e){}}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,tray:state.tray,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,tlres:state.tlres,tlsnap:state.tlsnap!==false,tldrawer:state.tldrawer}));try{histTrack();}catch(e){}}catch(e){}};
 /* the instrument's names on the page: title, heading, help, and the instrument switch in Settings */
 (function(){document.title=MAP_NAME+' · In All Twelve';const h=document.getElementById('mapTitle');if(h)h.textContent=MAP_NAME;
   const ht=document.getElementById('helpTitle');if(ht)ht.textContent='How the '+MAP_NAME.toLowerCase()+' works';
@@ -2365,6 +2382,7 @@ function render(){
   document.getElementById('practiceView').hidden=state.view!=='practice';
   if(state.view==='practice'){document.getElementById('posTitle').textContent='Practice';document.getElementById('posSub').textContent=PIANO?`Ear drills in ${keyLabel(c)}. Ten questions a round; the ones you miss come back next round.`:`Drills on the neck ${fbBelow()?'below':'above'}, in ${keyLabel(c)} and the ${c.cur.label} ${SHW}. Answer by tapping the neck, or turn on Hear me play and play it. Ten questions a round; the ones you miss come back next round.`;}
   const pa=document.getElementById('playAll');pa.hidden=state.view==='song'||state.view==='practice';
+  document.getElementById('toChart').hidden=state.view!=='box';
   if(state.view==='box'&&state.lesson){pa.textContent='▶ Play '+[0,1,2].map(col=>{const k=model.lesson[lIdx(col)];return rnText(k.ch,k.color,c.mode);}).join(' – ');pa.disabled=false;}
   else if(state.view==='box'){pa.textContent=`▶ Play ${rnText(model.box[0].ch,model.box[0].color,c.mode)} to ${rnText(model.box[model.box.length-1].ch,model.box.length<7?model.box[model.box.length-1].color:COLORS[model.box[6].ch.q][0],c.mode)}`;pa.disabled=false;}
   else{pa.textContent=chartOn()||follow.starting&&follow.src==='prog'?'■ Stop':'▶ Play chart';pa.disabled=!model.prog.some(k=>k.v);}
@@ -2646,7 +2664,7 @@ function renderProg(c){
   document.getElementById('ploop').checked=!!state.ploop;
   seg(document.getElementById('plen'),PLENS.map(x=>({id:String(x.n),name:x.name})),String(state.plen||4),'plen');
 
-  seg(document.getElementById('addtabs'),[{id:'key',name:'In key'},{id:'borrowed',name:'Borrowed & secondary'},{id:'any',name:'Any chord'},{id:'lesson',name:'Lesson'}],state.addtab,'addtab');
+  seg(document.getElementById('addtabs'),[{id:'key',name:'In key'},{id:'borrowed',name:'Borrowed & secondary'},{id:'any',name:'Any chord'},{id:'lesson',name:'Lesson'}].concat(state.tray?[{id:'map',name:'From the map'}]:[]),state.addtab,'addtab');
   const pick=(ch0,label,attr)=>{const ch=applyTier(state.ptier,Object.assign({},ch0),c.mode);const color=colorOf(ch.q,ch.color);const root=rootName(c,ch);const out=color.tones.some(t=>!c.members.has((pcOf(root)+t.s)%12));
     return `<button type="button" class="pick${out?' out':''}" ${attr}><span class="pr">${label?esc(label):rnHtml(ch,color,c.mode)}</span><span class="pn">${pretty(root)}${esc(color.name)}</span></button>`;};
   const pickAny=(ch,color)=>{const root=rootName(c,ch);const out=color.tones.some(t=>!c.members.has((pcOf(root)+t.s)%12));
@@ -2654,6 +2672,12 @@ function renderProg(c){
   let body='';
   if(state.addtab==='key'){
     body=`<div class="picks">${c.funcs.map((fn,i)=>pick({deg:fn.deg,acc:fn.acc,q:fn.q,sec:null},null,`data-addkey="${i}"`)).join('')}</div>`+(c.mode==='blues'?`<p class="songnote" style="margin:8px 0 0">A blues key has three chords: I, IV and V. For ii, iii, vi and vii°, switch the key to ${esc(pretty(c.key))} Major at the top.</p>`:'');
+  }else if(state.addtab==='map'&&state.tray){
+    const T=state.tray,other=T.key!==c.key||T.mode!==c.mode;
+    body=`<p class="songnote" style="margin:0 0 4px">The chords from the Map, each in the shape and voicing you had. Tap one to add it after the selected chord, or add them all in order${state.prog.chords.length?' (press + New chart first for a fresh chart)':''}.${other?` They came from ${esc(pretty(T.key))} ${esc(MODE_NAME[T.mode])}; they go in as numerals, so the chart plays them in ${esc(keyLabel(c))}.`:''}</p>
+      <div class="picks">${T.chords.map((x,i)=>{const ch=trayChord(x),col=colorOf(ch.q,ch.color),root=rootName(c,ch),out=col.tones.some(t=>!c.members.has((pcOf(root)+t.s)%12));
+        return `<button type="button" class="pick${out?' out':''}" data-addtray="${i}"><span class="pr">${rnHtml(ch,col,c.mode)}</span><span class="pn">${pretty(root)}${esc(col.name)} · ${esc((c.pos.find(p=>p.id===x.box)||c.cur).label)} ${SHW}${x.lv?' · L':''}</span></button>`;}).join('')}</div>
+      <div class="row2" style="margin-top:10px;gap:8px;display:flex;flex-wrap:wrap"><button type="button" class="btn" data-addtray="all">+ Add all ${T.chords.length} in order</button><button type="button" class="btn ghost" data-addtray="clear">Clear these</button></div>`;
   }else if(state.addtab==='lesson'){
     body=`<p class="songnote" style="margin:0 0 4px">Your lesson grips (${esc(LESSON.date)}), added with the L voicing: 7th shells, 9ths and 13ths.</p>`+LESSON.types.map((t,gi)=>`<div class="group"><span class="lbl">${esc(LESSON.groups[gi].name)}</span><div class="picks">${[0,3,4].map(dg=>{const ch={deg:dg,acc:0,q:'dom',sec:null},col=colorOf('dom',t);return `<button type="button" class="pick" data-addles="${dg}:${t}"><span class="pr">${rnHtml(ch,col,c.mode)}</span><span class="pn">${pretty(rootName(c,ch))}${esc(col.name)}</span></button>`;}).join('')}</div></div>`).join('');
   }else if(state.addtab==='borrowed'){
@@ -3536,6 +3560,11 @@ function act(d,b){
   else if(d.pbeats){const [i,n]=d.pbeats.split(':').map(Number);const ch=state.prog.chords[i];if(!ch)return;ch.beats=n;state.focus={t:'p',i};render();}
   else if(d.plen){state.plen=+d.plen;render();}
   else if(d.tone){state.tone=d.tone;render();ensureAC();loadTone(d.tone).then(()=>{const k=focusCard();if(k&&k.v&&!follow.on)strum(k.v.fr);});}
+  else if(d.addtray!==undefined){const T=state.tray;if(!T)return;
+    if(d.addtray==='clear'){state.tray=null;state.addtab='key';render();return;}
+    if(d.addtray==='all'){T.chords.forEach(x=>insertChord(trayChord(x),true));render();setStatus(`Added ${T.chords.length} chords. Press Play chart to hear them with the band.`);
+      const k=model.prog[state.focus.i];if(k&&k.v&&!follow.on)strum(k.v.fr);return;}
+    const x=T.chords[+d.addtray];if(x)insertChord(trayChord(x));}
   else if(d.addles){const [dg,t]=d.addles.split(':');insertChord({deg:+dg,acc:0,q:'dom',sec:null,color:t,lv:true});}
   else if(d.lpick){const [col,j]=d.lpick.split(':').map(Number);state.lpick[col]=j;lessonFocus(j*3+col);}
   else if(d.focus&&state.multi&&unhideFocus(d.focus)){}
@@ -3610,6 +3639,9 @@ function act(d,b){
   else if(b.id==='tlclear'){if(!TL.clearArmed){TL.clearArmed=true;b.textContent='Tap again to clear';setTimeout(()=>{TL.clearArmed=false;const x=document.getElementById('tlclear');if(x)x.textContent='Clear';},3000);}else{TL.clearArmed=false;state.prog.melody=[];render();}}
   else if(b.id==='psaveas')saveProg(true);
   else if(b.id==='pnew'){if(chartOn())followStop(true);state.prog={id:null,name:'',chords:[],melody:[]};resetAlt();state.focus={t:'f',i:0};setStatus('');render();}
+  else if(b.id==='toChart'){const T=mapTray();if(!T.chords.length)return;state.tray=T;state.addtab='map';UI.pd='add';UI.charts=false;act({view:'prog'});
+    setStatus(`${T.chords.length} chords from the Map are in Add chords > From the map. Tap them in one at a time, or Add all in order.`);
+    const dr=document.getElementById('addDrawer');if(dr&&dr.scrollIntoView)dr.scrollIntoView({block:'nearest',behavior:'smooth'});}
   else if(b.id==='playAll'){if(state.view==='box'&&state.lesson){seqTimers.forEach(clearTimeout);seqTimers=[];[0,1,2].map(lIdx).forEach((i,n)=>{const k=model.lesson[i];strum(k.v.fr,n*0.9);seqTimers.push(setTimeout(()=>{setFocus('l',i);const el=document.getElementById('card-l'+i);if(el){el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),800);}},n*900));});}
     else if(state.view==='box')playSeq('f',model.box,0.9);else playChart();}
 }
