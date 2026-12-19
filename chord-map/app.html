@@ -791,6 +791,11 @@ body[data-fb="below"] main .stage{order:3}
 body[data-view="prog"] .stagelbl{display:inline;margin-right:-10px;font:600 13px var(--f-body);color:var(--muted);align-self:center}
 #modDrawer .rbedit{background:var(--surface)}
 #stageSlot .stage{border:0;padding:0;background:none;border-radius:0}
+.neckmove{display:none}
+body[data-view="prog"] .neckmove{display:block;position:relative;z-index:2;align-self:center;width:96px;height:22px;margin:-6px 0 -4px;padding:0;border:0;background:none;cursor:grab;touch-action:none}
+.neckmove::before{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:var(--line);transition:background .15s,width .15s}
+.neckmove:hover::before,.neckmove:focus-visible::before{background:var(--muted);width:56px}
+#stageBelow:empty{display:none}
 body[data-view="prog"] .stage #presets,body[data-view="prog"] .stage #fns{display:none}
 body[data-view="prog"] .workcard{padding-top:16px}
 body[data-view="prog"] .cardmove{display:none}
@@ -1049,6 +1054,7 @@ body[data-boxless] .stagebar .tabs{display:none}
     <div class="saved" id="saved"></div>
   </section>
   <section class="stage" aria-label="Chords and fretboard">
+    <button type="button" class="neckmove" id="neckMove" title="Drag down to put the neck under the chart, or up to bring it back. Tap to move it."></button>
     <button type="button" class="cardmove" id="stageMove" aria-label="Move the fretboard below the chart" title="Drag to move this card. Tap to swap the cards."></button>
     <div class="stagebar">
       <div class="seg" id="presets" role="group" aria-label="Chord type"></div>
@@ -1142,6 +1148,7 @@ body[data-boxless] .stagebar .tabs{display:none}
       <div id="tl"></div>
     </details></div>
     <div id="pgrid"></div>
+    <div id="stageBelow"></div>
 
 
   </div>
@@ -1226,7 +1233,7 @@ body[data-boxless] .stagebar .tabs{display:none}
     <div data-inst="guitar"><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
     <div><h3>Lesson book</h3><p>If you have a teacher on In All Twelve, a <b>Lesson book</b> tab sits beside Songs. Each lesson your teacher writes is a page there, newest first, with a dot until you open it. Tap a grip to hear it, press Play to open chords, changes or a tune in Songs with the band, and tick practice items when you’ve done them; your teacher sees what you ticked. Say “open my lesson book”.</p></div>
     <div><h3>Add a chart from a photo</h3><p>Press Add from photo in the Song library (or say “scan a chart”) and take a photo of a chord chart, handwritten or printed. The chords are read for you and shown beside your photo; fix any bar, then save it to My songs, where only you can see it. Melody and lyrics are left out and the photo isn’t kept. Needs an approved login.</p></div>
-    <div><h3>Build a custom chart</h3><p>Custom charts work in three steps, each a drawer above the chart that opens one at a time. <b>1 Add chords</b>: pick the chord types (Triads, 7ths, Jazz color, Blues) and how long each new chord lasts, then tap chords in the key, borrowed and secondary chords, any chord, your lesson grips, or start from a common progression. <b>2 Modify chords</b>: tap a chord in the chart to change its type, voicing, shape, beats or section, or move or remove it; the fretboard there shows it in its shape, and Whole chart in picks the shape every chord starts in. <b>3 Groove &amp; band</b>: the groove, count-in and each instrument's volume. Tempo, Loop and Play chart are always beside the steps.</p></div>
+    <div><h3>Build a custom chart</h3><p>Custom charts work in three steps, each a drawer above the chart that opens one at a time. <b>1 Add chords</b>: pick the chord types (Triads, 7ths, Jazz color, Blues) and how long each new chord lasts, then tap chords in the key, borrowed and secondary chords, any chord, your lesson grips, or start from a common progression. <b>2 Modify chords</b>: tap a chord in the chart to change its type, voicing, shape, beats or section, or move or remove it; the fretboard there shows it in its shape, and Whole chart in picks the shape every chord starts in. To keep the neck in view while the chart plays, drag the handle at the top of the neck down (or tap it) and it moves under the chart; drag it up to bring it back. <b>3 Groove &amp; band</b>: the groove, count-in and each instrument's volume. Tempo, Loop and Play chart are always beside the steps.</p></div>
     <div><h3>Play a chart with a band</h3><p>Play chart runs your custom chart with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The topline goes right on the chart, in the strip above each bar's chords (turn Topline off in the band to hide it). Open the Topline editor drawer above the chart for a big grid of the same notes, and pick the topline's sound there: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression. Cmd+Z (Ctrl+Z) undoes changes to the chart and the topline, Shift+Cmd+Z redoes, and the space bar starts and stops a song or the chart.</p></div>
     <div><h3>Tuner and metronome</h3><p>Tap Tools in the top bar. The tuner listens through your mic and shows the note, how many cents sharp or flat you are, and whether to tune up or down; the string buttons play each note so you can tune by ear too. Pick standard, drop D, DADGAD or bass tuning. The metronome shares its tempo with the band: set it here, tap it in, or pick beats per bar. It keeps clicking when you close the sheet. Say “tune up”, “click at 90” or “stop the click”.</p></div>
     <div><h3>Custom charts</h3><p>Custom charts are saved as numerals, so they play in whatever key you pick. Every chord is voiced in the selected box; switch boxes to practice the same changes elsewhere on the neck. Every grip stays inside its box: root, 3rd and 5th from the box's own notes, with extra roots and 3rds added where they fit. If the root can't be the lowest note in the box, the card plays an in-box inversion. When you're signed in to Claude, saved charts follow you to every device. To start from what you see on the Map, press <b>Move chords to custom backing track</b> there: Custom charts opens with those chords (the lesson I, IV and V, the Side by side panels you kept, or the chord row) under Add chords &gt; From the map, each in the shape and voicing you had. Tap them in one at a time in any order, or Add all in order, then Play chart for the band.</p></div>
@@ -2288,8 +2295,11 @@ function placeStage(){
   [['add','addDrawer'],['mod','modDrawer'],['band','bandDrawer']].forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.hidden=UI.pd!==k;});
   document.querySelectorAll('.steps [data-pdrawer]').forEach(b=>b.setAttribute('aria-expanded',String(UI.pd===b.dataset.pdrawer)));
   if(!st||!slot)return;
-  if(prog&&st.parentNode!==slot)slot.appendChild(st);
-  else if(!prog&&st.parentNode===slot){const wc=document.querySelector('main .workcard');wc.parentNode.insertBefore(st,wc);}
+  const below=FBPOS.prog==='below',home=below?document.getElementById('stageBelow'):slot;
+  {const nm=document.getElementById('neckMove');if(nm)nm.setAttribute('aria-label',below?'Move the neck back into Modify chords':'Move the neck below the chart');}
+  {const mh=document.getElementById('modhint');if(mh&&below&&state.prog.chords.length)mh.textContent='Tap a chord in the chart to change it. The neck is under the chart; drag its handle up to bring it back here.';}
+  if(prog&&st.parentNode!==home)home.appendChild(st);
+  else if(!prog&&st.parentNode!==document.querySelector('main')){const wc=document.querySelector('main .workcard');wc.parentNode.insertBefore(st,wc);}
 }
 function savedCount(){try{return (DB?saved:localList()).length;}catch(e){return 0;}}
 /* keep the app bar on one line: when the key row runs out of room (minor keys add Harmonic minor), the key buttons tighten, then the buttons drop their words and keep their icons */
@@ -2300,6 +2310,15 @@ function fitAppbar(){const bar=document.querySelector('.appbar'),kb=document.que
   if(over())bar.classList.add('snug');if(over())bar.classList.add('tight');}
 addEventListener('resize',()=>{clearTimeout(fitAppbar.t);fitAppbar.t=setTimeout(fitAppbar,80);});
 try{document.fonts.ready.then(()=>fitAppbar());}catch(e){}
+{const h=document.getElementById('neckMove');let y0=null,id=null,moved=false;
+  const flip=()=>{if(FBPOS.prog==='below')delete FBPOS.prog;else FBPOS.prog='below';try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}
+    if(FBPOS.prog!=='below')UI.pd='mod';render();const st=document.querySelector('.stage');if(st&&st.scrollIntoView)st.scrollIntoView({block:'nearest',behavior:'smooth'});};
+  h.addEventListener('pointerdown',e=>{id=e.pointerId;y0=e.clientY;moved=false;try{h.setPointerCapture(id);}catch(err){}e.preventDefault();});
+  h.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const dy=e.clientY-y0,st=h.closest('.stage');if(Math.abs(dy)>6)moved=true;if(st)st.style.transform=`translateY(${dy}px)`;});
+  const end=e=>{if(id!==e.pointerId)return;id=null;const dy=e.clientY-y0,st=h.closest('.stage');if(st)st.style.transform='';
+    const below=FBPOS.prog==='below';if(!moved||(below?dy<-60:dy>60))flip();};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',e=>{if(id!==e.pointerId)return;id=null;const st=h.closest('.stage');if(st)st.style.transform='';});
+  h.addEventListener('click',e=>{if(e.detail===0)flip();});}
 function fbSet(below){if(state.view==='box')return;FBPOS[state.view]=below?'below':'above';try{localStorage.setItem(FBKEY,JSON.stringify(FBPOS));}catch(e){}render();}
 /* swap two stacked blocks by dragging either one: cfg.pair() gives them in page order when not swapped, cfg.below() says if they are swapped */
 function makeSwap(cfg){
@@ -3992,7 +4011,7 @@ function fitNeck(){
   const stage=document.querySelector('.stage'),bar=document.querySelector('.appbar');
   const barH=bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0;
   const chrome=stage.offsetHeight-svg.getBoundingClientRect().height;
-  const availH=Math.max(170,state.view==='prog'?Math.min(innerHeight*0.42,innerHeight-barH-chrome-28):innerHeight-barH-chrome-28);
+  const availH=Math.max(170,state.view==='prog'&&FBPOS.prog!=='below'?Math.min(innerHeight*0.42,innerHeight-barH-chrome-28):innerHeight-barH-chrome-28);
   const whole=!svg.classList.contains('zoom');
   let w=Math.min(cw,Math.min(availH,whole?availH:460)*ar);
   if(whole&&w<640)w=640;  // the whole neck stays readable on a phone; it scrolls sideways
