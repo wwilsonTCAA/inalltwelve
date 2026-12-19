@@ -11,7 +11,7 @@ $as = (string)($_POST['as'] ?? '');
 if ($as === 'me') {
   unset($_SESSION['view_uid']);
   $back = (string)($_POST['back'] ?? '');
-  redirect(preg_match('#^/(chord-map/|admin/|students\.php)#', $back) && !str_starts_with($back, '//') ? $back : '/admin/');
+  redirect(preg_match('#^/($|\?|chord-map/|admin/|students\.php|account\.php|settings\.php|practice\.php|contact\.php|privacy\.php)#', $back) && !str_starts_with($back, '//') ? $back : '/admin/');
 }
 if (isset(TEST_ROLES[$as])) {
   test_account($as === 'teacher' ? 'student' : 'teacher');   // make both, so they're linked

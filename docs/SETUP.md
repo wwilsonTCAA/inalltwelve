@@ -48,6 +48,8 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/manifest.webmanifest`, `/sw.js`, `/offline.html`, `/assets/install.js`, `/assets/icons/`: the installable app (`docs/FEATURE-ROADMAP.md` item 3). The manifest opens `/chord-map/` full screen (long-press shortcuts for guitar, bass, piano). `sw.js` only shows `offline.html` when there's no connection and never caches pages, logins, `/api/` or `/admin/`. `.htaccess` sends `sw.js` and the manifest with `no-cache`. Install button: map Settings > App; a one-time strip from the third visit. Bump `VERSION` in `sw.js` when the offline page changes, and `?v=` on `install.js` when it changes
 - `/privacy.php`: privacy page (analytics opt-out, cookies, what we keep); linked in every footer and the map's help. Update it when data handling changes
 - `/signup.php`, `/login.php`, `/logout.php`, `/forgot.php`, `/reset.php`, `/account.php`: accounts
+- **Account menu** (top right of every page and of the fretboard map's app bar, `assets/account-menu.js`; bump its `?v=` when it changes): your picture or initials, name, email and role (Admin, Teacher or Student), with Account settings, Billing and membership, My students or My practice, Admin pages and Log out. Admins switch there between themselves and the test teacher or test student (the same Work as as below); a green ring and label show while they're switched. Data comes from `menu_info()` in `app/bootstrap.php` (inline on PHP pages and the map, `/api/me.php` on the static homepage)
+- `/settings.php`: Account settings for the person really logged in: name, picture (shrunk to a 256px square in the browser, stored in `users.avatar`, served only to its owner by `/api/avatar.php`) and password
 - `/subscribe.php`, `/billing.php`, `/stripe-webhook.php`: Stripe, inactive until it's configured
 - `/app/`: shared PHP, config, and schema; blocked from the web
 - `/api/voice-miss.php`: stores commands the fretboard map missed (words only)
@@ -71,7 +73,7 @@ Every login is a **teacher** or a **student** login, chosen at sign-up. Admins a
 - With `LOGIN_REQUIRED` on, the chord map needs an **approved** login. Once Stripe is configured, students also need an `active` or `trialing` membership; teachers and admins don't (teachers are free).
 - Accounts made before this change were kept approved, as students.
 - `'chord_map_free' => true` in the settings file opens the chord map to everyone without a login. Leave it `false`.
-- The `users` columns `display_name`, `role`, `status`, `status_at` and `status_by` are added by the site itself the first time they're needed (`account_columns()` in `app/bootstrap.php`); nothing to run in phpMyAdmin.
+- The `users` columns `display_name`, `role`, `status`, `status_at`, `status_by`, `is_test`, `avatar` and `avatar_at` are added by the site itself the first time they're needed (`account_columns()` in `app/bootstrap.php`); nothing to run in phpMyAdmin.
 
 ## Bluehost notes learned the hard way
 

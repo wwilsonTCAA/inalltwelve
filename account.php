@@ -5,7 +5,8 @@ $msg = isset($_GET['welcome']) ? 'Thanks for joining. Your membership is being a
 page_top('Your account'); ?>
 <h1>Your account</h1>
 <?= notice($msg, 'ok') ?>
-<p class="muted">Signed in as <?= h($u['display_name'] ? $u['display_name'] . ' (' . $u['email'] . ')' : $u['email']) ?> · <?= h(role_label($u)) ?> login</p>
+<p class="muted">Signed in as <?= h($u['display_name'] ? $u['display_name'] . ' (' . $u['email'] . ')' : $u['email']) ?> · <?= h(role_label($u)) ?> login · <a href="/settings.php">Name, picture and password</a></p>
+<span id="billing"></span>
 <?php if (!is_approved($u)): ?>
   <div class="panel">
     <?php if (($u['status'] ?? '') === 'declined'): ?>
