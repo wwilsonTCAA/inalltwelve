@@ -3312,6 +3312,8 @@ async function ytSearch(q){const box=document.getElementById('ytResults');if(!bo
     ytPickNote('Press Find it on YouTube and pick a video. Press Share, then Copy, come back here and press Paste the link.');return;}
   YT_.found[q]=j.items;ytResults(j.items);}
 function ytResults(items){const box=document.getElementById('ytResults');
+  // recordings already set up by a teacher are listed first, under Ready to play along: don't repeat them here
+  {const s=curSong(),have=new Set((s&&YT_.shared[s.id]||[]).map(x=>x.v));items=items.filter(v=>!have.has(v.id));}
   if(!items.length){box.innerHTML='<p class="songnote">Nothing came up. Try other words below.</p>';return;}
   box.innerHTML=items.map(v=>`<button type="button" class="ytres" data-ytvid="${esc(v.id)}"><img src="${esc(v.thumb)}" alt="" loading="lazy"><span class="t">${esc(v.title)}</span><span class="c">${esc(v.channel)}</span></button>`).join('');}
 function ytFind(){const a=document.getElementById('ytFind');if(a)a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(ytQuery());}
@@ -3326,7 +3328,7 @@ function ytSong(){const b=document.querySelector('[data-ytopen]');const s=curSon
   document.getElementById('ytQ').value='';document.getElementById('ytUrl').value='';document.getElementById('ytUrlRow').hidden=true;ytPickNote('');
   document.getElementById('ytFindRow').classList.remove('big');ytFind();YT_.vid=null;ytMe();
   const box=document.getElementById('ytReady');if(box){box.hidden=true;box.innerHTML='';}
-  ytShared(s).then(()=>{if(curSong()!==s)return;ytReady(s);if(r&&r.v&&ytAdopt(s,r.v)){ytStatus();render();}});
+  ytShared(s).then(()=>{if(curSong()!==s)return;ytReady(s);{const q=ytQuery();if(YT_.found[q]&&!document.getElementById('ytPick').hidden)ytResults(YT_.found[q]);}if(r&&r.v&&ytAdopt(s,r.v)){ytStatus();render();}});
   ytCue(r&&r.v||null);}
 function ytRate(r){if(YT_.ready)try{YT_.P.setPlaybackRate(r);}catch(e){}
   document.querySelectorAll('[data-ytrate]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ytrate===r));
