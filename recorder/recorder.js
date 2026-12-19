@@ -245,6 +245,7 @@ async function loadTrack(t){
 
 /* ---------- screens ---------- */
 function render(){
+  root.classList.toggle('skin-tape',P.skin==='tape');
   if(!T||P.list){renderList();return;}
   renderTape();
 }
@@ -254,10 +255,14 @@ async function loadList(){
   LIST.restore=await folderOnly();
   LIST.loaded=true;
 }
+/* Look: the clean default, or "Cassette", an original take on an 80s/90s cassette four-track (Will, Dec 19). Kept in P.skin. */
+function skinHtml(){const t=P.skin==='tape';return `<div class="rc-skin" role="group" aria-label="Look"><button type="button" data-a="skin" data-v="" aria-pressed="${!t}">Clean</button><button type="button" data-a="skin" data-v="tape" aria-pressed="${t}">Cassette</button></div>`;}
+const REEL='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 3v9M34.7 28.5l-7.8-4.5M5.3 28.5l7.8-4.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+function cassHtml(){return `<div class="rc-cass" aria-hidden="true"><div class="lbl"><b>${esc(T.title||'Untitled tape')}</b><i>A</i></div><div class="win"><span class="pk l"></span><span class="pk r"></span><span class="reel l">${REEL}</span><span class="reel r">${REEL}</span></div><div class="eng">Four-track cassette \u00b7 ${P.bpm} bpm</div></div>`;}
 function renderList(){
   const it=LIST.items;
   root.innerHTML=`
-    <div class="rc-top"><h1 style="flex:1">Recorder</h1>${CAN?`<button type="button" class="rc-btn main" data-a="new">\u25cf New recording</button>`:''}</div>
+    <div class="rc-top"><h1 style="flex:1">Recorder</h1>${skinHtml()}${CAN?`<button type="button" class="rc-btn main" data-a="new">\u25cf New recording</button>`:''}</div>
     ${storeHtml()}
     ${CAN?`<div class="rc-drop" id="rcDrop">Bring in a voice memo or any audio file: <button type="button" class="rc-lnk" data-a="pick">choose a file</button> or drop it here.
       <span class="rc-note" style="display:block;margin-top:6px">On iPhone: in Voice Memos, tap \u2026 > Save to Files, then choose it here. On a Mac, drag a memo straight out of Voice Memos.</span></div>`:''}
@@ -293,9 +298,11 @@ function renderTape(){
       <button type="button" class="rc-btn" data-a="list" aria-label="Your tapes">\u2190 Your tapes</button>
       <input class="rc-title" id="rcTitle" value="${esc(T.title)}" aria-label="Tape name"${ro?' readonly':''}>
       ${ro?'<span class="rc-note">Shared with you. Changes to the mix aren\u2019t saved.</span>':''}
+      ${skinHtml()}
     </div>
     ${P.store==='folder'?storeHtml():''}
-    <div class="rc-deck">
+    <div class="rc-deck${PL.on||R.on?' rolling':''}${R.on?' recording':''}">
+      ${cassHtml()}
       <div class="rc-trans">
         <button type="button" class="rc-round" data-a="home" aria-label="Back to the start" title="Back to the start"><svg viewBox="0 0 20 20"><path d="M5 4v12M16 4 7 10l9 6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
         ${CAN&&!ro?`<button type="button" class="rc-round rec${R.on?' on':''}" data-a="rec" aria-label="${R.on?'Stop recording':'Record on '+esc(trk(arm).name||'track '+(arm+1))}" title="Record (R)"${R.starting?' disabled':''}><i></i></button>`:''}
@@ -334,7 +341,7 @@ function draw(i){
   for(let x=0;x<W;x++){const tt=x/W*L;const fp=t.start+tt-t.nudge/1000;const k=Math.floor(fp*200);if(k<0||k>=p.length)continue;const h=Math.max(1,Math.min(1,p[k]*1.4)*(H/2-4));g.fillRect(x,mid-h,1,h*2);}
 }
 function scaleLen(){return Math.max(tapeLen()*1.05,R.on?Math.max(20,curPos()+10):20);}
-function movePh(){const L=scaleLen(),p=Math.max(0,curPos());root.querySelectorAll('.rc-ph').forEach(ph=>{const w=ph.parentNode.clientWidth;ph.style.transform=`translateX(${Math.min(w-2,p/L*w)}px)`;});
+function movePh(){const L=scaleLen(),p=Math.max(0,curPos());root.style.setProperty('--wind',Math.min(1,p/Math.max(L,1)).toFixed(3));root.querySelectorAll('.rc-ph').forEach(ph=>{const w=ph.parentNode.clientWidth;ph.style.transform=`translateX(${Math.min(w-2,p/L*w)}px)`;});
   const tm=document.getElementById('rcTime');if(tm)tm.innerHTML=`${mmss(curPos(),true)}<small>/ ${mmss(Math.max(tapeLen(),R.on?curPos():0))}</small>`;}
 function curPos(){if(PL.on||R.on)return PL.from+(ac().currentTime-PL.T0);return T?+(P.pos[T.id]||0):0;}
 function setPos(s){if(!T)return;P.pos[T.id]=Math.max(0,+s.toFixed(2));keep();}
@@ -558,6 +565,7 @@ root.addEventListener('click',e=>{
   else if(a==='folder')folderPick();
   else if(a==='reconnect')folderReconnect();
   else if(a==='browser')useBrowser();
+  else if(a==='skin'){P.skin=b.dataset.v==='tape'?'tape':'';keep();render();}
   else if(a==='where'){P.store='';keep();render();}
   else if(a==='deltape'){if(!T._del){T._del=true;renderTape();return;}const id=T.id,keys=T.tracks.map(t=>t.take).filter(Boolean);stopAll();
     const dir=T.dir;removeTapeDir(dir);tapeDel(id).then(()=>Promise.all(keys.map(delTake))).then(()=>{keys.forEach(k=>BUF.delete(k));LIST.items=LIST.items.filter(x=>x.id!==id);T=null;P.tape=0;P.list=true;delete P.pos[id];keep();render();say('Tape deleted.');}).catch(()=>say('Couldn\u2019t delete it.',true));}

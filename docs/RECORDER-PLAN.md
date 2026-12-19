@@ -60,6 +60,12 @@ Risks, said plainly on the page:
 
 Recordings made in one browser aren't in another (Safari and the installed app on iPhone keep separate storage).
 
+## Looks (skins)
+- Will (Dec 19) wanted a skin like an 80s/90s cassette four-track. Built: a **Clean / Cassette** switch at the top of the recorder (list and tape screens), kept in `iat-recorder-v1` as `skin` ('' or 'tape'), so it comes back on the next visit.
+- Cassette is an original design in that era's style, not a copy of any brand's machine or logo: wood end cheeks, dark brushed panel, a cassette window whose reels turn while playing or recording (tape moves from the left pack to the right as the tape runs), piano-key transport, amber counter, LED level ladder, masking-tape track labels, tapes listed as cassette spines.
+- All CSS in `recorder/recorder.css` under `.rc.skin-tape`: it re-points the page tokens inside the recorder, with fixed colors (the machine looks the same in day and night themes). Sound is the same in every look. Reels stop moving for people who ask for reduced motion.
+- Later: more looks (e.g. a 70s reel-to-reel) can be added as another `skin-*` class and another button.
+
 ## Not yet
 
 1. **Push voice memos from the iPhone share sheet.** A website can't appear in the iPhone share sheet: Safari doesn't support the Web Share Target API for Home Screen apps ([WebKit bug 194593](https://bugs.webkit.org/show_bug.cgi?id=194593)). Android and desktop Chrome do, so the installed app can take shared audio there (a `share_target` in the manifest plus a small service-worker handler that drops the file into IndexedDB). On iPhone this comes with the App Store app (`docs/FEATURE-ROADMAP.md` item 3): a share extension in the Capacitor wrapper. Until then: Save to Files, then choose it.
