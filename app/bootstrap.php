@@ -101,6 +101,10 @@ function account_columns(): void {
     // Until then, existing accounts keep working (see is_approved) and sign-ups fail with an error.
     error_log('account_columns: ' . $e->getMessage());
   }
+  // profile picture shown in the account menu (settings.php, api/avatar.php): a small square JPEG, PNG or WebP
+  if (!db()->query("SHOW COLUMNS FROM users LIKE 'avatar'")->fetch()) try {
+    db()->exec("ALTER TABLE users ADD COLUMN avatar MEDIUMBLOB NULL, ADD COLUMN avatar_at INT UNSIGNED NULL");
+  } catch (Throwable $e) { error_log('account_columns avatar: ' . $e->getMessage()); }
   // admin test accounts (test_account() below)
   if (!db()->query("SHOW COLUMNS FROM users LIKE 'is_test'")->fetch()) try {
     db()->exec("ALTER TABLE users ADD COLUMN is_test TINYINT(1) NOT NULL DEFAULT 0 AFTER status_by");
@@ -414,6 +418,47 @@ function apply_subscription(array $sub): void {
     ->execute([$sub['id'], $sub['status'], $end, $sub['customer']]);
 }
 
+/* ---------- the account menu at the top right of every page (assets/account-menu.js) ---------- */
+// What the menu shows: the person who is really logged in (name, picture, role), and for admins which account they
+// are using right now (themselves, the test teacher or the test student, or a real person read-only). api/me.php sends
+// the same thing to the static homepage and the fretboard map.
+function avatar_url(?array $u): string {
+  return ($u && !empty($u['avatar_at'])) ? '/api/avatar.php?v=' . (int)$u['avatar_at'] : '';
+}
+function initials_of(array $u): string {
+  $n = trim((string)($u['display_name'] ?: strtok((string)$u['email'], '@')));
+  $parts = preg_split('/[\s._-]+/u', $n, -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
+  $i = mb_substr($parts[0], 0, 1) . (count($parts) > 1 ? mb_substr(end($parts), 0, 1) : '');
+  return mb_strtoupper($i);
+}
+function menu_info(): array {
+  $me = real_user();
+  if (!$me) return ['in' => false];
+  $v = viewing_as();
+  $acting = !$v ? 'me' : (is_test_account($v) ? $v['role'] : 'view');
+  $using = $v ? ($v['display_name'] ?: $v['email']) : '';
+  return [
+    'in' => true,
+    'name' => $me['display_name'] ?: strtok((string)$me['email'], '@'),
+    'email' => $me['email'],
+    'initials' => initials_of($me),
+    'avatar' => avatar_url($me),
+    'role' => role_label($me),                    // Admin, Teacher or Student: who you are
+    'using_role' => $v ? role_label($v) : role_label($me),   // whose site you see right now
+    'acting' => $acting,                          // me, teacher, student (admin test accounts) or view (read-only)
+    'using' => $using,
+    'real_admin' => is_admin($me),
+    'pending' => !is_approved($me),
+    'teacher_tools' => $v ? ($v['role'] ?? '') === 'teacher' : (is_admin($me) || ($me['role'] ?? '') === 'teacher'),
+    'student_tools' => !is_admin($v ?: $me) && (($v ?: $me)['role'] ?? '') === 'student',
+    'billing' => STRIPE_READY ? 'on' : 'beta',
+    'csrf' => csrf_token(),
+  ];
+}
+function menu_json(): string {
+  return json_encode(menu_info(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+}
+
 /* ---------- page layout ---------- */
 function page_top(string $title): void {
   $u = current_user();
@@ -422,10 +467,12 @@ function page_top(string $title): void {
     . '<title>' . h($title) . ' · ' . SITE_NAME . '</title>'
     . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     . '<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">'
-    . '<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#F5F5F7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="In All 12"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="/assets/tokens.css?v=20261218g"><script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script><script src="/assets/install.js?v=1"></script><link rel="stylesheet" href="/assets/site.css?v=20261218j"></head><body>' . view_bar() . '<div class="wrap">'
+    . '<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#F5F5F7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="In All 12"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="/assets/tokens.css?v=20261218g"><script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script><script src="/assets/install.js?v=1"></script>'
+    . (real_user() ? '<script>window.IA12_ME=' . menu_json() . '</script><script src="/assets/account-menu.js?v=1" defer></script>' : '')
+    . '<link rel="stylesheet" href="/assets/site.css?v=20261218j"></head><body>' . view_bar() . '<div class="wrap">'
     . '<nav><a class="brand" href="/"><i>12</i>In All Twelve</a><div class="navlinks">'
-    . '<a href="/chord-map/">Fretboard map</a>' . ($u && (is_admin($u) || ($u['role'] ?? '') === 'teacher') ? '<a href="/students.php">Students</a>' : '') . (is_admin($u) ? '<a href="/admin/">Admin</a>' : '') . '<button type="button" class="link" data-theme-toggle>Light mode</button>'
-    . ($u ? '<a href="/account.php">Account</a><form method="post" action="/logout.php" class="inline">' . csrf_field() . '<button class="link">Log out</button></form>'
+    . '<a href="/chord-map/">Fretboard map</a>' . (is_admin(real_user()) ? '<a href="/admin/">Admin</a>' : '') . '<button type="button" class="link" data-theme-toggle>Light mode</button>'
+    . (real_user() ? '<div data-account-menu><a href="/account.php">Account</a></div>'
           : '<a href="/login.php">Log in</a><a class="btn sm" href="/signup.php">Join</a>')
     . '</div></nav><main class="narrow">';
 }
@@ -441,7 +488,7 @@ function notice(?string $msg, string $kind = 'err'): string {
 // so nothing is changed or recorded in that person's name (billing, practice notes, voice misses, chart photos).
 // Working as an admin test account (test_account()) is the exception: those saves are the point.
 if (!empty($_SESSION['view_uid']) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
-    && !in_array($_SERVER['SCRIPT_NAME'] ?? '', ['/view-as.php', '/logout.php'], true) && viewing_as() && !is_test_account(viewing_as())) {
+    && !in_array($_SERVER['SCRIPT_NAME'] ?? '', ['/view-as.php', '/logout.php', '/settings.php'], true) && viewing_as() && !is_test_account(viewing_as())) {
   http_response_code(403);
   header('Cache-Control: no-store');
   exit('You are viewing as someone else, so this wasn’t saved. Use “Back to admin” at the top of the page first.');

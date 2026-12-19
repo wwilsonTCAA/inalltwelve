@@ -31,4 +31,6 @@ if (has_lessons($cu)) {
 if (is_admin($cu)) $html = preg_replace('/<body>/', '<body><script>window.IA12_ADMIN=1</script>', $html, 1);
 // admins get a Work as switch in Settings: themselves, the test teacher or the test student
 if (is_admin($real)) $html = preg_replace('#<div class="ctl keyhelp">#', '<div class="ctl workasctl"><span class="lbl">Admin: work as</span><div class="seg">' . work_as_switch('/chord-map/') . '</div><p class="status">Switch to the test teacher or test student to use the site as they do. What you do there is saved to those test accounts.</p></div>$0', $html, 1);
+// the account menu at the top right of the app bar (assets/account-menu.js): who you are and which account you're using
+$html = preg_replace('#</head>#', '<script>window.IA12_ME=' . menu_json() . '</script></head>', $html, 1);
 echo $html;

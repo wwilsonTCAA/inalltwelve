@@ -102,7 +102,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 40px;colo
       <!-- Pricing link hidden during the open beta; restore with the pricing section below. -->
       <a href="/admin/" data-admin-link hidden>Admin</a>
       <button type="button" class="link" data-theme-toggle>Light mode</button>
-      <a href="/account.php" data-in-link hidden>Account</a>
+      <span data-account-menu data-in-link hidden></span>
       <a href="/login.php" data-out-link>Log in</a>
       <a class="btn sm" href="/signup.php" data-out-link>Join</a>
     </div>
@@ -253,7 +253,6 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 40px;colo
     el.innerHTML=p;})();
 })();
 </script>
-<script>/* logged-in visitors see Account, admins also see Admin (the page itself is static and edge-cached, so ask the server) */
-fetch('/api/me.php',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(m=>{if(!m||!m.in)return;const sh=(q,v)=>document.querySelectorAll(q).forEach(a=>a.hidden=v);sh('[data-in-link]',false);sh('[data-out-link]',true);if(m.admin)sh('[data-admin-link]',false)}).catch(()=>{});</script>
+<script src="/assets/account-menu.js?v=1"></script>
 </body>
 </html>
