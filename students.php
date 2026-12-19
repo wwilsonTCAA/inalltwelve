@@ -61,9 +61,9 @@ if ($id) {
     $pg->execute([$u['id'], $id]); $pages = $pg->fetchAll();
     $flash = $_SESSION['flash'] ?? null; unset($_SESSION['flash']); ?>
   <section class="lb" id="book">
-    <div class="lb-head"><h2>Lesson book</h2><a class="btn sm" href="/lesson.php?student=<?= $id ?>">+ New page</a></div>
+    <div class="lb-head"><h2>Lessons</h2><a class="btn sm" href="/lesson.php?student=<?= $id ?>">+ New page</a></div>
     <?= notice($flash, 'ok') ?>
-    <p class="muted"><?= h($name) ?> sees each published page as a tab in the Lesson book section of the fretboard map, newest first. Drafts stay with you.</p>
+    <p class="muted"><?= h($name) ?> sees each published page as a tab in the Lessons section of the fretboard map, by lesson date. Drafts stay with you.</p>
     <?php if (!$pages): ?><p class="muted">No pages yet. Start with what you covered today.</p><?php else: ?>
     <ul>
     <?php foreach ($pages as $p): $pub = $p['status'] === 'published'; ?>

@@ -1,6 +1,6 @@
 <?php
-// Teacher: write one page of a student's lesson book. /lesson.php?student=ID starts a new page, /lesson.php?id=ID edits one.
-// Publish shows it in the student's Lesson book tab in the fretboard map within about 30 seconds. Plan: docs/INSTRUCTOR-PLAN.md.
+// Teacher: write one page of a student's Lessons. /lesson.php?student=ID starts a new page, /lesson.php?id=ID edits one.
+// Publish shows it in the student's Lessons tab in the fretboard map within about 30 seconds. Plan: docs/INSTRUCTOR-PLAN.md.
 require __DIR__ . '/app/bootstrap.php';
 require __DIR__ . '/app/lessons.php';
 $u = require_login();
@@ -37,17 +37,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
   $body = json_encode(clean_modules(json_decode((string)($_POST['modules'] ?? '[]'), true)), JSON_UNESCAPED_UNICODE);
   $pub = $do === 'publish';
+  $ldate = clean_date($_POST['lesson_date'] ?? '') ?: date('Y-m-d');
   if ($lesson) {
     $wasPub = $lesson['status'] === 'published';
-    db()->prepare('UPDATE lessons SET title = ?, body = ?, status = ?, updated_at = ' . ($pub && $wasPub ? 'NOW()' : 'updated_at') . ', published_at = ' . ($pub && !$wasPub ? 'NOW()' : 'published_at') . ' WHERE id = ?')
-      ->execute([$title, $body, $pub || ($wasPub && $do !== 'unpublish') ? 'published' : 'draft', $lesson['id']]);
+    db()->prepare('UPDATE lessons SET title = ?, lesson_date = ?, body = ?, status = ?, updated_at = ' . ($pub && $wasPub ? 'NOW()' : 'updated_at') . ', published_at = ' . ($pub && !$wasPub ? 'NOW()' : 'published_at') . ' WHERE id = ?')
+      ->execute([$title, $ldate, $body, $pub || ($wasPub && $do !== 'unpublish') ? 'published' : 'draft', $lesson['id']]);
     $id = (int)$lesson['id'];
   } else {
-    db()->prepare('INSERT INTO lessons (teacher_id, student_id, title, body, status, published_at) VALUES (?, ?, ?, ?, ?, ' . ($pub ? 'NOW()' : 'NULL') . ')')
-      ->execute([$u['id'], $sid, $title, $body, $pub ? 'published' : 'draft']);
+    db()->prepare('INSERT INTO lessons (teacher_id, student_id, title, lesson_date, body, status, published_at) VALUES (?, ?, ?, ?, ?, ?, ' . ($pub ? 'NOW()' : 'NULL') . ')')
+      ->execute([$u['id'], $sid, $title, $ldate, $body, $pub ? 'published' : 'draft']);
     $id = (int)db()->lastInsertId();
   }
-  $_SESSION['flash'] = $pub ? 'Published. ' . $name . ' sees it in their Lesson book within about 30 seconds.' : ($do === 'unpublish' ? 'Moved back to drafts; ' . $name . ' no longer sees it.' : 'Draft saved. Only you can see it.');
+  $_SESSION['flash'] = $pub ? 'Published. ' . $name . ' sees it in their Lessons within about 30 seconds.' : ($do === 'unpublish' ? 'Moved back to drafts; ' . $name . ' no longer sees it.' : 'Draft saved. Only you can see it.');
   redirect('/lesson.php?id=' . $id);
 }
 $msg = $_SESSION['flash'] ?? null; unset($_SESSION['flash']);
@@ -63,7 +64,8 @@ main.narrow{max-width:820px}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) .lp{background:#EFE7DA}}
 .lp-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-bottom:2px solid #2A1E17;padding:0 0 10px;margin:0 0 6px}
 .lp-head input{flex:1;min-width:220px;font:800 28px/1.2 var(--f-display);letter-spacing:-.02em;color:#2A1E17;background:none;border:0;border-bottom:1px dashed #B9A994;padding:2px 0}
-.lp-head span{color:#6F5F52;font-size:14px}
+.lp-head span,.lp-head .ld{color:#6F5F52;font-size:14px}
+.lp-head .ld input{font:500 14px var(--f-body);color:#2A1E17;background:none;border:1px solid #D8C8B2;border-radius:6px;padding:3px 6px;margin-left:4px}
 .mod{border-bottom:1px solid #E2D5C2;padding:14px 0}
 .mod-top{display:flex;gap:8px;align-items:center;margin:0 0 8px}
 .mod-top b{font:700 12.5px var(--f-body);color:#A9501F;letter-spacing:.01em}
@@ -85,12 +87,12 @@ main.narrow{max-width:820px}
 </style>
 <p style="margin:0 0 8px"><a href="<?= h($back) ?>#book">← <?= h($name) ?></a></p>
 <?= notice($msg, 'ok') ?>
-<p class="muted" style="margin:0">Lesson book for <?= h($name) ?> · <span class="state <?= $isPub ? 'pub' : '' ?>"><?= $isPub ? 'Published' : 'Draft' ?></span></p>
+<p class="muted" style="margin:0">Lessons for <?= h($name) ?> · <span class="state <?= $isPub ? 'pub' : '' ?>"><?= $isPub ? 'Published' : 'Draft' ?></span></p>
 <form method="post" id="lf">
   <?= csrf_field() ?>
   <input type="hidden" name="modules" id="modsIn">
   <div class="lp">
-    <div class="lp-head"><input name="title" value="<?= h($lesson['title'] ?? '') ?>" placeholder="Lesson title, e.g. Lesson 3: shell voicings" maxlength="120" aria-label="Page title"><span><?= h(date('M j, Y', strtotime($lesson['published_at'] ?? 'now'))) ?></span></div>
+    <div class="lp-head"><input name="title" value="<?= h($lesson['title'] ?? '') ?>" placeholder="Lesson title, e.g. Lesson 3: shell voicings" maxlength="120" aria-label="Page title"><label class="ld">Lesson date <input type="date" name="lesson_date" value="<?= h($lesson['lesson_date'] ?? date('Y-m-d')) ?>"></label></div>
     <div id="mods"></div>
     <div class="add"><span>Add</span><?php foreach (LESSON_MODULES as $k => $l): ?><button type="button" data-add="<?= $k ?>">+ <?= h($l) ?></button><?php endforeach; ?></div>
   </div>
@@ -115,7 +117,7 @@ const F={
   chords:m=>`<label>Chord symbols<input class="mono" data-f="chords" value="${esc(m.chords)}" placeholder="Bb7 Eb9 F13"></label><p class="hint">Separate chords with spaces. Write them as you would on paper: Cmaj7, Am7, D7b9, F#m7b5, Bdim7, G7sus. The student can play them in a row with the band.</p>`,
   voicings:m=>`<label>Grips<textarea class="mono" data-f="grips" rows="4" placeholder="Bb7 shell: 6 x 6 7 x x">${esc(m.grips)}</textarea></label><p class="hint">One grip per line: a name, a colon, then the six frets from the low E string to the high E, with x for a string you don't play. The student sees each grip as a chord diagram and hears it when they tap it.</p>`,
   changes:m=>`<div class="row"><label>Key<input data-f="key" value="${esc(m.key)}" placeholder="Bb, or Cm for minor"></label><label>Groove<select data-f="style">${STYLES.map(s=>`<option ${s===(m.style||'Medium Swing')?'selected':''}>${s}</option>`).join('')}</select></label><label>Tempo<input type="number" min="40" max="400" data-f="bpm" value="${m.bpm||''}" placeholder="120"></label></div><label>Chart<textarea class="mono" data-f="chart" rows="4" placeholder="| Bb7 | Eb7 | Bb7 | Bb7 |\n| Eb7 | Eb7 | Bb7 | G7 |\n| Cm7 | F7 | Bb7 G7 | Cm7 F7 |">${esc(m.chart)}</textarea></label><p class="hint">Bars between | lines; two chords in one bar share it. The student opens it in Songs and plays it with the band, with the neck following along.</p>`,
-  tune:m=>`<label>From the songbook<select data-f="song"><option value="">Choose a tune…</option>${Object.entries(SONGS).map(([id,t])=>`<option value="${esc(id)}" ${id===m.song?'selected':''}>${esc(t)}</option>`).join('')}</select></label><label>Or an iReal Pro link<input class="mono" data-f="link" value="${esc(m.link)}" placeholder="irealb://…"></label><div class="row"><label>Tempo to work at<input type="number" min="40" max="400" data-f="bpm" value="${m.bpm||''}" placeholder="songbook tempo"></label></div><label>What to work on<textarea data-f="text" rows="2" placeholder="Learn the head; target the 3rds on each chord">${esc(m.text)}</textarea></label>`,
+  tune:m=>`<label>From the songbook<select data-f="song"><option value="">Choose a tune…</option>${Object.entries(SONGS).map(([id,t])=>`<option value="${esc(id)}" ${id===m.song?'selected':''}>${esc(t)}</option>`).join('')}</select></label><label>Or an iReal Pro link<input class="mono" data-f="link" value="${esc(m.link)}" placeholder="irealb://…"></label><div class="row"><label>Tempo to work at<input type="number" min="40" max="400" data-f="bpm" value="${m.bpm||''}" placeholder="songbook tempo"></label><label>Key of your grips<input data-f="key" value="${esc(m.key)}" placeholder="Bb" maxlength="4"></label></div><label>Grips for this tune<textarea class="mono" data-f="grips" rows="4" placeholder="Bb13: 6 x 6 7 8 x&#10;Eb9: x 6 5 6 6 x">${esc(m.grips)}</textarea></label><p class="hint">Optional. One grip per line, like Voicings. When the student opens the tune, every bar with that chord uses your grip on the cards and the neck. If they play it in another key, the grips move with it.</p><label>What to work on<textarea data-f="text" rows="2" placeholder="Learn the head; target the 3rds on each chord">${esc(m.text)}</textarea></label>`,
   practice:m=>`<label>Task<textarea data-f="task" rows="2" placeholder="Walk the bass line through the blues">${esc(m.task)}</textarea></label><div class="row"><label>Minutes a day<input type="number" min="0" max="240" data-f="minutes" value="${m.minutes||''}"></label><label>Target tempo<input type="number" min="0" max="400" data-f="bpm" value="${m.bpm||''}"></label></div><p class="hint">The student ticks it off in their lesson book, and you see it under Since last lesson.</p>`,
   video:m=>`<label>Link<input data-f="url" value="${esc(m.url)}" placeholder="https://www.youtube.com/watch?v=…"></label><label>What to watch for<textarea data-f="text" rows="2">${esc(m.text)}</textarea></label>`,
 };

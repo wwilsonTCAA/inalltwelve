@@ -42,6 +42,20 @@ function lessons_table(): void {
     PRIMARY KEY (lesson_id, module_id),
     INDEX (student_id, done_at)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+  // the day of the lesson itself (Dec 19, 2026); added on first use to tables made before
+  if (!db()->query("SHOW COLUMNS FROM lessons LIKE 'lesson_date'")->fetch()) try {
+    db()->exec('ALTER TABLE lessons ADD COLUMN lesson_date DATE NULL AFTER title');
+  } catch (Throwable $e) { error_log('lessons lesson_date: ' . $e->getMessage()); }
+}
+// A lesson written by the student for themselves (their teacher isn't on the site): teacher_id is the student's own id.
+function is_own_lesson(array $l): bool { return (int)$l['teacher_id'] === (int)$l['student_id']; }
+// Who has a Lessons tab: any approved, logged-in account that isn't a teacher (students, and admins, who learn too).
+function has_lessons(?array $u): bool {
+  return $u && is_approved($u) && (is_admin($u) || ($u['role'] ?? '') !== 'teacher');
+}
+function clean_date($d): ?string {
+  $d = (string)$d;
+  return preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) ? $d : null;
 }
 
 // The built-in songbook titles (chord-map/songbook.js), for the Tune module's picker. Ids match book ids in app.html.
@@ -80,7 +94,11 @@ function clean_modules($in): array {
         $song = (string)($m['song'] ?? '');
         $c['song'] = isset(songbook_titles()[$song]) ? $song : '';
         $c['link'] = preg_match('#^irealb(ook)?://#', trim((string)($m['link'] ?? ''))) ? mb_substr(trim((string)$m['link']), 0, 20000) : '';
-        $c['bpm'] = max(0, min(400, (int)($m['bpm'] ?? 0))); $c['text'] = $clip($m['text'] ?? '', 1000); break;
+        $c['bpm'] = max(0, min(400, (int)($m['bpm'] ?? 0))); $c['text'] = $clip($m['text'] ?? '', 1000);
+        // grips for the tune's chords, one per line, "Bb13: 6 x 6 7 x x" (frets low E to high e), like the Voicings module
+        $c['grips'] = $clip($m['grips'] ?? '', 1200);
+        $c['title'] = $line($m['title'] ?? '', 120);
+        $c['key'] = $line($m['key'] ?? '', 4); break;
       case 'practice':
         $c['task'] = $clip($m['task'] ?? '', 500); $c['minutes'] = max(0, min(240, (int)($m['minutes'] ?? 0)));
         $c['bpm'] = max(0, min(400, (int)($m['bpm'] ?? 0))); break;
@@ -97,11 +115,12 @@ function clean_modules($in): array {
 // The lesson book pages a student can see, newest first, with which practice items they ticked.
 function student_book(int $student_id): array {
   lessons_table();
-  $st = db()->prepare("SELECT l.id, l.teacher_id, l.title, l.body, l.published_at, l.updated_at, l.seen_at,
+  $st = db()->prepare("SELECT l.id, l.teacher_id, l.student_id, l.title, l.lesson_date, l.body, l.published_at, l.updated_at, l.seen_at,
       COALESCE(u.display_name, u.email) teacher
     FROM lessons l JOIN users u ON u.id = l.teacher_id
-    JOIN teacher_students ts ON ts.teacher_id = l.teacher_id AND ts.student_id = l.student_id
-    WHERE l.student_id = ? AND l.status = 'published' ORDER BY l.published_at DESC, l.id DESC LIMIT 200");
+    LEFT JOIN teacher_students ts ON ts.teacher_id = l.teacher_id AND ts.student_id = l.student_id
+    WHERE l.student_id = ? AND l.status = 'published' AND (l.teacher_id = l.student_id OR ts.teacher_id IS NOT NULL)
+    ORDER BY COALESCE(l.lesson_date, DATE(l.published_at)) DESC, l.id DESC LIMIT 300");
   $st->execute([$student_id]);
   $rows = $st->fetchAll();
   $checks = [];
@@ -111,9 +130,10 @@ function student_book(int $student_id): array {
     foreach ($ck as $r) $checks[$r['lesson_id']][$r['module_id']] = $r['done_at'];
   }
   return array_map(fn($r) => [
-    'id' => (int)$r['id'], 'teacher' => $r['teacher'], 'teacher_id' => (int)$r['teacher_id'], 'title' => $r['title'],
-    'date' => $r['published_at'], 'updated' => $r['updated_at'],
-    'new' => !$r['seen_at'] || ($r['updated_at'] && $r['updated_at'] > $r['seen_at']),
+    'id' => (int)$r['id'], 'own' => is_own_lesson($r), 'teacher' => is_own_lesson($r) ? 'Added by you' : $r['teacher'],
+    'teacher_id' => (int)$r['teacher_id'], 'title' => $r['title'],
+    'date' => $r['lesson_date'] ?: $r['published_at'], 'updated' => $r['updated_at'],
+    'new' => !is_own_lesson($r) && (!$r['seen_at'] || ($r['updated_at'] && $r['updated_at'] > $r['seen_at'])),
     'modules' => json_decode($r['body'], true) ?: [], 'done' => (object)($checks[$r['id']] ?? []),
   ], $rows);
 }

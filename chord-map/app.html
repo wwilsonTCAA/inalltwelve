@@ -635,6 +635,16 @@ body{min-height:100dvh}
 .sheethead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sheethead h2{font-family:var(--f-display);font-weight:700;font-size:19px;letter-spacing:-.01em;margin:0}
 .sheet .check{padding:6px 0}
+.gripnav{display:flex;align-items:center;justify-content:space-between;gap:8px}.gripnav span{font:600 13px var(--f-mono);color:var(--muted)}.gripnav .btn{padding:4px 14px;min-height:34px}
+.gripgrid{display:grid;grid-template-columns:30px 34px repeat(6,1fr);gap:3px;align-items:center}
+.gripgrid .sl{font:600 12px var(--f-mono);color:var(--muted);text-align:center}
+.gripgrid button{appearance:none;border:1px solid var(--line);background:var(--bg);border-radius:7px;min-height:34px;font:600 12px var(--f-mono);color:var(--ink-soft);cursor:pointer;padding:0}
+.gripgrid button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.gripgrid button.x.on{background:none;color:var(--err);border-color:var(--err)}
+.gripgrid .fh{font:600 11px var(--f-mono);color:var(--muted);text-align:center}
+.griprow{display:flex;flex-wrap:wrap;gap:8px}
+.card .lgrip{margin:4px 0 0;font:700 12px var(--f-body);color:var(--second)}.card .lgrip.off{font-weight:500}
+.card .lgrip .lnk{font:600 12px var(--f-body)}
 .sheet .vol{margin-top:8px}.sheet .vol input{flex:1;width:auto}
 .sheet .keyhint{gap:8px 14px}
 .hotrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1013,6 +1023,14 @@ body[data-boxless] .stagebar .tabs{display:none}
   <div class="libfilters" id="libFilters"></div>
   <div class="libtable" id="songList"></div>
 </div>
+<div class="sheet gripsheet" id="gripSheet" role="dialog" aria-labelledby="griph" hidden>
+  <div class="sheethead"><h2 id="griph">My grip</h2><button type="button" class="iconbtn sm" data-gripx="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+  <p class="status" id="gripHelp">Tap a fret on each string to place a finger. Tap it again, or tap ×, to leave the string out. O plays it open.</p>
+  <div class="gripnav"><button type="button" class="btn ghost" data-gripx="lo" aria-label="Lower frets">‹</button><span id="gripRange"></span><button type="button" class="btn ghost" data-gripx="hi" aria-label="Higher frets">›</button></div>
+  <div class="gripgrid" id="gripGrid" role="group" aria-label="Frets"></div>
+  <p class="status" id="gripTab"></p>
+  <div class="griprow"><button type="button" class="btn ghost" data-gripx="play">▶ Play</button><button type="button" class="btn" data-gripx="save">Use this grip</button><button type="button" class="btn ghost" data-gripx="remove" id="gripRemove">Remove my grip</button></div>
+</div>
 <div class="sheet toolsheet" id="toolsSheet" role="dialog" aria-label="Tuner and metronome" hidden>
   <div class="sheethead"><h2>Tools</h2><button type="button" class="iconbtn sm" id="toolsClose" aria-label="Close tools"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
   <div class="toolsbody" id="toolsBody">
@@ -1231,7 +1249,7 @@ body[data-boxless] .stagebar .tabs{display:none}
     <div><h3>Songs</h3><p>Songs are changes-only charts, like iReal Pro. Pick one to switch to its key, then tap any bar to see that chord in the box you're working in. Press Start and the backing band (drums, bass and piano) plays the changes at your tempo while the neck moves with every chord. Pick a groove, set each instrument's volume, or mute one to play its part yourself. Turn the band off to follow along with iReal Pro instead.</p><p>In Songs, grab the fretboard card or the chart card (its handle, or any empty spot; press and hold on a phone) and drag it up or down to swap them, or tap a handle. In Songs, the chord cards and the chart swap the same way. Each section remembers where you left it.</p></div>
     <div><h3>Import from iReal Pro</h3><p>Paste an iReal Pro song or playlist link (Share, then Copy link) or open an iReal Pro HTML export. Repeats, endings, D.C., D.S. and codas are written out for playback, and the songs are saved on this device under My songs. iReal Pro is a trademark of its owner; In All Twelve is not affiliated with it.</p></div>
     <div data-inst="guitar"><h3>Lesson voicings</h3><p>Pick Lesson in the Chords row to swap the chord row for the grips from your lessons: I, IV and V, each as a 7th shell, a 9th or a 13th. They are exact shapes, moved to whatever key you pick, so each one lands in only one or two of the five shapes. Picking one moves the neck to the box it sits in, with the scale all around it; a faint copy shows the same grip an octave away when it fits. A dashed circle marks a root you don’t play but use to find the shape.</p></div>
-    <div><h3>Lesson book</h3><p>If you have a teacher on In All Twelve, a <b>Lesson book</b> tab sits beside Songs. Each lesson your teacher writes is a page there, newest first, with a dot until you open it. Tap a grip to hear it, press Play to open chords, changes or a tune in Songs with the band, and tick practice items when you’ve done them; your teacher sees what you ticked. Say “open my lesson book”.</p></div>
+    <div><h3>Lessons</h3><p>The <b>Lessons</b> tab holds your lessons, one page per lesson, by lesson date. If your teacher is on In All Twelve, their pages show up by themselves with a dot until you open them. A tune with lesson voicings opens in Songs with your teacher’s exact grips on every bar that has that chord, on the cards and the neck, and the band plays as usual. Switch any chord to another shape from its card; <b>Back to lesson grips</b> puts them all back. If your teacher isn’t on the site, open the tune in Songs, press <b>My grip</b> on a chord card and tap the frets of the grip you were shown, then press <b>Save to Lessons</b> and pick the lesson date. Grips move with the key if you change it. Tick practice items when you’ve done them. Say “open my lessons”.</p></div>
     <div><h3>Add a chart from a photo</h3><p>Press Add from photo in the Song library (or say “scan a chart”) and take a photo of a chord chart, handwritten or printed. The chords are read for you and shown beside your photo; fix any bar, then save it to My songs, where only you can see it. Melody and lyrics are left out and the photo isn’t kept. Needs an approved login.</p></div>
     <div><h3>Build a custom chart</h3><p>Custom charts work in three steps, each a drawer above the chart that opens one at a time. <b>1 Add chords</b>: pick the chord types (Triads, 7ths, Jazz color, Blues) and how long each new chord lasts, then tap chords in the key, borrowed and secondary chords, any chord, your lesson grips, or start from a common progression. <b>2 Modify chords</b>: tap a chord in the chart to change its type, voicing, shape, beats or section, or move or remove it; the fretboard there shows it in its shape, and Whole chart in picks the shape every chord starts in. To keep the neck in view while the chart plays, drag the handle at the top of the neck down (or tap it) and it moves under the chart; drag it up to bring it back. <b>3 Groove &amp; band</b>: the groove, count-in and each instrument's volume. Tempo, Loop and Play chart are always beside the steps.</p></div>
     <div><h3>Play a chart with a band</h3><p>Play chart runs your custom chart with the same band as Songs: pick a groove, then tap Drums, Bass, Piano, Guitar or Topline to put each one in or take it out, with a volume slider for each. The guitar strums the grip you picked for each chord. Tap a chord while it plays to jump there.</p><p>Sections: press + Section and the next chord you add starts a new one, or pick a chord and press Start one here. Tap a section's name to call it anything (Intro, Verse, Chorus…). The topline goes right on the chart, in the strip above each bar's chords (turn Topline off in the band to hide it). Open the Topline editor drawer above the chart for a big grid of the same notes, and pick the topline's sound there: rows are the key's scale degrees, columns are beats or 8th notes. Tap to add a note, drag right to hold it, tap it again to remove it. Your sections, groove and topline save with the progression. Cmd+Z (Ctrl+Z) undoes changes to the chart and the topline, Shift+Cmd+Z redoes, and the space bar starts and stops a song or the chart.</p></div>
@@ -1273,6 +1291,7 @@ const INST=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('i');
   if(!q){try{q=localStorage.getItem('iat-inst');}catch(e){}}
   if(!['guitar','bass','piano'].includes(q))q='guitar';try{localStorage.setItem('iat-inst',q);}catch(e){}return q;})();
 const BASS=INST==='bass',PIANO=INST==='piano';
+const GUITAR_GRIPS=INST==='guitar';   // song grips (lessons, My grip) are guitar fret shapes
 if(BASS){TUNING.splice(0,6,28,33,38,43);STR.splice(0,6,'E','A','D','G');}
 if(PIANO){TUNING.splice(0,6,0,0,0,0,0);STR.splice(0,6,'','','','','');}
 const NS=TUNING.length;
@@ -1571,6 +1590,9 @@ const SONGS=[
 ];
 
 /* ---------- lesson voicings: fixed grips from a lesson, stored in Bb and moved to the current key ---------- */
+/* The Dec 16 lesson grips, built in before the Lessons tab existed. Now only for admins (it was Will's own lesson);
+   everyone else keeps lesson grips in Lessons (chord-map/book.js) and in Songs (song grips below). */
+const OLD_LESSON=INST==='guitar'&&!!window.IA12_ADMIN;
 const LESSON={date:'Dec 16, 2026',baseKey:'Bb',types:['7','9','13'],groups:[
   {name:'7th shells',items:[{deg:0,fr:[6,-1,6,7,-1,-1]},{deg:3,fr:[-1,6,5,6,-1,-1]},{deg:4,fr:[-1,8,7,8,-1,-1]}]},
   {name:'9ths',items:[{deg:0,fr:[-1,5,6,5,6,-1],ghost:[0,6]},{deg:3,fr:[-1,10,11,10,11,-1],ghost:[0,11]},{deg:4,fr:[-1,12,13,12,13,-1],ghost:[0,13]}]},
@@ -1897,10 +1919,10 @@ const SKEY='caged-chord-map-v2'+(INST==='guitar'?'':'-'+INST), LKEY='caged-chord
 let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:false,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',lib:{style:'',key:'',form:'',level:'',sort:'title',dir:1},selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
   choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},tray:null,ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','tray','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','tlres','tldrawer','tlsnap'])if(s[k]!==undefined)state[k]=s[k];}
+  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','tray','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','sgrip','sgripOff','tlres','tldrawer','tlsnap'])if(s[k]!==undefined)state[k]=s[k];}
   else{const o=JSON.parse(localStorage.getItem('caged-chord-map-v1')||'null');if(o&&o.key){state.key=o.key;state.labels=o.labels||state.labels;state.ghost=!!o.ghost;}}
 }catch(e){}
-state.band=Object.assign({on:true,groove:{},mix:{},mute:{}},state.band&&typeof state.band==='object'?state.band:{});state.band.mix=Object.assign({drums:0.8,bass:1,piano:0.8},state.band.mix);state.band.kit=Object.assign({kick:1,snare:1,hat:0.7,ride:0.55,crash:0.45},state.band.kit);if(!state.sbox||typeof state.sbox!=='object')state.sbox={};state.band.groove=state.band.groove||{};state.band.mute=state.band.mute||{};
+state.band=Object.assign({on:true,groove:{},mix:{},mute:{}},state.band&&typeof state.band==='object'?state.band:{});state.band.mix=Object.assign({drums:0.8,bass:1,piano:0.8},state.band.mix);state.band.kit=Object.assign({kick:1,snare:1,hat:0.7,ride:0.55,crash:0.45},state.band.kit);if(!state.sbox||typeof state.sbox!=='object')state.sbox={};if(!state.sgrip||typeof state.sgrip!=='object')state.sgrip={};if(!state.sgripOff||typeof state.sgripOff!=='object')state.sgripOff={};state.band.groove=state.band.groove||{};state.band.mute=state.band.mute||{};
 if(!MODE_NAME[state.mode])state.mode='major';
 /* The simple starting view: Major, key of C, Triads, C shape, Box. New visitors get it, and the homepage button
    (/chord-map/?start) always opens on it. Saved progressions, sound, theme and fretboard size are kept. */
@@ -1908,7 +1930,7 @@ try{if(new URLSearchParams(location.search).has('start')){
   Object.assign(state,{key:'C',mode:'major',harm:false,pos:'C',lesson:false,multi:false,wholeScale:false,scaleOn:true,view:'box',focus:{t:'f',i:0},mbox:{},mhide:{},alt:{}});
   state.choice=Object.assign({},state.choice,{major:{}});
   history.replaceState(null,'',location.pathname+(INST==='guitar'?'':'?i='+INST)+location.hash);}}catch(e){}
-if(!state.mbox||typeof state.mbox!=='object')state.mbox={};if(!SOUNDS.some(x=>x.id===state.tone))state.tone=SOUNDS[0].id;if(INST!=='guitar')state.lesson=false;if(!(state.vol>=0&&state.vol<=1))state.vol=0.8;if(!state.lvo||typeof state.lvo!=='object')state.lvo={};
+if(!state.mbox||typeof state.mbox!=='object')state.mbox={};if(!SOUNDS.some(x=>x.id===state.tone))state.tone=SOUNDS[0].id;if(!OLD_LESSON)state.lesson=false;if(!OLD_LESSON&&state.addtab==='lesson')state.addtab='key';if(!(state.vol>=0&&state.vol<=1))state.vol=0.8;if(!state.lvo||typeof state.lvo!=='object')state.lvo={};
 if(state.view==='lesson')state.view='box';
 if(!Array.isArray(state.lpick)||state.lpick.length!==3)state.lpick=[0,0,0];
 if(state.lesson)state.focus={t:'l',i:lIdx(0)};
@@ -1919,7 +1941,7 @@ if(!state.prog||!Array.isArray(state.prog.chords))state.prog={id:null,name:'',ch
 if(!state.tray||!Array.isArray(state.tray.chords)||!state.tray.chords.length)state.tray=null;if(state.addtab==='map'&&!state.tray)state.addtab='key';
 if(!Array.isArray(state.prog.melody))state.prog.melody=[];if(state.tlres!==1&&state.tlres!==2)state.tlres=2;state.tldrawer=!!state.tldrawer;if(!state.band.lead)state.band.lead='piano';
 state.band.mix=Object.assign({guitar:0.8,lead:1},state.band.mix);
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,tray:state.tray,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,tlres:state.tlres,tlsnap:state.tlsnap!==false,tldrawer:state.tldrawer}));try{histTrack();}catch(e){}}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,tray:state.tray,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,sgrip:state.sgrip,sgripOff:state.sgripOff,tlres:state.tlres,tlsnap:state.tlsnap!==false,tldrawer:state.tldrawer}));try{histTrack();}catch(e){}}catch(e){}};
 /* the instrument's names on the page: title, heading, help, and the instrument switch in Settings */
 (function(){document.title=MAP_NAME+' · In All Twelve';const h=document.getElementById('mapTitle');if(h)h.textContent=MAP_NAME;
   const ht=document.getElementById('helpTitle');if(ht)ht.textContent='How the '+MAP_NAME.toLowerCase()+' works';
@@ -2252,6 +2274,71 @@ function chartDg(c,k){
     const y=TOP+(f-start+0.5)*FH;g+=`<circle class="dc ${kk}" cx="${x}" cy="${y}" r="5.9"/><text class="dt" x="${x}" y="${y}">${lab}</text>`;});
   return `<svg class="dg cdg" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
 }
+/* ---------- song grips: exact voicings from a lesson (or your own) for a song's chords ----------
+   state.sgrip[songId][chordIndex] = {fr, pc, src:'lesson'|'mine', from} with fr frets low E to high e and pc the chord's root
+   when the grip was set, so the grip moves with the song's key. While on, the grip replaces the box voicing on the chord card,
+   in every bar of the chart and on the neck. Picking another voicing or shape for that chord turns it off (sgripOff);
+   "Back to lesson grips" turns them on again. Lessons (chord-map/book.js) set them through window.IA12_MAP.setSongGrips. */
+function gripShift(fr,d){const on=fr.filter(f=>f>0);if(!on.length&&d===0)return fr.slice();
+  for(const x of [d,d-12,d+12].sort((a,b)=>Math.abs(a)-Math.abs(b))){const g=fr.map(f=>f<0?-1:f+x);if(g.every(f=>f<0||(f>=0&&f<=17))&&!g.some((f,i)=>fr[i]===0&&x!==0&&f<0))return g;}
+  return null;}
+const GRIP_IV={0:['R',1],1:['\u266d9',9],2:['9',9],3:['\u266f9',9],4:['3',3],5:['11',11],6:['\u266f11',11],7:['5',5],8:['\u266d13',13],9:['13',13],10:['\u266d7',7],11:['7',7]};
+function songGrip(song,i,k){
+  if(!GUITAR_GRIPS)return k;
+  const g=(state.sgrip[song.id]||{})[i];if(!g||!Array.isArray(g.fr))return k;
+  k.lgrip={src:g.src||'mine',from:g.from||'',off:!!(state.sgripOff[song.id]||{})[i]};
+  if(k.lgrip.off)return k;
+  const fr=gripShift(g.fr,((k.ti.rootPc-(g.pc==null?k.ti.rootPc:g.pc))%12+12)%12);if(!fr)return k;
+  /* a grip can hold notes the chart's chord leaves out (a 13 on a 7 bar): name them by their interval so every view can label them */
+  let ti=k.ti;fr.forEach((f,s)=>{if(f<0)return;const pc=(TUNING[s]+f)%12;if(ti.map.has(pc))return;
+    if(ti===k.ti)ti={root:k.ti.root,rootPc:k.ti.rootPc,map:new Map(k.ti.map)};
+    const iv=((pc-ti.rootPc)%12+12)%12,G=GRIP_IV[iv];ti.map.set(pc,{t:{s:iv,l:G[0],d:G[1],req:false,color:G[1]>7},note:spell(ti.root,iv,G[1]),kind:'ext'});});
+  return Object.assign(k,{ti,v:{fr,score:0,inv:false},oct:false,openAlt:false});
+}
+const GE={i:-1,fr:null,lo:1};
+function gripEdit(i){
+  const sg=curSong(),k=model.song[i];if(!sg||!k)return;
+  GE.i=i;GE.fr=(k.v?k.v.fr:[-1,-1,-1,-1,-1,-1]).slice();
+  const on=GE.fr.filter(f=>f>0);GE.lo=on.length?Math.max(1,Math.min(...on)-(Math.max(...on)-Math.min(...on)>=5?0:1)):Math.max(1,(C_.cur.lo||1));
+  document.getElementById('griph').textContent='My grip for '+k.name;
+  const g=(state.sgrip[sg.id]||{})[i];document.getElementById('gripRemove').hidden=!g;
+  document.getElementById('gripRemove').textContent=g&&g.src==='lesson'?'Remove the lesson grip':'Remove my grip';
+  gripDraw();const sh=document.getElementById('gripSheet');sh.hidden=false;sh.querySelector('[data-gripx="close"]').focus();
+}
+function gripDraw(){
+  const names=['E','A','D','G','B','e'],fs=[0,1,2,3,4,5].map(n=>GE.lo+n);
+  let h='<span></span><span class="fh">open</span>'+fs.map(f=>`<span class="fh">${f}</span>`).join('');
+  for(let s=5;s>=0;s--){const f=GE.fr[s];
+    h+=`<button type="button" class="x${f<0?' on':''}" data-gs="${s}" data-gf="-1" aria-label="Leave out the ${names[s]} string">×</button>`
+      +`<button type="button" class="${f===0?'on':''}" data-gs="${s}" data-gf="0" aria-label="${names[s]} string open">O</button>`
+      +fs.map(x=>`<button type="button" class="${f===x?'on':''}" data-gs="${s}" data-gf="${x}" aria-label="${names[s]} string, fret ${x}">${f===x?names[s]:''}</button>`).join('');}
+  const gg=document.getElementById('gripGrid');gg.innerHTML=h;
+  document.getElementById('gripRange').textContent=`frets ${GE.lo}\u2013${GE.lo+5}`;
+  document.getElementById('gripTab').textContent='Low E to high e: '+GE.fr.map(f=>f<0?'x':f).join(' ');
+}
+document.getElementById('gripSheet').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.gs!=null){const s=+b.dataset.gs,f=+b.dataset.gf;GE.fr[s]=(GE.fr[s]===f&&f>0)?-1:f;gripDraw();return;}
+  const x=b.dataset.gripx,sg=curSong();
+  if(x==='close'){document.getElementById('gripSheet').hidden=true;return;}
+  if(x==='lo'){GE.lo=Math.max(1,GE.lo-1);gripDraw();return;}
+  if(x==='hi'){GE.lo=Math.min(15,GE.lo+1);gripDraw();return;}
+  if(x==='play'){if(GE.fr.some(f=>f>=0))strum(GE.fr);return;}
+  if(!sg)return;
+  if(x==='save'){if(!GE.fr.some(f=>f>=0))return;const k=model.song[GE.i];
+    (state.sgrip[sg.id]=state.sgrip[sg.id]||{})[GE.i]={fr:GE.fr.slice(),pc:k.ti.rootPc,src:'mine'};
+    if(state.sgripOff[sg.id])delete state.sgripOff[sg.id][GE.i];
+    document.getElementById('gripSheet').hidden=true;state.focus={t:'s',i:GE.i};save();render();if(!follow.on)strum(GE.fr);return;}
+  if(x==='remove'){if(state.sgrip[sg.id])delete state.sgrip[sg.id][GE.i];if(state.sgripOff[sg.id])delete state.sgripOff[sg.id][GE.i];
+    document.getElementById('gripSheet').hidden=true;save();render();}
+});
+document.addEventListener('keydown',e=>{const sh=document.getElementById('gripSheet');if(e.key==='Escape'&&!sh.hidden){sh.hidden=true;}},true);
+function gripNote(k){
+  if(!k.lgrip)return '';
+  const what=k.lgrip.src==='lesson'?'Lesson grip'+(k.lgrip.from?' from '+esc(k.lgrip.from):''):'Your own grip';
+  return k.lgrip.off?`<p class="lgrip off"><button type="button" class="lnk" data-sgripon="${k.altKey.slice(1)}">Back to the ${k.lgrip.src==='lesson'?'lesson':'your'} grip</button></p>`
+    :`<p class="lgrip"><span>${what}</span></p>`;
+}
 function cardHtml(c,k,id,focusAttr,colAttr,rows,extraFoot){
   const {ch,color,ti,vs,v}=k;
   const opts=COLORS[ch.q].map(o=>`<option value="${o.id}"${o.id===color.id?' selected':''}>${pretty(ti.root)}${o.name||''}${o.name?'':' ('+QDESC[ch.q]+')'}</option>`).join('');
@@ -2264,7 +2351,7 @@ function cardHtml(c,k,id,focusAttr,colAttr,rows,extraFoot){
     <select id="col-${id}" data-col="${colAttr}" aria-label="Chord type for ${esc(rnText(ch,color,c.mode))}">${opts}</select>
     ${body}
     <div class="chips">${chips}</div>
-    ${flag?`<p class="flag">${flag}</p>`:''}
+    ${k.lgrip?gripNote(k):flag?`<p class="flag">${flag}</p>`:''}
     <footer><button type="button" data-play="${focusAttr}"${v?'':' disabled'}>▶ Play</button><button type="button" data-alt="${focusAttr}"${vs.list.length>1?'':' disabled'} title="Next voicing">${vs.list.length?`${k.alt+1}/${vs.list.length}`:'0/0'} ›</button>${extraFoot||''}</footer>
   </article>`;
 }
@@ -2387,7 +2474,7 @@ function render(){
   document.getElementById('harmWrap').hidden=c.mode!=='minor';
   document.getElementById('harm').checked=!!state.harm;
   const pm=TIERS.find(t=>c.funcs.every(fn=>fnChoice(c,fn)===fnPick(t.id,fn,c.mode)));
-  seg(document.getElementById('presets'),TIERS.concat(pm||state.lesson?[]:[{id:'custom',name:'Custom'}],INST==='guitar'?[{id:'lesson',name:'Lesson'}]:[]),state.lesson?'lesson':pm?pm.id:'custom','preset');
+  seg(document.getElementById('presets'),TIERS.concat(pm||state.lesson?[]:[{id:'custom',name:'Custom'}],OLD_LESSON?[{id:'lesson',name:'Lesson'}]:[]),state.lesson?'lesson':pm?pm.id:'custom','preset');
   seg(document.getElementById('tones'),SOUNDS,state.tone,'tone');
   {const vl=document.getElementById('vol');if(vl&&document.activeElement!==vl)vl.value=state.vol;}
   seg(document.getElementById('labels'),[{id:'interval',name:'Intervals'},{id:'note',name:'Notes'},{id:'degree',name:'Key degrees'}],state.labels,'labels');
@@ -2401,7 +2488,7 @@ function render(){
   model.prog=state.prog.chords.map((ch,i)=>{const bx=ch.box&&c.pos.find(p=>p.id===ch.box);const cc=bx&&bx.id!==c.cur.id?Object.assign({},c,{cur:bx}):c;const k=cardModel(cc,ch,colorOf(ch.q,ch.color),'p'+i);k.cc=cc;return k;});
   const song=curSong();
   const sb=(song&&state.sbox[song.id])||{};
-  model.song=song?song.chords.map((ch,i)=>{const bx=c.pos.find(p=>p.id===sb[i]);const cc=bx&&bx.id!==c.cur.id?Object.assign({},c,{cur:bx}):c;const k=cardModel(cc,ch,colorOf(ch.q,songColor(song,i)),'s'+i);k.cc=cc;return k;}):[];
+  model.song=song?song.chords.map((ch,i)=>{const bx=c.pos.find(p=>p.id===sb[i]);const cc=bx&&bx.id!==c.cur.id?Object.assign({},c,{cur:bx}):c;const k=cardModel(cc,ch,colorOf(ch.q,songColor(song,i)),'s'+i);k.cc=cc;return songGrip(song,i,k);}):[];
   model.lesson=lessonModel(c);
   if(state.focus.t==='l'&&!model.lesson[state.focus.i])state.focus={t:'l',i:lIdx(0)};
   if(state.focus.t==='s'&&!model.song[state.focus.i])state.focus={t:'f',i:0};
@@ -2732,7 +2819,7 @@ function renderProg(c){
   document.getElementById('ploop').checked=!!state.ploop;
   seg(document.getElementById('plen'),PLENS.map(x=>({id:String(x.n),name:x.name})),String(state.plen||4),'plen');
 
-  seg(document.getElementById('addtabs'),[{id:'key',name:'In key'},{id:'borrowed',name:'Borrowed & secondary'},{id:'any',name:'Any chord'},{id:'lesson',name:'Lesson'},{id:'start',name:'Common progressions'}].concat(state.tray?[{id:'map',name:'From the map'}]:[]),state.addtab,'addtab');
+  seg(document.getElementById('addtabs'),[{id:'key',name:'In key'},{id:'borrowed',name:'Borrowed & secondary'},{id:'any',name:'Any chord'}].concat(OLD_LESSON?[{id:'lesson',name:'Lesson'}]:[],[{id:'start',name:'Common progressions'}],state.tray?[{id:'map',name:'From the map'}]:[]),state.addtab,'addtab');
   const pick=(ch0,label,attr)=>{const ch=applyTier(state.ptier,Object.assign({},ch0),c.mode);const color=colorOf(ch.q,ch.color);const root=rootName(c,ch);const out=color.tones.some(t=>!c.members.has((pcOf(root)+t.s)%12));
     return `<button type="button" class="pick${out?' out':''}" ${attr}><span class="pr">${label?esc(label):rnHtml(ch,color,c.mode)}</span><span class="pn">${pretty(root)}${esc(color.name)}</span></button>`;};
   const pickAny=(ch,color)=>{const root=rootName(c,ch);const out=color.tones.some(t=>!c.members.has((pcOf(root)+t.s)%12));
@@ -2976,7 +3063,7 @@ function renderSong(c){
   panel.innerHTML=`
     <div class="shead">
       <div class="stitle"><h3>${esc(song.title)}</h3><span class="songmeta">${[song.composer,song.style].filter(Boolean).map(esc).join(' \u00b7 ')}</span></div>
-      <div class="sacts">${keySel}${SPREF[song.id]&&(SPREF[song.id].key||SPREF[song.id].bpm)?'<button type="button" class="lnk" data-songreset="1">Reset key and tempo</button>':''}${song.ireal.map((l,i)=>`<a class="lnk" href="${esc(l.url)}">${esc(l.label)}</a><button type="button" class="lnk" data-copylink="${i}">Copy link</button>`).join('')}${song.user?`<button type="button" class="lnk" data-delsong="${esc(song.id)}">Remove</button>`:''}<span class="status" id="copyNote"></span></div>
+      <div class="sacts">${keySel}${window.IA12_BOOK?'<button type="button" class="lnk" data-savelesson="1" title="Keep this tune, its tempo and your grips as a lesson">Save to Lessons</button>':''}${SPREF[song.id]&&(SPREF[song.id].key||SPREF[song.id].bpm)?'<button type="button" class="lnk" data-songreset="1">Reset key and tempo</button>':''}${song.ireal.map((l,i)=>`<a class="lnk" href="${esc(l.url)}">${esc(l.label)}</a><button type="button" class="lnk" data-copylink="${i}">Copy link</button>`).join('')}${song.user?`<button type="button" class="lnk" data-delsong="${esc(song.id)}">Remove</button>`:''}<span class="status" id="copyNote"></span></div>
     </div>
     <p class="songnote">${esc(song.note)}${inKey?(songMsg?` <span class="songmsg" role="status">${esc(songMsg)}</span>`:''):` <span class="offkey">You\u2019re viewing it in ${keyLabel(c)}.</span> <button type="button" class="offkey back" data-songkey="1">Back to ${pretty(song.key)} ${song.mode}</button>`}</p>
     <div class="follow">
@@ -2999,9 +3086,9 @@ function renderSong(c){
   document.getElementById('songChart').innerHTML=secs;
   const sr=rowsFor(c,model.song.filter(k=>!k.cc||k.cc===c));
   const shapeRow=(k,i)=>`<div class="mshapes" role="group" aria-label="Shape for ${esc(k.name)}">${c.pos.map(p=>`<button type="button" data-sbox="${i}:${p.id}" aria-pressed="${p.id===k.cc.cur.id}" style="--k:var(--sh${p.id})" title="${p.label} ${SHW}, ${FRW}${rng(p)}">${p.label}</button>`).join('')}</div>`;
-  document.getElementById('sgrid').innerHTML=model.song.map((k,i)=>{const cc=k.cc||c;return cardHtml(cc,k,'card-s'+i,'s:'+i,'s:'+i,cc===c?sr:rowsFor(cc,[k])).replace('<div class="chips">',shapeRow(k,i)+'<div class="chips">');}).join('');
-  const own=Object.keys(state.sbox[song.id]||{}).length;
-  document.getElementById('scl').innerHTML=`Chords in this song. Pick each chord's type, voicing and shape; the chart ${scBelow()?'above':'below'} shows the grip you pick.${own?' <button type="button" class="btn ghost" data-sboxreset="1" style="padding:3px 9px;font-size:12px;margin-left:6px">Put every chord back in the '+esc(c.cur.label)+' shape</button>':''}`;
+  document.getElementById('sgrid').innerHTML=model.song.map((k,i)=>{const cc=k.cc||c;return cardHtml(cc,k,'card-s'+i,'s:'+i,'s:'+i,cc===c?sr:rowsFor(cc,[k]),GUITAR_GRIPS?`<button type="button" data-sgripedit="${i}" title="Set the exact grip you want for this chord">${k.lgrip&&!k.lgrip.off?'Edit grip':'My grip'}</button>`:'').replace('<div class="chips">',shapeRow(k,i)+'<div class="chips">');}).join('');
+  const own=Object.keys(state.sbox[song.id]||{}).length,goff=Object.keys(state.sgripOff[song.id]||{}).length,ng=Object.keys(state.sgrip[song.id]||{}).length;
+  document.getElementById('scl').innerHTML=`Chords in this song. Pick each chord's type, voicing and shape; the chart ${scBelow()?'above':'below'} shows the grip you pick.${ng?` ${ng-goff} chord${ng-goff===1?' uses':'s use'} a grip you set or a lesson gave${goff?`; ${goff} switched to another shape`:''}.`:''}${goff?' <button type="button" class="btn ghost" data-sgripall="1" style="padding:3px 9px;font-size:12px;margin-left:6px">Back to lesson grips</button>':''}${own?' <button type="button" class="btn ghost" data-sboxreset="1" style="padding:3px 9px;font-size:12px;margin-left:6px">Put every chord back in the '+esc(c.cur.label)+' shape</button>':''}`;
   if(follow.on)paintFollow(true);
 }
 
@@ -3641,7 +3728,7 @@ function act(d,b){
   else if(d.lpick){const [col,j]=d.lpick.split(':').map(Number);state.lpick[col]=j;lessonFocus(j*3+col);}
   else if(d.focus&&state.multi&&unhideFocus(d.focus)){}
   else if(d.focus&&d.focus[0]==='l'){lessonFocus(+d.focus.split(':')[1]);}
-  else if(d.preset==='lesson'){state.lesson=true;resetAlt();lessonFocus(lIdx(0));}
+  else if(d.preset==='lesson'){if(!OLD_LESSON)return;state.lesson=true;resetAlt();lessonFocus(lIdx(0));}
   else if(d.mode){lessonAnchor='auto';if(d.mode!==state.mode){state.key=KEYS[d.mode][pcOf(state.key)];state.mode=d.mode;state.focus={t:'f',i:0};resetAlt();if(state.view==='prog'&&state.prog.chords.length)setStatus(keyNotice());render();}}
   else if(d.key&&state.view==='song'&&curSong()&&curSong().mode===state.mode&&(KEYS[state.mode]||[]).includes(d.key)){const sg=curSong();lessonAnchor='auto';
     if(d.key!==sg.key){sg.key=d.key;setSPref(sg,'key',d.key===sg.origKey?null:d.key);songMsg=`${sg.title} is now in ${pretty(d.key)} ${MODE_NAME[sg.mode]}${d.key===sg.origKey?' (its original key)':''}. Saved for this song.`;}
@@ -3654,7 +3741,9 @@ function act(d,b){
   else if(d.valt){const [t,i,j]=d.valt.split(':');const k=cardAt(t,+i);if(k){state.alt[k.altKey]=+j;state.focus={t,i:+i};render();const nk=cardAt(t,+i);if(nk&&nk.v&&!follow.on)strum(nk.v.fr);}}
   else if(d.focus){const [t,i]=d.focus.split(':');setFocus(t,+i);const k=cardAt(t,+i);if(k&&k.v)strum(k.v.fr);}
   else if(d.play){const [t,i]=d.play.split(':');const k=cardAt(t,+i);if(k&&k.v){setFocus(t,+i);strum(k.v.fr);}}
-  else if(d.alt){const [t,i]=d.alt.split(':');const k=cardAt(t,+i);if(k&&k.vs.list.length>1){state.alt[k.altKey]=(k.alt+1)%k.vs.list.length;state.focus={t,i:+i};render();const nk=cardAt(t,+i);if(nk.v&&!follow.on)strum(nk.v.fr);}}
+  else if(d.alt){const [t,i]=d.alt.split(':');const k=cardAt(t,+i);
+    if(t==='s'&&k&&k.lgrip&&!k.lgrip.off){const sg=curSong();(state.sgripOff[sg.id]=state.sgripOff[sg.id]||{})[i]=1;state.alt[k.altKey]=0;state.focus={t,i:+i};save();render();const nk=cardAt(t,+i);if(nk&&nk.v&&!follow.on)strum(nk.v.fr);return;}
+    if(k&&k.vs.list.length>1){state.alt[k.altKey]=(k.alt+1)%k.vs.list.length;state.focus={t,i:+i};render();const nk=cardAt(t,+i);if(nk.v&&!follow.on)strum(nk.v.fr);}}
   else if(d.libstar){state.lib.star=!state.lib.star;renderLib(C_);}
   else if(d.star){const sg=allSongs().find(x=>x.id===d.star);if(sg){setSPref(sg,'star',isStar(sg)?null:1);renderLib(C_);}}
   else if(d.libclear){state.lib={star:false,style:'',key:'',form:'',level:'',sort:state.lib.sort||'title',dir:state.lib.dir||1};state.songQ='';document.getElementById('songSearch').value='';renderLib(C_);}
@@ -3668,7 +3757,11 @@ function act(d,b){
     state.selBar=d.bar;document.querySelectorAll('.bar.sel').forEach(el=>el.classList.remove('sel'));const el=document.getElementById(`bar-${sid}-${b}`);if(el)el.classList.add('sel');
     setFocus('s',ch);const k=cardAt('s',ch);if(k&&k.v)strum(k.v.fr);}
   else if(d.form){state.form=d.form;if(follow.on){followStart('song');}else render();}
-  else if(d.sbox){const sg=curSong();if(!sg)return;const [i,id]=d.sbox.split(':');const m=state.sbox[sg.id]=state.sbox[sg.id]||{};if(id===C_.cur.id)delete m[i];else m[i]=id;state.alt['s'+i]=0;state.focus={t:'s',i:+i};save();render();const k=cardAt('s',+i);if(k&&k.v&&!follow.on)strum(k.v.fr);}
+  else if(d.sbox){const sg=curSong();if(!sg)return;const [i,id]=d.sbox.split(':');if((state.sgrip[sg.id]||{})[i])(state.sgripOff[sg.id]=state.sgripOff[sg.id]||{})[i]=1;const m=state.sbox[sg.id]=state.sbox[sg.id]||{};if(id===C_.cur.id)delete m[i];else m[i]=id;state.alt['s'+i]=0;state.focus={t:'s',i:+i};save();render();const k=cardAt('s',+i);if(k&&k.v&&!follow.on)strum(k.v.fr);}
+  else if(d.sgripon!=null&&d.sgripon!==undefined&&d.sgripon!==''){const sg=curSong();if(sg&&state.sgripOff[sg.id]){delete state.sgripOff[sg.id][d.sgripon];if(state.sbox[sg.id])delete state.sbox[sg.id][d.sgripon];state.alt['s'+d.sgripon]=0;save();render();const k=model.song[+d.sgripon];if(k&&k.v&&!follow.on)strum(k.v.fr);}}
+  else if(d.savelesson){if(window.IA12_SAVE_LESSON)window.IA12_SAVE_LESSON();}
+  else if(d.sgripall){const sg=curSong();if(sg){Object.keys(state.sgripOff[sg.id]||{}).forEach(i=>{if(state.sbox[sg.id])delete state.sbox[sg.id][i];state.alt['s'+i]=0;});delete state.sgripOff[sg.id];save();render();}}
+  else if(d.sgripedit!=null&&d.sgripedit!==''){gripEdit(+d.sgripedit);}
   else if(d.sboxreset){const sg=curSong();if(sg){delete state.sbox[sg.id];save();render();}}
   else if(d.groove){const sg=curSong();if(sg){state.band.groove[sg.id]=d.groove;save();const gs=document.querySelector('[data-groovesel]');if(gs)gs.value=d.groove;}}
   else if(d.sing){singToggle();}
@@ -4270,7 +4363,7 @@ const CMD_RULES=[
     let r=from>=0?bestChord(t.slice(from+1)):null;if(!r)r=bestChord(t);if(!r)return false;
     const mode=has(t,'blues')?'blues':r.q==='min'||t.includes('min')?'minor':t.includes('maj')?'major':state.mode;
     setKeyPc(r.pc,mode);return `Key of ${keyLabel(C_)}`;}},
-  {id:'book',test:t=>!!window.IA12_BOOK_OPEN&&has(t,'lesson book','my lessons','my lesson book','lessons from my teacher'),run:()=>window.IA12_BOOK_OPEN()},   // chord-map/book.js, students with a teacher
+  {id:'book',test:t=>!!window.IA12_BOOK_OPEN&&(has(t,'lesson book','my lessons','my lesson book','lessons from my teacher','open lessons','show lessons')||/^(open |show )?(the )?lessons?( tab)?$/.test(t.trim())),run:()=>window.IA12_BOOK_OPEN()},   // chord-map/book.js, students with a teacher
   {id:'tier',test:t=>has(t,'triads','triad','7s','7 chords','jazz color','jazz colors','jazz chords','extensions','lesson voicings','lesson grips','my lesson','lesson'),run:t=>{
     const p=has(t,'lesson')?'lesson':has(t,'jazz','extensions')?'jazz':has(t,'triad','triads')?'triads':'sevenths';
     if(state.view!=='box')goView('box');act({preset:p});return {lesson:'Lesson voicings',jazz:'Jazz color chords',triads:'Triads',sevenths:'7th chords'}[p];}},
@@ -5118,8 +5211,15 @@ CMD_RULES.unshift({id:'hear',test:t=>has(t,'listen to me','hear me','listen mode
   if(PIANO)return 'Hear me play works on the guitar and bass maps for now';
   hearStart();return 'Listening. Play a note';}});
 
-/* for chord-map/book.js (Lesson book): open songs and charts, play grips */
-window.IA12_MAP={get state(){return state;},act,render,save,strum,importSongs,inst:INST};
+/* for chord-map/book.js (Lessons): open songs and charts, play grips */
+window.IA12_MAP={get state(){return state;},act,render,save,strum,importSongs,inst:INST,
+  /* grips: [{i, fr, pc}] for song chord indexes; from: e.g. "Lesson 1, Dec 18" */
+  setSongGrips(songId,grips,from){if(!GUITAR_GRIPS||!Array.isArray(grips))return;const m={};grips.forEach(g=>{if(g&&Array.isArray(g.fr)&&g.fr.length===6&&g.i>=0)m[g.i]={fr:g.fr.map(Number),pc:g.pc,src:'lesson',from:from||''};});
+    state.sgrip[songId]=Object.assign({},state.sgrip[songId]||{},m);if(state.sgripOff[songId])Object.keys(m).forEach(i=>delete state.sgripOff[songId][i]);if(state.sbox[songId])Object.keys(m).forEach(i=>delete state.sbox[songId][i]);save();render();},
+  /* the song open in Songs, for "Save to Lessons": id, title, key, bpm, its iReal link if any, chord names and grips */
+  songForLesson(){const sg=curSong();if(!sg)return null;const g=state.sgrip[sg.id]||{};
+    return {id:sg.id,book:!!sg.book,user:!!sg.user,title:sg.title,key:state.key,mode:state.mode,bpm:state.bpm,link:(sg.ireal&&sg.ireal[0]&&sg.ireal[0].url)||'',
+      chords:model.song.map((k,i)=>({i,name:k.name,pc:k.ti.rootPc,fr:g[i]&&!(state.sgripOff[sg.id]||{})[i]?(k.v&&k.v.fr):null}))};}};
 window.__caged={drill:()=>DRILL,neckGeo:()=>NECK_GEO,hearNote,VOICE,cmdSay,cmdRun,cmdTokens,sound:()=>Object.fromEntries(Object.entries(SAMPLES).map(([k,v])=>[k,v.bufs?v.bufs.size:v.failed?'failed':'none'])),positions,voicings,boxVoicings,COLORS,funcsFor,spell,pcOf,MAJ,rnText,chordPick,state:()=>state,model:()=>model,follow,formSeq,SONGS};
 render();
 initStore();

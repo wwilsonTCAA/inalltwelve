@@ -59,7 +59,7 @@ The template is `app/config.local.example.php`. If this file is lost, the site s
 - `/admin/accounts.php`: approve or decline new logins and switch them between teacher and student, for admins; **View as** shows the site as that person sees it, read-only
 - `/admin/teachers.php`: link students to teachers. Teachers then see those students' practice on `/students.php`; students see their own on `/practice.php` (`docs/INSTRUCTOR-PLAN.md`, "Practice history")
 - **Work as** (admins only; `/view-as.php` with `as=teacher|student|me`): switch to the admin test teacher or test student and use the site as them, with saving. In the map's Settings, on `/admin/`, and in the green bar at the top while switched
-- `/lesson.php?student=ID` and `/lesson.php?id=ID`: a teacher writes a page of a student's lesson book (linked from the student on `/students.php`). Students read it in the **Lesson book** tab of the fretboard map (`chord-map/book.js`, `api/lessons.php`), which shows only for a student linked to a teacher (`docs/INSTRUCTOR-PLAN.md`, "Lesson book")
+- `/lesson.php?student=ID` and `/lesson.php?id=ID`: a teacher writes a page of a student's Lessons (linked from the student on `/students.php`). Students read it in the **Lesson book** tab of the fretboard map (`chord-map/book.js`, `api/lessons.php`), which shows only for a student linked to a teacher (`docs/INSTRUCTOR-PLAN.md`, "Lesson book")
 
 ## Logins and who can use the chord map
 
