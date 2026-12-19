@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/tokens.css?v=20261219n">
+<link rel="stylesheet" href="/assets/tokens.css?v=20261219r">
 <script src="/assets/theme.js?v=3"></script><script src="/assets/analytics.js?v=3"></script><script src="/assets/install.js?v=1"></script><script src="/assets/account-menu.js?v=1" defer></script>
 <style>
 /* Layout: rosewood neck overview as the hero (five CAGED boxes as clickable bands), chord row above it; below, either the box's seven chords or the progression chart, both voiced in the selected box */
@@ -50,9 +50,8 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4.4vw,44px)
 .card.focus{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .card header{cursor:pointer}
 .nk-root{fill:none;stroke:var(--neck-root);stroke-width:2.5}
-.nk-bor{fill:none;stroke:var(--neck-borrow);stroke-width:2.5}
-.nk-ext{fill:none;stroke:var(--neck-ext);stroke-width:2.5}
-.keys .nk-root{stroke:var(--root)} .keys .nk-bor{stroke:var(--borrow)} .keys .nk-ext{stroke:var(--ext)}
+.keys .nk-root{stroke:var(--root)}
+.nk-bor{fill:none;stroke:var(--borrow);stroke-width:2.5}
 .check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);cursor:pointer;padding:7px 0}
 .check input{accent-color:var(--accent);width:16px;height:16px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -120,30 +119,19 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 /* the chord's other tones: dashed ring and label in the same color as the chord's grip dots */
 .nk-also{fill:color-mix(in srgb, var(--k) 16%, var(--neck));stroke:var(--k);stroke-width:1.6;stroke-dasharray:2.5 2;opacity:1}
 .nk-alsot{fill:var(--k);opacity:1;font-weight:700}
-/* note roles, the same as the Root / Color tone / Outside the key legend: a chord tone you are not playing keeps its dashed ring,
-   but a root, color tone or out-of-key note gets the dashed ring in its role color (Will, Dec 19: roots are targets while soloing) */
-.rl-root{--k:var(--neck-root)} .rl-ext{--k:var(--neck-ext)} .rl-bor{--k:var(--neck-borrow)}
-.nk-also.rl-root,.nk-also.rl-ext,.nk-also.rl-bor{stroke-width:2.1;fill:color-mix(in srgb, var(--k) 14%, var(--neck))}
-.keys .rl-root{--k:var(--root)} .keys .rl-ext{--k:var(--ext)} .keys .rl-bor{--k:var(--borrow)}
-/* the note-color key under the neck */
-.nk-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:4px;font-size:12px;color:var(--ink-soft)}
-.nk-key>span{display:inline-flex;align-items:center;gap:6px}
-.nk-sw{width:13px;height:13px;border-radius:50%;display:inline-block;box-sizing:border-box;background:var(--neck);border:2.5px solid var(--k);flex:none}
-.nk-sw.dot{background:var(--k);border-color:var(--k)}
-.nk-sw.dash{border:2px dotted var(--k);background:color-mix(in srgb, var(--k) 16%, var(--neck))}
-.nk-sw.sc{border:1px solid var(--inlay);opacity:.85}
-.nk-key.onkeys .nk-sw:not(.dot){background:#FBF7EF}
-.nk-key.onkeys .rl-root{--k:var(--root)} .nk-key.onkeys .rl-ext{--k:var(--ext)} .nk-key.onkeys .rl-bor{--k:var(--borrow)} .nk-key.onkeys .nk-sw.sc{border-color:#8A8172}
+/* a root the grip leaves out: dashed ring in the root color, so it still reads as a target while soloing (Will, Dec 19) */
+.rl-root{--k:var(--neck-root)}
+.nk-also.rl-root{stroke-width:2.1;fill:color-mix(in srgb, var(--k) 14%, var(--neck))}
 .nk-dot{fill:var(--k)}
 .tg-box{fill:var(--k);fill-opacity:.13;stroke:var(--k);stroke-width:3}
-.tg-root,.tg-tgt{stroke:var(--inlay);stroke-width:1;stroke-opacity:.55} .tg-root{fill:var(--neck-root)} .tg-tgt{fill:var(--inlay)}
-.tg-t{fill:var(--dot-text);font:700 8.5px var(--f-mono);text-anchor:middle;dominant-baseline:central} .tg-t.root,.tg-t.tgt{fill:#1D1D1F}
+.tg-root,.tg-tgt{stroke:var(--inlay);stroke-width:1;stroke-opacity:.55} .tg-root{fill:var(--root)} .tg-tgt{fill:var(--second)}
+.tg-t{fill:var(--dot-text);font:700 8.5px var(--f-mono);text-anchor:middle;dominant-baseline:central} .tg-t.root{fill:var(--on-root)}
 .tg-col{fill:color-mix(in srgb, var(--color-note) 22%, var(--neck));stroke:var(--color-note);stroke-width:2}
 .tg-colt{fill:var(--color-note);font:700 8px var(--f-mono);text-anchor:middle;dominant-baseline:central}
 .tg-key{display:inline-flex;flex-wrap:wrap;gap:4px 14px;margin-left:10px}
 .tg-key>span{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-mono)}
 .tg-sw{width:11px;height:11px;border-radius:50%;display:inline-block}
-.tg-sw.root{background:linear-gradient(90deg,var(--neck-root) 50%,var(--inlay) 50%);box-shadow:0 0 0 1px #0003}
+.tg-sw.root{background:linear-gradient(90deg,var(--root) 50%,var(--second) 50%)}
 .tg-sw.col{box-sizing:border-box;border:2px solid var(--color-note);background:color-mix(in srgb, var(--color-note) 22%, var(--neck))}
 .tg-sw.sc{box-sizing:border-box;border:1px solid var(--muted)}
 .nk-dt{fill:var(--on-shape);font:700 8.5px var(--f-mono);text-anchor:middle;dominant-baseline:central}
@@ -175,10 +163,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .pk-also{fill:color-mix(in srgb, var(--k) 18%, #FBF7EF);stroke:var(--k);stroke-width:1.6;stroke-dasharray:2.5 2} .pk-alsot{fill:var(--k)}
 .pk-gh{fill:none;stroke:#8A8172;stroke-width:1} .pk-ght{fill:#6F675B}
 .pk-root{fill:var(--root);stroke:#0003} .pk-roott{fill:var(--on-root)}
-.pk-tgt{fill:#4A4A52;stroke:#0003} .pk-tgtt{fill:#FFFFFF}
-.pk-col{fill:color-mix(in srgb, var(--color-note) 30%, #FBF7EF);stroke:#2F9A5E;stroke-width:2.2} .pk-colt{fill:#1F5A3A}
+.pk-tgt{fill:var(--second);stroke:#0003} .pk-tgtt{fill:var(--dot-text)}
+.pk-col{fill:color-mix(in srgb, var(--color-note) 30%, #FBF7EF);stroke:var(--color-note);stroke-width:2.2} .pk-colt{fill:#24506F}
 .pk-t{font:700 9px var(--f-mono);text-anchor:middle;dominant-baseline:central}
-.pk-t.onb.pk-ght{fill:#D8D1C4} .pk-t.onb.pk-colt{fill:#1F5A3A}
+.pk-t.onb.pk-ght{fill:#D8D1C4} .pk-t.onb.pk-colt{fill:#24506F}
 .neck.keys{min-width:640px}
 .neck.keys.mini{min-width:0}
 .pkdg{max-width:180px} .pkdt{font-size:6px} .cdg.pkdg,.rb-dg.pkdg{max-width:120px;width:100%;height:auto}
@@ -464,7 +452,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 /* real-book chart */
 .chartbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 .rb{background:#0c0c0c;color:#f3f1ea;border-radius:12px;padding:16px 14px 20px;font-family:'Oswald','Arial Narrow','Roboto Condensed',sans-serif;
-  --k-ct:#f3f1ea;--k-root:var(--neck-root);--k-ext:var(--neck-ext);--k-bor:var(--neck-borrow)}
+  --k-ct:#f3f1ea;--k-root:#E8AE52;--k-ext:#4EC2B1;--k-bor:#EE86A3}
 .rb .k-ct{--k:var(--k-ct)} .rb .k-root{--k:var(--k-root)} .rb .k-ext{--k:var(--k-ext)} .rb .k-bor{--k:var(--k-bor)}
 .rb-title{text-align:center;font-weight:600;font-size:clamp(22px,3.6vw,34px);line-height:1.1;letter-spacing:.01em}
 .rb-sub{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:clamp(14px,2.2vw,20px);color:#e6e3da;margin:4px 2px 12px}
@@ -2040,19 +2028,6 @@ function toneInfo(c,root,color){
     const kind=t.d===1?'root':!c.members.has(pc)?'bor':t.color?'ext':'ct';map.set(pc,{t,note,kind});}
   return {root,rootPc,map};
 }
-/* a chord note's role class: root, color tone or outside the key get their legend color on the neck; plain chord tones get none */
-const roleCls=ti=>!ti?'':ti.kind==='root'?'rl-root':ti.kind==='ext'?'rl-ext':ti.kind==='bor'?'rl-bor':'';
-/* the note-color key under the neck, matching the Root / Chord tone / Color tone / Outside the key legend */
-function neckKey(sh,opts){
-  const o=opts||{};const sw=(cls,st)=>`<i class="nk-sw ${cls}"${st?` style="${st}"`:''}></i>`;
-  return `<span class="nk-key${o.keys?' onkeys':''}" aria-label="Note colors on the ${o.keys?'keyboard':'neck'}">`+
-    `<span>${sw('rl-root')}Root</span>`+
-    `<span>${sw('dot','--k:var(--sh'+sh+')')}Chord tone (3, 5, 7)</span>`+
-    `<span>${sw('rl-ext')}Color tone (6, 9, 11, 13, sus)</span>`+
-    `<span>${sw('rl-bor')}Outside the key</span>`+
-    (state.alsoCT?`<span>${sw('dash','--k:var(--sh'+sh+')')}Dashed: in the chord, not in this grip</span>`:'')+
-    (state.scaleOn?`<span>${sw('sc')}Rest of the scale</span>`:'')+`</span>`;
-}
 const labelFor=(c,ti)=>state.labels==='note'?pretty(ti.note):state.labels==='degree'?degLabel(c,ti.note):ti.t.l;
 function rnParts(ch,color,mode){
   let base,tail='';
@@ -2196,18 +2171,18 @@ function drawNeck(c,K,svgId,mini){
         const ct=state.alsoCT?k.ti.map.get(pc):null;
         if(!ct&&(!state.scaleOn||!c.members.has(pc)))continue;
         const lab=ct?labelFor(c,ct):degLabel(c,noteInKey(c,pc));
-        const rc=ct?roleCls(ct):'',ks=` style="${rc?'':`--k:var(--sh${LS&&!fitsBox(k.place,cur)?k.place.box:ownOf(f).id})`}${dim}"`;
+        const rc=ct&&ct.kind==='root'?'rl-root':'',ks=` style="${rc?'':`--k:var(--sh${LS&&!fitsBox(k.place,cur)?k.place.box:ownOf(f).id})`}${dim}"`;
         g+=ct?`<circle class="nk-ghost nk-also ${rc}"${ks} cx="${cx(f)}" cy="${sy(s)}" r="${rr(7.5)}"/><text class="nk-gt nk-alsot ${rc}"${ks} x="${cx(f)}" y="${sy(s)}">${lab}</text>`
              :`<circle class="nk-ghost"${dim?` style="${dim.slice(1)}"`:''} cx="${cx(f)}" cy="${sy(s)}" r="${rr(7)}"/><text class="nk-gt"${dim?` style="${dim.slice(1)}"`:''} x="${cx(f)}" y="${sy(s)}">${lab}</text>`;}
     }
     SV.forEach(o=>{if(o.v)o.v.fr.forEach((f,s)=>{if(f<0)return;const info=k.ti.map.get((TUNING[s]+f)%12);if(!info)return;
-      const ring=info.kind==='root'?'nk-root':info.kind==='bor'?'nk-bor':info.kind==='ext'?'nk-ext':'';
+      const ring=info.kind==='root'?'nk-root':info.kind==='bor'?'nk-bor':'';
       g+=`${ring?`<circle class="${ring}" cx="${cx(f)}" cy="${sy(s)}" r="${rr(11)}"/>`:''}<circle class="nk-dot" style="--k:var(--sh${o.p.id})" cx="${cx(f)}" cy="${sy(s)}" r="${rr(8.5)}"/><text class="nk-dt" x="${cx(f)}" y="${sy(s)}">${labelFor(c,info)}</text>`;});});
     if(v)v.fr.forEach((f,s)=>{if(f<0)return;const info=k.ti.map.get((TUNING[s]+f)%12);
-      const ring=info.kind==='root'?'nk-root':info.kind==='bor'?'nk-bor':info.kind==='ext'?'nk-ext':'';
+      const ring=info.kind==='root'?'nk-root':info.kind==='bor'?'nk-bor':'';
       g+=`${ring?`<circle class="${ring}" cx="${cx(f)}" cy="${sy(s)}" r="${rr(11)}"/>`:''}<circle class="nk-dot" style="--k:var(--sh${LS&&!fitsBox(k.place,cur)?k.place.box:cur.id})" cx="${cx(f)}" cy="${sy(s)}" r="${rr(8.5)}"/><text class="nk-dt" x="${cx(f)}" y="${sy(s)}">${labelFor(c,info)}</text>`;});
     if(LS&&k.ghost){const [gs,gf]=k.ghost;g+=`<circle class="nk-lgh" cx="${cx(gf)}" cy="${sy(gs)}" r="${rr(8.5)}"/><text class="nk-lgt" x="${cx(gf)}" y="${sy(gs)}">${labelFor(c,k.ti.map.get(k.ti.rootPc))}</text>`;}
-    if(!MINI)document.getElementById('neckCap').innerHTML=LS?`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) from your lesson in the ${esc((fitsBox(k.place,cur)?cur:c.pos.find(p=>p.id===k.place.box)||cur).label)} ${SHW} · frets ${k.place.plo}–${k.place.phi}${fitsBox(k.place,cur)===1?' (reaches one fret past the box)':''}${k.ghost?' · dashed circle is the root, not played':''}${k.places.length>1?' · faint dots: the same grip an octave away':''}`+neckKey(fitsBox(k.place,cur)?cur.id:k.place.box):`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) in the ${cur.label} ${SHW}${k.oct?` · an octave up, ${FRW}${rng(k.vs.octave)}`:''}${state.focus.t==='p'?' · from your progression':''}${MS?` · also in the ${SEL.filter(p=>p.id!==cur.id).map(p=>p.label).join(', ').replace(/, ([^,]*)$/,' and $1')} ${SHW}${SEL.length>2?'s':''}${(()=>{for(let f=zlo;f<=zhi;f++)if(inGap(f))return ' · faded frets sit between your picked '+SHW+'s';return '';})()}`:''}`+neckKey(cur.id);
+    if(!MINI)document.getElementById('neckCap').innerHTML=LS?`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) from your lesson in the ${esc((fitsBox(k.place,cur)?cur:c.pos.find(p=>p.id===k.place.box)||cur).label)} ${SHW} · frets ${k.place.plo}–${k.place.phi}${fitsBox(k.place,cur)===1?' (reaches one fret past the box)':''}${k.ghost?' · dashed circle is the root, not played':''}${k.places.length>1?' · faint dots: the same grip an octave away':''}${state.alsoCT?' · dashed circles in the chord’s color are its other chord tones':''}`:`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) in the ${cur.label} ${SHW}${k.oct?` · an octave up, ${FRW}${rng(k.vs.octave)}`:''}${state.alsoCT?' · dashed circles in the chord’s color are its other chord tones in this box':''}${state.focus.t==='p'?' · from your progression':''}${MS?` · also in the ${SEL.filter(p=>p.id!==cur.id).map(p=>p.label).join(', ').replace(/, ([^,]*)$/,' and $1')} ${SHW}${SEL.length>2?'s':''}${(()=>{for(let f=zlo;f<=zhi;f++)if(inGap(f))return ' · faded frets sit between your picked '+SHW+'s';return '';})()}`:''}`;
   }
   }
   if(Z){g+=`<rect x="${VX}" y="${NT-16}" width="32" height="${neckH+32}" style="fill:var(--surface)"/>`;for(let s=0;s<NS;s++)g+=`<text class="nk-sn" x="${VX+15}" y="${sy(s)}">${STR[s]}</text>`;}
@@ -2305,10 +2280,10 @@ function drawKeys(c,K,svgId,mini){
     const WH=state.wholeScale&&state.scaleOn;
     for(let m=WH?lo:Math.max(lo,cur.lo);m<=(WH?hi:Math.min(hi,cur.hi));m++){if(notes.includes(m))continue;const pc=m%12;
       const ct=state.alsoCT&&inZone(m)?k.ti.map.get(pc):null;if(!ct&&(!state.scaleOn||!c.members.has(pc)))continue;
-      g+=ct?`<g${roleCls(ct)?` class="${roleCls(ct)}"`:` style="--k:var(--sh${cur.id})"`}>${dot(m,'pk-also',labelFor(c,ct),0.85)}</g>`:dot(m,'pk-gh',degLabel(c,noteInKey(c,pc)),0.75);}
+      g+=ct?`<g style="--k:var(--sh${cur.id})">${dot(m,'pk-also',labelFor(c,ct),0.85)}</g>`:dot(m,'pk-gh',degLabel(c,noteInKey(c,pc)),0.75);}
     notes.forEach(m=>{const info=k.ti.map.get(m%12);if(!info)return;
-      g+=`<g style="--k:var(--sh${cur.id})">${info.kind==='root'?`<circle class="nk-root" cx="${G.x(m)}" cy="${G.y(m)}" r="${(R*1.3).toFixed(1)}"/>`:info.kind==='bor'?`<circle class="nk-bor" cx="${G.x(m)}" cy="${G.y(m)}" r="${(R*1.3).toFixed(1)}"/>`:info.kind==='ext'?`<circle class="nk-ext" cx="${G.x(m)}" cy="${G.y(m)}" r="${(R*1.3).toFixed(1)}"/>`:''}${dot(m,'pk-dot',labelFor(c,info))}</g>`;});
-    if(!MINI)document.getElementById('neckCap').innerHTML=`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) in the ${esc(cur.label)} zone${v?' · '+invName(v)+' · '+tabText(v,k.ti):''}${state.focus.t==='p'?' · from your progression':''}`+neckKey(cur.id,{keys:1});
+      g+=`<g style="--k:var(--sh${cur.id})">${info.kind==='root'?`<circle class="nk-root" cx="${G.x(m)}" cy="${G.y(m)}" r="${(R*1.3).toFixed(1)}"/>`:info.kind==='bor'?`<circle class="nk-bor" cx="${G.x(m)}" cy="${G.y(m)}" r="${(R*1.3).toFixed(1)}"/>`:''}${dot(m,'pk-dot',labelFor(c,info))}</g>`;});
+    if(!MINI)document.getElementById('neckCap').innerHTML=`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) in the ${esc(cur.label)} zone${v?' · '+invName(v)+' · '+tabText(v,k.ti):''}${state.alsoCT?' · dashed circles are its other chord tones in this zone':''}${state.focus.t==='p'?' · from your progression':''}`;
   }
   if(!MINI)for(let m=lo;m<=hi;m++)if(m%12===0)g+=`<text class="nk-num" x="${G.x(m)}" y="${top+KH+22}">C${m/12-1}</text>`;
   const svg=document.getElementById(svgId||'neck');

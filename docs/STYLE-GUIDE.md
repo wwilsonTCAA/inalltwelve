@@ -89,10 +89,8 @@ Diagrams are the heart of the product, so they look the same everywhere.
 - Chord boxes are vertical: strings as columns, a thick nut line at the top, × for muted and an open circle for open strings.
 - The neck is horizontal, low strings at the bottom, in `--neck` with `--fret` lines.
 - Dots are filled circles with the interval inside (R, 3, 5, 7…) in bold. Root = `--root`, chord tones = `--second`.
-- Color notes (9, 11, 13 over a chord) are rings in `--color-note` (green), the same in both themes because the neck stays dark. Filled means "land here", a ring means "color".
-- Note roles use one legend everywhere (Will, Dec 19): **Root** amber, **Chord tone (3, 5, 7)** plain, **Color tone (6, 9, 11, 13, sus)** green, **Outside the key** pink. On the dark neck the tokens are `--neck-root`, `--neck-ext`, `--neck-borrow`; on light surfaces `--root`, `--ext`, `--borrow`.
-  - In Box view, a played note gets a solid ring in its role color (plain chord tones get none, they're the shape color). A chord note you're not playing is dashed: in the shape color for 3/5/7, in the role color for a root, color tone or out-of-key note, so roots stay findable as targets when you solo.
-  - Every neck and keyboard view shows this key right under it (`neckKey()` in `chord-map/app.html`). Targets view: target notes filled (root amber, others cream), color notes green rings.
+- Color notes (9, 11, 13 over a chord) are rings in `--color-note` (sky), the same in both themes because the neck stays dark. Filled means "land here", a ring means "color".
+- Roots on the neck ring in `--neck-root` (amber). A root the grip leaves out gets a dashed amber ring, so it still reads as a target while soloing (Will, Dec 19). Will turned down a full note-color key under the neck as too busy.
 
 ## Photography
 
