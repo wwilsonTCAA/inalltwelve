@@ -60,6 +60,48 @@ Risks, said plainly on the page:
 
 Recordings made in one browser aren't in another (Safari and the installed app on iPhone keep separate storage).
 
+## Voice first (Will, Dec 19)
+
+Will's ask: 12 Tracks should work **100% by voice**. Pick up the phone, iPad or Mac and say "record four bars at 100 BPM, go": the app counts in, plays a click the player hears, and records them, with the click **not** in the recording. Then "add another track", "record", "play it back", "delete track two", "add a fourth track", and every other everyday step, all by voice. Tapping, clicking and swiping still work the same, so it's voice first, not voice only. The same goes for In All Twelve (site rule in `docs/STYLE-GUIDE.md`, "Voice first").
+
+**Status: planned.** Nothing voice-controlled in the recorder yet.
+
+### What you can say (first list)
+
+- **Record:** "record", "record four bars at 100", "record eight bars on track three", "record with a one-bar count-in", "punch in at bar five", "go", "stop", "again" (redo the last take), "keep it", "undo".
+- **Click:** "click on", "click off", "tempo 92", "faster", "slower", "three four time", "no count-in".
+- **Tracks:** "add a track", "add a fourth track", "delete track two" (asks "Delete track two?" and waits for "yes"), "clear track one", "rename track one to guitar", "arm track three".
+- **Play and mix:** "play it back", "play from bar nine", "play track two only", "mute the click", "mute two", "solo three", "track one louder", "pan two left", "more space on the vocal".
+- **Tapes:** "new tape", "open yesterday's tape", "call this tape Blues in A", "export the mix", "save to Files".
+- **Help:** "what can I say?" lists the commands for the screen.
+
+Each command shows a caption of what was heard and what happened, with Undo, like the fretboard map (`docs/VOICE-PLAN.md`). Anything that loses work (delete, clear, record over) asks first and needs a spoken "yes".
+
+### Keeping the click out of the recording
+
+The click is made by the app, never mixed into the file; the only way it gets in is **bleed**, the mic hearing it from a speaker.
+
+1. **Headphones (or AirPods): nothing to do.** The mic never hears the click. The app suggests headphones when it sees none.
+2. **Click through the speaker:** because the app knows the exact click sound and exactly when each click played (the same timing marker it already uses to line takes up), it can **subtract the click from the take** after recording: line up a copy of the click with the bleed, match its level and the room's colour, and take it out. Quiet ticks lift out well; a loud click in a live room leaves a trace, so the app also offers a soft click sound and a "click in the speaker, quietly" setting. This is our own build; the browser's built-in echo cancellation is made for voices and smears music, so it stays off for recording.
+3. **A visual or haptic click** (a flashing beat on screen, or a tap on the wrist from an Apple Watch or a buzz from the phone in the store app) as the option with no sound at all.
+
+### Voice while recording
+
+- The mic is busy recording, so the voice listener hears the music too. While recording, only a few words count: "stop", "cut", "again", "keep it", spoken clearly over the playing. Stopping trims the spoken word off the end of the take.
+- After "stop" the app listens for the next command for a few seconds without a wake phrase, so a session flows: "record" ... "stop" ... "play it back" ... "again".
+- Hands-free start uses the "Hey 12" wake phrase or a held button, as on the map.
+
+### Apple devices
+
+- **iPhone, iPad, Mac:** the web recorder records on all three today. Browser speech recognition and recording from the same mic at once is unreliable in Safari, so full voice control while recording belongs to the **store app** (`docs/FEATURE-ROADMAP.md` competitor feature 3): it uses Apple's on-device speech recognition, records to the device's files, and can keep listening with the screen locked. The web version gets the commands between takes.
+- **iPod touch:** Apple stopped making it in 2022; the last model runs iOS 15, which is older than the store app will support. Older iPods work only through the website, if at all.
+
+### Build order
+
+1. Voice commands between takes in the web recorder (same rules engine as the map, no AI step).
+2. Click removal from speaker bleed, with a before/after check on real recordings from Will.
+3. Store app with on-device listening during recording and while locked.
+
 ## Looks (skins)
 - Will (Dec 19) wanted a skin like an 80s/90s cassette four-track. Built: a **Clean / Cassette** switch at the top of the recorder (list and tape screens), kept in `iat-recorder-v1` as `skin` ('' or 'tape'), so it comes back on the next visit.
 - Cassette is an original design in that era's style, not a copy of any brand's machine or logo: wood end cheeks, dark brushed panel, a cassette window whose reels turn while playing or recording (tape moves from the left pack to the right as the tape runs), piano-key transport, amber counter, LED level ladder, masking-tape track labels, tapes listed as cassette spines.

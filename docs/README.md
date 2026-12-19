@@ -10,7 +10,7 @@ Every document about In All Twelve, what it's for, and where things stand. Updat
 | [`SETUP.md`](SETUP.md) | How the site runs: hosting, domains, deploys, settings file, site map, logins, Bluehost notes |
 | [`ROADMAP.md`](ROADMAP.md) | **What's built, what's next, and Will's to-do.** Roadmap items 1 to 18 with status |
 | [`OPERATIONS.md`](OPERATIONS.md) | **The business register:** domains, services and costs, app versions and releases, analytics, billing, legal, support, brand |
-| [`STYLE-GUIDE.md`](STYLE-GUIDE.md) | Colors, fonts, themes, app-first screens, and the persistent-state site rule |
+| [`STYLE-GUIDE.md`](STYLE-GUIDE.md) | Colors, fonts, themes, app-first screens, and the persistent-state and voice-first site rules |
 
 ## Feature plans
 

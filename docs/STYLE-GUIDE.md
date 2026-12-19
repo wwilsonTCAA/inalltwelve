@@ -117,6 +117,15 @@ Will's rule (Dec 19, 2026): **everything a person sets up stays set up.** Every 
 - Always give a way back. Settings has **Reset settings to default** (forgets settings and panels, never what the person made: charts, songs, stars, lessons, scores). Where unsaved work is kept, give a clear button to drop it: Custom charts shows **Erase chart** for a chart never saved and **Back to saved** for a saved one with changes (Undo brings it back); the lesson editor shows **Discard changes**. The Songs library has Clear filters; a song has Reset key and tempo.
 - New features follow this rule from the start, and the Reset button's key list in `chord-map/app.html` gets any new settings key.
 
+## Voice first (site rule)
+
+Will's rule (Dec 19, 2026): **In All Twelve and 12 Tracks are voice-first apps.** Everything a player does can be done by talking to the app, as well as by clicking on a computer and tapping and swiping on a phone or tablet. Neither way is second-class.
+
+- Every new feature ships with its voice commands, added to the command rules and to "What can I say?" (`docs/VOICE-PLAN.md`), and every tap goes through the same action path a command uses, so the two can't drift apart.
+- Spoken commands show a caption of what was heard and what happened, with Undo. Anything that loses work asks first and waits for "yes".
+- Swipes do the obvious things on phones and tablets (next and previous chord, page, take; swipe a track to delete it with Undo), with a button for each for people who don't swipe.
+- The app can answer out loud where it helps (ear training, recording), with captions always on screen.
+
 ## The mobile app
 
 The app uses these same tokens, fonts and diagram rules. On the phone:
