@@ -90,6 +90,8 @@ Mapped to what the fretboard map (`chord-map/app.html`) does today. Examples are
 | "Start a note drill" / "quiz me on intervals" / "chord drill" / "major or minor drill" / "target notes drill" / "shapes drill" | Opens Practice and starts that drill |
 | "Practice" / "drills" | Opens the Practice tab |
 | "Stop the drill" | Ends the drill |
+| "Show me a lick" / "licks" / "open the bebop scale lick" | Opens Licks in Songs, or the lick whose title matches |
+| "Play the lick" / "stop the lick" / "next key" / "close licks" | Plays or stops the open lick, moves it up a 4th, or goes back to the song |
 
 ### App
 

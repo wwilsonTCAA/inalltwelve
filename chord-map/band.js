@@ -302,7 +302,7 @@ function genBar(n){
   const ev=[];(G[groove]||G.swing)(c,ev);
   if(E.strum)gtr(c,ev,groove);
   // the topline: notes that start inside this bar, in beats from the top of the chart
-  if(song.melody)song.melody.forEach(x=>{if(x.b>=e.start-1e-6&&x.b<e.start+e.beats-1e-6)ev.push({t:x.b-e.start,k:'l',m:x.m,v:0.8,d:x.l});});
+  if(song.melody)song.melody.forEach(x=>{if(x.b>=e.start-1e-6&&x.b<e.start+e.beats-1e-6)ev.push({t:x.b-e.start,k:'l',m:x.m,v:x.v||0.8,d:x.l,gtr:!!x.gtr});});
   // the bar's whole bass line, handed over before it plays, so the page can show it as one steady strip
   if(E.onBassBar){const bl=ev.filter(x=>x.k==='b'&&x.t<c.beats).sort((a,b)=>a.t-b.t);bl.forEach(x=>{x.bar=n;});E.onBassBar(n,bl,e);}
   ev.forEach(x=>{if(x.t>=c.beats)return;x.at=start+swingT(x.t,groove);B.queue.push(x);});
@@ -322,7 +322,7 @@ function pump(){
     else if(x.k==='b'){pitched('bass',x.m,t,x.v,x.d*spb);if(E.onBass)E.onBass(x.m,t,x.d*spb,x.ci,x);}
     else if(x.k==='p')x.ns.forEach((m,i)=>pitched('piano',m,t+i*0.004,x.v,x.d*spb));
     else if(x.k==='g')E.strum(x.ci,t,x.v,x.d*spb,inst.guitar.g,x.up,x.slow);
-    else if(x.k==='l')lead(x.m,t,x.v,x.d*spb*0.95);
+    else if(x.k==='l'){if(x.gtr&&E.note)E.note(x.m,t,x.v,x.d*spb*0.95,inst.guitar.g);else lead(x.m,t,x.v,x.d*spb*0.95);}
   }
   B.queue=keep;
 }
