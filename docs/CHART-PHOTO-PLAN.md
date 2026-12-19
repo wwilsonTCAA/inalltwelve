@@ -1,6 +1,6 @@
 # Import a chart from a photo: plan
 
-Status: phases 1 and 2 built Dec 18, 2026 (Will picked option A, Claude Haiku). The reader stays off until `anthropic_api_key` is set in `app/config.local.php`. Phases 3 to 5 not started. Written Dec 18, 2026. Roadmap item 12 in `docs/SETUP.md`. Builds on `docs/SONG-LIBRARY-PLAN.md` (My songs, sync, sharing, members' public charts) and `docs/IREAL-PLAN.md` (the chart format and reader).
+Status: phases 1 and 2 built Dec 18, 2026 (Will picked option A, Claude Haiku). The key is set and photo import works live (Will confirmed Dec 18). Phases 3 to 5 not started. Written Dec 18, 2026. Roadmap item 12 in `docs/ROADMAP.md`. Builds on `docs/SONG-LIBRARY-PLAN.md` (My songs, sync, sharing, members' public charts) and `docs/IREAL-PLAN.md` (the chart format and reader).
 
 ## Goal
 

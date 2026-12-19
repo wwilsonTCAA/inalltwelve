@@ -1,6 +1,6 @@
 # Feature roadmap: closing the gaps with competitors
 
-Written Dec 18, 2026. Roadmap item 14 in `docs/SETUP.md`. Will approved every feature below (Dec 18) and asked Claude to build as many as possible. He named placement and a simple experience as what makes or breaks them, so each feature here says where it lives, how a player uses it, and what it must not crowd.
+Written Dec 18, 2026. Roadmap item 14 in `docs/ROADMAP.md`. The numbers below are **competitor features 1 to 13**, a separate list from the roadmap items; write "competitor feature 3", never a bare "item 3". Will approved every feature below (Dec 18) and asked Claude to build as many as possible. He named placement and a simple experience as what makes or breaks them, so each feature here says where it lives, how a player uses it, and what it must not crowd.
 
 Where these came from: the competitor SWOT and feature matrix in the report "In All Twelve: competitor SWOT and student pricing" (Claude Doc, Dec 18). The test for every feature: does it help a student understand the neck, or help a teacher teach? We are not becoming a song-lesson app.
 
@@ -42,12 +42,12 @@ Status for each: Planned, Building, or Live. Sizes are rough: S (a day or less),
 ### Now: ships with Stripe
 
 **1. Lesson book and assignments.** Members. Size L. Plan: `docs/INSTRUCTOR-PLAN.md`. **Status: Live (first version, Dec 18). Dec 19: renamed Lessons, lesson dates, tune grips, students' own lessons.**
-- Where: a **Lesson book** tab, shown only to students who have a teacher. Teachers write it at `/teach/` > student > Lesson book.
+- Where: a **Lessons** tab for every student (Dec 19; first shown only to students with a teacher). Teachers write pages from `/students.php` > student > Lesson book (`/lesson.php`).
 - How: the student opens the tab and sees paper-style tabbed pages; each block (chord, voicing, chart, tune, note, video) opens on the map with one tap, already set up. New pages show a dot on the tab.
 - Voice: "open my lesson book", "next page", "play this tune".
 
 **2. Practice reports for teachers.** Members. Size M. Plan: `docs/INSTRUCTOR-PLAN.md` (practice logging, Dec 18 decision). **Status: Live** (practice history on the student page, plus ticked lesson-book practice items); the student's This week waits for the Practice tab.
-- Where: teacher's `/teach/` > student > **Since last lesson** panel, at the top. The student sees the same summary as **This week** at the top of the Practice tab, so nothing is hidden from them.
+- Where: the teacher's `/students.php` > student > **Since last lesson** panel, at the top. The student sees the same summary as **This week** at the top of the Practice tab, so nothing is hidden from them.
 - How: time practised by day, tunes played, keys and shapes used, drills done and their scores. Logged only for signed-in students, in our own database (never Google Analytics). Students are told in sign-up and in Settings.
 - Voice: "how much did I practise this week".
 
@@ -76,53 +76,57 @@ Status for each: Planned, Building, or Live. Sizes are rough: S (a day or less),
 - Voice: "start a note drill", "quiz me on intervals".
 - Status: Live (Dec 18). All five drills, a score per round, misses kept on the device (`iat-drills-v1`) and asked first next round. Drills run on a bare neck (box outline only) and hide the chord row while they run. The tuner and metronome sit in a folded "Tuner and metronome" row at the top of the tab. On the piano map only the two ear drills run. Dec 18 (Will's feedback): "Major or minor" became **Hear the chord** (major, minor, dominant 7, augmented), with an "Include inversions" option; the answer shows the voicing on the neck with root position and inversion buttons. Find the note and Hear the chord hide the shapes, since they don't use the box. This week (item 2) and the starter/member split are still to come.
 
-**7. Short concept clips, plus teacher clips.** Free. Size M (filming is Will's).
+**7. Short concept clips, plus teacher clips.** Free. Size M (filming is Will's). **Status: Planned.**
 - Where: a small **Watch, 1 min** link in Help for each view (Map, Targets, Custom charts, Songs, Band), and a **?** in the stage caption that opens the clip for the current view. Teachers add their own clips as a Video block in the lesson book.
 - How: clips play in a dialog over the page and close back to where you were. Teacher clips are a YouTube or Vimeo link first (no video uploads on shared hosting).
 - Voice: "show me how this works".
 
-**8. Play along with YouTube.** Free (YouTube's terms). Size L. Plan: `docs/PLAY-ALONG-PLAN.md` (PR 79).
+**8. Play along with YouTube.** Free (YouTube's terms). Size L. Plan: `docs/PLAY-ALONG-PLAN.md` (PR 79). **Status: Phase 1 live (Dec 18).** It listens to the recording instead of asking for taps.
 - Where: Songs tab > a tune > **Play along**. The video player sits beside the chart on computers and above it on phones, never covered.
 - How: paste a YouTube link, tap along on the downbeats once to sync, then the chart and neck follow the recording.
 - Voice: "play along with this video".
 
-**9. More grooves and better sounds.** Free. Size M per batch. Plan: `docs/IREAL-PLAN.md` (next ideas).
+**9. More grooves and better sounds.** Free. Size M per batch. Plan: `docs/IREAL-PLAN.md` (next ideas). **Status: Planned** (Funk and Reggae added Dec 18).
 - Where: the existing Groove picker in the band row; sound choices in Settings > **Sounds and grooves**. Nothing new on the stage.
 - How: add samba, Afro 12/8, gypsy, shuffle, country, ballad and funk. Add Rhodes and organ, plus Will's own recordings of real instruments.
 - Voice: "bossa groove", "switch to Rhodes".
 
 ### Later
 
-**10. Community charts and chart photo import.** Members to share, free to browse. Size L. Plans: `docs/SONG-LIBRARY-PLAN.md`, `docs/CHART-PHOTO-PLAN.md`.
+**10. Community charts and chart photo import.** Members to share, free to browse. Size L. Plans: `docs/SONG-LIBRARY-PLAN.md`, `docs/CHART-PHOTO-PLAN.md`. **Status: photo import Live (Dec 18); Community charts Planned.**
 - Where: the Song library drawer gets a **Community** source filter beside the songbook and My songs. The Import button in Songs gets **From a photo**.
 - How: as in those plans. Community charts need the member's licence confirmation and admin approval.
 
-**11. Progress map.** Members. Size M.
+**11. Progress map.** Members. Size M. **Status: Planned.**
 - Where: **Progress** joins the Neck view picker on the stage card, and its summary sits in the Practice tab. No new control.
 - How: the neck shades each box and key by how much you have practised and how well you scored in drills, so gaps show at a glance. A small streak count (days practised in a row) sits next to This week. No points, levels or badges.
 - Voice: "show my progress".
 
-**12. Export charts as PDF and MIDI.** Members. Size S to M.
+**12. Export charts as PDF and MIDI.** Members. Size S to M. **Status: Planned.**
 - Where: the **...** menu on a chart card (Custom charts and Songs), beside Share: **Print or PDF** and **MIDI**.
 - How: Print uses a print stylesheet of the lead-sheet chart (no new PDF library). MIDI writes the band's parts from the same scheduler that plays them.
 - Voice: "print this chart", "export MIDI".
 
-**13. Offline use.** Free. Size M. Depends on 3.
+**13. Offline use.** Free. Size M. Depends on 3. **Status: Planned** (today only a "You're offline" page).
 - Where: nothing to tap. Settings shows a one-line **Available offline** status and a list of what's saved.
 - How: the service worker keeps the map, sounds and your saved charts. Practice logs wait on the device and sync when back online.
 
-**15. Record yourself over the band.** Members later (admins only for now). Size M. Plan: `docs/RECORDING-PLAN.md`. **Status: Built Dec 19, admins only.**
+### Placed under these rules, but not competitor features
+
+These are roadmap items in `docs/ROADMAP.md`, listed here only for where they sit in the app.
+
+**Record yourself over the band** (roadmap item 15). Members later (admins only for now). Size M. Plan: `docs/RECORDING-PLAN.md`. **Status: Built Dec 19, admins only.**
 - Where: a **Record yourself** row at the bottom of a song's controls in Songs; teachers hear shared takes on the student's page.
 - How: Record starts the band from the top; the take keeps your mic and the band as separate channels, lined up and mixed on playback, saved to your account, shareable with your teacher.
 - Voice: "record me", "stop recording".
 
-**16. Four-track recorder.** Free, no account. Size L. Plan: `docs/RECORDER-PLAN.md`. **Status: Built Dec 19.**
+**Four-track recorder, to become 12 Tracks** (roadmap item 16). Free, no account. Size L. Plan: `docs/RECORDER-PLAN.md`. **Status: Built Dec 19.**
 - Where: its own screen, `/recorder/` (Will chose it Dec 19), with a Recorder icon in the map's top bar before Tools (the one exception to rule 3), a homepage card and a home-screen shortcut.
 - How: record, overdub up to four tracks with click and count-in, bring in voice memos, mix, download. Everything stays on the device.
 - Voice: none yet (space plays, R records on the recorder screen).
 
 ## Build order
 
-1, 4 and 3 first, because they are what the student price pays for and what a teacher expects on day one. Then 5 and 6 together, since they share the Practice tab and the pitch detection. Then 2, which needs 1 and the drills to have something to report. 7 to 13 follow in order, except 8, which is already in PR 79.
+1, 4 and 3 first, because they are what the student price pays for and what a teacher expects on day one. Then 5 and 6 together, since they share the Practice tab and the pitch detection. Then 2, which needs 1 and the drills to have something to report. 7 to 13 follow in order, except 8, which went live first (PR 79, roadmap item 13).
 
 Each feature gets its own PR, with screenshots of where it sits on a computer and a phone, before it merges.

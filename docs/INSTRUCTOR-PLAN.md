@@ -1,6 +1,6 @@
 # Instructor module and lesson book: plan
 
-Status: phase 1 (teacher and student logins with approval) built Dec 18, 2026, plus practice history for teachers and the first lesson book (below); the rest is plan only. Written Dec 18, 2026. This replaces roadmap item 6 ("Lesson plans") in `docs/SETUP.md` and leans on the iReal plan in `docs/IREAL-PLAN.md`.
+Status: phase 1 (teacher and student logins with approval) built Dec 18, 2026, plus practice history for teachers and the first lesson book (below); the rest is plan only. Written Dec 18, 2026. This is roadmap item 6 in `docs/ROADMAP.md` (it replaced "Lesson plans") and leans on the iReal plan in `docs/IREAL-PLAN.md`.
 
 ## Goal
 

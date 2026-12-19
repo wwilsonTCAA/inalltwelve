@@ -1,6 +1,6 @@
 # Phrases (licks and arpeggios): plan
 
-Written Dec 19, 2026. Roadmap item 16 in `docs/SETUP.md`. Status: **Phase 1 live** (Dec 19): the starter set, the player in Songs, and the Lick module in Lessons.
+Written Dec 19, 2026. Roadmap item 17 in `docs/ROADMAP.md`. Called **Phrases** in the app since Dec 19; code ids and this file's name still say lick. Status: **phase 1 and round 2 live** (Dec 19): the starter set, the player in Songs, the Lick module in Lessons, sets, notation, Write a phrase, and Play or sing it in.
 
 ## What Will asked for
 
@@ -116,7 +116,7 @@ About 30 short phrases, all common vocabulary rather than anyone's recorded solo
 
 ## Open questions for Will
 
-1. **Where it lives.** Recommended: a Licks and arpeggios card in the Practice tab (no new tab; the phone tab bar is full). Other options: its own tab, or a drawer on the Map.
-2. **Notation.** Recommended: tab with rhythm plus scale degrees (no staff), since the neck already shows where. Standard notation could come later.
-3. **Who can write licks.** Recommended: teachers and admins for shared licks; students can write their own private ones.
-4. **Phrases from famous solos** (a Charlie Parker line, say): leave out for now. Short phrases are usually fine, but naming them after a recording invites trouble; we teach the vocabulary instead.
+Settled: where it lives (Songs, Will, Dec 19) and notation (Tab, Notation or Both, round 2).
+
+1. **Who can write licks.** Recommended: teachers and admins for shared licks; students can write their own private ones.
+2. **Phrases from famous solos** (a Charlie Parker line, say): leave out for now. Short phrases are usually fine, but naming them after a recording invites trouble; we teach the vocabulary instead.

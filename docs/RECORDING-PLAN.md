@@ -2,7 +2,7 @@
 
 Written Dec 19, 2026, from Will's ask: record yourself jamming with a song, keep the recording in your account, and share it with your teacher. Record the microphone and put it over the backing track rather than recording the speakers. Ideally, use an iPhone as the microphone for a Mac. Will wants it for the admin account first, and asked whether recording on a website raises legal or liability issues. He never wants to listen to anyone's recordings.
 
-Roadmap item 15 in `docs/SETUP.md`. **Status: phase 1 built (Dec 19), admins only.**
+Roadmap item 15 in `docs/ROADMAP.md`. **Status: phase 1 built (Dec 19), admins only.**
 
 ## How it works
 

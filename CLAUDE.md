@@ -1,6 +1,8 @@
 # In All Twelve
 
-Music theory site for guitar (bass later) at https://inalltwelve.com. Read `docs/SETUP.md` first: it records hosting, domains, deploys, database and what is still to do.
+Music theory site for guitar, bass and piano at https://inalltwelve.com. Read `docs/SETUP.md` first: it records hosting, domains, deploys, database and the site map. Every doc is listed in `docs/README.md`; what's built, what's next and Will's to-do are in `docs/ROADMAP.md`.
+
+- Docs: when a feature ships or a decision is made, update its plan's status line and its row in `docs/ROADMAP.md` in the same PR. "Roadmap item N" means `docs/ROADMAP.md`; "competitor feature N" means `docs/FEATURE-ROADMAP.md`. A new plan gets a line in `docs/README.md`.
 
 - Plain static HTML + PHP 8 + MySQL on Bluehost shared hosting (Apache). No build step, no Composer; Stripe is called with curl in `app/bootstrap.php`.
 - Pushing to `main` deploys to Bluehost over FTPS (`.github/workflows/deploy.yml`). Treat a push as a production release.
