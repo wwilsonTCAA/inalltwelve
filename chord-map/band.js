@@ -12,7 +12,7 @@ const {ensureAC,makeIR,follow,curSong,songColor,colorOf,rootName,pcOf}=E;
 const KITS={drums:'sounds/drums.json',bass:'sounds/bass.json',piano:'sounds/piano.json'};
 const NAMES={C:0,Db:1,D:2,Eb:3,E:4,F:5,Gb:6,G:7,Ab:8,A:9,Bb:10,B:11};
 const bank={drums:null,bass:null,piano:null};let loading=null,failed=false;
-let bus=null,inst={};
+let bus=null,out=null,inst={};
 const GROOVES=[
   {id:'swing',name:'Swing'},{id:'swing2',name:'Two-feel'},{id:'ballad',name:'Ballad'},{id:'waltz',name:'Jazz waltz'},
   {id:'bossa',name:'Bossa'},{id:'even8',name:'Even 8ths'},{id:'funk',name:'Funk'},{id:'reggae',name:'Reggae'}];
@@ -34,7 +34,7 @@ function ensureBus(){
   if(bus)return;
   bus=E.AC().createGain();bus.gain.value=0.9;
   // a gentle limiter so a loud bar never clips
-  try{const lim=E.AC().createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=0.003;lim.release.value=0.15;bus.connect(lim).connect(E.AC().destination);}catch(e){bus.connect(E.AC().destination);}
+  try{const lim=E.AC().createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=0.003;lim.release.value=0.15;bus.connect(lim).connect(E.AC().destination);out=lim;}catch(e){bus.connect(E.AC().destination);out=bus;}
   let rev=null;try{rev=E.AC().createConvolver();rev.buffer=makeIR(1.6);const wet=E.AC().createGain();wet.gain.value=0.22;rev.connect(wet).connect(bus);}catch(e){rev=null;}
   for(const k of CHANNELS){const g=E.AC().createGain();g.connect(bus);inst[k]={g};
     if(rev&&k!=='bass'){const s=E.AC().createGain();s.gain.value=k==='drums'?0.25:k==='guitar'?0.35:0.5;g.connect(s).connect(rev);}}
@@ -381,6 +381,8 @@ const api={
   retempo(){/* queued notes keep their beat positions; the new tempo applies as they are scheduled */},
   pump,
   ready:()=>B.ready,
+  // the band's finished sound, also sent to `node` (the recorder, chord-map/record.js), or not any more
+  tap(node,on){if(!E.AC())return;ensureBus();try{if(on)out.connect(node);else out.disconnect(node);}catch(e){}},
   loaded:()=>!!(bank.drums&&bank.bass&&bank.piano),
   // one topline note now, for the grid editor
   preview(m){if(!ensureAC())return;ensureBus();const t=E.AC().currentTime+0.02;lead(m,t,0.75,0.5);if(!bank.piano)load();}

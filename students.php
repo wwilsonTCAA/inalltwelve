@@ -75,6 +75,46 @@ if ($id) {
     </ul><?php endif; ?>
   </section>
   <?php endif; ?>
+  <?php if ($teacher && !viewing_as_real()): $tk = shared_takes_of($id); ?>
+  <section class="lb" id="takes">
+    <div class="lb-head"><h2>Takes shared with you</h2></div>
+    <p class="muted"><?= h($name) ?> recorded these over the band in the fretboard map and chose to share them with you. They play with <?= h($name) ?>’s own balance; download gives you the mix as a WAV file.</p>
+    <?php if (!$tk): ?><p class="muted">Nothing shared yet.</p><?php else: ?>
+    <ul class="tk">
+    <?php foreach ($tk as $t): ?>
+      <li data-take="<?= h(json_encode(['id' => (int)$t['id'], 'lag' => (int)$t['lag_ms'], 'nudge' => (int)$t['nudge_ms'], 'g' => (float)$t['gain_g'], 'b' => (float)$t['gain_b'], 'name' => $t['song_title']])) ?>">
+        <button type="button" class="btn sm tk-play">▶ Play</button>
+        <b><?= h($t['song_title'] ?: 'Song') ?></b>
+        <span class="muted"><?= h(date('M j, g:i a', strtotime($t['created_at']))) ?> · <?= h(sprintf('%d:%02d', (int)($t['secs'] / 60), (int)$t['secs'] % 60)) ?><?= $t['bpm'] ? ' · ' . (int)$t['bpm'] . ' BPM' : '' ?><?= $t['song_key'] ? ' · ' . h($t['song_key']) : '' ?></span>
+        <button type="button" class="btn ghost sm tk-dl">Download</button>
+      </li>
+    <?php endforeach; ?>
+    </ul>
+    <p class="muted" id="tkMsg" role="status"></p>
+    <?php endif; ?>
+  </section>
+  <style>.tk{list-style:none;padding:0;margin:12px 0;border-top:1px solid var(--line)}.tk li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 4px;border-bottom:1px solid var(--line)}.tk .tk-dl{margin-left:auto}</style>
+  <script src="/assets/take-player.js?v=2"></script>
+  <script>
+  (function(){
+    var bufs={},playing=null,msg=document.getElementById('tkMsg');
+    function say(t){if(msg)msg.textContent=t||'';}
+    function get(t){if(bufs[t.id])return Promise.resolve(bufs[t.id]);say('Loading the take…');return IA12_TAKE.load('/api/takes.php?file='+t.id).then(function(b){bufs[t.id]=b;say('');return b;});}
+    function opts(t,btn){return {shift:(t.lag+t.nudge)/1000,g:t.g,b:t.b,onEnd:function(){playing=null;btn.textContent='▶ Play';}};}
+    document.addEventListener('click',function(e){
+      var btn=e.target.closest&&e.target.closest('.tk-play,.tk-dl');if(!btn)return;
+      var li=btn.closest('[data-take]'),t=JSON.parse(li.getAttribute('data-take'));
+      if(btn.classList.contains('tk-play')){
+        if(playing===btn){IA12_TAKE.stop();playing=null;btn.textContent='▶ Play';return;}
+        if(playing){playing.textContent='▶ Play';IA12_TAKE.stop();playing=null;}
+        get(t).then(function(b){IA12_TAKE.play(b,opts(t,btn),0);playing=btn;btn.textContent='■ Stop';}).catch(function(){say('Couldn’t load that take.');});
+      }else{
+        get(t).then(function(b){say('Making the file…');return IA12_TAKE.wav(b,opts(t,btn));}).then(function(w){var a=document.createElement('a');a.href=URL.createObjectURL(w);a.download=(t.name||'Take').replace(/[\\/:*?"<>|]+/g,'')+'.wav';document.body.appendChild(a);a.click();a.remove();say('');}).catch(function(){say('Couldn’t make the file.');});
+      }
+    });
+  })();
+  </script>
+  <?php endif; ?>
   <?php page_bottom(); exit;
 }
 

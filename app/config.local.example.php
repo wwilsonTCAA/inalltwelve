@@ -27,4 +27,7 @@ return [
   // play along: a Google Cloud API key with the YouTube Data API v3 turned on, so students can pick a recording
   // from a list (empty = they paste a link instead). Free: about 100 searches a day; answers are cached a week.
   'youtube_api_key' => '',
+  // record yourself over the band: 'admins' (default), 'everyone' (approved logins) or 'off'; and the space each person's takes may use
+  'record_for' => 'admins',
+  'takes_mb_per_user' => 300,
 ];
