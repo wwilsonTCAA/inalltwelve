@@ -1287,6 +1287,7 @@ body[data-boxless] .stagebar .tabs{display:none}
     <div data-inst="piano"><h3>Voicings are inversions</h3><p>Each card's voicings are the chord's inversions, closest to the zone first: a triad has three, a 7th chord four. Bigger chords drop the 5th first, then other optional notes, so every voicing fits under one hand. The card names the inversion and lists the notes.</p></div>
     <div data-inst="piano"><h3>Target notes on the keyboard</h3><p>Targets shows every key for the chord you picked: its chord tones filled, the root in honey, and the color notes (9, 11, 13) as rings. The same view guitarists use to solo over changes works for a right-hand melody or fill.</p></div>
     <div data-inst="guitar"><h3>The five boxes</h3><p>Each box is named for the open-chord grip the tonic chord takes inside it. In major the order cycles C, A, G, E, D up the neck. In minor the same five boxes hold the Am, Gm, Em, Dm and Cm shapes, the relative major's boxes seen from the minor tonic.</p></div>
+    <div data-inst="guitar bass"><h3>Several shapes at once</h3><p>Tap shapes in the shape row (or the bands over the neck) to add or take them away: the neck shows every shape you picked, each chord in each one, and the frets between them stay so you can move from one to the next. Frets between picked shapes that none of them covers are faded, not cut. Double-tap a shape, or press its letter key, to show just that one; <kbd>Shift</kbd> + the letter adds or takes it away. The last shape you picked drives the chord cards and voicing numbers. Your picks are remembered.</p></div>
     <div><h3>Reading the numerals</h3><p>Uppercase is major, lowercase is minor, ° is diminished, + is augmented. Major keys run <span class="mono">I ii iii IV V vi vii°</span>; Blues uses the three dominant chords <span class="mono">I7 IV7 V7</span> with the blues scale (1 ♭3 4 ♭5 5 ♭7) on the neck; natural minor runs <span class="mono">i ii° III iv v VI VII</span>. The harmonic minor switch raises the 7th, giving the major V and the leading-tone vii°.</p></div>
     <div><h3>Tell the app</h3><p>Press Ask (or the <kbd>/</kbd> key) and type what you want: “B flat nine”, “key of E flat”, “two five one in B flat”, “load up Reunion Blues”, “slower”, “next voicing”. Join several with “and”. Each one shows what it did, with Undo. To say it instead, tap the mic (or press <kbd>M</kbd>), or turn on “Listen for Hey 12” and start each command with “Hey 12”.</p></div>
     <div><h3>Target notes</h3><p>Pick Targets under the neck to see the whole fretboard for the chord you've picked in the chord row. Target notes are that chord's own tones, the safe landing spots when you solo over it: filled dots, with the root in honey. Color notes are the other notes of the scale that sit well over it, usually the 9, 11 and 13, and the blue notes in Blues: rings. A 7th the chord leaves out stays faint. In Intervals mode every label reads against the chord, not the key. Switch Triads, 7ths or Jazz color to move notes between the two groups, and press Play on a progression or song to watch them follow the changes.</p></div>
@@ -1962,10 +1963,10 @@ function playChart(){
 
 /* ---------- state ---------- */
 const SKEY='caged-chord-map-v2'+(INST==='guitar'?'':'-'+INST), LKEY='caged-chord-map-progs';
-let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:false,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',lib:{style:'',key:'',form:'',level:'',sort:'title',dir:1},selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},
+let state={tone:'jazz',vol:0.8,mbox:{},mhide:{},lvo:{},multi:false,plen:4,ploop:false,lesson:false,lpick:[0,0,0],key:'C',mode:'major',harm:false,pos:'C',focus:{t:'f',i:0},labels:'interval',ghost:false,targets:false,scaleOn:true,alsoCT:true,wholeScale:false,view:'box',song:'reunion-blues',form:'loop',bpm:100,countIn:1,click:false,songColors:{},songQ:'',lib:{style:'',key:'',form:'',level:'',sort:'title',dir:1},selBar:null,band:{on:true,groove:{},mix:{drums:0.8,bass:1,piano:0.8},mute:{},kit:{}},sbox:{},shapes:[],
   choice:{major:{},minor:{}},alt:{},prog:{id:null,name:'',chords:[]},tray:null,ptier:'triads',addtab:'key',anyRoot:7,anyQ:'dom',anyColor:'7'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','tray','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','sgrip','sgripOff','tlres','tldrawer','tlsnap','ghost','songQ','lib','anyRoot','anyQ','anyColor','alt','focus','pd','chartsOpen','progSaved'])if(s[k]!==undefined)state[k]=s[k];}
+  if(s&&typeof s==='object'){for(const k of ['tone','vol','mbox','mhide','lvo','multi','plen','ploop','lesson','lpick','key','mode','harm','pos','labels','targets','scaleOn','alsoCT','wholeScale','view','choice','prog','tray','ptier','addtab','song','form','bpm','countIn','click','songColors','band','sbox','sgrip','sgripOff','tlres','tldrawer','tlsnap','ghost','songQ','lib','anyRoot','anyQ','anyColor','alt','focus','pd','chartsOpen','progSaved','shapes'])if(s[k]!==undefined)state[k]=s[k];}
   else{const o=JSON.parse(localStorage.getItem('caged-chord-map-v1')||'null');if(o&&o.key){state.key=o.key;state.labels=o.labels||state.labels;state.ghost=!!o.ghost;}}
 }catch(e){}
 /* SITE RULE (docs/STYLE-GUIDE.md, Persistent state): every setting and view comes back as the person left it. Check what was kept. */
@@ -1991,7 +1992,7 @@ if(!state.prog||!Array.isArray(state.prog.chords))state.prog={id:null,name:'',ch
 if(!state.tray||!Array.isArray(state.tray.chords)||!state.tray.chords.length)state.tray=null;if(state.addtab==='map'&&!state.tray)state.addtab='key';
 if(!Array.isArray(state.prog.melody))state.prog.melody=[];if(state.tlres!==1&&state.tlres!==2)state.tlres=2;state.tldrawer=!!state.tldrawer;if(!state.band.lead)state.band.lead='piano';
 state.band.mix=Object.assign({guitar:0.8,lead:1},state.band.mix);
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({progSaved:state.progSaved||null,tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,tray:state.tray,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,sgrip:state.sgrip,sgripOff:state.sgripOff,tlres:state.tlres,tlsnap:state.tlsnap!==false,tldrawer:state.tldrawer,ghost:!!state.ghost,songQ:state.songQ,lib:state.lib,anyRoot:state.anyRoot,anyQ:state.anyQ,anyColor:state.anyColor,alt:state.alt,focus:state.focus,pd:state.pd,chartsOpen:!!state.chartsOpen}));try{histTrack();}catch(e){}}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({progSaved:state.progSaved||null,tone:state.tone,vol:state.vol,mbox:state.mbox,mhide:state.mhide,lvo:state.lvo,multi:!!state.multi,plen:state.plen,ploop:!!state.ploop,lesson:!!state.lesson,lpick:state.lpick,key:state.key,mode:state.mode,harm:state.harm,pos:state.pos,labels:state.labels,targets:!!state.targets,scaleOn:state.scaleOn,alsoCT:state.alsoCT,wholeScale:state.wholeScale,view:state.view,choice:state.choice,prog:state.prog,tray:state.tray,ptier:state.ptier,addtab:state.addtab,song:state.song,form:state.form,bpm:state.bpm,countIn:state.countIn,click:state.click,songColors:state.songColors,band:state.band,sbox:state.sbox,sgrip:state.sgrip,sgripOff:state.sgripOff,tlres:state.tlres,tlsnap:state.tlsnap!==false,tldrawer:state.tldrawer,ghost:!!state.ghost,songQ:state.songQ,lib:state.lib,anyRoot:state.anyRoot,anyQ:state.anyQ,anyColor:state.anyColor,alt:state.alt,focus:state.focus,pd:state.pd,chartsOpen:!!state.chartsOpen,shapes:Array.isArray(state.shapes)?state.shapes:[]}));try{histTrack();}catch(e){}}catch(e){}};
 /* the instrument's names on the page: title, heading, help, and the instrument switch in Settings */
 (function(){document.title=MAP_NAME+' · In All Twelve';const h=document.getElementById('mapTitle');if(h)h.textContent=MAP_NAME;
   const ht=document.getElementById('helpTitle');if(ht)ht.textContent='How the '+MAP_NAME.toLowerCase()+' works';
@@ -2014,6 +2015,18 @@ function ctx(){
   const funcs=funcsFor(mode,state.harm);
   return {key,mode,tonic,scale,members,pos,cur,funcs};
 }
+/* Several shapes at once (guitar and bass, Box and Whole neck). state.shapes keeps the picked shapes in the order they were
+   picked; state.pos is the main one (its voicing drives the chord cards). If something else moves state.pos to a shape that
+   isn't picked (a key, a drill, a lesson), the neck shows that one shape and the picked set comes back when it returns. */
+const multiShapes=()=>!PIANO&&!state.targets&&!(state.multi&&state.view!=='prog')&&!state.lesson;
+function shapeOrder(c){const all=c.pos.map(p=>p.id);let s=Array.isArray(state.shapes)?state.shapes.filter((id,i,a)=>all.includes(id)&&a.indexOf(id)===i):[];if(!s.includes(state.pos))s=[state.pos];return s;}
+const pickedShapes=c=>{const s=shapeOrder(c);return c.pos.map(p=>p.id).filter(id=>s.includes(id));};
+/* tap a shape: add it (it becomes the main one) or take it away; the last shape left stays */
+function toggleShape(id){const c=C_,s=shapeOrder(c);let nx;
+  if(!s.includes(id)){nx=s.concat(id);state.pos=id;}
+  else if(s.length>1){nx=s.filter(x=>x!==id);if(state.pos===id)state.pos=nx[nx.length-1];}
+  else nx=s;
+  state.shapes=nx;}
 const keyLabel=c=>pretty(c.key)+' '+MODE_NAME[c.mode];
 const rootName=(c,ch)=>spell(c.key,MAJ[ch.deg]+ch.acc,ch.deg+1);
 function degLabel(c,n){
@@ -2122,21 +2135,27 @@ function drawNeck(c,K,svgId,mini){
   /* drills that don't use the box (Find the note, Hear the chord) hide the shapes: no box bands, no box shading */
   const DRB=DR&&!!DRILL.boxless;
   const cur=c.cur,LK=DR?null:K,LS=!!(LK&&LK.lesson),Z=MINI||(DR?!!DRILL.win||!DRILL.whole:!TG&&!(state.scaleOn&&state.wholeScale));
+  /* the picked shapes (see toggleShape). A chord pinned to its own shape in a song or chart keeps that shape among them.
+     The neck spans from the lowest picked shape to the highest; frets between them that no picked shape covers stay, faded. */
+  const SEL=(()=>{if(MINI||DR||TG||LS||!multiShapes())return [cur];const ids=pickedShapes(c);if(ids.length<2)return [cur];if(!ids.includes(cur.id))ids.push(cur.id);return c.pos.filter(p=>ids.includes(p.id));})();
+  const MS=SEL.length>1,inSel=f=>SEL.some(p=>f>=p.lo&&f<=p.hi&&(f>0||p.lo===0));
   let zlo=MINI&&cur.lo>0?cur.lo-1:cur.lo,zhi=MINI?cur.hi+1:cur.hi;
+  if(MS){zlo=Math.min(...SEL.map(p=>p.lo));zhi=Math.max(...SEL.map(p=>p.hi));}
   if(LS&&!MINI){zlo=Math.min(zlo,LK.win.lo);zhi=Math.max(zhi,LK.win.hi);}
   if(LK&&LK.oct){zlo=Math.min(zlo,LK.vs.octave.lo);zhi=Math.max(zhi,LK.vs.octave.hi);}
   /* bass map while the band plays: the line can reach a fret either side of the box, so show those frets too */
   if(BASS&&!MINI&&follow.on){zlo=Math.max(0,zlo-1);zhi=zhi+1;}
   if(DR&&DRILL.win){zlo=DRILL.win.lo;zhi=DRILL.win.hi;}
+  const inGap=f=>MS&&f>=zlo&&f<=zhi&&f>0&&!inSel(f);
   const zn=zhi-Math.max(zlo,1)+1+(zlo===0?0.6:0);
   const FW=Z?Math.round(470/(zn+0.6)):48,NX=46,FN=16,SS=Z?28:19,LANE=MINI||DRB?0:Z?30:22,BH=Z?24:18,NT=MINI?20:DRB?18:LANE*2+22,neckH=SS*(NS-1),OW=Z?Math.round(FW*0.6):32,RZ=Z?1.5:1;
   const W=NX+FN*FW+14,H=NT+neckH+(Z?44:36);
   const x0=f=>f<=0?NX-OW:NX+(f-1)*FW,x1=f=>f<=0?NX:NX+f*FW,cx=f=>f===0?NX-OW/2:NX+(f-0.5)*FW,sy=s=>NT+(NS-1-s)*SS,rr=n=>(n*RZ).toFixed(1);
   const VX=Z?(zlo===0?NX-OW-34:x0(zlo)-0.3*FW-34):0,VW=Z?x1(zhi)+0.3*FW-VX:W;
   let g='';
-  if(!DRB)g+=`<rect class="nk-hl" style="--k:var(--sh${cur.id})${TG?';opacity:.1':''}" x="${x0(cur.lo)}" y="${NT-14}" width="${x1(cur.hi)-x0(cur.lo)}" height="${neckH+28}" rx="6"/>`;
+  if(!DRB)SEL.forEach(p=>{g+=`<rect class="nk-hl" style="--k:var(--sh${p.id})${TG?';opacity:.1':''}" x="${x0(p.lo)}" y="${NT-14}" width="${x1(p.hi)-x0(p.lo)}" height="${neckH+28}" rx="6"/>`;});
   if(!MINI&&!DRB)c.pos.forEach((p,i)=>{
-    const sel=p.id===cur.id,y=(i%2)*LANE+2,x=x0(p.lo),w=x1(p.hi)-x,v0=Math.max(x,VX+34),v1=Math.min(x+w,VX+VW),vis=v1-v0,tx=Z?(v0+v1)/2:x+w/2,lab=!Z||vis>=190?`${p.label} ${SHW} · ${rng(p)}`:vis>=44?p.label:'';
+    const sel=SEL.some(q=>q.id===p.id),y=(i%2)*LANE+2,x=x0(p.lo),w=x1(p.hi)-x,v0=Math.max(x,VX+34),v1=Math.min(x+w,VX+VW),vis=v1-v0,tx=Z?(v0+v1)/2:x+w/2,lab=!Z||vis>=190?`${p.label} ${SHW} · ${rng(p)}`:vis>=44?p.label:'';
     g+=`<g class="band" data-pos="${p.id}" role="button" tabindex="0" aria-label="${p.label} ${SHW}, ${FRW}${rng(p)}" style="--k:var(--sh${p.id})"><rect x="${x+1}" y="${y}" width="${w-2}" height="${BH}" rx="${BH/2}" style="fill-opacity:${sel?1:.1}"/><text x="${tx}" y="${y+BH*0.69}" text-anchor="middle" style="fill:${sel?'var(--on-shape)':'var(--ink)'}${sel?'':';opacity:.45'}">${lab}</text></g>`;
   });
   g+=`<rect class="nk-board" x="${NX}" y="${NT-9}" width="${FN*FW}" height="${neckH+18}" rx="2"/>`;
@@ -2154,7 +2173,7 @@ function drawNeck(c,K,svgId,mini){
   else if(TG)g+=targetDots(c,k,cx,sy,rr,FN);
   else{
   if(state.wholeScale&&state.scaleOn){
-    const inBox=f=>(LS&&f>=k.win.lo&&f<=k.win.hi)||(f>=cur.lo&&f<=cur.hi&&(f>0||cur.lo===0))||(k&&k.oct&&f>=k.vs.octave.lo&&f<=k.vs.octave.hi);
+    const inBox=f=>(LS&&f>=k.win.lo&&f<=k.win.hi)||(f>=cur.lo&&f<=cur.hi&&(f>0||cur.lo===0))||inSel(f)||inGap(f)||(k&&k.oct&&f>=k.vs.octave.lo&&f<=k.vs.octave.hi);
     for(let s=0;s<NS;s++)for(let f=0;f<=FN;f++){
       if(inBox(f))continue;const pc=(TUNING[s]+f)%12;if(!c.members.has(pc))continue;
       const o=f===0?' open':'';g+=`<circle class="nk-sc${o}" cx="${cx(f)}" cy="${sy(s)}" r="${rr(6.5)}"/><text class="nk-sct${o}" x="${cx(f)}" y="${sy(s)}">${degLabel(c,noteInKey(c,pc))}</text>`;
@@ -2162,25 +2181,33 @@ function drawNeck(c,K,svgId,mini){
   }
   if(k){
     if(LS)k.places.forEach(pl=>{if(pl===k.place)return;pl.fr.forEach((f,s)=>{if(f<0)return;g+=`<circle class="nk-dot" style="--k:var(--sh${pl.box});opacity:.5" cx="${cx(f)}" cy="${sy(s)}" r="${rr(5)}"/>`;});});
-    if(!LS)c.pos.forEach(p=>{if(p.id===cur.id)return;const v=boxVoicings(k.ti.rootPc,k.color,p,c.pos,k.role).list[0];if(!v)return;
+    if(!LS)c.pos.forEach(p=>{if(SEL.some(q=>q.id===p.id))return;const v=boxVoicings(k.ti.rootPc,k.color,p,c.pos,k.role).list[0];if(!v)return;
       v.fr.forEach((f,s)=>{if(f<0)return;g+=`<circle class="nk-dot" style="--k:var(--sh${p.id});opacity:.5" cx="${cx(f)}" cy="${sy(s)}" r="${rr(5)}"/>`;});});
     const v=k.v;
+    /* the other picked shapes play the chord too, with their first voicing */
+    const SV=SEL.filter(p=>p.id!==cur.id).map(p=>({p,v:boxVoicings(k.ti.rootPc,k.color,p,c.pos,k.role).list[0]}));
+    const played=(s,f)=>(v&&v.fr[s]===f)||SV.some(o=>o.v&&o.v.fr[s]===f);
+    const ownOf=f=>f>=cur.lo&&f<=cur.hi?cur:(SEL.find(p=>f>=p.lo&&f<=p.hi)||cur);
     for(let s=0;s<NS;s++){
       const frets=[];if(cur.lo===0)frets.push(0);for(let f=Math.max(1,cur.lo);f<=cur.hi;f++)frets.push(f);if(LS)for(let f=k.win.lo;f<=k.win.hi;f++)if(!frets.includes(f))frets.push(f);
       if(k.oct)for(let f=k.vs.octave.lo;f<=k.vs.octave.hi;f++)frets.push(f);
-      for(const f of frets){const pc=(TUNING[s]+f)%12;if(v&&v.fr[s]===f)continue;if(LS&&k.ghost&&k.ghost[0]===s&&k.ghost[1]===f)continue;
+      if(MS)for(let f=zlo;f<=zhi;f++)if(!frets.includes(f)&&(inSel(f)||inGap(f)))frets.push(f);
+      for(const f of frets){const pc=(TUNING[s]+f)%12;if(played(s,f))continue;const gap=inGap(f),dim=gap?';opacity:.3':'';if(LS&&k.ghost&&k.ghost[0]===s&&k.ghost[1]===f)continue;
         const ct=state.alsoCT?k.ti.map.get(pc):null;
         if(!ct&&(!state.scaleOn||!c.members.has(pc)))continue;
         const lab=ct?labelFor(c,ct):degLabel(c,noteInKey(c,pc));
-        const rc=ct?roleCls(ct):'',ks=rc?'':` style="--k:var(--sh${LS&&!fitsBox(k.place,cur)?k.place.box:cur.id})"`;
+        const rc=ct?roleCls(ct):'',ks=` style="${rc?'':`--k:var(--sh${LS&&!fitsBox(k.place,cur)?k.place.box:ownOf(f).id})`}${dim}"`;
         g+=ct?`<circle class="nk-ghost nk-also ${rc}"${ks} cx="${cx(f)}" cy="${sy(s)}" r="${rr(7.5)}"/><text class="nk-gt nk-alsot ${rc}"${ks} x="${cx(f)}" y="${sy(s)}">${lab}</text>`
-             :`<circle class="nk-ghost" cx="${cx(f)}" cy="${sy(s)}" r="${rr(7)}"/><text class="nk-gt" x="${cx(f)}" y="${sy(s)}">${lab}</text>`;}
+             :`<circle class="nk-ghost"${dim?` style="${dim.slice(1)}"`:''} cx="${cx(f)}" cy="${sy(s)}" r="${rr(7)}"/><text class="nk-gt"${dim?` style="${dim.slice(1)}"`:''} x="${cx(f)}" y="${sy(s)}">${lab}</text>`;}
     }
+    SV.forEach(o=>{if(o.v)o.v.fr.forEach((f,s)=>{if(f<0)return;const info=k.ti.map.get((TUNING[s]+f)%12);if(!info)return;
+      const ring=info.kind==='root'?'nk-root':info.kind==='bor'?'nk-bor':info.kind==='ext'?'nk-ext':'';
+      g+=`${ring?`<circle class="${ring}" cx="${cx(f)}" cy="${sy(s)}" r="${rr(11)}"/>`:''}<circle class="nk-dot" style="--k:var(--sh${o.p.id})" cx="${cx(f)}" cy="${sy(s)}" r="${rr(8.5)}"/><text class="nk-dt" x="${cx(f)}" y="${sy(s)}">${labelFor(c,info)}</text>`;});});
     if(v)v.fr.forEach((f,s)=>{if(f<0)return;const info=k.ti.map.get((TUNING[s]+f)%12);
       const ring=info.kind==='root'?'nk-root':info.kind==='bor'?'nk-bor':info.kind==='ext'?'nk-ext':'';
       g+=`${ring?`<circle class="${ring}" cx="${cx(f)}" cy="${sy(s)}" r="${rr(11)}"/>`:''}<circle class="nk-dot" style="--k:var(--sh${LS&&!fitsBox(k.place,cur)?k.place.box:cur.id})" cx="${cx(f)}" cy="${sy(s)}" r="${rr(8.5)}"/><text class="nk-dt" x="${cx(f)}" y="${sy(s)}">${labelFor(c,info)}</text>`;});
     if(LS&&k.ghost){const [gs,gf]=k.ghost;g+=`<circle class="nk-lgh" cx="${cx(gf)}" cy="${sy(gs)}" r="${rr(8.5)}"/><text class="nk-lgt" x="${cx(gf)}" y="${sy(gs)}">${labelFor(c,k.ti.map.get(k.ti.rootPc))}</text>`;}
-    if(!MINI)document.getElementById('neckCap').innerHTML=LS?`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) from your lesson in the ${esc((fitsBox(k.place,cur)?cur:c.pos.find(p=>p.id===k.place.box)||cur).label)} ${SHW} · frets ${k.place.plo}–${k.place.phi}${fitsBox(k.place,cur)===1?' (reaches one fret past the box)':''}${k.ghost?' · dashed circle is the root, not played':''}${k.places.length>1?' · faint dots: the same grip an octave away':''}`+neckKey(fitsBox(k.place,cur)?cur.id:k.place.box):`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) in the ${cur.label} ${SHW}${k.oct?` · an octave up, ${FRW}${rng(k.vs.octave)}`:''}${state.focus.t==='p'?' · from your progression':''}`+neckKey(cur.id);
+    if(!MINI)document.getElementById('neckCap').innerHTML=LS?`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) from your lesson in the ${esc((fitsBox(k.place,cur)?cur:c.pos.find(p=>p.id===k.place.box)||cur).label)} ${SHW} · frets ${k.place.plo}–${k.place.phi}${fitsBox(k.place,cur)===1?' (reaches one fret past the box)':''}${k.ghost?' · dashed circle is the root, not played':''}${k.places.length>1?' · faint dots: the same grip an octave away':''}`+neckKey(fitsBox(k.place,cur)?cur.id:k.place.box):`Showing <b>${esc(k.name)}</b> (${rnHtml(k.ch,k.color,c.mode)}) in the ${cur.label} ${SHW}${k.oct?` · an octave up, ${FRW}${rng(k.vs.octave)}`:''}${state.focus.t==='p'?' · from your progression':''}${MS?` · also in the ${SEL.filter(p=>p.id!==cur.id).map(p=>p.label).join(', ').replace(/, ([^,]*)$/,' and $1')} ${SHW}${SEL.length>2?'s':''}${(()=>{for(let f=zlo;f<=zhi;f++)if(inGap(f))return ' · faded frets sit between your picked '+SHW+'s';return '';})()}`:''}`+neckKey(cur.id);
   }
   }
   if(Z){g+=`<rect x="${VX}" y="${NT-16}" width="32" height="${neckH+32}" style="fill:var(--surface)"/>`;for(let s=0;s<NS;s++)g+=`<text class="nk-sn" x="${VX+15}" y="${sy(s)}">${STR[s]}</text>`;}
@@ -2548,7 +2575,7 @@ function render(){
   document.getElementById('alsoct').checked=state.alsoCT;
   seg(document.getElementById('neckmode'),[{id:'whole',name:PIANO?'Whole keyboard':'Whole neck'},{id:'box',name:PIANO?'Zone':'Box'}].concat(state.view==='prog'?[]:[{id:'multi',name:'Side by side'}],[{id:'targets',name:'Targets'}]),state.multi&&state.view!=='prog'?'multi':state.targets?'targets':state.scaleOn&&state.wholeScale?'whole':'box','nmode');
   seg(document.getElementById('themes'),[{id:'light',name:'Light'},{id:'dark',name:'Dark'}],themeNow(),'theme');
-  document.getElementById('tabs').innerHTML=c.pos.map(p=>`<button type="button" class="tab" data-pos="${p.id}" title="${p.label} ${SHW}, ${FRW}${rng(p)}" aria-pressed="${p.id===c.cur.id}" style="--k:var(--sh${p.id})"><span class="sw">${p.label}</span>${p.label} ${SHW} <span class="fr">${rng(p)}</span></button>`).join('');
+  {const MS=multiShapes(),pk=MS?pickedShapes(c):[c.cur.id];document.getElementById('tabs').innerHTML=c.pos.map(p=>`<button type="button" class="tab${MS&&pk.length>1&&p.id===c.cur.id?' main':''}" data-pos="${p.id}" title="${p.label} ${SHW}, ${FRW}${rng(p)}${MS?(pk.includes(p.id)?(pk.length>1?'. Tap to take it away, double-tap to show only this one':''):'. Tap to add it, double-tap to show only this one'):''}" aria-pressed="${pk.includes(p.id)}" style="--k:var(--sh${p.id})"><span class="sw">${p.label}</span>${p.label} ${SHW} <span class="fr">${rng(p)}</span></button>`).join('');}
 
   model.box=c.funcs.map((fn,i)=>cardModel(c,{deg:fn.deg,acc:fn.acc,q:fn.q,sec:null},colorOf(fn.q,fnChoice(c,fn)),'f'+i));
   model.prog=state.prog.chords.map((ch,i)=>{const bx=ch.box&&c.pos.find(p=>p.id===ch.box);const cc=bx&&bx.id!==c.cur.id?Object.assign({},c,{cur:bx}):c;const k=cardModel(cc,ch,colorOf(ch.q,ch.color),'p'+i);k.cc=cc;return k;});
@@ -3790,6 +3817,8 @@ function addChord(ch){
    call act() too, so anything a command can do, a tap can do. */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-pos],[data-focus],[data-pfocus]');if(!b||b.disabled)return;act(b.dataset,b);});
+/* a second tap on the same shape within 0.4 s (a double-tap) shows only that shape. Timed by hand: the tabs are redrawn on the first tap, so the browser's dblclick never fires */
+let lastShapeTap={id:null,t:0};
 function act(d,b){
   b=b||{id:''};songMsg='';
   if(d.px!==undefined){pxAct(d,b);return;}
@@ -3825,7 +3854,8 @@ function act(d,b){
   else if(d.key){lessonAnchor='auto';const ch=d.key!==state.key;state.key=d.key;resetAlt();if(ch&&state.view==='prog'&&state.prog.chords.length)setStatus(keyNotice());render();}
   else if(d.preset&&d.preset!=='custom'){state.lesson=false;if(state.focus.t==='l')state.focus={t:'f',i:0};const c=C_;c.funcs.forEach(fn=>{state.choice[c.mode][fn.rn]=fnPick(d.preset,fn,c.mode);});resetAlt();render();}
   else if(d.labels){state.labels=d.labels;render();}
-  else if(d.pos){lessonAnchor='box';state.mbox={};state.pos=d.pos;resetAlt();render();}
+  else if(d.pos){lessonAnchor='box';state.mbox={};const was=state.pos,now=Date.now(),dbl=lastShapeTap.id===d.pos&&now-lastShapeTap.t<400;lastShapeTap={id:dbl?null:d.pos,t:now};
+    if(multiShapes()){if(dbl){state.pos=d.pos;state.shapes=[d.pos];}else toggleShape(d.pos);}else state.pos=d.pos;if(state.pos!==was)resetAlt();render();}
   else if(d.view){if((follow.on||follow.starting)&&follow.src!==d.view)followStop(true);if(d.view!=='practice'&&DRILL.id)drillEnd(true);if(d.view==='prog'&&state.view==='song')restoreProgKey();if(d.view==='song'&&state.view!=='song'){state.view=d.view;if(songKeyIn(true))resetAlt();}state.view=d.view;if(d.view==='prog'&&state.prog.chords.length&&state.focus.t!=='p')state.focus={t:'p',i:0};if(d.view==='song'&&state.focus.t!=='s')state.focus={t:'s',i:0};if(d.view!=='song'&&state.focus.t==='s')state.focus={t:'f',i:0};render();}
   else if(d.valt){const [t,i,j]=d.valt.split(':');const k=cardAt(t,+i);if(k){state.alt[k.altKey]=+j;state.focus={t,i:+i};render();const nk=cardAt(t,+i);if(nk&&nk.v&&!follow.on)strum(nk.v.fr);}}
   else if(d.focus){const [t,i]=d.focus.split(':');setFocus(t,+i);const k=cardAt(t,+i);if(k&&k.v)strum(k.v.fr);}
@@ -3901,7 +3931,7 @@ function act(d,b){
   else if(b.id==='playAll'){if(state.view==='box'&&state.lesson){seqTimers.forEach(clearTimeout);seqTimers=[];[0,1,2].map(lIdx).forEach((i,n)=>{const k=model.lesson[i];strum(k.v.fr,n*0.9);seqTimers.push(setTimeout(()=>{setFocus('l',i);const el=document.getElementById('card-l'+i);if(el){el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),800);}},n*900));});}
     else if(state.view==='box')playSeq('f',model.box,0.9);else playChart();}
 }
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('rb-secname')){e.target.blur();return;}const b=e.target.closest&&e.target.closest('.band');if(b&&b.dataset.pos&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lessonAnchor='box';state.pos=b.dataset.pos;resetAlt();render();}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('rb-secname')){e.target.blur();return;}const b=e.target.closest&&e.target.closest('.band');if(b&&b.dataset.pos&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act(b.dataset,b);}});
 /* Keyboard control (also works with Bluetooth page-turner pedals, which send arrow keys):
    left/right = previous/next chord, up/down = next/previous voicing, 1-7 = jump to a chord, C A G E D = that shape, [ ] = previous/next shape, space = strum */
 function listFor(t){return t==='p'?model.prog:t==='s'?model.song:t==='l'?model.lesson:model.box;}
@@ -3925,12 +3955,14 @@ document.addEventListener('keydown',e=>{
     if(+e.key>model.box.length)return;e.preventDefault();focusAndStrum('f',+e.key-1);
   }else if(e.key==='['||e.key===']'){
     e.preventDefault();const c=C_;const ix=c.pos.findIndex(p=>p.id===c.cur.id);
-    const nx=c.pos[(ix+(e.key===']'?1:-1)+c.pos.length)%c.pos.length];lessonAnchor='box';state.mbox={};state.pos=nx.id;resetAlt();render();
+    const nx=c.pos[(ix+(e.key===']'?1:-1)+c.pos.length)%c.pos.length];lessonAnchor='box';state.mbox={};state.pos=nx.id;state.shapes=[nx.id];resetAlt();render();
     const k=focusCard();if(k&&k.v&&!follow.on)strum(k.v.fr);
   }else if(/^[cagedCAGED]$/.test(e.key)){
     /* C, A, G, E, D jump straight to that CAGED shape; the view (whole neck, box or side by side) stays as it is */
     const c=C_,K=e.key.toUpperCase(),nx=c.pos.find(p=>String(p.label)[0]===K)||c.pos.find(p=>p.id===K);if(!nx)return;e.preventDefault();
-    lessonAnchor='box';state.mbox={};state.pos=nx.id;resetAlt();render();
+    lessonAnchor='box';state.mbox={};const was=state.pos;
+    /* Shift + letter adds or takes away that shape; the letter alone shows just that one */
+    if(e.shiftKey&&multiShapes())toggleShape(nx.id);else{state.pos=nx.id;state.shapes=[nx.id];}if(state.pos!==was)resetAlt();render();
     const k=focusCard();if(k&&k.v&&!follow.on)strum(k.v.fr);
   }else if(e.key===' '){
     if(el&&el.closest&&el.closest('button'))return;
