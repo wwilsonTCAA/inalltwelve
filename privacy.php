@@ -37,7 +37,7 @@ page_top('Privacy'); ?>
 <p>Delete a take at any time with its Delete button; it’s gone from our server straight away. If you ask us to delete your account, your takes are deleted with it. Please record only yourself, or people who have agreed to be recorded, and only music you have the right to record. Takes are for people 13 and older.</p>
 
 <h2 id="recorder">The four-track recorder</h2>
-<p>Everything you record or bring into the <a href="/recorder/">recorder</a> stays in your browser on your device. It isn’t uploaded, we never receive it, and no account is needed. The microphone is on only while you record. Clearing this site’s data in your browser deletes your recordings, so download anything you want to keep.</p>
+<p>Everything you record or bring into the <a href="/recorder/">recorder</a> stays in your browser on your device. If you choose a folder on your computer, it’s also saved there as ordinary audio files. It isn’t uploaded, we never receive it, and no account is needed. The microphone is on only while you record. If you keep recordings in the browser only, clearing this site’s data deletes them, so save anything you want to keep to your files.</p>
 
 <h2>Voice and typed commands</h2>
 <p>When you talk to the app, speech is turned into text by your browser: Chrome uses Google’s speech service and Safari uses Apple’s. The app itself works with the text on your device.</p>

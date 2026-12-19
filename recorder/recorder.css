@@ -74,3 +74,13 @@ main.narrow{max-width:980px}
   .rc-lane{min-height:72px}
   .rc-time{font-size:24px;min-width:100px}
 }
+
+/* first-use choice: where recordings are kept */
+.rc-choose{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px;display:flex;flex-direction:column;gap:12px}
+.rc-choose h2{margin:0;font-size:19px}
+.rc-choose.warn{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;border-color:var(--root)}
+.rc-choose.warn p{margin:0;font-size:14px;color:var(--ink-soft);flex:1 1 300px}
+.rc-opts2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rc-opt{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.rc-opt h3{margin:0;font-size:16px}
+.rc-opt p{margin:0;font-size:14px;color:var(--ink-soft);flex:1}

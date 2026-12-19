@@ -39,8 +39,9 @@ function ac(){return IA12_TAKE.ctx();}
 function say(t,err){const el=document.getElementById('rcMsg');if(el){el.textContent=t||'';el.classList.toggle('err',!!err);}clearTimeout(msgTimer);if(t&&!err)msgTimer=setTimeout(()=>{if(el&&el.textContent===t)el.textContent='';},7000);}
 /* ---------- storage on this device (IndexedDB) ---------- */
 let DBP=null;
-function db(){if(!DBP)DBP=new Promise((res,rej)=>{const r=indexedDB.open('iat-recorder',1);
-  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('tapes'))d.createObjectStore('tapes',{keyPath:'id',autoIncrement:true});if(!d.objectStoreNames.contains('audio'))d.createObjectStore('audio');};
+function db(){if(!DBP)DBP=new Promise((res,rej)=>{const r=indexedDB.open('iat-recorder',2);
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('tapes'))d.createObjectStore('tapes',{keyPath:'id',autoIncrement:true});if(!d.objectStoreNames.contains('audio'))d.createObjectStore('audio');
+    if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta');};
   r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});return DBP;}
 async function idb(store,mode,fn){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction(store,mode);const st=tx.objectStore(store);let out;
   const q=fn(st);if(q)q.onsuccess=()=>{out=q.result;};tx.oncomplete=()=>res(out);tx.onerror=tx.onabort=()=>rej(tx.error||new Error('storage'));});}
@@ -51,12 +52,108 @@ const tapeDel=id=>idb('tapes','readwrite',st=>st.delete(id));
 const audioGet=k=>idb('audio','readonly',st=>st.get(k));
 const audioPut=(k,v)=>idb('audio','readwrite',st=>st.put(v,k));
 async function delTake(k){if(!k)return;try{await idb('audio','readwrite',st=>st.delete(k));}catch(e){}}
+const metaGet=k=>idb('meta','readonly',st=>st.get(k));
+const metaPut=(k,v)=>idb('meta','readwrite',st=>st.put(v,k));
 const blank=()=>({take:'',name:'',vol:1,pan:0,mute:false,solo:false,start:0,kind:'rec',nudge:0,secs:0});
 function summary(t){let secs=0;for(const x of t.tracks)if(x.take)secs=Math.max(secs,(x.secs||0)-x.start+x.nudge/1000);return {id:t.id,title:t.title,secs,tracks:t.tracks.filter(x=>x.take).length,updated:t.updated};}
 let persisted=null;
 async function keepSafe(){if(persisted!==null)return;persisted=false;try{if(navigator.storage&&navigator.storage.persist)persisted=await navigator.storage.persist();}catch(e){}}
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const INSTALLED=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+
+/* ---------- where recordings are kept (Will, Dec 19) ----------
+   The first time, people choose. "In a folder on this computer" (Chrome and Edge on a computer, File System Access API):
+   every tape is also written as real files into a folder they pick, one subfolder per tape with tape.json (its settings)
+   and each track's audio file, so clearing the browser can't lose them, and "Restore" brings them back from the folder.
+   The folder is remembered (its handle is kept in IndexedDB); the browser may ask again for permission on a later visit,
+   which takes one tap (Reconnect). "In this browser": IndexedDB only, with Save to Files on each tape.
+   P.store: '' (not chosen yet), 'folder' or 'browser'. */
+const CAN_FOLDER=typeof window.showDirectoryPicker==='function';
+const FD={h:null,ok:false,q:Promise.resolve(),err:''};
+const safeName=s=>String(s||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'Tape';
+const extOf=type=>/mp4|m4a|aac/.test(type)?'m4a':/mpeg|mp3/.test(type)?'mp3':/wav/.test(type)?'wav':/flac/.test(type)?'flac':/ogg/.test(type)?'ogg':'webm';
+async function folderInit(){
+  if(!CAN_FOLDER)return;try{FD.h=await metaGet('dir');}catch(e){FD.h=null;}
+  if(FD.h){try{FD.ok=(await FD.h.queryPermission({mode:'readwrite'}))==='granted';}catch(e){FD.ok=false;}}
+}
+async function folderPick(){
+  let h;try{h=await window.showDirectoryPicker({id:'iat-recorder',mode:'readwrite',startIn:'music'});}catch(e){if(e&&e.name!=='AbortError')say('Couldn\u2019t open that folder.',true);return;}
+  FD.h=h;FD.ok=true;try{await metaPut('dir',h);}catch(e){}
+  P.store='folder';keep();say(`Recordings are saved in \u201c${h.name}\u201d now.`);
+  await syncAll();await loadList();render();
+}
+async function folderReconnect(){
+  if(!FD.h)return folderPick();
+  try{FD.ok=(await FD.h.requestPermission({mode:'readwrite'}))==='granted';}catch(e){FD.ok=false;}
+  if(FD.ok){say(`Reconnected to \u201c${FD.h.name}\u201d.`);await syncAll();await loadList();}
+  render();
+}
+function useBrowser(){P.store='browser';keep();keepSafe();render();}
+/* one tape -> its subfolder: tape.json + one file per track; files no longer on the tape are removed */
+function writeTape(rec){
+  if(P.store!=='folder'||!FD.ok||!FD.h||!rec||!rec.dir)return Promise.resolve();
+  FD.q=FD.q.then(async()=>{
+    try{
+      const d=await FD.h.getDirectoryHandle(rec.dir,{create:true});const want=new Set(['tape.json']);
+      for(const t of rec.tracks){if(!t.take)continue;const a=await audioGet(t.take);if(!a)continue;const fn=t.take+'.'+extOf(a.type);want.add(fn);
+        let exists=true;try{await d.getFileHandle(fn);}catch(e){exists=false;}
+        if(!exists){const fh=await d.getFileHandle(fn,{create:true});const w=await fh.createWritable();await w.write(a.blob);await w.close();}}
+      const meta=Object.assign({app:'In All Twelve recorder',version:1},rec,{files:Object.fromEntries(await Promise.all(rec.tracks.filter(t=>t.take).map(async t=>{const a=await audioGet(t.take);return [t.take,a?{file:t.take+'.'+extOf(a.type),type:a.type,secs:a.secs}:null];})))});
+      delete meta.id;
+      const jh=await d.getFileHandle('tape.json',{create:true});const w=await jh.createWritable();await w.write(JSON.stringify(meta,null,1));await w.close();
+      for await(const [name,h] of d.entries())if(h.kind==='file'&&!want.has(name))try{await d.removeEntry(name);}catch(e){}
+      FD.err='';
+    }catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))FD.ok=false;FD.err='Couldn\u2019t save to your folder.';
+      const b=document.getElementById('rcFolderBar');if(b)render();}
+  });
+  return FD.q;
+}
+function removeTapeDir(dir){if(P.store!=='folder'||!FD.ok||!FD.h||!dir)return;FD.q=FD.q.then(()=>FD.h.removeEntry(dir,{recursive:true}).catch(()=>{}));}
+async function syncAll(){if(P.store!=='folder'||!FD.ok)return;let all=[];try{all=await tapeAll();}catch(e){}for(const t of all){if(!t.dir){fillIds(t);await tapePut(t);}await writeTape(t);}}
+function fillIds(t){if(!t.uid)t.uid=Math.random().toString(36).slice(2,10);if(!t.dir){const d=new Date(t.created||Date.now());t.dir=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${safeName(t.title)} (${t.uid.slice(0,4)})`;}}
+/* tapes in the folder that this browser doesn't have (after clearing site data, or on another browser on this computer) */
+async function folderOnly(){
+  if(P.store!=='folder'||!FD.ok||!FD.h)return [];
+  const have=new Set();try{(await tapeAll()).forEach(t=>t.uid&&have.add(t.uid));}catch(e){}
+  const out=[];
+  try{for await(const [name,h] of FD.h.entries()){if(h.kind!=='directory')continue;
+    try{const f=await (await h.getFileHandle('tape.json')).getFile();const j=JSON.parse(await f.text());if(j&&j.uid&&!have.has(j.uid)&&Array.isArray(j.tracks))out.push({dir:name,title:j.title||name,updated:j.updated||f.lastModified,n:j.tracks.filter(t=>t.take).length});}catch(e){}}}catch(e){}
+  return out.sort((a,b)=>b.updated-a.updated);
+}
+async function restore(dir){
+  try{const d=await FD.h.getDirectoryHandle(dir);const j=JSON.parse(await (await (await d.getFileHandle('tape.json')).getFile()).text());
+    const files=j.files||{};
+    for(const t of j.tracks){if(!t.take)continue;const fi=files[t.take];if(!fi){t.take='';continue;}
+      try{const f=await (await d.getFileHandle(fi.file)).getFile();await audioPut(t.take,{blob:f,type:fi.type||f.type,secs:fi.secs||t.secs,tape:0,at:Date.now()});}catch(e){t.take='';}}
+    const rec={uid:j.uid,dir,title:j.title||dir,bpm:j.bpm||90,created:j.created||Date.now(),updated:j.updated||Date.now(),tracks:j.tracks};
+    rec.id=await tapePut(rec);say(`Restored \u201c${rec.title}\u201d.`);await loadList();render();}
+  catch(e){say('Couldn\u2019t restore that tape from the folder.',true);}
+}
+/* Save to Files: the phone's share sheet where it can take files (iPhone: Save to Files), otherwise downloads */
+async function saveToFiles(){
+  const files=[];
+  for(const [i,t] of T.tracks.entries()){if(!t.take)continue;const a=await audioGet(t.take);if(!a)continue;
+    files.push(new File([a.blob],`${safeName(T.title)} - ${safeName(t.name||'Track '+(i+1))}.${extOf(a.type)}`,{type:a.type}));}
+  if(!files.length)return;
+  if(navigator.canShare&&navigator.share){try{if(navigator.canShare({files})){await navigator.share({files,title:T.title});return;}}catch(e){if(e&&e.name==='AbortError')return;}}
+  for(const f of files){const x=document.createElement('a');x.href=URL.createObjectURL(f);x.download=f.name;document.body.appendChild(x);x.click();x.remove();await new Promise(r=>setTimeout(r,400));}
+  say(`Downloaded ${files.length} track${files.length===1?'':'s'}.`);
+}
+function storeHtml(){
+  if(!P.store)return `<div class="rc-choose" id="rcFolderBar"><h2>Where should your recordings be kept?</h2>
+    <div class="rc-opts2">
+      ${CAN_FOLDER?`<div class="rc-opt"><h3>In a folder on this computer</h3><p>Like Voice Memos: every recording is saved as a real audio file in a folder you pick, so clearing the browser can\u2019t delete it. Recommended.</p><button type="button" class="rc-btn main" data-a="folder">Pick a folder</button></div>`:''}
+      <div class="rc-opt"><h3>In this browser</h3><p>Nothing to set up. But clearing this site\u2019s data deletes the recordings, so use <b>Save to Files</b> on anything you want to keep.${IOS&&!INSTALLED?' On iPhone, add this page to your Home Screen first (Share > Add to Home Screen): Safari clears sites you haven\u2019t opened for a week, but not Home Screen apps.':''}${!CAN_FOLDER&&!IOS?' (Saving to a folder needs Chrome or Edge on a computer.)':''}</p><button type="button" class="rc-btn${CAN_FOLDER?'':' main'}" data-a="browser">Keep them in the browser</button></div>
+    </div></div>`;
+  if(P.store==='folder'&&FD.h&&!FD.ok)return `<div class="rc-choose warn" id="rcFolderBar"><p><b>Reconnect your folder \u201c${esc(FD.h.name)}\u201d</b> so recordings are saved there too. Until then they\u2019re only in this browser.</p><button type="button" class="rc-btn main" data-a="reconnect">Reconnect</button></div>`;
+  if(P.store==='folder'&&!FD.h)return `<div class="rc-choose warn" id="rcFolderBar"><p><b>Pick your recordings folder again</b> so recordings are saved there.</p><button type="button" class="rc-btn main" data-a="folder">Pick a folder</button></div>`;
+  return '';
+}
+function whereHtml(){
+  if(P.store==='folder'&&FD.h&&FD.ok)return `Saved in your folder \u201c${esc(FD.h.name)}\u201d, one subfolder per tape, and in this browser. Nothing is uploaded.${FD.err?` <b>${esc(FD.err)}</b>`:''} <button type="button" class="rc-lnk" data-a="where">Change</button>`;
+  if(P.store==='browser')return `Kept in this browser only: nothing is uploaded, and clearing this site\u2019s data deletes them, so use Save to Files on anything you want to keep.${IOS&&!INSTALLED?' <b>On iPhone, add this page to your Home Screen</b> and record from there.':''} <button type="button" class="rc-lnk" data-a="where">Change</button>`;
+  return 'Nothing is uploaded and no account is needed.';
+}
 
 /* ---------- tape length and timing ---------- */
 const trk=i=>T.tracks[i];
@@ -97,17 +194,20 @@ function render(){
 async function loadList(){
   try{const all=await tapeAll();LIST.items=all.map(summary).sort((a,b)=>b.updated-a.updated);}catch(e){LIST.items=[];say('This browser won\u2019t let the recorder keep files (private browsing?).',true);}
   try{const e=await navigator.storage.estimate();LIST.used=e.usage||0;LIST.room=e.quota||0;}catch(e){}
+  LIST.restore=await folderOnly();
   LIST.loaded=true;
 }
 function renderList(){
   const it=LIST.items;
   root.innerHTML=`
     <div class="rc-top"><h1 style="flex:1">Recorder</h1>${CAN?`<button type="button" class="rc-btn main" data-a="new">\u25cf New recording</button>`:''}</div>
+    ${storeHtml()}
     ${CAN?`<div class="rc-drop" id="rcDrop">Bring in a voice memo or any audio file: <button type="button" class="rc-lnk" data-a="pick">choose a file</button> or drop it here.
       <span class="rc-note" style="display:block;margin-top:6px">On iPhone: in Voice Memos, tap \u2026 > Save to Files, then choose it here. On a Mac, drag a memo straight out of Voice Memos.</span></div>`:''}
     <span class="rc-msg" id="rcMsg" role="status"></span>
     ${!LIST.loaded?'<p class="muted">Loading your tapes\u2026</p>':it.length?`<ul class="rc-list">${it.map(t=>`<li><button type="button" data-open="${t.id}"><b>${esc(t.title)}</b><span class="n">${mmss(t.secs)}</span><span class="sub">${esc(when(t.updated))} \u00b7 ${t.tracks} track${t.tracks===1?'':'s'}</span></button></li>`).join('')}</ul>`:`<p class="muted">No tapes yet. Press New recording, play something, and it\u2019s kept here.</p>`}
-    <p class="rc-note">Your recordings stay on this device: nothing is uploaded and no account is needed${LIST.used>1048576?` (${(LIST.used/1048576).toFixed(LIST.used<10485760?1:0)} MB used)`:''}. Clearing this site\u2019s data in your browser deletes them, so download anything you want to keep elsewhere.${IOS&&!INSTALLED?' <b>On iPhone, add this page to your Home Screen</b> (Share > Add to Home Screen) and record from there: Safari can clear sites you haven\u2019t opened for a week, but not Home Screen apps.':''}</p>
+    ${LIST.restore&&LIST.restore.length?`<h2 style="margin:8px 0 0;font-size:18px">In your folder, not in this browser</h2><ul class="rc-list">${LIST.restore.map(t=>`<li><button type="button" data-restore="${esc(t.dir)}"><b>${esc(t.title)}</b><span class="n">Restore</span><span class="sub">${esc(when(t.updated))} \u00b7 ${t.n} track${t.n===1?'':'s'}</span></button></li>`).join('')}</ul>`:''}
+    <p class="rc-note">${whereHtml()}${LIST.used>1048576?` (${(LIST.used/1048576).toFixed(LIST.used<10485760?1:0)} MB used in the browser)`:''}</p>
     <input type="file" id="rcFile" accept="audio/*,.m4a,.mp3,.wav,.aac,.caf,.flac,.ogg,.webm" hidden>`;
 }
 function trackHtml(t,i){
@@ -136,6 +236,7 @@ function renderTape(){
       <input class="rc-title" id="rcTitle" value="${esc(T.title)}" aria-label="Tape name"${ro?' readonly':''}>
       ${ro?'<span class="rc-note">Shared with you. Changes to the mix aren\u2019t saved.</span>':''}
     </div>
+    ${P.store==='folder'?storeHtml():''}
     <div class="rc-deck">
       <div class="rc-trans">
         <button type="button" class="rc-round" data-a="home" aria-label="Back to the start" title="Back to the start"><svg viewBox="0 0 20 20"><path d="M5 4v12M16 4 7 10l9 6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
@@ -156,7 +257,7 @@ function renderTape(){
     <div class="rc-tracks" id="rcTracks">${T.tracks.map(trackHtml).join('')}</div>
     <div class="rc-bottom">
       <button type="button" class="rc-btn" data-a="dl"${tapeLen()>0?'':' disabled'}>Download the mix</button>
-      <button type="button" class="rc-btn" data-a="dltracks"${T.tracks.some(t=>t.take)?'':' disabled'}>Download each track</button>
+      <button type="button" class="rc-btn" data-a="dltracks"${T.tracks.some(t=>t.take)?'':' disabled'}>Save to Files</button>
       ${ro?'':`<button type="button" class="rc-btn danger" data-a="deltape" style="margin-left:auto">${T._del?'Press again to delete this tape':'Delete tape'}</button>`}
     </div>
     ${ro?'':`<p class="rc-note">Wear headphones when you record over other tracks, so the mic hears only you. On a Mac your iPhone can be the mic (\u201ciPhone Microphone\u201d). Space plays and stops; R records.</p>`}
@@ -195,7 +296,7 @@ async function openTape(id){
 async function newTape(file){
   try{const t={title:file?file.name.replace(/\.[^.]+$/,'').slice(0,120):'New tape '+new Date().toLocaleDateString([], {month:'short',day:'numeric'}),bpm:P.bpm,
       tracks:Array.from({length:NTR},blank),created:Date.now(),updated:Date.now()};
-    t.id=await tapePut(t);T=t;T.mine=true;T.tracks.forEach(x=>x.pend=null);arm=0;P.tape=T.id;P.list=false;keep();LIST.items.unshift(summary(T));renderTape();
+    fillIds(t);t.id=await tapePut(t);writeTape(t);T=t;T.mine=true;T.tracks.forEach(x=>x.pend=null);arm=0;P.tape=T.id;P.list=false;keep();LIST.items.unshift(summary(T));renderTape();
     keepSafe();
     if(file)importFile(file,0);}
   catch(e){say('This browser won\u2019t let the recorder keep files (private browsing?).',true);}
@@ -203,9 +304,10 @@ async function newTape(file){
 let saveTimer=null;
 function save(){if(!T||!T.mine)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,500);}
 async function saveNow(){if(!T||!T.mine)return;clearTimeout(saveTimer);const id=T.id;
-  const rec={id,title:(T.title||'').slice(0,120)||'Untitled tape',bpm:P.bpm,created:T.created||Date.now(),updated:Date.now(),
+  fillIds(T);
+  const rec={id,uid:T.uid,dir:T.dir,title:(T.title||'').slice(0,120)||'Untitled tape',bpm:P.bpm,created:T.created||Date.now(),updated:Date.now(),
     tracks:T.tracks.map(t=>({take:t.take||'',name:(t.name||'').slice(0,40),vol:t.vol,pan:t.pan,mute:!!t.mute,solo:!!t.solo,start:t.start,kind:t.kind,nudge:t.nudge,secs:t.secs||0}))};
-  try{await tapePut(rec);T.updated=rec.updated;
+  try{await tapePut(rec);T.updated=rec.updated;writeTape(rec);
     const li=LIST.items.find(x=>x.id===id),sm=summary(rec);if(li)Object.assign(li,sm);else LIST.items.unshift(sm);}
   catch(e){say('Couldn\u2019t save on this device. It may be out of space.',true);}}
 
@@ -339,13 +441,6 @@ async function storeTrack(t,blob,type,secs,old){
     if(head)head.insertAdjacentHTML('afterbegin','<button type="button" class="rc-lnk" data-a="retry">Try again</button><button type="button" class="rc-lnk" data-a="dlraw">Download it</button>');
   }
 }
-async function downloadTracks(){
-  let n=0;for(const [i,t] of T.tracks.entries()){if(!t.take)continue;const a=await audioGet(t.take);if(!a)continue;
-    const ext=/mp4|m4a|aac/.test(a.type)?'m4a':/mpeg|mp3/.test(a.type)?'mp3':/wav/.test(a.type)?'wav':/flac/.test(a.type)?'flac':/ogg/.test(a.type)?'ogg':'webm';
-    const x=document.createElement('a');x.href=URL.createObjectURL(a.blob);x.download=`${(T.title||'Tape').replace(/[\\/:*?"<>|]+/g,'')} - ${(t.name||'Track '+(i+1)).replace(/[\\/:*?"<>|]+/g,'')}.${ext}`;
-    document.body.appendChild(x);x.click();x.remove();n++;await new Promise(r=>setTimeout(r,400));}
-  say(n?`Downloaded ${n} track${n===1?'':'s'}.`:'');
-}
 
 /* ---------- bringing in voice memos and other audio files ---------- */
 const EXT={m4a:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',mp3:'audio/mpeg',wav:'audio/wav',flac:'audio/flac',ogg:'audio/ogg',webm:'audio/webm'};
@@ -383,6 +478,7 @@ const trOf=el=>{const x=el.closest('[data-tr]');return x?+x.dataset.tr:-1;};
 let fileFor=null;
 root.addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){openTape(+o.dataset.open);return;}
+  const rs=e.target.closest('[data-restore]');if(rs){restore(rs.dataset.restore);return;}
   const lane=e.target.closest('.rc-lane');
   if(lane&&T&&!R.on){const r=lane.getBoundingClientRect();const p=(e.clientX-r.left)/r.width*scaleLen();setPos(Math.min(p,tapeLen()));if(PL.on)restartAt();movePh();if(!PL.on)renderTape();return;}
   const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.a,i=trOf(b);
@@ -399,9 +495,13 @@ root.addEventListener('click',e=>{
   else if(a==='retry'&&i>=0){const t=trk(i),f=t.failed;if(f){delete t.failed;t.saving=0;renderTape();storeTrack(t,f.blob,f.type,f.secs,f.old);}}
   else if(a==='dlraw'&&i>=0){const f=trk(i).failed;if(f){const x=document.createElement('a');x.href=URL.createObjectURL(f.blob);x.download=(T.title||'Track')+' track '+(i+1)+(/mp4/.test(f.type)?'.m4a':'.webm');document.body.appendChild(x);x.click();x.remove();}}
   else if(a==='dl')download();
-  else if(a==='dltracks')downloadTracks();
+  else if(a==='dltracks')saveToFiles();
+  else if(a==='folder')folderPick();
+  else if(a==='reconnect')folderReconnect();
+  else if(a==='browser')useBrowser();
+  else if(a==='where'){P.store='';keep();render();}
   else if(a==='deltape'){if(!T._del){T._del=true;renderTape();return;}const id=T.id,keys=T.tracks.map(t=>t.take).filter(Boolean);stopAll();
-    tapeDel(id).then(()=>Promise.all(keys.map(delTake))).then(()=>{keys.forEach(k=>BUF.delete(k));LIST.items=LIST.items.filter(x=>x.id!==id);T=null;P.tape=0;P.list=true;delete P.pos[id];keep();render();say('Tape deleted.');}).catch(()=>say('Couldn\u2019t delete it.',true));}
+    const dir=T.dir;removeTapeDir(dir);tapeDel(id).then(()=>Promise.all(keys.map(delTake))).then(()=>{keys.forEach(k=>BUF.delete(k));LIST.items=LIST.items.filter(x=>x.id!==id);T=null;P.tape=0;P.list=true;delete P.pos[id];keep();render();say('Tape deleted.');}).catch(()=>say('Couldn\u2019t delete it.',true));}
 });
 root.addEventListener('input',e=>{
   const el=e.target;if(!T)return;const f=el.dataset.f,i=trOf(el);
@@ -441,7 +541,7 @@ window.addEventListener('beforeunload',e=>{if(R.on||(T&&T.tracks.some(t=>t.savin
 
 /* ---------- start: the last tape you had open, else the last tape you had open, else your list ---------- */
 (async()=>{
-  await loadList();listDevices();
+  await folderInit();await loadList();listDevices();
   if(P.tape&&!P.list&&LIST.items.some(x=>x.id===P.tape)){await openTape(P.tape);return;}
   P.list=true;render();
 })();

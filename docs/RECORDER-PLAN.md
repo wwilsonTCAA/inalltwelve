@@ -16,17 +16,27 @@ Roadmap item 16 in `docs/SETUP.md`. **Status: phase 1 built (Dec 19), open to ev
 - **Overdubs:** press Record and the other tracks play while the armed track records. With **Click** on, a bar of count-in comes first (the click is never recorded). The next empty track is armed after each take.
 - **Lining up:** each recorded file has the microphone on the left and, on the right, one 2 ms marker written at the exact moment the other tracks start. Finding the marker places the take to the sample; the browser's own figure for the trip out to your ears and back in through the mic (`outputLatency + baseLatency + the mic's latency`) is added. **Line up** (±300 ms) fixes the rest by ear. If the marker can't be found it falls back to an estimate and says so.
 - **Bringing in voice memos:** `.m4a`, `.mp3`, `.wav`, `.aac`, `.flac`, `.ogg`, `.webm` up to 60 MB, by file picker or drag and drop (on a track, or anywhere). On iPhone: Voice Memos > … > Save to Files, then choose it. On a Mac: drag a memo straight out of Voice Memos. A `.caf` file gets a hint to use Save to Files instead.
-- **Out:** **Download the mix** (stereo WAV of what you hear, levels, pans, mutes and solos included) and **Download each track** (the original files).
+- **Out:** **Download the mix** (stereo WAV of what you hear, levels, pans, mutes and solos included) and **Save to Files** (each track's file, through the share sheet where there is one).
 - **Keys:** space plays and stops; R records.
 - **Microphones:** a picker lists every input the browser sees (remembered): audio interfaces, and on a Mac an iPhone as "iPhone Microphone" (Continuity). **Hear myself** sends the mic to the speakers (headphones only).
 - **Remembered** (`iat-recorder-v1` in localStorage): the open tape, each tape's playhead, the mic, Hear myself, Click, BPM and Count-in. Not reopened mid-recording, and the mic is never opened on load.
 
+### Where recordings are kept (Will, Dec 19)
+
+The first time, the recorder asks:
+
+- **In a folder on this computer** (Chrome and Edge on a computer; recommended there). People pick a folder (`showDirectoryPicker`). Every tape is written there as real files: one subfolder per tape, named `2026-12-19 Tape name (abcd)`, holding `tape.json` (its settings) and each track's audio file (`.m4a` from Safari and recent Chrome, `.webm` otherwise; recorded tracks have the mic on the left and a timing mark on the right). Clearing the browser can't touch them. The folder is remembered; on a later visit the browser may ask for permission again, which is one tap on **Reconnect** (until then new work is kept in the browser and written to the folder on reconnect). If the browser's data was cleared, picking the same folder again lists its tapes under **In your folder, not in this browser**, each with **Restore**.
+- **In this browser** (the only choice on iPhone, Safari and Firefox): IndexedDB only, with persistent storage requested. Each tape has **Save to Files**: the share sheet where the device offers it (iPhone: Save to Files), otherwise a download of each track. iPhone visitors are told to add the recorder to the Home Screen first.
+
+**Change** under the list brings the choice back. `P.store` in `iat-recorder-v1` holds it; the folder's handle is kept in the IndexedDB store `meta`.
+
 ### Storage
 
-IndexedDB database `iat-recorder`: store `tapes` (title, BPM, and each track's name, level, pan, mute, solo, `start`, `nudge`, kind and length) and store `audio` (each track's file as a Blob, keyed `a<tape>-<random>`). After the first save the page asks for persistent storage (`navigator.storage.persist()`), so the browser doesn't clear it when space runs low.
+
+IndexedDB database `iat-recorder` (version 2): store `meta` (the folder handle), store `tapes` (title, BPM, and each track's name, level, pan, mute, solo, `start`, `nudge`, kind and length) and store `audio` (each track's file as a Blob, keyed `a<tape>-<random>`). After the first save the page asks for persistent storage (`navigator.storage.persist()`), so the browser doesn't clear it when space runs low.
 
 Risks, said plainly on the page:
-- Clearing the site's data in the browser deletes the recordings. The page says to download what you want to keep.
+- In browser mode, clearing the site's data deletes the recordings. The page says to use Save to Files on what you want to keep. Folder mode avoids this on computers.
 - **iPhone Safari** clears storage for sites not opened in 7 days, unless the site was added to the Home Screen. The page tells iPhone visitors to add it to the Home Screen and record from there.
 - Private browsing windows may refuse storage; the page says so.
 
