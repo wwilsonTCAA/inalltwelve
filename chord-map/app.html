@@ -95,7 +95,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .mone{font-size:12px;color:var(--muted)}
 .mtag{font:600 10px var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--ext);border:1px solid var(--ext);border-radius:999px;padding:0 6px;margin-left:4px}
 .lvo{flex-wrap:wrap}
-.neck.zoom .band text{font-size:14px}
+.neck.zoom .band text{font-size:11.5px}
 .neck.zoom .nk-dt{font-size:12.5px}
 .neck.zoom .nk-gt,.neck.zoom .nk-lgt{font-size:11.5px}
 .neck.zoom .nk-num{font-size:14px}
@@ -2121,10 +2121,19 @@ function drawNeck(c,K,svgId,mini){
   /* bass map while the band plays: the line can reach a fret either side of the box, so show those frets too */
   if(BASS&&!MINI&&follow.on){zlo=Math.max(0,zlo-1);zhi=zhi+1;}
   if(DR&&DRILL.win){zlo=DRILL.win.lo;zhi=DRILL.win.hi;}
-  const inGap=f=>MS&&f>=zlo&&f<=zhi&&f>0&&!inSel(f);
-  const zn=zhi-Math.max(zlo,1)+1+(zlo===0?0.6:0);
-  const FW=Z?Math.round(470/(zn+0.6)):48,NX=46,FN=16,SS=Z?28:19,LANE=MINI||DRB?0:Z?30:22,BH=Z?24:18,NT=MINI?20:DRB?18:LANE*2+22,neckH=SS*(NS-1),OW=Z?Math.round(FW*0.6):32,RZ=Z?1.5:1;
-  const W=NX+FN*FW+14,H=NT+neckH+(Z?44:36);
+  /* Zoomed, the neck fills the card's width (Will, Dec 19: the fretboard is the most important thing on screen). Frets widen
+     to fit the width at the height fitNeck() asks for. When that would stretch them past FW_EXT, the neck shows a fret more on
+     each side instead (faded, like the frets between picked shapes); past FW_MAX it grows taller. Never narrower than before. */
+  const SS=Z?28:19,LANE=MINI||DRB?0:Z?21:22,BH=Z?17:18,NT=MINI?20:DRB?18:LANE*2+22,neckH=SS*(NS-1),H=NT+neckH+(Z?44:36);
+  const FW_EXT=100,FW_MAX=130,want=Z&&!MINI?neckWantAR():0;
+  const znOf=()=>zhi-Math.max(zlo,1)+1+(zlo===0?0.6:0),fwFor=n=>Math.round((want*H-34)/(n+0.6));
+  let EXT=false;
+  if(want&&!DR&&!LS&&!(LK&&LK.oct)){let side=0;while(fwFor(znOf())>FW_EXT&&(zlo>0||zhi<15)){if((side++%2===0&&zhi<15)||zlo===0)zhi++;else zlo--;EXT=true;}}
+  const inGap=f=>(MS||EXT)&&f>=zlo&&f<=zhi&&f>0&&!inSel(f);
+  const zn=znOf(),FWnat=Math.round(470/(zn+0.6));
+  const FW=Z?(want?Math.max(FWnat,Math.min(FW_MAX,fwFor(zn))):FWnat):48,NX=46,FN=16,OW=Z?Math.round(FW*0.6):32,RZ=Z?1.5:1;
+  if(Z&&!MINI){NECK_WANT=want;NECK_LOW=FW<=FWnat;NECK_HIGH=!!want&&FW>=FW_MAX;}
+  const W=NX+FN*FW+14;
   const x0=f=>f<=0?NX-OW:NX+(f-1)*FW,x1=f=>f<=0?NX:NX+f*FW,cx=f=>f===0?NX-OW/2:NX+(f-0.5)*FW,sy=s=>NT+(NS-1-s)*SS,rr=n=>(n*RZ).toFixed(1);
   const VX=Z?(zlo===0?NX-OW-34:x0(zlo)-0.3*FW-34):0,VW=Z?x1(zhi)+0.3*FW-VX:W;
   let g='';
@@ -2166,7 +2175,7 @@ function drawNeck(c,K,svgId,mini){
     for(let s=0;s<NS;s++){
       const frets=[];if(cur.lo===0)frets.push(0);for(let f=Math.max(1,cur.lo);f<=cur.hi;f++)frets.push(f);if(LS)for(let f=k.win.lo;f<=k.win.hi;f++)if(!frets.includes(f))frets.push(f);
       if(k.oct)for(let f=k.vs.octave.lo;f<=k.vs.octave.hi;f++)frets.push(f);
-      if(MS)for(let f=zlo;f<=zhi;f++)if(!frets.includes(f)&&(inSel(f)||inGap(f)))frets.push(f);
+      if(MS||EXT)for(let f=zlo;f<=zhi;f++)if(!frets.includes(f)&&(inSel(f)||inGap(f)))frets.push(f);
       for(const f of frets){const pc=(TUNING[s]+f)%12;if(played(s,f))continue;const gap=inGap(f),dim=gap?';opacity:.3':'';if(LS&&k.ghost&&k.ghost[0]===s&&k.ghost[1]===f)continue;
         const ct=state.alsoCT?k.ti.map.get(pc):null;
         if(!ct&&(!state.scaleOn||!c.members.has(pc)))continue;
@@ -4193,25 +4202,37 @@ function photoSave(){
    strip and the box buttons fall off the bottom of the window. The player can make it bigger or smaller with the
    + and - buttons or by dragging the handle under it; the size is kept as a multiple of the fitted size. */
 const NKEY='caged-neck-size-v1';
+var NECK_WANT=0,NECK_LOW=false,NECK_HIGH=false;  // var: drawNeck can run before this line
 let neckScale=1;try{const v=+localStorage.getItem(NKEY);if(v>=0.5&&v<=2.5)neckScale=v;}catch(e){}
 let neckFitW=0;
-function fitNeck(){
-  const svg=document.getElementById('neck'),box=document.querySelector('.neckbox');if(!svg||!box||box.hidden)return;
-  const vb=svg.viewBox.baseVal;if(!vb||!vb.width||!vb.height)return;
-  const ar=vb.width/vb.height,scroll=svg.parentNode,cw=scroll.clientWidth;if(!cw)return;
+/* the room the neck has: the card's width, and the height that keeps the chord strip and box buttons on screen */
+function neckRoom(){
+  const svg=document.getElementById('neck'),box=document.querySelector('.neckbox');if(!svg||!box||box.hidden)return null;
+  const cw=svg.parentNode.clientWidth;if(!cw)return null;
   const stage=document.querySelector('.stage'),bar=document.querySelector('.appbar');
   const barH=bar&&getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0;
   const chrome=stage.offsetHeight-svg.getBoundingClientRect().height;
   const availH=Math.max(170,state.view==='prog'&&FBPOS.prog!=='below'?Math.min(innerHeight*0.42,innerHeight-barH-chrome-28):innerHeight-barH-chrome-28);
+  return {svg,cw,availH};
+}
+/* the shape (width / height) the zoomed neck should take: full width, at a height the - and + buttons scale */
+function neckWantAR(){try{const r=neckRoom();if(!r)return 0;return r.cw/(Math.min(r.availH,420)*neckScale);}catch(e){return 0;}}
+function fitNeck(){
+  const r=neckRoom();if(!r)return;const {svg,cw}=r;
+  const vb=svg.viewBox.baseVal;if(!vb||!vb.width||!vb.height)return;
   const whole=!svg.classList.contains('zoom');
-  let w=Math.min(cw,Math.min(availH,whole?availH:460)*ar);
+  /* zoomed: redraw when the room changed enough that the frets should be wider or narrower */
+  if(!whole&&!drillNeck()){const want=neckWantAR();if(want&&(!NECK_WANT||Math.abs(want-NECK_WANT)/NECK_WANT>0.03)&&C_){drawNeck(C_);return;}}
+  let w=cw;
   if(whole&&w<640)w=640;  // the whole neck stays readable on a phone; it scrolls sideways
   neckFitW=w;
-  const fw=Math.round(w*neckScale);
+  /* zoomed, - and + change the height and the frets fill the width; only when the frets are already at their narrowest
+     (a phone) do they scale the width */
+  const fw=Math.round(whole||NECK_LOW?w*neckScale:w);
   svg.style.width=fw+'px';
   const grip=document.getElementById('neckGrip');if(grip)grip.setAttribute('aria-valuenow',Math.round(neckScale*100));
   const fit=document.getElementById('zoomFit');if(fit)fit.setAttribute('aria-pressed',String(Math.abs(neckScale-1)<0.01));
-  const zi=document.getElementById('zoomIn'),zo=document.getElementById('zoomOut');if(zi)zi.disabled=neckScale>=2.49;if(zo)zo.disabled=neckScale<=0.51;
+  const zi=document.getElementById('zoomIn'),zo=document.getElementById('zoomOut');if(zi)zi.disabled=neckScale>=2.49||(!whole&&NECK_HIGH);if(zo)zo.disabled=neckScale<=0.51;
 }
 function setNeckScale(s){neckScale=Math.max(0.5,Math.min(2.5,s));try{localStorage.setItem(NKEY,String(neckScale));}catch(e){}fitNeck();}
 /* Side by side sizing: the panels' fitted width (what the grid gives them) times multiScale. Bigger panels wrap onto
